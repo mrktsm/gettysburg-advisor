@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+# Saved PeopleSoft login session; equivalent to your credentials.
+.auth/
+# Raw response cache (re-creatable; may include per-student flags).
+data/raw/
+
+# Scrape logs
+logs/
