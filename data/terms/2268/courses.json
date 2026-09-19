@@ -54,6 +54,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -133,6 +134,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -218,6 +220,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -302,7 +305,9 @@
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [
         "ECON 103",
-        "ECON 104",
+        "ECON 104"
+      ],
+      "recommended_course_codes": [
         "ECON 241"
       ],
       "corequisite_course_codes": [],
@@ -391,6 +396,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -465,6 +471,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -530,6 +537,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -595,6 +603,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -666,6 +675,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -728,6 +738,7 @@
         "ANTH 103",
         "ANTH 106"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -789,6 +800,7 @@
         "ANTH 103",
         "ANTH 106"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -850,6 +862,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -910,6 +923,7 @@
       "prerequisite_course_codes": [
         "ANTH 106"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -969,6 +983,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1031,6 +1046,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1096,6 +1112,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1171,6 +1188,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1235,6 +1253,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1297,6 +1316,7 @@
         "FYS 122",
         "HIST 201"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1358,6 +1378,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1411,6 +1432,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1473,6 +1495,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1539,6 +1562,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1607,6 +1631,7 @@
         "ARTS 251",
         "ARTS 141"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1668,6 +1693,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1731,6 +1757,7 @@
       "prerequisite_course_codes": [
         "ARTS 141"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1796,6 +1823,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1869,6 +1897,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -1937,6 +1966,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2006,6 +2036,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": "Students may not receive credit for both BIO 101 and BIO 110",
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [
         "BIO 110"
@@ -2080,6 +2111,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2151,6 +2183,7 @@
         "BIO 112",
         "CHEM 107"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2225,6 +2258,7 @@
         "BIO 112",
         "CHEM 108"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2293,6 +2327,7 @@
       "prerequisite_course_codes": [
         "BIO 112"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2346,6 +2381,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2414,6 +2450,7 @@
         "ES 211",
         "BIO 111"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2496,6 +2533,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2563,6 +2601,7 @@
         "BIO 112",
         "PSYCH 236"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2631,6 +2670,7 @@
         "BIO 211",
         "BIO 212"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2719,6 +2759,7 @@
         "PHY 110",
         "MATH 112"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2804,6 +2845,7 @@
       "prerequisite_course_codes": [
         "CHEM 204"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2893,6 +2935,7 @@
         "BIO 211",
         "BIO 212"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -2977,6 +3020,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3054,6 +3098,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3136,6 +3181,7 @@
       "prerequisite_course_codes": [
         "CHEM 108"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3226,6 +3272,7 @@
         "PHY 110",
         "MATH 211"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3295,6 +3342,7 @@
         "PHY 110",
         "MATH 112"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3376,6 +3424,7 @@
       "prerequisite_course_codes": [
         "CHEM 203"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3441,6 +3490,7 @@
       "prerequisite_course_codes": [
         "CHEM 204"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3518,6 +3568,7 @@
       "prerequisite_course_codes": [
         "CHEM 204"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3576,6 +3627,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3640,6 +3692,7 @@
       "prerequisite_course_codes": [
         "CHN 102"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3703,6 +3756,7 @@
       "prerequisite_course_codes": [
         "CHN 202"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3759,6 +3813,7 @@
       "prerequisite_course_codes": [
         "CHN 202"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3820,6 +3875,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3909,6 +3965,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -3990,6 +4047,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -4090,6 +4148,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -4155,6 +4214,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -4230,7 +4290,8 @@
       "catalog_prerequisite_text": "none; CIMS 101 is recommended",
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
-      "prerequisite_course_codes": [
+      "prerequisite_course_codes": [],
+      "recommended_course_codes": [
         "CIMS 101"
       ],
       "corequisite_course_codes": [],
@@ -4297,6 +4358,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -4358,7 +4420,8 @@
       "catalog_prerequisite_text": "none; CIMS 101 is recommended",
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
-      "prerequisite_course_codes": [
+      "prerequisite_course_codes": [],
+      "recommended_course_codes": [
         "CIMS 101"
       ],
       "corequisite_course_codes": [],
@@ -4419,6 +4482,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -4473,6 +4537,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -4537,6 +4602,7 @@
       "prerequisite_course_codes": [
         "ENG 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -4608,6 +4674,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -4661,6 +4728,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -4713,6 +4781,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -4765,6 +4834,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -4836,6 +4906,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [
         "CS 111",
@@ -4912,6 +4983,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -4987,6 +5059,7 @@
       "prerequisite_course_codes": [
         "CS 111"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5066,6 +5139,7 @@
         "MATH 112",
         "MATH 211"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5137,6 +5211,7 @@
       "prerequisite_course_codes": [
         "CS 112"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5210,6 +5285,7 @@
       "prerequisite_course_codes": [
         "CS 112"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5276,6 +5352,7 @@
       "prerequisite_course_codes": [
         "CS 216"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5338,6 +5415,7 @@
       "prerequisite_course_codes": [
         "CS 216"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5403,6 +5481,7 @@
       "prerequisite_course_codes": [
         "CS 216"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5466,6 +5545,7 @@
         "CS 216",
         "CS 301"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5522,6 +5602,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5584,6 +5665,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5647,6 +5729,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5712,6 +5795,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5783,6 +5867,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5846,6 +5931,7 @@
       "prerequisite_course_codes": [
         "DS 256"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5913,6 +5999,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -5996,6 +6083,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -6069,6 +6157,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": "Students that have received credit for ECON 103 cannot receive credit for ECON 105",
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [
         "ECON 103"
@@ -6146,6 +6235,7 @@
         "ECON 104",
         "MATH 111"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [
         "MATH 111"
       ],
@@ -6227,6 +6317,7 @@
         "ECON 103",
         "ECON 104"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": [
@@ -6304,6 +6395,7 @@
         "ECON 103",
         "ECON 104"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": [
@@ -6379,6 +6471,7 @@
         "ECON 103",
         "ECON 104"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": [
@@ -6449,6 +6542,7 @@
         "ECON 103",
         "ECON 104"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": [
@@ -6519,7 +6613,9 @@
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [
         "ECON 103",
-        "ECON 104",
+        "ECON 104"
+      ],
+      "recommended_course_codes": [
         "ECON 241"
       ],
       "corequisite_course_codes": [],
@@ -6593,6 +6689,7 @@
         "ECON 104",
         "ECON 241"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -6670,6 +6767,7 @@
         "ECON 103",
         "ECON 105"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -6748,6 +6846,7 @@
         "ECON 241",
         "ECON 245"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -6810,6 +6909,7 @@
         "ECON 241",
         "ECON 243"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -6874,6 +6974,7 @@
         "ECON 241",
         "ECON 245"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -6940,6 +7041,7 @@
         "ECON 243",
         "ECON 245"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7007,6 +7109,7 @@
         "ECON 243",
         "ECON 245"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7081,6 +7184,7 @@
       "prerequisite_course_codes": [
         "ECON 350"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7144,6 +7248,7 @@
         "ECON 241",
         "ECON 243"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7218,6 +7323,7 @@
       "prerequisite_course_codes": [
         "ECON 267"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7275,6 +7381,7 @@
         "ECON 267",
         "MGT 267"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7349,6 +7456,7 @@
         "ECON 243",
         "ECON 245"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7406,6 +7514,7 @@
         "ECON 249",
         "ECON 350"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7474,6 +7583,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7547,6 +7657,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7612,6 +7723,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7692,6 +7804,7 @@
       "prerequisite_course_codes": [
         "EDUC 201"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": [
@@ -7759,6 +7872,7 @@
         "EDUC 115",
         "EDUC 201"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7821,6 +7935,7 @@
         "EDUC 201",
         "MUS_CLAS 249"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7885,6 +8000,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -7957,6 +8073,7 @@
         "EDUC 199",
         "EDUC 201"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": [
@@ -8013,6 +8130,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8074,6 +8192,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8138,6 +8257,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8196,6 +8316,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8259,6 +8380,7 @@
       "prerequisite_course_codes": [
         "ENG 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8337,6 +8459,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8406,6 +8529,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8465,6 +8589,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8543,6 +8668,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8602,6 +8728,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8667,6 +8794,7 @@
       "prerequisite_course_codes": [
         "ENG 205"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8729,6 +8857,7 @@
       "prerequisite_course_codes": [
         "ENG 205"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8792,6 +8921,7 @@
       "prerequisite_course_codes": [
         "ENG 205"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8870,6 +9000,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -8946,6 +9077,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -9032,6 +9164,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -9085,6 +9218,7 @@
       "prerequisite_course_codes": [
         "ENG 205"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -9158,6 +9292,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -9244,6 +9379,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [
         "ES 121"
@@ -9324,6 +9460,7 @@
       "prerequisite_course_codes": [
         "ES 196"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -9396,6 +9533,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -9468,6 +9606,7 @@
         "ES 211",
         "BIO 111"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -9556,6 +9695,7 @@
       "prerequisite_course_codes": [
         "ES 230"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -9625,6 +9765,7 @@
         "ES 196",
         "POL 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -9721,6 +9862,7 @@
         "ES 225",
         "ES 230"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -9779,6 +9921,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -9837,6 +9980,7 @@
       "prerequisite_course_codes": [
         "FREN 102"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": [
@@ -9898,6 +10042,7 @@
       "prerequisite_course_codes": [
         "FREN 202"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -9954,6 +10099,7 @@
       "prerequisite_course_codes": [
         "FREN 300"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10019,6 +10165,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10078,6 +10225,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10137,6 +10285,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10196,6 +10345,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10255,6 +10405,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10314,6 +10465,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10374,6 +10526,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10432,6 +10585,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10492,6 +10646,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10551,6 +10706,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10610,6 +10766,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10668,6 +10825,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10726,6 +10884,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10785,6 +10944,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10844,6 +11004,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10902,6 +11063,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -10961,6 +11123,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11020,6 +11183,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11079,6 +11243,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11137,6 +11302,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11195,6 +11361,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11254,6 +11421,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11313,6 +11481,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11372,6 +11541,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11430,6 +11600,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11488,6 +11659,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11547,6 +11719,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11606,6 +11779,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11665,6 +11839,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11723,6 +11898,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11782,6 +11958,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11833,6 +12010,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": "Students may not receive credit for 101 and 103",
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [
         "GER 103"
@@ -11897,6 +12075,7 @@
         "GER 102",
         "GER 104"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -11959,6 +12138,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12038,6 +12218,7 @@
         "GER 202",
         "GER 301"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": [
@@ -12091,6 +12272,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12146,6 +12328,7 @@
         "GRK 101",
         "GRK 102"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12216,6 +12399,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12277,6 +12461,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12338,6 +12523,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12403,6 +12589,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12470,6 +12657,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12531,6 +12719,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12598,6 +12787,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12657,6 +12847,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12716,6 +12907,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12782,6 +12974,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12840,6 +13033,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12905,6 +13099,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -12963,6 +13158,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13022,6 +13218,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13090,6 +13287,7 @@
         "BIO 111",
         "BIO 112"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": [
@@ -13168,6 +13366,7 @@
         "HS 209",
         "HS 210"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13232,6 +13431,7 @@
         "HS 209",
         "HS 210"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13299,6 +13499,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13395,6 +13596,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13473,6 +13675,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13547,6 +13750,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13613,6 +13817,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13678,6 +13883,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13771,6 +13977,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13832,6 +14039,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13890,6 +14098,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -13956,6 +14165,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14022,6 +14232,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14082,6 +14293,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14160,6 +14372,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14227,6 +14440,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14284,6 +14498,7 @@
       "prerequisite_course_codes": [
         "ITAL 102"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14357,6 +14572,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14412,6 +14628,7 @@
       "prerequisite_course_codes": [
         "ITAL 202"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14464,6 +14681,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14521,6 +14739,7 @@
       "prerequisite_course_codes": [
         "JPN 102"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14577,6 +14796,7 @@
       "prerequisite_course_codes": [
         "JPN 202"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14631,6 +14851,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14710,6 +14931,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14810,6 +15032,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -14922,6 +15145,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15004,6 +15228,7 @@
       "prerequisite_course_codes": [
         "LAT 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15071,6 +15296,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15130,6 +15356,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [
         "MATH 111"
       ],
@@ -15203,6 +15430,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": "Students who have received credit for Mathematics 105-106 cannot also receive credit for Mathematics 111",
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [
         "MATH 105",
@@ -15287,6 +15515,7 @@
         "MATH 106",
         "MATH 111"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15363,6 +15592,7 @@
         "MATH 106",
         "MATH 111"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15430,6 +15660,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15504,6 +15735,7 @@
       "prerequisite_course_codes": [
         "MATH 112"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15578,6 +15810,7 @@
       "prerequisite_course_codes": [
         "MATH 112"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15650,6 +15883,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15723,6 +15957,7 @@
       "prerequisite_course_codes": [
         "MATH 112"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15790,6 +16025,7 @@
       "prerequisite_course_codes": [
         "MATH 215"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15853,6 +16089,7 @@
       "prerequisite_course_codes": [
         "MATH 215"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15915,6 +16152,7 @@
       "prerequisite_course_codes": [
         "MATH 212"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -15971,6 +16209,7 @@
         "MATH 211",
         "MATH 212"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16029,6 +16268,7 @@
       "prerequisite_course_codes": [
         "ECON 103"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16105,6 +16345,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16175,6 +16416,7 @@
         "ECON 104",
         "ECON 241"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16235,6 +16477,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16301,6 +16544,7 @@
       "prerequisite_course_codes": [
         "MGT 235"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16365,6 +16609,7 @@
         "MGT 267",
         "ECON 267"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16422,6 +16667,7 @@
         "MGT 270",
         "OMS 270"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16475,6 +16721,7 @@
       "prerequisite_course_codes": [
         "MGT 155"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16529,6 +16776,7 @@
         "MGT 235",
         "ECON 241"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16591,6 +16839,7 @@
         "OMS 270",
         "MGT 270"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16650,6 +16899,7 @@
         "ECON 267",
         "MGT 267"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16709,6 +16959,7 @@
         "ECON 267",
         "MGT 267"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16778,6 +17029,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16833,6 +17085,7 @@
       "prerequisite_course_codes": [
         "MGT 270"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16887,6 +17140,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -16945,6 +17199,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17003,6 +17258,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17068,6 +17324,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17133,6 +17390,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17192,6 +17450,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17248,6 +17507,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17307,6 +17567,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17365,6 +17626,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17423,6 +17685,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17481,6 +17744,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17539,6 +17803,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17597,6 +17862,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17655,6 +17921,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17712,6 +17979,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17770,6 +18038,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17828,6 +18097,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17886,6 +18156,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -17944,6 +18215,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18002,6 +18274,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18060,6 +18333,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18118,6 +18392,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18176,6 +18451,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18227,6 +18503,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18289,6 +18566,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18347,6 +18625,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18409,6 +18688,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18468,6 +18748,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18533,6 +18814,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18592,6 +18874,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18646,6 +18929,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18700,6 +18984,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18758,6 +19043,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18810,6 +19096,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18868,6 +19155,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18926,6 +19214,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -18982,6 +19271,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19040,6 +19330,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19098,6 +19389,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19156,6 +19448,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19214,6 +19507,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19272,6 +19566,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19328,6 +19623,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19386,6 +19682,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19444,6 +19741,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19502,6 +19800,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19558,6 +19857,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19620,6 +19920,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19678,6 +19979,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19742,6 +20044,7 @@
       "prerequisite_course_codes": [
         "MUSIC 158"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19805,6 +20108,7 @@
       "prerequisite_course_codes": [
         "MUSIC 257"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19866,6 +20170,7 @@
       "prerequisite_course_codes": [
         "MUSIC 258"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19925,6 +20230,7 @@
       "catalog_corequisite_text": "registration in applied lessons as appropriate at the 200-level",
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -19988,6 +20294,7 @@
       "prerequisite_course_codes": [
         "MUSIC 358"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20047,6 +20354,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20107,11 +20415,12 @@
     ],
     "prerequisites": {
       "enforced_text": "MUS_CLAS 141 Prerequisite",
-      "enforced_type": "restriction",
+      "enforced_type": "prerequisite",
       "catalog_prerequisite_text": "Ability to read musical notation and knowledge of scales and key signatures, acceptance into the music major or minor programs and/or permission of instructor",
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20168,6 +20477,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20221,6 +20531,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20282,6 +20593,7 @@
       "prerequisite_course_codes": [
         "MUS_CLAS 210"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20336,6 +20648,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20401,6 +20714,7 @@
       "prerequisite_course_codes": [
         "MUS_CLAS 142"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20476,6 +20790,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20555,6 +20870,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20661,6 +20977,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20724,6 +21041,7 @@
       "prerequisite_course_codes": [
         "MUS_CLAS 242"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20780,6 +21098,7 @@
         "MUS_CLAS 210",
         "MUS_CLAS 211"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20839,6 +21158,7 @@
         "MUS_CLAS 210",
         "MUS_CLAS 211"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -20907,6 +21227,7 @@
         "MUS_CLAS 121",
         "MUS_CLAS 159"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": [
@@ -20974,6 +21295,7 @@
         "MUS_CLAS 154",
         "MUS_CLAS 156"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": [
@@ -21028,6 +21350,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21086,6 +21409,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21140,6 +21464,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21198,6 +21523,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21256,6 +21582,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21314,6 +21641,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21372,6 +21700,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21429,6 +21758,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21504,6 +21834,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21566,6 +21897,7 @@
         "MUS_ENS 182",
         "MUS_ENS 183"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21631,6 +21963,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21703,6 +22036,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21781,6 +22115,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21846,6 +22181,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21923,6 +22259,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -21999,6 +22336,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22053,6 +22391,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22104,6 +22443,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22165,6 +22505,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22257,6 +22598,7 @@
       "prerequisite_course_codes": [
         "PP 221"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22336,6 +22678,7 @@
       "prerequisite_course_codes": [
         "PP 221"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22426,6 +22769,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22522,6 +22866,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22600,6 +22945,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22685,6 +23031,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22756,6 +23103,7 @@
       "prerequisite_course_codes": [
         "MATH 111"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22828,6 +23176,7 @@
         "MATH 111",
         "MATH 112"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22897,6 +23246,7 @@
         "PHY 112",
         "MATH 112"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -22963,6 +23313,7 @@
         "PHY 255",
         "MATH 211"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23026,6 +23377,7 @@
         "PHY 255",
         "PHY 310"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23087,7 +23439,9 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [
-        "PHY 112",
+        "PHY 112"
+      ],
+      "recommended_course_codes": [
         "PHY 211"
       ],
       "corequisite_course_codes": [],
@@ -23156,6 +23510,7 @@
       "prerequisite_course_codes": [
         "PHY 310"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23219,6 +23574,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23285,6 +23641,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23350,6 +23707,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23423,6 +23781,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23491,6 +23850,7 @@
         "POL 102",
         "POL 104"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23557,6 +23917,7 @@
       "prerequisite_course_codes": [
         "POL 104"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23628,6 +23989,7 @@
         "POL 103",
         "POL 104"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23708,6 +24070,7 @@
       "prerequisite_course_codes": [
         "POL 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23763,6 +24126,7 @@
       "prerequisite_course_codes": [
         "POL 103"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23827,6 +24191,7 @@
         "POL 101",
         "POL 224"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23889,6 +24254,7 @@
       "prerequisite_course_codes": [
         "POL 102"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -23960,6 +24326,7 @@
         "POL 101",
         "ES 196"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24053,6 +24420,7 @@
         "POL 103",
         "POL 215"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24113,6 +24481,7 @@
       "prerequisite_course_codes": [
         "POL 103"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24168,6 +24537,7 @@
         "POL 101",
         "POL 215"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24226,6 +24596,7 @@
         "POL 103",
         "POL 215"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24293,6 +24664,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24393,6 +24765,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24477,6 +24850,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24563,6 +24937,7 @@
       "prerequisite_course_codes": [
         "PP 221"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24647,6 +25022,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24729,13 +25105,14 @@
     "attributes": [],
     "prerequisites": {
       "enforced_text": "PP 305 (Advanced Public Policy Analysis) Prerequisite",
-      "enforced_type": "restriction",
+      "enforced_type": "prerequisite",
       "catalog_prerequisite_text": "PP 221",
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [
         "PP 221"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24815,6 +25192,7 @@
       "prerequisite_course_codes": [
         "PP 221"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24879,6 +25257,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -24953,6 +25332,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25039,6 +25419,7 @@
         "POL 101",
         "ES 196"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25142,6 +25523,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25218,6 +25600,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25300,6 +25683,7 @@
       "prerequisite_course_codes": [
         "PSYCH 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25370,6 +25754,7 @@
       "prerequisite_course_codes": [
         "PSYCH 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25433,6 +25818,7 @@
       "prerequisite_course_codes": [
         "PSYCH 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25498,6 +25884,7 @@
       "prerequisite_course_codes": [
         "PSYCH 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25567,6 +25954,7 @@
       "prerequisite_course_codes": [
         "PSYCH 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25624,6 +26012,7 @@
       "prerequisite_course_codes": [
         "PSYCH 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25687,6 +26076,7 @@
       "prerequisite_course_codes": [
         "PSYCH 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25753,6 +26143,7 @@
       "prerequisite_course_codes": [
         "PSYCH 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25818,6 +26209,7 @@
       "prerequisite_course_codes": [
         "PSYCH 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25872,6 +26264,7 @@
       "prerequisite_course_codes": [
         "PSYCH 101"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -25934,6 +26327,7 @@
         "BIO 260",
         "ECON 241"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26003,6 +26397,7 @@
         "PSYCH 230",
         "PSYCH 305"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26064,6 +26459,7 @@
         "PSYCH 215",
         "PSYCH 305"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26128,6 +26524,7 @@
         "PSYCH 223",
         "PSYCH 305"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26195,6 +26592,7 @@
         "PSYCH 237",
         "PSYCH 305"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26276,6 +26674,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26364,6 +26763,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26447,6 +26847,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26508,6 +26909,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26604,6 +27006,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26664,6 +27067,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26740,9 +27144,8 @@
       "catalog_prerequisite_text": "Declaration of the religious studies major or minor and completion of three 200-level courses",
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
-      "prerequisite_course_codes": [
-        "REL 260"
-      ],
+      "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26805,6 +27208,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26876,6 +27280,7 @@
         "SOC 102",
         "SOC 103"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -26934,6 +27339,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27042,6 +27448,7 @@
         "SOC 102",
         "SOC 103"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27108,6 +27515,7 @@
         "SOC 102",
         "SOC 103"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27164,6 +27572,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27224,6 +27633,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27287,6 +27697,7 @@
       "prerequisite_course_codes": [
         "SPAN 102"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27356,6 +27767,7 @@
       "prerequisite_course_codes": [
         "SPAN 201"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27417,6 +27829,7 @@
       "prerequisite_course_codes": [
         "SPAN 202"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": [
@@ -27478,6 +27891,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27541,6 +27955,7 @@
         "SPAN 301",
         "SPAN 302"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27620,6 +28035,7 @@
       "prerequisite_course_codes": [
         "SPAN 305"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27683,6 +28099,7 @@
       "prerequisite_course_codes": [
         "SPAN 305"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27744,6 +28161,7 @@
       "prerequisite_course_codes": [
         "SPAN 305"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27811,6 +28229,7 @@
       "prerequisite_course_codes": [
         "SPAN 305"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27872,6 +28291,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27930,6 +28350,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -27989,6 +28410,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28047,6 +28469,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28105,6 +28528,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28163,6 +28587,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28222,6 +28647,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28281,6 +28707,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28339,6 +28766,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28404,6 +28832,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28469,6 +28898,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28523,6 +28953,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28581,6 +29012,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28646,6 +29078,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28706,6 +29139,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28769,6 +29203,7 @@
       "prerequisite_course_codes": [
         "THA 120"
       ],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28841,6 +29276,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28912,6 +29348,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -28996,6 +29433,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -29079,6 +29517,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []
@@ -29133,6 +29572,7 @@
       "catalog_corequisite_text": null,
       "catalog_exclusion_text": null,
       "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
       "corequisite_course_codes": [],
       "credit_exclusion_course_codes": [],
       "unresolved_course_codes": []

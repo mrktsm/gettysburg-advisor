@@ -140,11 +140,10 @@
 - **MUS_CLAS 150-A**: section's requirement (shown on Class Details) differs from the course's  
   `{"section": "Music Majors- BME and BM only", "course": "Music Majors- BSME and BME only"}`
 
-## info (180)
+## info (176)
 
-### catalog_prereq_not_enforced (16)
+### catalog_prereq_not_enforced (14)
 - **CHN 403**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'CHN 401 or equivalent; or with the permission of the instructor'
-- **ECON 341**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'Econ 245'
 - **ECON 369**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'Math 112, Economics 241 or equivalent, Economics 243 or Economics 245'
 - **MATH 211**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'Math 112 with a C- or better'
 - **MATH 212**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'Math 112 with a C- or better'
@@ -156,7 +155,6 @@
 - **PHP 251**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'PP 221'
 - **PHP 305**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'PP 221'
 - **PHP 401**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'PP 221 or PHP 221'
-- **PP 305**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'PP 221'
 - **SOC 316**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'SOC 296; or permission of the instructor'
 - **WGS 244**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'Sociology 101, 102 or 103 or permission of instructor'
 
@@ -167,13 +165,11 @@
 - **CS 107**: 'Students that have received credit for CS 111 may not receive credit for CS 103 or CS 107.'
 - **ES 196**: 'Students may not receive credit for ES 196 if credit has already been received for ES 121.'
 
-### enforced_restriction (19)
+### enforced_restriction (16)
 - **AFS 331**: 'One AFS course, or instructor permission'
-- **ECON 341**: 'ECON 341- Prerequisite'
 - **ECON 420**: 'Seniors status and by invitation of the department'
 - **EDUC 225**: 'Sophomores, Juniors or Seniors'
 - **ENG 111**: 'Frst Year Only'
-- **ENG 401**: 'English 290-299 Prerequisite'
 - **HIST 106**: 'Juniors and Seniors Need Permission'
 - **HIST 110**: 'Juniors and Seniors Need Permission'
 - **HIST 334**: 'Sophomores, Juniors or Seniors'
@@ -184,7 +180,6 @@
 - **MUS_CLAS 121**: 'Music Majors- BME and BM only'
 - **MUS_CLAS 150**: 'Music Majors- BSME and BME only'
 - **PP 250**: 'Sophomores, Juniors or Seniors'
-- **PP 305**: 'PP 305 (Advanced Public Policy Analysis) Prerequisite'
 - **SPAN 101**: 'SPAN 101 Placement'
 - **SPAN 102**: 'SPAN 102 Placement'
 
@@ -288,18 +283,19 @@
 - **MUSIC 223-A**: non-enrollment section has 0.25 credits
 
 ### number_assumed_own_subject (7)
-- **ANTH 345**: enforced text has ['103', '106'] with no subject; read as ANTH courses: ' 103 or 106 and 200-level ANTH course'
-- **CIMS 252**: enforced text has ['101'] with no subject; read as CIMS courses: ' Film 101 or permission of the instructor'
+- **ANTH 345**: enforced text has ['103'] with no subject; read as ANTH courses: '103 or 106 and 200-level ANTH course'
+- **CIMS 252**: enforced text has ['101'] with no subject; read as CIMS courses: 'Film 101 or permission of the instructor'
 - **CIMS 252**: catalog text has ['101'] with no subject; read as CIMS courses: 'Film 101 or permission of the instructor'
-- **MUS_CLAS 205**: enforced text has ['142'] with no subject; read as MUS_CLAS courses: ' Mus 142 or permission of instructor'
-- **MUS_CLAS 442**: enforced text has ['210', '211', '242'] with no subject; read as MUS_CLAS courses: ' Mus 210, 211, and 242; or permission of instructor'
-- **POL 215**: enforced text has ['101', '102', '103', '104'] with no subject; read as POL courses: ' Completion of one from the following: 101,102,103,104; and Sophomore or above class standing.'
-- **PSYCH 216**: enforced text has ['101'] with no subject; read as PSYCH courses: ' Psy 101 or Bio 101 or 111'
+- **MUS_CLAS 205**: enforced text has ['142'] with no subject; read as MUS_CLAS courses: 'Mus 142 or permission of instructor'
+- **MUS_CLAS 442**: enforced text has ['210', '211', '242'] with no subject; read as MUS_CLAS courses: 'Mus 210, 211, and 242; or permission of instructor'
+- **POL 215**: enforced text has ['101', '102', '103', '104'] with no subject; read as POL courses: 'Completion of one from the following: 101,102,103,104; and Sophomore or above class standing.'
+- **PSYCH 216**: enforced text has ['101'] with no subject; read as PSYCH courses: 'Psy 101 or Bio 101 or 111'
 
-### prereq_without_courses (31)
+### prereq_without_courses (32)
 - **ARTH 400**: enforced prerequisite names no course: 'Prerequisite: Senior Art History Major'
 - **ARTS 401**: enforced prerequisite names no course: 'Prerequisite: Senior Art Studio major'
 - **CLA 345**: enforced prerequisite names no course: 'Prerequisite: 200-level CLA course'
+- **ENG 401**: enforced prerequisite names no course: 'English 290-299 Prerequisite'
 - **HIST 300**: enforced prerequisite names no course: 'Prerequisite: Two courses in History'
 - **IGS 400**: enforced prerequisite names no course: 'Prerequisite: IGS Majors'
 - **MGT 363**: enforced prerequisite names no course: 'Prerequisite: Sophomore, Junior or Senior status only'

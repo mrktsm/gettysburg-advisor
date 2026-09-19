@@ -1,0 +1,3687 @@
+[
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "ARTH 100-IB",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "CHEM 464",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "CHN 460",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "CIMS 471",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "CLA 464",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "COMM 112-BM",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "COMM 250",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "COMM 350",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "CS 391",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "CS 392",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "EDUC 60",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "ENG 239",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "ENG 466",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "ES 102-AP",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FREN 362-FX",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 102-2",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 106",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 108-2",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 108-3",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 110-2",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 111-2",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 113",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 117",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 117-2",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 129-3",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 132",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 137",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 152",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 154",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 155",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 162",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 163",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 164-2",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 166",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 168-2",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 175",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 182-4",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 194-2",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "FYS 198",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "GEOG 312",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "HBRW 101",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "HBRW 102",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "HBRW 211-BH",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "IA 460",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "IDS 100",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "IDS 150",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "IDS 150",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "LANG 105-HB",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "LAS 464",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "MGT 400",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "MGT 410",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "PHP 460",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "POL 110-AP",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "POL 199-AP",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "POL 222",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "POL 261",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "POL 341",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "POL 380",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "POL 415",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "POL J33",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "POL J36",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "PP 460",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "WGS 464",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "WW 100",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "course_missing_description",
+    "item": "WW 104",
+    "message": "PeopleSoft has no catalog description"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "AFS 318",
+    "message": "enforced prerequisite names no course: 'Prerequisite: AFS major or minor, Music major or minor, Globalization Studies major or Peace & Justice studies minor or permission of instructor.'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "AFS 331",
+    "message": "'One AFS course, or instructor permission'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "AFS 348",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "AFS 349",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "AFS 350",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "AFS 367",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Junior or Senior Standing'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "AFS 373",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "ANTH 217",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'FREN 310'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "ANTH 233",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'French 310'"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "ANTH 345",
+    "message": "enforced text has ['103'] with no subject; read as ANTH courses: '103 or 106 and 200-level ANTH course'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "ANTH 400",
+    "message": "requirement text names ANTH 105, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Anth 103, 106 or 105 and 300",
+    "catalog": "Anthropology 103, 106, and 300"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ANTH 400",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Anth 103, 106 or 105 and 300",
+    "catalog": "Anthropology 103, 106, and 300"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ARTH 201",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Recommended ARTH 125."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ARTH 202",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Recommended prior course: ARTH 125."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ARTH 210",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Recommended prior courses: ARTH111, 112, or 120."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ARTH 234",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to First Year Students."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "ARTH 303",
+    "message": "requirement text names ARTH 115, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": null,
+    "catalog": "ARTH 115, or 125, or 201, 202; or permission of the instructor"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "ARTH 303",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'ARTH 115, or 125, or 201, 202; or permission of the instructor'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "ARTH 307",
+    "message": "requirement text names ARTH 115, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: ARTH 115, or 125, or any 200 level art history course",
+    "catalog": "ARTH 115, or 125, or any 200-level art history course; or permission of the instructor"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ARTH 318",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Two courses in art history and/or theory or permission on instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ARTH 400",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Senior Art History Major'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "ARTS 146",
+    "message": "'First Year Students and Sophomores Only'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ARTS 252",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: ARTS 251\nIntro to Painting class",
+    "catalog": "ARTS141, 251, or permission of instructor"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ARTS 401",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Senior Art Studio major'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "AS 234",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to First Year Students."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "AS 266",
+    "message": "enforced prerequisite names no course: 'Prerequisite: One Japan related content course'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "AS 329",
+    "message": "requirement text names HIST 301, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": null,
+    "catalog": "One of the following courses: ANTH103, ANTH 106, HIST 103, HIST 106, HIST 110, HIST 301, REL 101, or ARTH 131"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "AS 329",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'One of the following courses: ANTH103, ANTH 106, HIST 103, HIST 106, HIST 110, HIST 301, REL 101, or ARTH 131'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "AS 343",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'AS 265 or 266 and for 343: B or better in a Japan related course; For 403: Junior or senior standing with Japanese Studies major or minor; majors must write their senior thesis as part of the course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "AS 344",
+    "message": "enforced prerequisite names no course: 'AS 344 pre-req: two non-language courses on Japan, one must be at the 200-level, or permission of the instructor.'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "AS 347",
+    "message": "enforced prerequisite names no course: 'Prerequisite: One 200-level course with a Japanese focus'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "AS 348",
+    "message": "enforced prerequisite names no course: 'Prerequisite: One 200-level course with a Japanese focus'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "AS 402",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Japanese Studies Major or Minor with Jr. or Sr. standing or permission'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "AS 403",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'AS 265 or 266 and for 343: B or better in a Japan related course; For 403: Junior or senior standing with Japanese Studies major or minor; majors must write their senior thesis as part of the course'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "BIO 112",
+    "message": "requirement text names BIO 113, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Bio 111, Bio 113, or Bio 110 (prior to Fall ’18), with a C- or better",
+    "catalog": "Bio 111, or Bio 110 (prior to Fall 18), with a C- or better"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "BIO 112",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Bio 111, Bio 113, or Bio 110 (prior to Fall ’18), with a C- or better",
+    "catalog": "Bio 111, or Bio 110 (prior to Fall 18), with a C- or better"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "BIO 251",
+    "message": "enforced prerequisite names no course: 'Prerequisite: A 100-level Biology course'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "BIO 256",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Environmental Studies 211 or BIO 111'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "BIO 307",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Junior or Senior standing'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "BMB 307",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'CHEM 108, PHYS 110, and MATH 112; or permission of instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "BMB 333",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'CHEM 204'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "BMB 351",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Bio 211 and 212'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "BUS 361",
+    "message": "requirement text names ECON 101, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: ECON 101 or 103 and an approved statistics course",
+    "catalog": "ECON 103 and an approved statistics course"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "BUS 361",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: ECON 101 or 103 and an approved statistics course",
+    "catalog": "ECON 103 and an approved statistics course"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "BUS 400",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Declared OMS major or Business Minor'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CHEM 107",
+    "message": "enforced prerequisite names no course: 'Prerequisite: CHEM 107 Placement'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "CHEM 107",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Students registering for CHEM 107 must take the Chemistry Placement Exam."
+    ],
+    "enforced": "Prerequisite: CHEM 107 Placement"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CHEM 107-I",
+    "message": "enforced prerequisite names no course: 'Prerequisite: CHEM 107-I Placement'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "CHEM 108",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Chem 107 or Chem 107-I",
+    "catalog": "CHEM 107 or CHEM 107 – I"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "CHEM 108-I",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: CHEM 107-I",
+    "catalog": "CHEM 107 or CHEM 107 – I and permission of instructor"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "CHEM 108-I-DI",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'CHEM 107 or CHEM 107-I'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "CHEM 358",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'CHEM 108 and either PHY 110 or PHY 211, or permission from the instructor'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "CHEM 460",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to junior and senior chemistry majors."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "CHN 403",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'CHN 401 or equivalent; or with the permission of the instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "CIMS 252",
+    "message": "enforced text has ['101'] with no subject; read as CIMS courses: 'Film 101 or permission of the instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "CIMS 252",
+    "message": "catalog text has ['101'] with no subject; read as CIMS courses: 'Film 101 or permission of the instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CIMS 255",
+    "message": "enforced prerequisite names no course: 'Prerequisite: one Film course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CIMS 262",
+    "message": "enforced prerequisite names no course: 'Prerequisite: one Film course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CIMS 272",
+    "message": "enforced prerequisite names no course: 'Prerequisite: one Film course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CIMS 275",
+    "message": "enforced prerequisite names no course: 'Prerequisite: One course in Film'"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "CIMS 280",
+    "message": "enforced text has ['101'] with no subject; read as CIMS courses: 'Film 101 or permission of the instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CIMS 350",
+    "message": "enforced prerequisite names no course: 'Prerequisite: one Film course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CIMS 355",
+    "message": "enforced prerequisite names no course: 'Prerequisite: one Film course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CIMS 362",
+    "message": "enforced prerequisite names no course: 'Prerequisite: one Film course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CIMS 375",
+    "message": "enforced prerequisite names no course: 'Prerequisite: One course in Film'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "CLA 201",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Recommended ARTH 125."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "CLA 210",
+    "message": "'100-Level CLA course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CLA 345",
+    "message": "enforced prerequisite names no course: 'Prerequisite: 200-level CLA course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CLA 441",
+    "message": "enforced prerequisite names no course: 'Cla 300-level Pre-req: One 100-level or 200-level course'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_credit_exclusion",
+    "item": "CS 103",
+    "message": "'Students that have received credit for CS 107 or CS 111 may not receive credit for CS 103.'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_credit_exclusion",
+    "item": "CS 107",
+    "message": "'Students that have received credit for CS 111 may not receive credit for CS 103 or CS 107.'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "CS 250",
+    "message": "requirement text names CS 104, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: CS 112 with a grade of C- or better",
+    "catalog": "Computer Science 104"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "CS 250",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: CS 112 with a grade of C- or better",
+    "catalog": "Computer Science 104"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "CS 311",
+    "message": "requirement text names MATH 208, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Math 208 and CS 216 with a grade of C- or better",
+    "catalog": "Computer Science 201, Computer Science 216"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "CS 311",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Math 208 and CS 216 with a grade of C- or better",
+    "catalog": "Computer Science 201, Computer Science 216"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "CWES 347",
+    "message": "enforced prerequisite names no course: 'Prerequisite: one course in WS or History or permission of instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "DS 220",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Any 100-level course in SOC or CIMS; MUS_CLAS-213; OR any 200-level course in ENG or foreign languages and literatures; OR any gateway course for area, ethnic, group, or global studies majors (e.g'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "DS 265",
+    "message": "requirement text names MATH 107, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Previous credit or concurrent registration in one of: CS 107 or 111; OR Math 107 or equivalent; OR DS 256.",
+    "catalog": "Previous credit or concurrent registration in one of: CS 107 or 111; OR Math 107 or equivalent; OR DS 256"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ECON 211",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Econ 104 (Principles of Macroeconomics) is a prerequisite, Econ 103 (Principles of Microeconomics) is strongly recommended."
+    ],
+    "enforced": "Prerequisite: Econ 104"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "ECON 213",
+    "message": "requirement text names ECON 101, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Economics 101 or 104",
+    "catalog": "Economics 104"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ECON 213",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Economics 101 or 104",
+    "catalog": "Economics 104"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "ECON 241",
+    "message": "requirement text names MATH 107, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Prerequisites: Econ 103 and 104, Math 111 or equivalent; or permission of the Economics department. Math 111 can be taken concurrently as a co-requisite.",
+    "catalog": "Econ 103 and 104, Math 111 or equivalent; or permission of the Economics department"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "ECON 243",
+    "message": "requirement text names ECON 101, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: (Econ 101, one course from 201-239 and Math 111 or 106) or (Econ 103, 104 and Math 111 or 106)",
+    "catalog": "Econ 103 and 104, and Math 111 or the equivalent; or permission of the Econ department"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ECON 243",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: (Econ 101, one course from 201-239 and Math 111 or 106) or (Econ 103, 104 and Math 111 or 106)",
+    "catalog": "Econ 103 and 104, and Math 111 or the equivalent; or permission of the Econ department"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "ECON 245",
+    "message": "requirement text names ECON 101, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: (Econ 101, one course from 201-239 and Math 111 or 106) or (Econ 103, 104 and Math 111 or 106)",
+    "catalog": "Econ 103 and 104, Math 111 or the equivalent; or permission of the Econ department"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ECON 245",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: (Econ 101, one course from 201-239 and Math 111 or 106) or (Econ 103, 104 and Math 111 or 106)",
+    "catalog": "Econ 103 and 104, Math 111 or the equivalent; or permission of the Econ department"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "ECON 249",
+    "message": "requirement text names ECON 101, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: (Econ 101 and one course from 201-239) or (Econ 103 and 104)",
+    "catalog": "Econ 103 and 104"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ECON 249",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: (Econ 101 and one course from 201-239) or (Econ 103 and 104)",
+    "catalog": "Econ 103 and 104"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "ECON 250",
+    "message": "requirement text names ECON 101, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: (Econ 101 and one course from 201-239) or (Econ 103 and 104)",
+    "catalog": "Econ 103 and 104"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ECON 250",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: (Econ 101 and one course from 201-239) or (Econ 103 and 104)",
+    "catalog": "Econ 103 and 104"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "ECON 251",
+    "message": "requirement text names ECON 101, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: (Econ 101 and one course from 201-239) or (Econ 103 and 104)",
+    "catalog": "Econ 103 and 104"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ECON 251",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: (Econ 101 and one course from 201-239) or (Econ 103 and 104)",
+    "catalog": "Econ 103 and 104"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "ECON 253",
+    "message": "requirement text names ECON 101, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: (Econ 101 and one course from 201-239) or (Econ 103 and 104)",
+    "catalog": "Econ 103 and 104"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ECON 253",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: (Econ 101 and one course from 201-239) or (Econ 103 and 104)",
+    "catalog": "Econ 103 and 104"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ECON 305",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Econ 305 pre-requisite: Econ 245",
+    "catalog": "Econ 241 and 245"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ECON 344",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: ECON 103, 241 and 245",
+    "catalog": "Econ 241 and 245"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "ECON 369",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Math 112, Economics 241 or equivalent, Economics 243 or Economics 245'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "ECON 370",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'ECON 245 and ECON 350; ECON 350 may be taken concurrently'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "ECON 420",
+    "message": "'Seniors status and by invitation of the department'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "EDUC 199",
+    "message": "enforced prerequisite names no course: 'EDUC 199 Pre-Req of FY or SOPH or Educational Studies Minor per Dave Powell 4 3 17'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "EDUC 199",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Prerequisite for other certification coursework."
+    ],
+    "enforced": "EDUC 199 Pre-Req of FY or SOPH or Educational Studies Minor per Dave Powell 4 3 17"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "EDUC 201",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Prerequisite for other certification coursework."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "EDUC 225",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "EDUC 260",
+    "message": "requirement text names MUS_CLAS 149, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "EDUC 260/360 Pre-Req EDUC 199 or MUS_CLAS 149 or Instructor consent",
+    "catalog": "MUS_CLAS 149 or EDUC 199 (must have passed the course with C or higher grade); or permission of the instructor"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "EDUC 304",
+    "message": "'Acceptance into the Teacher Certification program.'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "EDUC 320",
+    "message": "requirement text names MUS_CLAS 149, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: EDUC 201 with a C or higher grade; and MUS_CLAS 149 for Music Education; or permission of the instructor",
+    "catalog": "EDUC 201 with a C or higher grade; MUS_CLAS 149 for Music Education; or permission of the instructor"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "EDUC 334",
+    "message": "requirement text names EDUC 209, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Educ 201, 209 , 331 and acceptance into the education program.",
+    "catalog": null
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "EDUC 340",
+    "message": "requirement text names MUS_CLAS 149, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: EDUC 201 with a C or higher grade; and MUS_CLAS 149 for Music Education; or permission of the instructor",
+    "catalog": "EDUC 201 with a C or higher grade; and MUS_CLAS 149 for Music Education; or permission of the instructor"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "EDUC 360",
+    "message": "requirement text names MUS_CLAS 149, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": null,
+    "catalog": "MUS_CLAS 149 or EDUC 199 (must have passed the course with C or higher grade); or permission of the instructor"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "EDUC 360",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'MUS_CLAS 149 or EDUC 199 (must have passed the course with C or higher grade); or permission of the instructor'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "EDUC 405",
+    "message": "requirement text names MUS_CLAS 149, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Acceptance into the Teacher Certification program.",
+    "catalog": "MUS_CLAS 149 or EDUC 199, and EDUC 201; or permission of the instructor"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "EDUC 405",
+    "message": "'Acceptance into the Teacher Certification program.'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "EDUC 405",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'MUS_CLAS 149 or EDUC 199, and EDUC 201; or permission of the instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "EDUC 476",
+    "message": "'Acceptance into the Teacher Certification program.'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "EDUC 60",
+    "message": "'Education courses coreq check'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ENG 101",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to first-year students only."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "ENG 111",
+    "message": "'Frst Year Only'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ENG 111",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to first year students only."
+    ],
+    "enforced": "Frst Year Only"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "ENG 112",
+    "message": "'Frst Year Only'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ENG 112",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to first-year students only."
+    ],
+    "enforced": "Frst Year Only"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "ENG 113",
+    "message": "'Frst Year Only'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ENG 113",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to first-year students only."
+    ],
+    "enforced": "Frst Year Only"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ENG 251",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Although this course is taught in English and open to all students, those with reading fluencies in languages other than English will be encouraged to produce their own original translations of primary texts and to pursue research projects that allow them to work multi-lingually."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ENG 260",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to first-year students."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ENG 281",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Recommended for Education minors Fulfills Humanities requirement"
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ENG 304",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Eng 205 or 201",
+    "catalog": "English 205"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "ENG 308",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: ENG 205 or ENG 299",
+    "catalog": "ENG 205"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ENG 392",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "It is strongly recommended that students complete a course at the 290 level before enrolling in this class."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ENG 400",
+    "message": "enforced prerequisite names no course: 'English 290-299 Prerequisite'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ENG 401",
+    "message": "enforced prerequisite names no course: 'English 290-299 Prerequisite'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ENG 402",
+    "message": "enforced prerequisite names no course: 'English 290-299 Prerequisite'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ENG 403",
+    "message": "enforced prerequisite names no course: 'English 290-299 Prerequisite'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ENG 404",
+    "message": "enforced prerequisite names no course: 'English 290-299 Prerequisite'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_credit_exclusion",
+    "item": "ES 196",
+    "message": "'Students may not receive credit for ES 196 if credit has already been received for ES 121.'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "ES 241",
+    "message": "requirement text names ENG 110, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "ES 225, or ENG writing class at 110 or above and ES 196, or Permission of Instructor.",
+    "catalog": "ES 225, or ENG writing class at 110 or above and ES 196, or Permission of Instructor"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "ES 242",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'ENG 101 or equivalent; ES 196 or permission of the instructor'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ES 251",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "*Please note that dates differ from the online courses and enrollment requires permission of the instructor, Prof."
+    ],
+    "enforced": "Prerequisite: ES 196 or consent of professor"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "ES 252",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "*Please note that dates differ from the online courses and enrollment requires permission of the instructor, Prof."
+    ],
+    "enforced": "Prerequisite: ES 196 or consent of professor"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "FREN 101",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Enrollment limited to those with no previous study of French or placement based on the Departmental Placement Examination"
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "FREN 201",
+    "message": "requirement text names FREN 104, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: French 102 or 104 or placement",
+    "catalog": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "FREN 201",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Enrollment limited to those who have previously studied French and who have completed 101-102, or who are enrolled according to achievement on the Departmental Placement Examination.",
+      "Successful completion of 201 is a prerequisite for entry into 202, unless student is placed there according to the placement examination."
+    ],
+    "enforced": "Prerequisite: French 102 or 104 or placement"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "FREN 202",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Enrollment limited to those who have previously studied French and who have completed 101-102, or who are enrolled according to achievement on the Departmental Placement Examination.",
+      "Successful completion of 201 is a prerequisite for entry into 202, unless student is placed there according to the placement examination."
+    ],
+    "enforced": "Prerequisite: Fren 201 or placement"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "FREN 300",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Course is a prerequisite for all 300-level courses."
+    ],
+    "enforced": "Prerequisite: French 202 or placement"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "FYS 111-3",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Previous travel experience of any form is definitely not a prerequisite."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "FYS 143-3",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "This class is open to musicians, actors, and anyone seeking to perform at the highest level."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "FYS 143-4",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "This course is open to all musicians of any genre."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "FYS 184",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Sexual experience of any form is definitely not a prerequisite."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "GER 104",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'German 103 or permission of the instructor'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "GER 201",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Intended for students who have completed either 102 or 104, or who place into 201 through achievement on the language placement exam."
+    ],
+    "enforced": "Prerequisite: German 102 or 104 or placement"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "GER 301",
+    "message": "requirement text names GER 204-GC, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Ger 202, 204-GC or equivalent, or placement",
+    "catalog": null
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "GER 305",
+    "message": "requirement text names GER 204-GC, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: German 202, 204-GC or Ger 301 or placement",
+    "catalog": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "GER 305",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Recommended as a bridge course between advanced German language and other 300-level courses."
+    ],
+    "enforced": "Prerequisite: German 202, 204-GC or Ger 301 or placement"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "GER 306",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Recommended as a bridge course between advanced German language and other 300-level courses."
+    ],
+    "enforced": "Prerequisite: GER 302"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "GER 310",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to all students, but required for all German majors."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "GER 345",
+    "message": "enforced text has ['302'] with no subject; read as GER courses: '302 or permission of the instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "GS 440",
+    "message": "enforced prerequisite names no course: 'GS prerequisite: GS majors only'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 103",
+    "message": "'Juniors and Seniors Need Permission'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 105",
+    "message": "'Juniors and Seniors Need Permission'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 106",
+    "message": "'Juniors and Seniors Need Permission'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 110",
+    "message": "'Juniors and Seniors Need Permission'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 247",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "HIST 300",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Two courses in History'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 303",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 306",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 308",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 311",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 312",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 313",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 314",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 315",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 316",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 317",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 318",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 319",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 320",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 325",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 330",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 334",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 335",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 336",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 340",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 341",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 342",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 343",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 345",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 346",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 348",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 349",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 350",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 360",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 361",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 370",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 373",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 379",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 410",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 412",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 413",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 417",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 418",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 421",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 422",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 423",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 424",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 425",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 426",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 427",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 428",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 429",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 430",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HIST 431",
+    "message": "'In order to enroll in a History Seminar, a student must be a declared History major and have senior status'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "HS 209",
+    "message": "requirement text names BIO 113, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Bio 110 or 111 or 113; and Bio 112 or 118",
+    "catalog": "Bio 111 or 113 and Bio 112"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "HS 209",
+    "message": "requirement text names BIO 118, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Bio 110 or 111 or 113; and Bio 112 or 118",
+    "catalog": "Bio 111 or 113 and Bio 112"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "HS 209",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Bio 110 or 111 or 113; and Bio 112 or 118",
+    "catalog": "Bio 111 or 113 and Bio 112"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "HS 230",
+    "message": "requirement text names BIO 113, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: BIO 110 or 111 or 113",
+    "catalog": "BIO 111 or 113"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "HS 230",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: BIO 110 or 111 or 113",
+    "catalog": "BIO 111 or 113"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HS 322",
+    "message": "'Seniors & Juniors only'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "HS 326",
+    "message": "'Seniors & Juniors only'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "HS 350",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Junior or Senior'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "HS 466",
+    "message": "requirement text names HES 449, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": null,
+    "catalog": "HES 449 and invitation of the department"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "HS 466",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'HES 449 and invitation of the department'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "HS 466",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Bio 260'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "IA 400",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Declared IA or IA-C plan'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "IDS 208",
+    "message": "requirement text names IDS 202, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: 202 of any foreign language or concurrent enrollment in 202",
+    "catalog": null
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "IDS 208",
+    "message": "enforced text has ['202', '202'] with no subject; read as IDS courses: '202 of any foreign language or concurrent enrollment in 202'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "IDS 224",
+    "message": "'Sophomores and Juniors only'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "IGS 400",
+    "message": "enforced prerequisite names no course: 'Prerequisite: IGS Majors'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ITAL 104",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Italian 104 placement'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ITAL 330",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 300 level Italian course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ITAL 350",
+    "message": "enforced prerequisite names no course: 'Prerequisite: One 300-level Italian language course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ITAL 402",
+    "message": "enforced prerequisite names no course: 'Prerequisite: One 300-level Italian language course, or placement'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ITAL 406",
+    "message": "enforced prerequisite names no course: 'Prerequisite: One 300-level Italian language course, or placement'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "ITAL 407",
+    "message": "enforced prerequisite names no course: 'Prerequisite: One 300-level Italian language course, or placement'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "JPN 401",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to students with successful completion of JPN 301."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "LAS 214",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Economics 103 or 104'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "LAT 101",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Juniors and Seniors need permission of Department Chair."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "LAT 203",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Pre-requisite for Latin 203: Latin 102 or by departmental permission or placement."
+    ],
+    "enforced": "Latin 102; or by departmental permission or placement."
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "LAT 204",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Pre-requisite for Latin 204: Latin 102 or by departmental permission or placement."
+    ],
+    "enforced": "Prerequisite: Latin 102 or placement; or by instructor permission"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "LAT 303",
+    "message": "requirement text names LAT 200, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "At least one Latin course at the 200-level or above, or by departmental permission or placement.",
+    "catalog": "At least one Latin course at the 200 or above, or by departmental permission or placement"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "LAT 303",
+    "message": "'At least one Latin course at the 200-level or above, or by departmental permission or placement.'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "LAT 303",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'At least one Latin course at the 200 or above, or by departmental permission or placement'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "LAT 304",
+    "message": "'At least one Latin course at the 200-level or above, or by departmental permission or placement.'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "LAW 250",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "LAW 352",
+    "message": "requirement text names SOC 302, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Any LAW course, Hist 300, Pol 215, Soc 302 or AFS 267",
+    "catalog": null
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "MATH 211",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Math 112 with a C- or better'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "MATH 212",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Math 112 with a C- or better'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "MATH 225",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Math 112 with a C- or better'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "MATH 309",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Math 215 or CS 201",
+    "catalog": "Math 215 with a C- or better"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "MGT 321",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'MGT 235 or a declared business minor that has completed the statistics requirement'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MGT 338",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Junior or Senior Status'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "MGT 350",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: MGT 270 or OMS 270",
+    "catalog": "MGT 270"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MGT 363",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Sophomore, Junior or Senior status only'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "MGT 365",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: OMS 270 or permission of the instructor",
+    "catalog": "MGT 270"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "MGT 367",
+    "message": "requirement text names MGT 111, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "MGT 111 and MGT 270 Prerequisite",
+    "catalog": null
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "MGT 370",
+    "message": "requirement text names MGT 111, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "MGT 111 and MGT 270 Prerequisite",
+    "catalog": null
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "MGT 371",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'ECON/MGT 267'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "MGT 375",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'MGT 155'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "MGT 380",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'ECON/MGT 267'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MGT 395",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Junior or Senior Status'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MGT 396",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Junior or Senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MGT 399",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Junior or Senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MGT 405",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Senior status'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "MGT 418",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'ECON/MGT 267'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 157",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Bachelor of Music in Performance Major'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 221",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 223",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 225",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 227BA",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 227CL",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 227DS",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 227EU",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 227FL",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 227HN",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 227OB",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 227PE",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 227SX",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 227TB",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 227TR",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 227TU",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 228",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 229BA",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 229CE",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 229HP",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 229VA",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUSIC 229VN",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "MUS_CLAS 115",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "An examination of American musical theater and its music, including musical form, style, genres, and composition, as well as the placement of musicals in historical, social, and cultural context."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "MUS_CLAS 120",
+    "message": "'Music Majors- BME and BM only'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "MUS_CLAS 121",
+    "message": "'Music Majors- BME and BM only'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "MUS_CLAS 121",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "BME students: Includes required field experience hours with area music teachers; prerequisites are state and \nfederal clearances for working with children and a grade of C or higher in MUS_CLAS 120 or permission of instructor.",
+      "BM Students: Includes teaching observations on campus; perquisites are minimum grade of C or higher in MUS_CLAS 120 or permission of instructor."
+    ],
+    "enforced": "Music Majors- BME and BM only"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUS_CLAS 141",
+    "message": "enforced prerequisite names no course: 'MUS_CLAS 141 Prerequisite'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "MUS_CLAS 150",
+    "message": "'Music Majors- BSME and BME only'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUS_CLAS 152",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Declared major in music education or permission of instructor.'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "MUS_CLAS 154",
+    "message": "'Music Majors- BSME and BME only'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "MUS_CLAS 156",
+    "message": "'Music Majors- BSME and BME only'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "MUS_CLAS 159",
+    "message": "'Declared MUSED-S Major or permission of instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "MUS_CLAS 205",
+    "message": "enforced text has ['142'] with no subject; read as MUS_CLAS courses: 'Mus 142 or permission of instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "MUS_CLAS 249",
+    "message": "'Music Majors- BME and BM only'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "MUS_CLAS 249",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to all music majors.",
+      "Prerequisites for music education majors: state and federal clearances for working with children."
+    ],
+    "enforced": "Music Majors- BME and BM only"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "MUS_CLAS 250",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to all students by audition or consent of instructor."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "MUS_CLAS 318",
+    "message": "enforced prerequisite names no course: 'Prerequisite: AFS major or minor, Music major or minor, Globalization Studies major or Peace & Justice studies minor or permission of instructor.'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "MUS_CLAS 320",
+    "message": "requirement text names MUS_CLAS 149, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: MUS_CLAS 149 and MUS_CLAS 205.",
+    "catalog": "state and federal clearances for working with children, declared major in music education and MUS_CLAS 120, 121, 149, and 159"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "MUS_CLAS 320",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: MUS_CLAS 149 and MUS_CLAS 205.",
+    "catalog": "state and federal clearances for working with children, declared major in music education and MUS_CLAS 120, 121, 149, and 159"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "MUS_CLAS 321",
+    "message": "requirement text names MUS_CLAS 149, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: MUS_CLAS 149 and MUS_CLAS 205.",
+    "catalog": "state and federal clearances for working with children and MUS_CLAS 149"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "MUS_CLAS 321",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: MUS_CLAS 149 and MUS_CLAS 205.",
+    "catalog": "state and federal clearances for working with children and MUS_CLAS 149"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "MUS_CLAS 342",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Music 212, and 241",
+    "catalog": "MUS_CLAS 212 and 242, or permission of instructor"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "MUS_CLAS 410",
+    "message": "requirement text names MUS_CLAS 149, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "MUS_CLAS 205",
+    "catalog": "state and federal clearances for working with children, declared major in music education, and MUS_CLAS 120, 121, 149, 159, and 205"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "MUS_CLAS 410",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "MUS_CLAS 205",
+    "catalog": "state and federal clearances for working with children, declared major in music education, and MUS_CLAS 120, 121, 149, 159, and 205"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "MUS_CLAS 412",
+    "message": "requirement text names MUS_CLAS 149, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "MUS_CLAS 205",
+    "catalog": "state and federal clearances for working with children, declared major in music education, and MUS_CLAS 149, 150, 152, 154, 156, and 205"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "MUS_CLAS 412",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "MUS_CLAS 205",
+    "catalog": "state and federal clearances for working with children, declared major in music education, and MUS_CLAS 149, 150, 152, 154, 156, and 205"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "MUS_CLAS 440",
+    "message": "requirement text names EDUC 298, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "EDUC 320 or 298 and EDUC 340; and MUS_CLAS 320, and 321",
+    "catalog": null
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "MUS_CLAS 442",
+    "message": "enforced text has ['210', '211', '242'] with no subject; read as MUS_CLAS courses: 'Mus 210, 211, and 242; or permission of instructor'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "MUS_ENS 162",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Participation is open to any Gettysburg College student who plays a wind or percussion instrument, as well as to visual performers in Color Guard (Flag/Rifle/Saber)."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "MUS_ENS 163",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "The ensemble meets during the spring semester and is open to any interested Gettysburg College student who plays a wind or percussion instrument."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "MUS_ENS 193",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to all percussionists, including music majors, music minors, and all Gettysburg College students.",
+      "Musicians whose primary performance area is not percussion may be admitted with permission of instructor."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "MUS_ENS 195",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'audition/permission of instructor and concurrent enrollment in a choral ensemble (MUS_ENS 181, 182, or 183)'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "MUS_ENS 196",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "The Afro-Latin Percussion Group is open to all Gettysburg College students, regardless of major."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "MUS_ENS 197",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "The ensemble is open to any interested Gettysburg College student, regardless of major."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "OMS 111",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: SOC 101 or PSYCH 101",
+    "catalog": "Sociology 101 or 103; or Psychology 101"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "OMS 303",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'OMS 111 and OMS 235 or permission of the instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "OMS 330",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'OMS 270 or permission of the instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "OMS 332",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'OMS 111 or permission of the instructor'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "OMS 350",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: MGT 270 or OMS 270",
+    "catalog": "MGT 270"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "OMS 365",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'OMS 270'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "OMS 367",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'OMS 270 or special permission may be granted to Psychology majors on a case by case basis'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "OMS 370",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'OMS 270 or special permission may be granted to Psychology majors on a case by case basis'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "OMS 385",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'OMS 270 preferred'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "OMS 395",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'OMS 111 and Junior or Senior status or permission of the instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "OMS 397",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'OMS 111 and Junior or Senior status or permission of the instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "OMS 400",
+    "message": "'Seniors Only'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "OMS 405",
+    "message": "'Seniors Only'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "OMS 410",
+    "message": "'Seniors Only'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "OMS 419",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'OMS 235 and OMS 270'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "OMS 439",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'OMS 270 or permission of the instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 214",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 218",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 219",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course or P&J minor'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 221",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 222",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course or P&J minor'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 226",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course or P&J minor'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 227",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 233",
+    "message": "enforced prerequisite names no course: 'Prerequisite: one course in philosophy or natural science or social science'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 237",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 247",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 260",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 303",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "PHIL 303",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Starting with the crisis in mathematics at the end of the 19th century, leading to the development of formal logic and a re-evaluation of epistemology as a result of Einstein's theory of relativity, analytic philosophy developed new tools to solve and dissolve long-standing philosophical problems."
+    ],
+    "enforced": "Prerequisite: Any 100-level Philosophy course"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 314",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 315",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "PHIL 316",
+    "message": "'Prereguisite: one course in philosophy or mathematics'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 318",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 320",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 328",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 329",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 330",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 331",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 332",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 334",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 335",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 337",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 338",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 339",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 341",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "PHIL 342",
+    "message": "'One course in philosophy, chemistry, biology or physics'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 343",
+    "message": "enforced prerequisite names no course: 'Prerequisite: One Philosophy or Physics Course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 344",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 346",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 350",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 351",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 355",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 366",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 368",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHIL 400",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Senior Status'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "PHP 221",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "This course lays the foundation for all subsequent study of public policy and public health policy, and it is a prerequisite to all upper-level Public Policy classes and the required internship."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "PHP 251",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'PP 221'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "PHP 305",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'PP 221'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "PHP 401",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'PP 221 or PHP 221'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHY 103",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Biology, Environmental Studies, Health Science, or Psychology Major'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "PHY 111",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to first-year students; sophomore students interested in the physics major may enroll with permission of instructor."
+    ],
+    "enforced": "Prerequisite: MATH 111 as a prerequisite or corequisite; or MATH 112 as a prerequisite or corequisite; and FY Students Only or Instructor Consent"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "PHY 112",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Phy 111",
+    "catalog": "Physics 111 and Math 111, which may be taken concurrently, or permission of instructor"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHY 315",
+    "message": "enforced prerequisite names no course: 'Prerequisite: one course in philosophy or two courses in physics or one course in each'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHY 343",
+    "message": "enforced prerequisite names no course: 'Prerequisite: One Philosophy or Physics Course'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "PHY 358",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Pre-Req for PHY/CHEM 358: CHEM 108 and either PHY 110 or PHY 111; or permission of the instructor",
+    "catalog": "CHEM 108 and either PHY 110 or PHY 211, or permission from the instructor"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PHY 381",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Junior or Senior Status'"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "POL 215",
+    "message": "enforced text has ['101', '102', '103', '104'] with no subject; read as POL courses: 'Completion of one from the following: 101,102,103,104; and Sophomore or above class standing.'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "POL 262",
+    "message": "enforced prerequisite names no course: 'Prerequisite: 100-level POL course'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "POL 301",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Pre-Req: Pol 101 and 224.",
+    "catalog": "POL 101"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "POL 333",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Political Science 101",
+    "catalog": "ES 196 or POL 101"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "POL 340",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Junior or Senior Status'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "POL 351",
+    "message": "requirement text names ECON 101, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Pol 103 or Econ 101",
+    "catalog": "POL 103"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "POL 351",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Pol 103 or Econ 101",
+    "catalog": "POL 103"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "POL 409",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Pol 103 with Pol 251 or 252 recommended'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "POL 456",
+    "message": "enforced prerequisite names no course: 'Prerequisite: junior or senior Political Science major or minor'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "PORT 205",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: PORT 102 or 105 or by permission of Spanish Department",
+    "catalog": "Portuguese 105 or equivalent"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "PP 221",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "This course lays the foundation for all subsequent study of public policy and public health policy, and it is a prerequisite to all upper-level Public Policy classes and the required internship."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "PP 239",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101",
+    "catalog": "SOC 101, 102 or 103; or HS 120; or permission of the instructor"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "PP 250",
+    "message": "'Sophomores, Juniors or Seniors'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "PP 258",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Economics 103 or 105 (or equivalent); or permission of instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "PP 270",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'ECON 103 or ECON 105'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "PP 318",
+    "message": "requirement text names SOC 296, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SOC 296 with a C or better",
+    "catalog": "SOC 296 with a grade of C or higher, or consent of the instructor"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "PP 333",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Political Science 101",
+    "catalog": "ES 196 or POL 101"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "PP 341",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Econ 245'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "PP 343",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Econ 241 and 245'"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "PSYCH 216",
+    "message": "enforced text has ['101'] with no subject; read as PSYCH courses: 'Psy 101 or Bio 101 or 111'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "PSYCH 305",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Psychology 205 and two (200-level) psychology electives. Students must have at least 2nd semester sophomore status, or have permission of the instructor. MGT 235, BIO 260, or ECON 241 also accepted as a prerequisite.",
+    "catalog": "Psychology 205 and two (200-level) psychology electives; or permission of the instructor"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "PSYCH 400",
+    "message": "enforced prerequisite names no course: 'Prerequisite: junior or senior major'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "PSYCH 410",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: PSYCH 305; and one from this group- PSYCH 210, 214, 221, 222, 223, 225, and 226",
+    "catalog": "Psychology 305; and one from this group- PSYCH 210, 214, 221, 222, 223, 225, 226, or 230"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "REL 105",
+    "message": "'First Year Students and Sophomores Only'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "REL 311",
+    "message": "requirement text names REL 204, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Religion 105, 204 or 205",
+    "catalog": "Religion 205"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "REL 311",
+    "message": "enforced text has ['105', '204', '205'] with no subject; read as REL courses: 'Religion 105, 204 or 205'"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "REL 311",
+    "message": "catalog text has ['205'] with no subject; read as REL courses: 'Religion 205'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "REL 311",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Religion 105, 204 or 205",
+    "catalog": "Religion 205"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "REL 312",
+    "message": "enforced text has ['205'] with no subject; read as REL courses: 'Religion 205 or permission of instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "REL 312",
+    "message": "catalog text has ['205'] with no subject; read as REL courses: 'Religion 205'"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "REL 314",
+    "message": "catalog text has ['205'] with no subject; read as REL courses: 'Religion 205'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "REL 314",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Religion 205'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "REL 331",
+    "message": "enforced prerequisite names no course: 'Prerequisite: One course in Religion'"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "REL 400",
+    "message": "enforced prerequisite names no course: 'Declaration of the religious studies major or minor and completion of three 200-level courses. Should be take in the senior year. Beginning with class of 2020, Religious Studies 260 will be a prerequisite.'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 202",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101",
+    "catalog": "Sociology 101, 102 or 103"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 203",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101",
+    "catalog": "Sociology 101, 102 or 103"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 204",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101",
+    "catalog": "Sociology 101, 102 or 103 or permission of instructor"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 205",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101 or Anthropology 103",
+    "catalog": "Sociology 101, 102 or 103"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 206",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101",
+    "catalog": "Sociology 101, 102 or 103"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 207",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101",
+    "catalog": "Sociology 101, 102 or 103"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 212",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101",
+    "catalog": "Sociology 101, 102 or 103"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 233",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101 or Anthropology 103",
+    "catalog": "Sociology 101, 102 or 103, Anthropology 103, or permission of instructor"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 235",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101",
+    "catalog": "SOC 101, 102, or 103"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "SOC 237",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Any 100 level Sociology or 100 level Political Science course'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 240",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101",
+    "catalog": "Sociology 101, 102 or 103 or permission of instructor"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 241",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101",
+    "catalog": "Sociology 101, 102 or 103"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 243",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101",
+    "catalog": "Sociology 101, 102 or 103 or permission of instructor"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 244",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Sociology 101",
+    "catalog": "Sociology 101, 102 or 103 or permission of instructor"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SOC 292",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: SOC 101 with a grade of C or higher and one 200-level Sociology course",
+    "catalog": "SOC 101, 102 or 103 with a grade of C or higher and one 200-level Sociology course"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SOC 310",
+    "message": "requirement text names SOC 296, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SOC 296 with a C or better",
+    "catalog": "C or better in Sociology 296 or consent of the instructor"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SOC 312",
+    "message": "requirement text names SOC 296, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SOC 296 with a C or better",
+    "catalog": "C or better in Sociology 296 or consent of the instructor"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SOC 313",
+    "message": "requirement text names SOC 296, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SOC 296 with a C or better",
+    "catalog": "C or better in Sociology 296 or consent of the instructor"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SOC 315",
+    "message": "requirement text names SOC 296, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SOC 296 with a C or better",
+    "catalog": "SOC 296 with a grade of C or higher, or consent of the instructor"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SOC 316",
+    "message": "requirement text names SOC 296, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": null,
+    "catalog": "SOC 296; or permission of the instructor"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "SOC 316",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'SOC 296; or permission of the instructor'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SOC 318",
+    "message": "requirement text names SOC 296, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SOC 296 with a C or better",
+    "catalog": "SOC 296 with a grade of C or higher, or consent of the instructor"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SOC 366",
+    "message": "requirement text names SOC 298, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SOC 245, or SOC 298, or SOC 299",
+    "catalog": "SOC 245, or SOC 298, or SOC 299"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SOC 366",
+    "message": "requirement text names SOC 299, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SOC 245, or SOC 298, or SOC 299",
+    "catalog": "SOC 245, or SOC 298, or SOC 299"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SOC 400",
+    "message": "requirement text names SOC 296, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SOC 296, with a grade of C or higher; SOC 298, and SOC 299.",
+    "catalog": "SOC 296 (with C or above), 298, 299; and senior status"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SOC 400",
+    "message": "requirement text names SOC 298, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SOC 296, with a grade of C or higher; SOC 298, and SOC 299.",
+    "catalog": "SOC 296 (with C or above), 298, 299; and senior status"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SOC 400",
+    "message": "requirement text names SOC 299, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SOC 296, with a grade of C or higher; SOC 298, and SOC 299.",
+    "catalog": "SOC 296 (with C or above), 298, 299; and senior status"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "SPAN 101",
+    "message": "'SPAN 101 Placement'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "SPAN 101",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Enrollment based on Spanish placement test results, except for those who have had one year or less of high school Spanish."
+    ],
+    "enforced": "SPAN 101 Placement"
+  },
+  {
+    "severity": "info",
+    "check": "enforced_restriction",
+    "item": "SPAN 102",
+    "message": "'SPAN 102 Placement'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "SPAN 102",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "For students who have completed Spanish 101 or its equivalent, or based on Spanish placement test results."
+    ],
+    "enforced": "SPAN 102 Placement"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "SPAN 202",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "For students who have completed Spanish 201, or based on Spanish placement test results."
+    ],
+    "enforced": "Prerequisite: Span 201 or placement"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SPAN 301",
+    "message": "requirement text names SPAN 203, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Span 202 with a grade of C or better; Span 203; or placement",
+    "catalog": "Spanish 202, consent of department, or based on Spanish placement test results"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SPAN 301",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: Span 202 with a grade of C or better; Span 203; or placement",
+    "catalog": "Spanish 202, consent of department, or based on Spanish placement test results"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "SPAN 302",
+    "message": "enforced prerequisite names no course: 'Prerequisite: SPAN 302 placement'"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SPAN 342",
+    "message": "requirement text names SPAN 304, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SPAN 301 or 302, and 305",
+    "catalog": "Span 304"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "SPAN 342",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: SPAN 301 or 302, and 305",
+    "catalog": "Span 304"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SPAN 380",
+    "message": "requirement text names SPAN 304, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Span 304",
+    "catalog": "Spanish 304 or consent of the department"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SPAN 381",
+    "message": "requirement text names SPAN 304, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Span 304",
+    "catalog": "Spanish 304 or consent of the department"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SPAN 382",
+    "message": "requirement text names SPAN 304, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "SPAN 304 Prerequisite",
+    "catalog": "Spanish 304 or consent of the department"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SPAN 383",
+    "message": "requirement text names SPAN 304, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Span 304",
+    "catalog": "Spanish 304 or consent of the department"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SPAN 384",
+    "message": "requirement text names SPAN 304, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: Spanish 304",
+    "catalog": "Spanish 304 or consent of the department"
+  },
+  {
+    "severity": "review",
+    "check": "prereq_course_not_in_catalog",
+    "item": "SPAN 385",
+    "message": "requirement text names SPAN 304, which isn't in the current catalog (retired or renumbered?)",
+    "enforced": "Prerequisite: SPAN 304",
+    "catalog": "SPAN 304"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "SPAN 400",
+    "message": "enforced prerequisite names no course: 'Prerequisite: Senior Status'"
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "THA 105",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Open to first- and second-year students only."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "review",
+    "check": "requirement_prose_in_description",
+    "item": "THA 311",
+    "message": "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+    "sentences": [
+      "Hands-on experience is gained from the construction, painting and placement of sets, hanging and running of stage lights, and the construction and gathering of properties and costumes."
+    ],
+    "enforced": null
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "THA 329",
+    "message": "enforced text has ['214'] with no subject; read as THA courses: 'Theatre 214'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "THA 377",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Theatre Arts 307'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "THA 381",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Theatre Arts 311'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "WGS 217",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Sociology 101, 102, or 103'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "WGS 241",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Sociology 101, 102 or 103 or permission of instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "catalog_prereq_not_enforced",
+    "item": "WGS 244",
+    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Sociology 101, 102 or 103 or permission of instructor'"
+  },
+  {
+    "severity": "info",
+    "check": "number_assumed_own_subject",
+    "item": "WGS 301",
+    "message": "catalog text has ['120'] with no subject; read as WGS courses: 'Women’s Studies 120'"
+  },
+  {
+    "severity": "review",
+    "check": "enforced_vs_catalog",
+    "item": "WGS 400",
+    "message": "enforced and catalog prerequisites name different courses",
+    "enforced": "Prerequisite: WS 120, 300 and one additional core or cross-listed WS course",
+    "catalog": "WGS 120, WGS 300 or 310, 340 and one additional core or cross-listed WGS course"
+  },
+  {
+    "severity": "info",
+    "check": "summary",
+    "item": "catalog",
+    "message": "2262 course records for 2262 catalog listing entries"
+  }
+]

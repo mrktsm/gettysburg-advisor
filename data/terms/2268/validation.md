@@ -128,15 +128,13 @@
 - **POL 301-A**: section's requirement (shown on Class Details) differs from the course's  
   `{"section": "Pre-Req:  Pol 101", "course": "Pre-Req: Pol 101 and 224."}`
 
-## info (90)
+## info (87)
 
-### catalog_prereq_not_enforced (15)
+### catalog_prereq_not_enforced (12)
 - **BIO 256**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'Environmental Studies 211 or BIO 111'
 - **BMB 307**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'CHEM 108, PHYS 110, and MATH 112; or permission of instructor'
 - **BMB 333**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'CHEM 204'
 - **BMB 351**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'Bio 211 and 212'
-- **CIMS 264**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'none; CIMS 101 is recommended'
-- **CIMS 364**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'none; CIMS 101 is recommended'
 - **EDUC 405**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'MUS_CLAS 149 or EDUC 199, and EDUC 201; or permission of the instructor'
 - **MATH 211**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'Math 112 with a C- or better'
 - **MATH 212**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'Math 112 with a C- or better'
@@ -145,13 +143,12 @@
 - **MUS_ENS 195**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'audition/permission of instructor and concurrent enrollment in a choral ensemble (MUS_ENS 181, 182, or 183)'
 - **PHP 251**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'PP 221'
 - **PHP 305**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'PP 221'
-- **PP 305**: catalog lists a prerequisite PeopleSoft doesn't enforce: 'PP 221'
 
 ### enforced_credit_exclusion (2)
 - **CS 107**: 'Students that have received credit for CS 111 may not receive credit for CS 103 or CS 107.'
 - **ES 196**: 'Students may not receive credit for ES 196 if credit has already been received for ES 121.'
 
-### enforced_restriction (21)
+### enforced_restriction (19)
 - **EDUC 225**: 'Sophomores, Juniors or Seniors'
 - **EDUC 405**: 'Acceptance into the Teacher Certification program.'
 - **EDUC 476**: 'Acceptance into the Teacher Certification program.'
@@ -166,11 +163,9 @@
 - **HS 322**: 'Seniors & Juniors only'
 - **HS 326**: 'Seniors & Juniors only'
 - **MUS_CLAS 120**: 'Music Majors- BME and BM only'
-- **MUS_CLAS 141**: 'MUS_CLAS 141 Prerequisite'
 - **MUS_CLAS 154**: 'Music Majors- BSME and BME only'
 - **MUS_CLAS 156**: 'Music Majors- BSME and BME only'
 - **MUS_CLAS 249**: 'Music Majors- BME and BM only'
-- **PP 305**: 'PP 305 (Advanced Public Policy Analysis) Prerequisite'
 - **SPAN 101**: 'SPAN 101 Placement'
 - **SPAN 102**: 'SPAN 102 Placement'
 
@@ -185,9 +180,9 @@
 - **WW 104-A**: no instructor listed
 
 ### number_assumed_own_subject (1)
-- **POL 215**: enforced text has ['101', '102', '103', '104'] with no subject; read as POL courses: ' Completion of one from the following: 101,102,103,104; and Sophomore or above class standing.'
+- **POL 215**: enforced text has ['101', '102', '103', '104'] with no subject; read as POL courses: 'Completion of one from the following: 101,102,103,104; and Sophomore or above class standing.'
 
-### prereq_without_courses (33)
+### prereq_without_courses (35)
 - **BIO 307**: enforced prerequisite names no course: 'Prerequisite: Junior or Senior standing'
 - **CHEM 107**: enforced prerequisite names no course: 'Prerequisite: CHEM 107 Placement'
 - **CHEM 107-I**: enforced prerequisite names no course: 'Prerequisite: CHEM 107-I Placement'
@@ -217,9 +212,11 @@
 - **MUSIC 229HP**: enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'
 - **MUSIC 229VA**: enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'
 - **MUSIC 229VN**: enforced prerequisite names no course: 'Prerequisite: Majoring in Music or Music Education'
+- **MUS_CLAS 141**: enforced prerequisite names no course: 'MUS_CLAS 141 Prerequisite'
 - **PHIL 303**: enforced prerequisite names no course: 'Prerequisite: Any 100-level Philosophy course'
 - **PHIL 400**: enforced prerequisite names no course: 'Prerequisite: Senior Status'
 - **PHY 103**: enforced prerequisite names no course: 'Prerequisite: Biology, Environmental Studies, Health Science, or Psychology Major'
+- **REL 400**: enforced prerequisite names no course: 'Declaration of the religious studies major or minor and completion of three 200-level courses. Should be take in the senior year. Beginning with class of 2020, Religious Studies 260 will be a prerequisite.'
 - **SPAN 302**: enforced prerequisite names no course: 'Prerequisite: SPAN 302 placement'
 
 ### shared_course_code (1)

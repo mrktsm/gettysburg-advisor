@@ -119,7 +119,7 @@
     "severity": "info",
     "check": "number_assumed_own_subject",
     "item": "ANTH 345",
-    "message": "enforced text has ['103', '106'] with no subject; read as ANTH courses: ' 103 or 106 and 200-level ANTH course'"
+    "message": "enforced text has ['103'] with no subject; read as ANTH courses: '103 or 106 and 200-level ANTH course'"
   },
   {
     "severity": "review",
@@ -231,7 +231,7 @@
     "severity": "info",
     "check": "number_assumed_own_subject",
     "item": "CIMS 252",
-    "message": "enforced text has ['101'] with no subject; read as CIMS courses: ' Film 101 or permission of the instructor'"
+    "message": "enforced text has ['101'] with no subject; read as CIMS courses: 'Film 101 or permission of the instructor'"
   },
   {
     "severity": "info",
@@ -327,18 +327,6 @@
   },
   {
     "severity": "info",
-    "check": "enforced_restriction",
-    "item": "ECON 341",
-    "message": "'ECON 341- Prerequisite'"
-  },
-  {
-    "severity": "info",
-    "check": "catalog_prereq_not_enforced",
-    "item": "ECON 341",
-    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Econ 245'"
-  },
-  {
-    "severity": "info",
     "check": "catalog_prereq_not_enforced",
     "item": "ECON 369",
     "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'Math 112, Economics 241 or equivalent, Economics 243 or Economics 245'"
@@ -401,9 +389,9 @@
   },
   {
     "severity": "info",
-    "check": "enforced_restriction",
+    "check": "prereq_without_courses",
     "item": "ENG 401",
-    "message": "'English 290-299 Prerequisite'"
+    "message": "enforced prerequisite names no course: 'English 290-299 Prerequisite'"
   },
   {
     "severity": "info",
@@ -719,7 +707,7 @@
     "severity": "info",
     "check": "number_assumed_own_subject",
     "item": "MUS_CLAS 205",
-    "message": "enforced text has ['142'] with no subject; read as MUS_CLAS courses: ' Mus 142 or permission of instructor'"
+    "message": "enforced text has ['142'] with no subject; read as MUS_CLAS courses: 'Mus 142 or permission of instructor'"
   },
   {
     "severity": "review",
@@ -767,7 +755,7 @@
     "severity": "info",
     "check": "number_assumed_own_subject",
     "item": "MUS_CLAS 442",
-    "message": "enforced text has ['210', '211', '242'] with no subject; read as MUS_CLAS courses: ' Mus 210, 211, and 242; or permission of instructor'"
+    "message": "enforced text has ['210', '211', '242'] with no subject; read as MUS_CLAS courses: 'Mus 210, 211, and 242; or permission of instructor'"
   },
   {
     "severity": "review",
@@ -836,7 +824,7 @@
     "severity": "info",
     "check": "number_assumed_own_subject",
     "item": "POL 215",
-    "message": "enforced text has ['101', '102', '103', '104'] with no subject; read as POL courses: ' Completion of one from the following: 101,102,103,104; and Sophomore or above class standing.'"
+    "message": "enforced text has ['101', '102', '103', '104'] with no subject; read as POL courses: 'Completion of one from the following: 101,102,103,104; and Sophomore or above class standing.'"
   },
   {
     "severity": "info",
@@ -862,21 +850,9 @@
   },
   {
     "severity": "info",
-    "check": "enforced_restriction",
-    "item": "PP 305",
-    "message": "'PP 305 (Advanced Public Policy Analysis) Prerequisite'"
-  },
-  {
-    "severity": "info",
-    "check": "catalog_prereq_not_enforced",
-    "item": "PP 305",
-    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'PP 221'"
-  },
-  {
-    "severity": "info",
     "check": "number_assumed_own_subject",
     "item": "PSYCH 216",
-    "message": "enforced text has ['101'] with no subject; read as PSYCH courses: ' Psy 101 or Bio 101 or 111'"
+    "message": "enforced text has ['101'] with no subject; read as PSYCH courses: 'Psy 101 or Bio 101 or 111'"
   },
   {
     "severity": "review",

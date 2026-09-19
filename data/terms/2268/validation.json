@@ -187,18 +187,6 @@
   },
   {
     "severity": "info",
-    "check": "catalog_prereq_not_enforced",
-    "item": "CIMS 264",
-    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'none; CIMS 101 is recommended'"
-  },
-  {
-    "severity": "info",
-    "check": "catalog_prereq_not_enforced",
-    "item": "CIMS 364",
-    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'none; CIMS 101 is recommended'"
-  },
-  {
-    "severity": "info",
     "check": "enforced_credit_exclusion",
     "item": "CS 107",
     "message": "'Students that have received credit for CS 111 may not receive credit for CS 103 or CS 107.'"
@@ -706,9 +694,9 @@
   },
   {
     "severity": "info",
-    "check": "enforced_restriction",
+    "check": "prereq_without_courses",
     "item": "MUS_CLAS 141",
-    "message": "'MUS_CLAS 141 Prerequisite'"
+    "message": "enforced prerequisite names no course: 'MUS_CLAS 141 Prerequisite'"
   },
   {
     "severity": "info",
@@ -851,7 +839,7 @@
     "severity": "info",
     "check": "number_assumed_own_subject",
     "item": "POL 215",
-    "message": "enforced text has ['101', '102', '103', '104'] with no subject; read as POL courses: ' Completion of one from the following: 101,102,103,104; and Sophomore or above class standing.'"
+    "message": "enforced text has ['101', '102', '103', '104'] with no subject; read as POL courses: 'Completion of one from the following: 101,102,103,104; and Sophomore or above class standing.'"
   },
   {
     "severity": "review",
@@ -880,18 +868,6 @@
     "enforced": null
   },
   {
-    "severity": "info",
-    "check": "enforced_restriction",
-    "item": "PP 305",
-    "message": "'PP 305 (Advanced Public Policy Analysis) Prerequisite'"
-  },
-  {
-    "severity": "info",
-    "check": "catalog_prereq_not_enforced",
-    "item": "PP 305",
-    "message": "catalog lists a prerequisite PeopleSoft doesn't enforce: 'PP 221'"
-  },
-  {
     "severity": "review",
     "check": "enforced_vs_catalog",
     "item": "PP 333",
@@ -906,6 +882,12 @@
     "message": "enforced and catalog prerequisites name different courses",
     "enforced": "Prerequisite: Psychology 205 and two (200-level) psychology electives. Students must have at least 2nd semester sophomore status, or have permission of the instructor. MGT 235, BIO 260, or ECON 241 also accepted as a prerequisite.",
     "catalog": "Psychology 205 and two (200-level) psychology electives; or permission of the instructor"
+  },
+  {
+    "severity": "info",
+    "check": "prereq_without_courses",
+    "item": "REL 400",
+    "message": "enforced prerequisite names no course: 'Declaration of the religious studies major or minor and completion of three 200-level courses. Should be take in the senior year. Beginning with class of 2020, Religious Studies 260 will be a prerequisite.'"
   },
   {
     "severity": "review",
