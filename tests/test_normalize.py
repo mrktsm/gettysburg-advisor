@@ -6,7 +6,7 @@ from scraper.normalize import (Catalog, CourseCodeExtractor, _clean, _components
                                extract_catalog_prereq_text)
 
 SUBJECTS = {
-    "ARTS": "Art Studio", "AS": "Asian Studies", "CHEM": "Chemistry", "CS": "Computer Science",
+    "ANTH": "Anthropology", "ARTS": "Art Studio", "AS": "Asian Studies", "CHEM": "Chemistry", "CS": "Computer Science",
     "DS": "Data Science", "ECON": "Economics", "FREN": "French", "GER": "German Studies",
     "MATH": "Mathematics", "MGT": "Management", "MUS_CLAS": "Music: Classes", "PHY": "Physics",
     "POL": "Political Science",
@@ -36,6 +36,11 @@ def x():
     ("Calculus 111 (can be taken concurrently)", ["MATH 111"]),                         # PHY 109
     ("a GPA of 3.000 and CS 216", ["CS 216"]),
     ("MUS_CLAS 120, 121, 149", ["MUS_CLAS 120", "MUS_CLAS 121", "MUS_CLAS 149"]),
+    ("Math 211 AND 225 with grade of C-", ["MATH 211", "MATH 225"]),                    # MATH 325: AND isn't a subject
+    ("MUS-CLAS 205, MUS-CLAS 242", ["MUS_CLAS 205", "MUS_CLAS 242"]),                  # MUS_CLAS 305: hyphen variant
+    ("One course in Economics at the 200 or 300-level", []),                           # AS 340: both are levels
+    ("Two 200 or 300 level education courses", []),                                    # EDUC 380
+    ("ANTH 103 or 106 and 1 200 Anthropolgy course", ["ANTH 103", "ANTH 106"]),        # ANTH 325: a level
 ])
 def test_course_codes(x, text, codes):
     assert x.extract(text) == codes
@@ -68,6 +73,17 @@ def test_classify_enforced(x, text, kind):
     assert classify_enforced(text, own, x)[0] == kind
 
 
+@pytest.mark.parametrize("text, body", [
+    ("ES 263 pre-req is ES 230", "ES 230"),                                             # ES 363
+    ("EDUC 260/360 Pre-Req EDUC 199 or MUS_CLAS 149", "EDUC 199 or MUS_CLAS 149"),       # EDUC 260
+    ("Pre-Req for PHY/CHEM 358: CHEM 108 and either PHY 110 or PHY 111", "CHEM 108 and either PHY 110 or PHY 111"),
+    ("Econ 301 pre-requisite: Econ 241 and 245", "Econ 241 and 245"),
+    ("MGT 111 and MGT 270 Prerequisite", "MGT 111 and MGT 270 "),                        # trailing label (MGT 367)
+])
+def test_enforced_prereq_body(x, text, body):
+    assert classify_enforced(text, "XX 999", x) == ("prerequisite", body)
+
+
 def test_catalog_resolve():
     cat = Catalog({"MUS_CLAS": ["142"], "CS": ["111", "450-475"]})
     assert cat.resolve("CS 111") == "CS 111"
@@ -77,6 +93,7 @@ def test_catalog_resolve():
     assert cat.resolve("CS 111-X") == "CS 111"         # suffix falls back to the plain number
     assert Catalog({"HS": ["210"]}).resolve("HES 210") == "HS 210"  # renamed subject (HS 309)
     assert Catalog({"WGS": ["120"]}).resolve("WS 120") == "WGS 120"  # renamed subject (WGS 300)
+    assert Catalog({"ARTS": ["251"]}).resolve("VAS 251") == "ARTS 251"  # renamed subject (ARTS 351)
 
 
 @pytest.mark.parametrize("description, prereq, coreq", [
@@ -128,3 +145,13 @@ def test_small_helpers():
     assert _clean(".") is None                      # placeholder class notes
     assert _components('<table class="PSTEXT"><tr><td>Laboratory Required, Lecture Required</td></tr></table>') == \
         ["Laboratory Required", "Lecture Required"]
+
+
+def test_recommended_is_not_required(x):
+    from scraper.normalize import normalize_course
+    details = {"course_title": "Advanced Micro", "descrlong": "Theory. Prerequisite: ECON 241 and ECON 245.",
+               "offerings": [{"subject": "ECON", "catalog_nbr": " 302", "crse_offer_nbr": 1,
+                              "req_group": "Prerequisites: ECON 241 and ECON 245. ECON 350 recommended."}]}
+    p = normalize_course("000001", details, "ECON", "302", x)["prerequisites"]  # ECON 302
+    assert p["prerequisite_course_codes"] == ["ECON 241", "ECON 245"]
+    assert p["recommended_course_codes"] == ["ECON 350"]

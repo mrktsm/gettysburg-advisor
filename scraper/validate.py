@@ -2,6 +2,7 @@
 
     python -m scraper.validate --term 2268
     python -m scraper.validate --dir data/samples/2268-CS     # a partial run
+    python -m scraper.validate --catalog                      # the full course catalog
 
 Cross-checks against sources other than the ones the scraper used:
   * Class Search (a separate PeopleSoft search) must list exactly the same sections,
@@ -24,7 +25,7 @@ from datetime import datetime
 
 from . import config
 from .client import AuthExpired, PeopleSoftClient
-from .normalize import Catalog, CourseCodeExtractor, course_code, normalize_section
+from .normalize import Catalog, CourseCodeExtractor, classify_enforced, course_code, normalize_section
 
 # Values that legitimately change between two requests a few minutes apart.
 DYNAMIC_FIELDS = ("capacity", "enrolled", "seats_available", "waitlist_total", "waitlist_capacity", "status")
@@ -56,6 +57,57 @@ def _ampm_to_24h(t: str | None) -> str | None:
     if not t:
         return None
     return datetime.strptime(t.strip(), "%I:%M%p").strftime("%H:%M")
+
+
+def load_catalog(client: PeopleSoftClient, career: str) -> tuple[Catalog, dict[str, str]]:
+    names = {s["subject"]: s["descr"] for s in client.catalog_subjects(career)}
+    return Catalog({subj: [c["catalog_nbr"].strip() for c in client.catalog_subject_courses(subj, career)]
+                    for subj in names}), names
+
+
+def check_prerequisites(rep: Report, courses: list[dict], catalog: Catalog, extractor: CourseCodeExtractor) -> None:
+    for c in courses:
+        p = c["prerequisites"]
+        enforced, etype = p["enforced_text"], p["enforced_type"]
+        cat_pre = p["catalog_prerequisite_text"]
+        for code in p["unresolved_course_codes"]:
+            rep.add("review", "prereq_course_not_in_catalog", c["code"],
+                    f"requirement text names {code}, which isn't in the current catalog (retired or renumbered?)",
+                    enforced=enforced, catalog=cat_pre)
+        for code in (p["prerequisite_course_codes"] + p["corequisite_course_codes"] + p["credit_exclusion_course_codes"]
+                     + p["recommended_course_codes"]):
+            if not catalog.has(code):  # resolution should make this impossible
+                rep.add("error", "unresolved_code_leaked", c["code"], f"{code} is not in the catalog")
+        # Bare numbers get the course's own subject ("101, 102" in a POL course); list them so a
+        # person can confirm that reading.
+        enforced_body = classify_enforced(enforced, c["code"], extractor)[1] or ""
+        for label, text in (("enforced", enforced_body if etype in ("prerequisite", "corequisite") else None),
+                            ("catalog", cat_pre)):
+            _, unbound = extractor.scan(text)
+            if unbound:
+                rep.add("info", "number_assumed_own_subject", c["code"],
+                        f"{label} text has {unbound} with no subject; read as {c['subject']} courses: {text!r}")
+        if etype in ("restriction", "credit_exclusion"):
+            rep.add("info", f"enforced_{etype}", c["code"], f"{enforced!r}")
+        if etype == "prerequisite" and not p["prerequisite_course_codes"] and not p["unresolved_course_codes"]:
+            rep.add("info", "prereq_without_courses", c["code"], f"enforced prerequisite names no course: {enforced!r}")
+        if not cat_pre and not p["catalog_corequisite_text"] and not p["catalog_exclusion_text"]:
+            hits = [m.group(0).strip() for m in REQUISITE_WORDS.finditer(c["description"] or "")]
+            if hits:
+                rep.add("review", "requirement_prose_in_description", c["code"],
+                        "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
+                        sentences=hits, enforced=enforced)
+        def resolved(text):  # compare what the codes refer to, e.g. "Music 142" == "MUS_CLAS 142"
+            return {catalog.resolve(x) or x for x in extractor.extract(text, c["subject"])} - {c["code"]}
+        strip_rec = lambda t: re.sub(r"[^.;]*\brecommend\w*[^.;]*[.;]?", " ", t or "", flags=re.I)
+        enf_codes = resolved(strip_rec(enforced_body)) if etype == "prerequisite" else set()
+        cat_codes = resolved(strip_rec(cat_pre))
+        if enf_codes and cat_codes and enf_codes != cat_codes:
+            rep.add("review", "enforced_vs_catalog", c["code"], "enforced and catalog prerequisites name different courses",
+                    enforced=enforced, catalog=cat_pre)
+        if cat_codes and etype != "prerequisite":
+            rep.add("info", "catalog_prereq_not_enforced", c["code"],
+                    f"catalog lists a prerequisite PeopleSoft doesn't enforce: {cat_pre!r}")
 
 
 def validate(term_dir, career: str, delay: float) -> Report:
@@ -146,10 +198,7 @@ def validate(term_dir, career: str, delay: float) -> Report:
                     section=s["details"]["enrollment_requirements"], course=req)
 
     # 3. Course-level completeness -------------------------------------------------------
-    catalog = Catalog({subj["subject"]: [c["catalog_nbr"].strip()
-                                         for c in client.catalog_subject_courses(subj["subject"], career)]
-                       for subj in client.catalog_subjects(career)})
-    catalog_names = {s["subject"]: s["descr"] for s in client.catalog_subjects(career)}
+    catalog, catalog_names = load_catalog(client, career)
     extractor = CourseCodeExtractor(catalog_names | subject_names)
     listed = client.browse_courses(term, career, "")
     if meta.get("subjects_filter"):
@@ -189,46 +238,7 @@ def validate(term_dir, career: str, delay: float) -> Report:
                         f'section credits {s["credits"]} outside course range {c["credits_min"]}-{c["credits_max"]}')
 
     # 4. Prerequisites -------------------------------------------------------------------
-    for c in courses:
-        p = c["prerequisites"]
-        enforced, etype = p["enforced_text"], p["enforced_type"]
-        cat_pre = p["catalog_prerequisite_text"]
-        for code in p["unresolved_course_codes"]:
-            rep.add("review", "prereq_course_not_in_catalog", c["code"],
-                    f"requirement text names {code}, which isn't in the current catalog (retired or renumbered?)",
-                    enforced=enforced, catalog=cat_pre)
-        for code in p["prerequisite_course_codes"] + p["corequisite_course_codes"] + p["credit_exclusion_course_codes"]:
-            if not catalog.has(code):  # resolution should make this impossible
-                rep.add("error", "unresolved_code_leaked", c["code"], f"{code} is not in the catalog")
-        # Bare numbers get the course's own subject ("101, 102" in a POL course); list them so a
-        # person can confirm that reading.
-        enforced_body = re.sub(r"^\s*(?i:(?:pre|co)-?req(?:uisite)?s?(?:\(s\))?)\s*[:\-]?", "", enforced or "")
-        for label, text in (("enforced", enforced_body if etype in ("prerequisite", "corequisite") else None),
-                            ("catalog", cat_pre)):
-            _, unbound = extractor.scan(text)
-            if unbound:
-                rep.add("info", "number_assumed_own_subject", c["code"],
-                        f"{label} text has {unbound} with no subject; read as {c['subject']} courses: {text!r}")
-        if etype in ("restriction", "credit_exclusion"):
-            rep.add("info", f"enforced_{etype}", c["code"], f"{enforced!r}")
-        if etype == "prerequisite" and not p["prerequisite_course_codes"] and not p["unresolved_course_codes"]:
-            rep.add("info", "prereq_without_courses", c["code"], f"enforced prerequisite names no course: {enforced!r}")
-        if not cat_pre and not p["catalog_corequisite_text"] and not p["catalog_exclusion_text"]:
-            hits = [m.group(0).strip() for m in REQUISITE_WORDS.finditer(c["description"] or "")]
-            if hits:
-                rep.add("review", "requirement_prose_in_description", c["code"],
-                        "description states a requirement outside a 'Prerequisite:' sentence (kept in description)",
-                        sentences=hits, enforced=enforced)
-        def resolved(text):  # compare what the codes refer to, e.g. "Music 142" == "MUS_CLAS 142"
-            return {catalog.resolve(x) or x for x in extractor.extract(text, c["subject"])} - {c["code"]}
-        enf_codes = resolved(enforced_body) if etype == "prerequisite" else set()
-        cat_codes = resolved(cat_pre)
-        if enf_codes and cat_codes and enf_codes != cat_codes:
-            rep.add("review", "enforced_vs_catalog", c["code"], "enforced and catalog prerequisites name different courses",
-                    enforced=enforced, catalog=cat_pre)
-        if cat_codes and etype != "prerequisite":
-            rep.add("info", "catalog_prereq_not_enforced", c["code"],
-                    f"catalog lists a prerequisite PeopleSoft doesn't enforce: {cat_pre!r}")
+    check_prerequisites(rep, courses, catalog, extractor)
 
     # 5. Section sanity ------------------------------------------------------------------
     for nbr, s in sections.items():
@@ -252,6 +262,61 @@ def validate(term_dir, career: str, delay: float) -> Report:
 
     rep.add("info", "summary", term, f"{len(courses)} courses, {len(sections)} sections; "
             f"Class Search listed {len(other)} sections; {drift} sections had seat counts change since the scrape")
+    return rep
+
+
+def validate_catalog(cat_dir, career: str, delay: float) -> Report:
+    """The full catalog: completeness vs. the catalog listing, and consistency with term data."""
+    courses = json.loads((cat_dir / "courses.json").read_text())
+    client = PeopleSoftClient(delay=delay)
+    rep = Report()
+    catalog, names = load_catalog(client, career)
+    extractor = CourseCodeExtractor(names)
+    by_key = {(c["course_id"], c["code"]): c for c in courses}
+
+    # Every listing entry has a record, and the details match the listed version.
+    entries = 0
+    for subj in names:
+        for e in client.catalog_subject_courses(subj, career):
+            entries += 1
+            if (e["crse_id"], course_code(subj, e["catalog_nbr"])) not in by_key:
+                rep.add("error", "missing_catalog_course", course_code(subj, e["catalog_nbr"]),
+                        f'catalog lists course {e["crse_id"]} ({e["descr"]}) but there is no record')
+    for c in courses:
+        if not c["title"]:
+            rep.add("error", "course_missing_title", c["code"], "empty title")
+        if not c["description"]:
+            rep.add("info", "course_missing_description", c["code"], "PeopleSoft has no catalog description")
+        if c["catalog_effective_date"] != c["listing_effective_date"]:
+            rep.add("review", "effective_date_mismatch", c["code"],
+                    f'details are the {c["catalog_effective_date"]} version, listing says {c["listing_effective_date"]}')
+    check_prerequisites(rep, courses, catalog, extractor)
+
+    # Term data must agree with the catalog, and offerings' terms_open must match the terms a
+    # course actually has sections in (this is what the README says terms_open means).
+    compared = ("title", "description", "credits_min", "credits_max", "prerequisites", "attributes", "cross_listings")
+    for term_dir in sorted((config.DATA_DIR / "terms").iterdir()):
+        term = term_dir.name
+        term_courses = json.loads((term_dir / "courses.json").read_text())
+        offered = {(c["course_id"], c["code"]) for c in term_courses}
+        for tc in term_courses:
+            cc = by_key.get((tc["course_id"], tc["code"]))
+            if cc is None:
+                rep.add("error", "term_course_not_in_catalog", tc["code"], f"offered in {term} but not in the catalog data")
+                continue
+            for f in compared:
+                if tc[f] != cc[f]:
+                    rep.add("error", "term_catalog_disagree", tc["code"], f"{f} differs between {term} and catalog data")
+        for c in courses:
+            primary = next((o for o in c["offerings"] if o["code"] == c["code"]), None)
+            if primary is None:
+                continue
+            if (term in primary["terms_open"]) != ((c["course_id"], c["code"]) in offered):
+                rep.add("review", "terms_open_mismatch", c["code"],
+                        f"terms_open {'includes' if term in primary['terms_open'] else 'lacks'} {term}, but the course "
+                        f"{'has' if (c['course_id'], c['code']) in offered else 'has no'} sections in it")
+
+    rep.add("info", "summary", "catalog", f"{len(courses)} course records for {entries} catalog listing entries")
     return rep
 
 
@@ -279,12 +344,16 @@ def main() -> None:
     where = ap.add_mutually_exclusive_group(required=True)
     where.add_argument("--term", help="validate data/terms/<term>")
     where.add_argument("--dir", help="validate another output directory, e.g. data/samples/2268-CS")
+    where.add_argument("--catalog", action="store_true", help="validate data/catalog")
     ap.add_argument("--career", default=config.DEFAULT_CAREER)
     ap.add_argument("--delay", type=float, default=0.75)
     args = ap.parse_args()
-    term_dir = (config.ROOT / args.dir).resolve() if args.dir else config.DATA_DIR / "terms" / args.term
+    if args.catalog:
+        term_dir = config.DATA_DIR / "catalog"
+    else:
+        term_dir = (config.ROOT / args.dir).resolve() if args.dir else config.DATA_DIR / "terms" / args.term
     try:
-        rep = validate(term_dir, args.career, args.delay)
+        rep = (validate_catalog if args.catalog else validate)(term_dir, args.career, args.delay)
     except AuthExpired as e:
         sys.exit(str(e))
     write_report(rep, term_dir)

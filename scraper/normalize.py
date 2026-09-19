@@ -42,6 +42,12 @@ def _clean(s: str | None) -> str | None:
 _REQ_WORD = r"(?i:(?:pre|co)-?req(?:uisite)?s?(?:\(s\))?)"
 _PREREQ_LABEL = re.compile(r"^\s*(?i:pre-?req(?:uisite)?s?(?:\(s\))?)\s*[:\-\u2013\u2014]?\s*")
 _COREQ_LABEL = re.compile(r"^\s*(?i:co-?req(?:uisite)?s?(?:\(s\))?)\s*[:\-\u2013\u2014]?\s*")
+# A "Prerequisite" label anywhere: "Econ 301 pre-requisite: X", "ES 263 pre-req is X",
+# "Pre-Req for PHY/CHEM 358: X", or trailing: "SPAN 304 Prerequisite".
+_PREREQ_ANYWHERE = re.compile(
+    r"\b(?i:pre-?req(?:uisite)?s?(?:\(s\))?)(?:\s+for\s+[^:]{1,40}:)?\s*(?:[:\-\u2013\u2014]|\bis\b)?\s*")
+# Clauses like "ECON 350 recommended" / "CIMS 101 is recommended" aren't requirements.
+_RECOMMENDED = re.compile(r"[^.;]*\brecommend\w*[^.;]*[.;]?", re.I)
 # "Prerequisite: X." / "Prerequisites- X." / "Pre-Req: X." / "Corequisite: X." up to the end of the
 # sentence. The separator is required, so "Prerequisite for other coursework." doesn't match.
 _REQ_SENTENCE = re.compile(rf"\b({_REQ_WORD})\s*[:\-\u2013\u2014]\s*(.+?)(?=\.\s+[A-Z]|\s*\n|\.?\s*$)", re.S)
@@ -60,8 +66,11 @@ _EXCLUSION = re.compile(
 SUBJECT_ALIASES = {"german": "GER", "italian": "ITAL", "calculus": "MATH", "phys": "PHY"}
 # Subjects that were split or renamed: "Music 142" now lives under MUS_CLAS; HS 309's
 # "HS 209 and HES 210" uses the old Health Sciences code; WGS 300's enforced "WS120" is
-# the catalog's "WGS 120".
-SUBJECT_FAMILIES = [("MUSIC", "MUS_CLAS", "MUS_ENS"), ("HS", "HES"), ("WGS", "WS")]
+# the catalog's "WGS 120"; ARTS 351's enforced "VAS 251, 252" is the catalog's "ARTS 251 and 252".
+SUBJECT_FAMILIES = [("MUSIC", "MUS_CLAS", "MUS_ENS"), ("HS", "HES"), ("WGS", "WS"), ("ARTS", "VAS")]
+# All-caps words that aren't subject codes ("Math 211 AND 225").
+_CAPS_STOPWORDS = {"AND", "OR", "NOT", "THE", "OF", "IN", "TO", "FOR", "WITH", "ANY", "ONE", "TWO", "BOTH",
+                   "EITHER", "PLUS", "ALSO", "AT", "LEVEL", "OR", "BY", "ON"}
 
 
 def _one_line(s: str) -> str | None:
@@ -100,10 +109,13 @@ class CourseCodeExtractor:
 
     def __init__(self, subjects: dict[str, str]):
         self.codes = set(subjects)
-        self.name_to_code = {name.lower(): code for code, name in subjects.items()} | SUBJECT_ALIASES
+        # "MUS-CLAS 205" / "MUS CLAS 205" are MUS_CLAS.
+        variants = {code.replace("_", sep).lower(): code for code in subjects if "_" in code for sep in ("-", " ")}
+        self.name_to_code = {name.lower(): code for code, name in subjects.items()} | SUBJECT_ALIASES | variants
         alternatives = sorted(list(self.name_to_code) + list(subjects), key=len, reverse=True)
         subject_alt = "|".join(map(re.escape, alternatives))
-        not_level = r"(?!-?\s?level)"  # "300-level" is not a course
+        # "300-level" is not a course, and neither is the 200 in "200 or 300-level".
+        not_level = r"(?!-?\s?level)(?!\s*(?:or|and|to|,|/|-)\s*\d{3}\s*-?\s?level)"
         self.token = re.compile(
             rf"(?i:\b(?P<subj>{subject_alt})\b)"
             # An all-caps code we don't know (e.g. "PHYS 110") still starts a new subject,
@@ -136,6 +148,8 @@ class CourseCodeExtractor:
                     found.append(f"{subject} {number}")
 
         for m in self.token.finditer(text):
+            if m.group("caps") in _CAPS_STOPWORDS:
+                continue
             if m.group("subj") or m.group("caps"):
                 s = m.group("subj") or m.group("caps")
                 if m.group("caps"):
@@ -157,6 +171,10 @@ class CourseCodeExtractor:
                     add(m.group("hi"))
             else:
                 last_subject_end = None
+                before, after = text[max(0, m.start() - 8):m.start()], text[m.end():m.end() + 30]
+                if re.search(r"\b(?:one|two|three|a|an|any|1|2|3)\s+$", before, re.I) and \
+                        re.match(r"\s+[A-Za-z]+\s+courses?\b", after):
+                    continue  # "one 200 Anthropology course" is a level (ANTH 325)
                 add(m.group("num").upper())
         return found, unbound
 
@@ -201,8 +219,10 @@ def classify_enforced(text: str | None, own_code: str, extractor: CourseCodeExtr
         return "credit_exclusion", text
     if m := _COREQ_LABEL.match(text):
         return "corequisite", text[m.end():]
-    if m := _PREREQ_LABEL.match(text):
-        return "prerequisite", text[m.end():]
+    if m := _PREREQ_ANYWHERE.search(text):
+        after = text[m.end():].strip()
+        # Text before a mid-sentence label names the course itself ("EDUC 260/360 Pre-Req ...").
+        return "prerequisite", after if after else text[:m.start()]
     # Unlabelled, e.g. "MUS_CLAS 205" vs. "Sophomores, Juniors or Seniors" / "SPAN 101 Placement".
     if [c for c in extractor.extract(text) if c != own_code]:
         return "prerequisite", text
@@ -236,6 +256,10 @@ def normalize_course(course_id: str, details: dict, listed_subject: str, listed_
     enforced_type, enforced_body = classify_enforced(enforced, code, extractor)
 
     unresolved: list[str] = []
+    recommended_texts = [m.group(0) for t in (enforced_body, cat["prerequisite_text"]) if t for m in _RECOMMENDED.finditer(t)]
+
+    def required_part(text: str | None) -> str | None:
+        return _RECOMMENDED.sub(" ", text) if text else None
 
     def codes_in(*texts: str | None) -> list[str]:
         out = []
@@ -260,8 +284,10 @@ def normalize_course(course_id: str, details: dict, listed_subject: str, listed_
         "catalog_exclusion_text": cat["exclusion_text"],
         # Course codes named in the texts above, checked against the course catalog.
         # No AND/OR/"other than" logic: read the texts for that.
-        "prerequisite_course_codes": codes_in(enforced_body if enforced_type == "prerequisite" else None,
-                                              cat["prerequisite_text"]),
+        "prerequisite_course_codes": codes_in(required_part(enforced_body) if enforced_type == "prerequisite" else None,
+                                              required_part(cat["prerequisite_text"])),
+        # From "... recommended" clauses; not required.
+        "recommended_course_codes": codes_in(*recommended_texts),
         "corequisite_course_codes": codes_in(enforced_body if enforced_type == "corequisite" else None,
                                              cat["corequisite_text"]),
         "credit_exclusion_course_codes": codes_in(enforced_body if enforced_type == "credit_exclusion" else None,
