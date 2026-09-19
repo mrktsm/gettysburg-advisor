@@ -58,9 +58,10 @@ _EXCLUSION = re.compile(
 
 # Names that prerequisite prose uses for a subject besides its official code/name.
 SUBJECT_ALIASES = {"german": "GER", "italian": "ITAL", "calculus": "MATH", "phys": "PHY"}
-# Subjects that were split or renamed: "Music 142" now lives under MUS_CLAS, and HS 309's
-# "HS 209 and HES 210" uses the old Health Sciences code (HS 210 exists, HES doesn't).
-SUBJECT_FAMILIES = [("MUSIC", "MUS_CLAS", "MUS_ENS"), ("HS", "HES")]
+# Subjects that were split or renamed: "Music 142" now lives under MUS_CLAS; HS 309's
+# "HS 209 and HES 210" uses the old Health Sciences code; WGS 300's enforced "WS120" is
+# the catalog's "WGS 120".
+SUBJECT_FAMILIES = [("MUSIC", "MUS_CLAS", "MUS_ENS"), ("HS", "HES"), ("WGS", "WS")]
 
 
 def _one_line(s: str) -> str | None:
@@ -320,11 +321,14 @@ def _location(facility_descr: str | None, room: str | None) -> str | None:
 def _meeting(m: dict) -> dict:
     days_raw = m.get("days") or ""
     days = [days_raw[i:i + 2] for i in range(0, len(days_raw), 2)]
-    tba = not days or any(d not in DAY_NAMES for d in days)
+    days_known = bool(days) and all(d in DAY_NAMES for d in days)
+    times_known = bool(m.get("start_time")) and bool(m.get("end_time")) and m.get("start_time") != m.get("end_time")
+    # TBA if the days or the times aren't set yet; known days are kept (ECON 420: "TuTh", time TBA).
+    tba = not (days_known and times_known)
     room = _clean(m.get("room"))
     return {
         "tba": tba,
-        "days": [] if tba else [DAY_NAMES[d] for d in days],
+        "days": [DAY_NAMES[d] for d in days] if days_known else [],
         "start_time": None if tba else _hhmm(m.get("start_time")),
         "end_time": None if tba else _hhmm(m.get("end_time")),
         "building_code": _clean(m.get("bldg_cd")),

@@ -76,6 +76,7 @@ def test_catalog_resolve():
     assert cat.resolve("ECON 101") is None             # retired course
     assert cat.resolve("CS 111-X") == "CS 111"         # suffix falls back to the plain number
     assert Catalog({"HS": ["210"]}).resolve("HES 210") == "HS 210"  # renamed subject (HS 309)
+    assert Catalog({"WGS": ["120"]}).resolve("WS 120") == "WGS 120"  # renamed subject (WGS 300)
 
 
 @pytest.mark.parametrize("description, prereq, coreq", [
@@ -119,6 +120,8 @@ def test_meeting_times_and_tba():
                     "facility_id": "TBA", "facility_descr": "TBA", "instructor": "To Be Announced"})
     assert (tba["days"], tba["tba"], tba["start_time"], tba["location"], tba["facility_id"], tba["instructor"]) == \
         ([], True, None, None, None, None)
+    days_only = _meeting({"days": "TuTh", "start_time": "", "end_time": "", "facility_descr": "TBA"})  # ECON 420
+    assert (days_only["days"], days_only["tba"], days_only["start_time"]) == (["Tue", "Thu"], True, None)
 
 
 def test_small_helpers():

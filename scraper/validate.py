@@ -184,7 +184,8 @@ def validate(term_dir, career: str, delay: float) -> Report:
             s = sections.get(n)
             if s and s["enrollment_section"] and isinstance(s["credits"], (int, float)) and c["credits_min"] is not None \
                     and not (c["credits_min"] <= s["credits"] <= c["credits_max"]):
-                rep.add("review", "credits_out_of_range", f'{c["code"]}-{s["section"]}',
+                # Real PeopleSoft setups, e.g. ES 302 carries its credit on the lab, not the lecture.
+                rep.add("info", "credits_out_of_range", f'{c["code"]}-{s["section"]}',
                         f'section credits {s["credits"]} outside course range {c["credits_min"]}-{c["credits_max"]}')
 
     # 4. Prerequisites -------------------------------------------------------------------
@@ -245,7 +246,7 @@ def validate(term_dir, career: str, delay: float) -> Report:
                 rep.add("review", "meeting_outside_section_dates", label,
                         f'meeting {m["start_date"]}..{m["end_date"]} vs section {s["start_date"]}..{s["end_date"]}')
         if not s["enrollment_section"] and s["credits"] not in (0, None):
-            rep.add("review", "nonenrollment_with_credit", label, f'non-enrollment section has {s["credits"]} credits')
+            rep.add("info", "nonenrollment_with_credit", label, f'non-enrollment section has {s["credits"]} credits')
         if not s["instructors"]:
             rep.add("info", "no_instructor", label, "no instructor listed")
 
