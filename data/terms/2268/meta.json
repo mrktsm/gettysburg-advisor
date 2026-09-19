@@ -1,0 +1,15 @@
+{
+  "term": "2268",
+  "term_name": "Fall, 2026",
+  "career": "UGRD",
+  "subjects_filter": null,
+  "limit": null,
+  "class_details": true,
+  "scraped_at": "2026-09-19T20:22:27+00:00",
+  "counts": {
+    "subjects": 51,
+    "courses": 439,
+    "sections": 709
+  },
+  "network_requests": 1
+}

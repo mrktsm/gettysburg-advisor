@@ -1,0 +1,206 @@
+[
+  {
+    "code": "AFS",
+    "name": "Africana Studies"
+  },
+  {
+    "code": "ANTH",
+    "name": "Anthropology"
+  },
+  {
+    "code": "ARB",
+    "name": "Arabic"
+  },
+  {
+    "code": "ARTH",
+    "name": "Art History"
+  },
+  {
+    "code": "ARTS",
+    "name": "Art Studio"
+  },
+  {
+    "code": "AS",
+    "name": "Asian Studies"
+  },
+  {
+    "code": "AST",
+    "name": "Astronomy"
+  },
+  {
+    "code": "BIO",
+    "name": "Biology"
+  },
+  {
+    "code": "BMB",
+    "name": "Biochem & Molecular Biology"
+  },
+  {
+    "code": "CHEM",
+    "name": "Chemistry"
+  },
+  {
+    "code": "CHN",
+    "name": "Chinese"
+  },
+  {
+    "code": "CIMS",
+    "name": "Cinema and Media Studies"
+  },
+  {
+    "code": "CLA",
+    "name": "Classical Studies"
+  },
+  {
+    "code": "COMM",
+    "name": "Communication Studies"
+  },
+  {
+    "code": "CS",
+    "name": "Computer Science"
+  },
+  {
+    "code": "CWES",
+    "name": "Civil War Era Studies"
+  },
+  {
+    "code": "DS",
+    "name": "Data Science"
+  },
+  {
+    "code": "ECON",
+    "name": "Economics"
+  },
+  {
+    "code": "EDUC",
+    "name": "Education"
+  },
+  {
+    "code": "ENG",
+    "name": "English"
+  },
+  {
+    "code": "ES",
+    "name": "Environmental Studies"
+  },
+  {
+    "code": "FREN",
+    "name": "French"
+  },
+  {
+    "code": "FYS",
+    "name": "First Year Seminars"
+  },
+  {
+    "code": "FYS-DS",
+    "name": "First Year Data & Society"
+  },
+  {
+    "code": "FYS-W",
+    "name": "First Year Writing"
+  },
+  {
+    "code": "GER",
+    "name": "German Studies"
+  },
+  {
+    "code": "GRK",
+    "name": "Greek"
+  },
+  {
+    "code": "HIST",
+    "name": "History"
+  },
+  {
+    "code": "HS",
+    "name": "Health Sciences"
+  },
+  {
+    "code": "IDS",
+    "name": "Interdisciplinary Studies"
+  },
+  {
+    "code": "ITAL",
+    "name": "Italian Studies"
+  },
+  {
+    "code": "JPN",
+    "name": "Japanese"
+  },
+  {
+    "code": "LAS",
+    "name": "Latin American Studies"
+  },
+  {
+    "code": "LAT",
+    "name": "Latin"
+  },
+  {
+    "code": "MATH",
+    "name": "Mathematics"
+  },
+  {
+    "code": "MGT",
+    "name": "Management"
+  },
+  {
+    "code": "MUSIC",
+    "name": "Music: Private Instruction"
+  },
+  {
+    "code": "MUS_CLAS",
+    "name": "Music: Classes"
+  },
+  {
+    "code": "MUS_ENS",
+    "name": "Music: Ensembles"
+  },
+  {
+    "code": "PHIL",
+    "name": "Philosophy"
+  },
+  {
+    "code": "PHP",
+    "name": "Public Health Policy"
+  },
+  {
+    "code": "PHY",
+    "name": "Physics"
+  },
+  {
+    "code": "POL",
+    "name": "Political Science"
+  },
+  {
+    "code": "PP",
+    "name": "Public Policy"
+  },
+  {
+    "code": "PSYCH",
+    "name": "Psychology"
+  },
+  {
+    "code": "REL",
+    "name": "Religious Studies"
+  },
+  {
+    "code": "SOC",
+    "name": "Sociology"
+  },
+  {
+    "code": "SPAN",
+    "name": "Spanish"
+  },
+  {
+    "code": "SYS",
+    "name": "Sophomore Year Seminars"
+  },
+  {
+    "code": "THA",
+    "name": "Theatre Arts"
+  },
+  {
+    "code": "WGS",
+    "name": "Women, Gender, & Sexuality Stu"
+  }
+]

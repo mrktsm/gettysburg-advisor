@@ -7,3 +7,5 @@ data/raw/
 
 # Scrape logs
 logs/
+# Partial test runs (--subject / --limit)
+data/samples/
