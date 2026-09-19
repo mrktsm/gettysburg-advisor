@@ -14,6 +14,7 @@ _PSC = f"{HOST}/psc/SA8PROD/EMPLOYEE/SA/s"
 BROWSE_CLASSES = f"{_PSC}/WEBLIB_HCX_CM.H_BROWSE_CLASSES.FieldFormula.IScript_"
 COURSE_CATALOG = f"{_PSC}/WEBLIB_HCX_CM.H_COURSE_CATALOG.FieldFormula.IScript_"
 CLASS_DETAILS = f"{_PSC}/WEBLIB_HCX_CM.H_CLASS_DETAILS.FieldFormula.IScript_"
+CLASS_SEARCH = f"{_PSC}/WEBLIB_HCX_CM.H_CLASS_SEARCH.FieldFormula.IScript_"
 
 # Page the login flow should end on; also the page whose bootstrap JSON lists terms.
 BROWSE_CLASSES_MAIN = BROWSE_CLASSES + "Main"

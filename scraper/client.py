@@ -84,6 +84,28 @@ class PeopleSoftClient:
         params = {"institution": config.INSTITUTION, "course_id": course_id}
         return self._get_json(config.COURSE_CATALOG + "CatalogCourseDetails", params)["course_details"]
 
+    def catalog_subjects(self, career: str) -> list[dict]:
+        """Every subject in the course catalog, including ones with nothing scheduled."""
+        params = {"institution": config.INSTITUTION, "x_acad_career": career}
+        return self._get_json(config.COURSE_CATALOG + "CatalogSubjects", params)["subjects"]
+
+    def catalog_subject_courses(self, subject: str, career: str) -> list[dict]:
+        """Every catalog course in a subject, whether or not it's offered in any given term."""
+        params = {"institution": config.INSTITUTION, "x_acad_career": career, "subject": subject}
+        return self._get_json(config.COURSE_CATALOG + "SubjectCourses", params)["courses"]
+
+    def class_search(self, term: str, subject: str) -> list[dict]:
+        """All sections of a subject from Class Search (a second, independent listing,
+        used to cross-check BrowseSections)."""
+        classes, page = [], 1
+        while True:
+            params = {"institution": config.INSTITUTION, "term": term, "subject": subject, "enrl_stat": "", "page": str(page)}
+            data = self._get_json(config.CLASS_SEARCH + "ClassSearch", params)
+            classes.extend(data["classes"])
+            if page >= data.get("pageCount", 1):
+                return classes
+            page += 1
+
     def class_details(self, term: str, class_nbr: int) -> dict:
         """Per-section extras (class notes, consent, textbooks). Only `section_info` is kept;
         the rest of the page payload is about the logged-in student."""

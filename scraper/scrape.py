@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 
 from . import config
 from .client import AuthExpired, PeopleSoftClient
-from .normalize import CourseCodeExtractor, course_code, normalize_course, normalize_section
+from .normalize import Catalog, CourseCodeExtractor, course_code, normalize_course, normalize_section
 
 
 def log(msg: str) -> None:
@@ -34,7 +34,12 @@ def scrape(term: str | None, career: str, subjects: list[str], class_details: bo
     log(f"Term {term} ({term_names[term]}), career {career}")
 
     subject_names = {s["subject"]: s["descr"] for s in client.subjects(term, career)}
-    extractor = CourseCodeExtractor(subject_names)
+    # Prerequisites can name subjects with nothing scheduled this term, so use the whole catalog.
+    catalog_subject_names = {s["subject"]: s["descr"] for s in client.catalog_subjects(career)}
+    extractor = CourseCodeExtractor(catalog_subject_names | subject_names)
+    # Every course number in the catalog, to check the course codes prerequisites mention.
+    catalog = Catalog({subj: [c["catalog_nbr"].strip() for c in client.catalog_subject_courses(subj, career)]
+                       for subj in catalog_subject_names})
 
     if subjects:
         listed = [c for subj in subjects for c in client.browse_courses(term, career, subj.upper())]
@@ -43,12 +48,16 @@ def scrape(term: str | None, career: str, subjects: list[str], class_details: bo
     listed = listed[:limit] if limit else listed
     log(f"{len(listed)} courses to fetch")
 
-    courses: dict[str, dict] = {}
+    # Keyed by (course_id, code): one code can be two courses, e.g. MATH 112 is both
+    # "Calculus II" and "Calculus II (Honors)".
+    courses: dict[tuple[str, str], dict] = {}
     sections: dict[int, dict] = {}
     for i, c in enumerate(listed, 1):
         code = course_code(c["subject"], c["catalog_nbr"])
         details = client.course_details(c["crse_id"])
-        courses[code] = normalize_course(c["crse_id"], details, c["subject"].strip(), c["catalog_nbr"].strip(), extractor)
+        key = (c["crse_id"], code)
+        courses[key] = normalize_course(c["crse_id"], details, c["subject"].strip(), c["catalog_nbr"].strip(),
+                                        extractor, catalog)
         raw_sections = client.browse_sections(term, career, c["subject"], c["catalog_nbr"], c["crse_id"])
         for s in raw_sections:
             # Combined/cross-listed sections can show up under more than one course.
@@ -56,7 +65,7 @@ def scrape(term: str | None, career: str, subjects: list[str], class_details: bo
                 continue
             extra = client.class_details(term, s["class_nbr"]) if class_details else None
             sections[s["class_nbr"]] = normalize_section(s, term, term_names[term], extra)
-        courses[code]["section_class_numbers"] = [s["class_nbr"] for s in raw_sections]
+        courses[key]["section_class_numbers"] = [s["class_nbr"] for s in raw_sections]
         log(f"[{i}/{len(listed)}] {code}: {len(raw_sections)} sections  ({client.requests_made} requests so far)")
 
     # Partial runs go to data/samples/ so a test never overwrites a full-term dataset.
@@ -67,7 +76,7 @@ def scrape(term: str | None, career: str, subjects: list[str], class_details: bo
         out_dir = config.DATA_DIR / "terms" / term
     out_dir.mkdir(parents=True, exist_ok=True)
     write(out_dir / "subjects.json", [{"code": k, "name": v} for k, v in sorted(subject_names.items())])
-    write(out_dir / "courses.json", sorted(courses.values(), key=lambda c: (c["subject"], c["catalog_number"])))
+    write(out_dir / "courses.json", sorted(courses.values(), key=lambda c: (c["subject"], c["catalog_number"], c["course_id"])))
     write(out_dir / "sections.json", sorted(sections.values(), key=lambda s: (s["course_code"], s["section"])))
     write(out_dir / "meta.json", {
         "term": term,
