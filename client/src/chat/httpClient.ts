@@ -1,0 +1,71 @@
+import { API_URL } from '../config';
+import type { ChatClient, Message } from '../types';
+
+/**
+ * Talks to the Python backend at `POST {VITE_API_URL}/chat`.
+ *
+ * Request body: `{ "messages": [{ "role": "user", "content": "..." }] }`
+ *
+ * The response is read as a stream. Two shapes work:
+ *   - newline-delimited JSON: `{"type": "text", "text": "Hello"}` per line (preferred,
+ *     because it leaves room for other event types later, e.g. tool calls)
+ *   - plain text: whatever arrives is shown as-is
+ *
+ * A line with `{"type": "error", "message": "..."}` surfaces as an error in the UI.
+ */
+export const httpClient: ChatClient = {
+  async *stream(messages: Message[], signal: AbortSignal) {
+    const response = await fetch(`${API_URL}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: messages.map(({ role, content }) => ({ role, content })),
+      }),
+      signal,
+    });
+
+    if (!response.ok || !response.body) {
+      throw new Error(`Backend returned ${response.status} ${response.statusText}`);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+
+      for (const line of lines) {
+        const text = parseLine(line);
+        if (text) yield text;
+      }
+    }
+
+    const last = parseLine(buffer);
+    if (last) yield last;
+  },
+};
+
+function parseLine(line: string): string {
+  const trimmed = line.trim();
+  if (!trimmed) return '';
+
+  if (!trimmed.startsWith('{')) return line; // plain-text stream
+
+  let event: { type?: string; text?: string; message?: string };
+  try {
+    event = JSON.parse(trimmed);
+  } catch {
+    return line;
+  }
+
+  if (event.type === 'error') {
+    throw new Error(event.message ?? 'The backend reported an error.');
+  }
+  return event.text ?? '';
+}
