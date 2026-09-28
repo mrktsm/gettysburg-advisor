@@ -25,5 +25,35 @@
     }
   ],
   "source": "PeopleSoft academic advisement (What-If report)",
-  "scraped_at": "2026-09-28T10:18:40+00:00"
+  "scraped_at": "2026-09-28T10:18:40+00:00",
+  "catalog": {
+    "url": "https://www.gettysburg.edu/academic-programs/chemistry/programs/major-minor",
+    "text": "Requirements\nStudents may earn a Bachelor of Arts in chemistry by completing the following requirements in the Department of Chemistry & Biochemistry\n*Chemistry 107 - Chemical Structure & Bonding\n*Chemistry 108 - Chemical Reactivity\nChemistry 203 - Organic Chemistry 1: Structure and Mechanism\nChemistry 204 - Organic Chemistry 2: Reactivity and Chemical Synthesis\nChemistry 222 - Chemistry: Contemporary Issues & Practices\n&Dagger; Chemistry 305 - Physical Chemistry 1: Chemical Thermodynamics & Kinetics OR Chemistry 307 - Biophysical Chemistry\nTwo additional 200- or 300-level Chemistry courses, at least one of which must have a lab or be a lab-only course.\nIn addition, students must complete the following courses from other departments\nPhysics 109 - Introductory Physics I\nPhysics 110 - Introductory Physics II\nMath 111 - Calculus I\nMath 112 - Calculus II\n&Dagger; Chemistry 306-Physical Chemistry 2: Quantum Chemistry and Spectroscopy, can be taken in place of Chemistry 305, but Math 211 is a pre-requisite.\nThose students who wish to pursue a Bachelor of Science in chemistry are required to complete the following requirements in the Department of Chemistry & Biochemistry:\n*Chemistry 107 - Chemical Structure & Bonding\n*Chemistry 108 - Chemical Reactivity\nChemistry 203 - Organic Chemistry 1: Structure and Mechanism\nChemistry 204 - Organic Chemistry 2: Reactivity and Chemical Synthesis\nChemistry 222 - Chemistry: Contemporary Issues & Practices\nChemistry 305 - Physical Chemistry 1: Chemical Thermodynamics & Kinetics OR Chemistry 307 - Biophysical Chemistry\nChemistry 306-Physical Chemistry 2: Quantum Chemistry and Spectroscopy\nTwo sections of 300-level advanced laboratories - choose from the I-Labs (354-357) and the X-Labs (358 and 359)\nChemistry 375 - Advanced Inorganic Chemistry\nChemistry 410 - Senior Research Seminar\nOne additional 200- or 300-level Chemistry course\nIn addition, students must complete the following courses from other departments\nPhysics 109 - Introductory Physics I\nPhysics 110 - Introductory Physics II\nMath 111 - Calculus I\nMath 112 - Calculus II\nMath 211 - Multivariable Calculus\nStudents who wish to pursue an American Chemical Society accredited degree must complete the Bachelor of Science degree plus one of the following courses.\nChemistry 333 - Biochemistry 1\nChemistry/Biology 334 - Biochemistry 2\nStudents who wish to pursue a minor in chemistry must complete the following courses\n*Chemistry 107 - Chemical Structure & Bonding\n*Chemistry 108 - Chemical Reactivity\nThree courses at or above the 200-level\nOne course at or above the 300-level.\nNote: If Chemistry/Biology 334 is used to meet the requirements of a major in Biology, it may not also be used to satisfy course requirements for a Chemistry minor.\n* Students intending to take Chemistry 107/108 must take a placement test prior to enrolling in Chemistry 107. Chemistry 107-I and Chemistry 108-I, which provide students with extra support through weekly recitation sections, count as the equivalent to Chemistry 107 and Chemistry 108.",
+    "course_codes": [
+      "BIO 334",
+      "CHEM 107",
+      "CHEM 107-I",
+      "CHEM 108",
+      "CHEM 108-I",
+      "CHEM 200",
+      "CHEM 203",
+      "CHEM 204",
+      "CHEM 222",
+      "CHEM 305",
+      "CHEM 306",
+      "CHEM 307",
+      "CHEM 333",
+      "CHEM 334",
+      "CHEM 358",
+      "CHEM 359",
+      "CHEM 375",
+      "CHEM 410",
+      "MATH 111",
+      "MATH 112",
+      "MATH 211",
+      "PHY 109",
+      "PHY 110"
+    ],
+    "fetched_at": "2026-09-28T10:28:29+00:00"
+  }
 }

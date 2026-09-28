@@ -161,3 +161,19 @@ Items marked `error` mean the data is wrong. Items marked `review` are for a per
 - **Templates are evaluated at one catalog year** (`requirement_term` in each file). A student on a different catalog year may have different requirements.
 - **Two plans returned nothing** (JPN, LAT) — their requirements may not be defined for that requirement term.
 - **Minors and concentrations are not scraped yet**, only the 44 majors; `programs.json` lists all 90 plans.
+
+## Catalog requirement prose (`data/programs/*.json` -> `catalog`)
+
+`python -m scraper.catalog_site` adds the department pages on gettysburg.edu to each program
+template. PeopleSoft gives authoritative structure but never names the courses behind a line;
+the department pages do. The two are kept side by side, the same way course prerequisites keep
+`enforced_text` and `catalog_text`:
+
+- What-If: `"Economics Core Courses"`
+- Catalog: `"Economics 103 and 104 / Economics 241, 243, 245 and 249 / Economics 350"`
+
+Public pages, no login, cached in `data/raw/catalog_site/` and fetched a second apart. Pages are
+found from the sitemap, then probed at the usual paths; a page is only used if it reads like
+requirements. **32 of 44 majors matched.** The rest have no standard requirements page
+(Philosophy publishes only a curriculum page, Music lives under the Conservatory, and tracks
+like Spanish Linguistics have no page of their own) and need hand-authoring.

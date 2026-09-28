@@ -70,5 +70,46 @@
     }
   ],
   "source": "PeopleSoft academic advisement (What-If report)",
-  "scraped_at": "2026-09-28T10:19:01+00:00"
+  "scraped_at": "2026-09-28T10:19:01+00:00",
+  "catalog": {
+    "url": "https://www.gettysburg.edu/academic-programs/health-sciences/programs/major",
+    "text": "The graduation requirements for either degree are:\n32 course units\nOnly full-unit courses will count toward the total units\nThe standard course load will be four one-unit courses per semester\nMinimum accumulative GPA of 2.00 and a GPA of 2.00 in the major field.\nMajor Requirements\nHealth Sciences Bachelor of Science (HS BS)\nHealth Sciences Bachelor of Science (HS BS) majors develop a scientific foundation for the study of the human body, focusing on the structure and function of the body in conditions of wellness and disease. This major will be of interest to students applying to clinical health professions programs. Students can tailor their curriculum to include pre-requisite courses specific to their interests.\nThirteen courses are required for the Health Sciences major, Bachelor of Science.\nFour HS Core Courses\nHS 209 Human Anatomy and Physiology I\nHS 210 Human Anatomy and Physiology II\nHS 230 Nutrition, or one from BIO 211, 212, 230\nHS Capstone. Choose one from HS 478 Capstone Summer Internship, HS 488 Capstone Seminar Class, or HS 460 Independent Capstone Research.\nOne HS Statistics Course\nHS 232 Statistics for the Health Sciences, BIO 260 Biostatistics, or Math 207 Applied Statistics.\nFour HS Electives at the 300-Level\nHS 309 Exercise Physiology\nHS 310 Assessment in the Health Sciences (lab)\nHS 311 Neuromuscular Physiology (lab)\nHS 312 Cardiorespiratory Physiology\nHS 319 Environmental Physiology\nHS 322 Global Health\nHS 323 Social Determinants of Health\nHS 326 Epidemiology\nHS 328 Health Equity\nHS 330 Advanced Nutrition and Metabolism\nHS 340 Functional Anatomy and Biomechanics\nHS 350 Exposure Assessment\nHS 376 Pathophysiology of Chronic Disease and/or\nHS 390 Topics in Health Sciences\nFour Natural Science Courses\nBIO 111 Intro to Ecology & Evolution\nBIO 112 Form and Function in Living Organisms\nChoose one pair from CHEM 107 & 108 or PHY 103 & 104\nStudents applying to programs in medicine, dentistry, physician assistant studies, nursing and other clinical health professions programs are often required to complete additional natural science courses. Students considering any graduate program should work closely with their advisors to plan their course of study.\nHS BS Major Checklist\nHealth Sciences Bachelor of Arts (HS BA\nIn addition to developing a scientific foundation for the study of the human body, the Health Sciences Bachelor of Arts (HS BA) also requires coursework in public health. This major will be of interest to students interested in careers in public health, health education, health policy, health administration and other population-level health professions. Students can tailor their curriculum to include pre-requisite courses specific to their interests.\nEleven courses are required for the Health Sciences major, Bachelors of Art.\nFour HS Core Courses\nHS 120 Public Health\nHS 209 Human Anatomy and Physiology I\nHS 210 Human Anatomy and Physiology II\nHS Capstone. Choose one from HS 478 Capstone Summer Internship, HS 488 Capstone Seminar Class, or HS 460 Independent Capstone Research.\nOne HS Statistics Course\nHS 232 Statistics for the Health Sciences or Math 207 Applied Statistics.\nFour HS Electives at the 300-Level\nHS 309 Exercise Physiology\nHS 310 Assessment in the Health Sciences (lab)\nHS 311 Neuromuscular Physiology (lab)\nHS 312 Cardiorespiratory Physiology\nHS 319 Environmental Physiology\nHS 322 Global Health\nHS 323 Social Determinants of Health\nHS 326 Epidemiology\nHS 328 Health Equity\nHS 330 Advanced Nutrition and Metabolism\nHS 340 Functional Anatomy and Biomechanics\nHS 350 Exposure Assessment\nHS 376 Pathophysiology of Chronic Disease and/or\nHS 390 Topics in Health Sciences\nMay included one course from an affiliated off-campus studies programs with approval from the HS Department Chair.\nTwo Natural Science Courses\nBIO 111 Intro to Ecology & Evolution\nBIO 112 Form and Function in Living Organisms\nHS BA Major Checklist\nPreparing for Health Professions\nMany Health Sciences majors are interested in pursuing a health profession that requires additional training after Gettysburg College. Gettysburg College offers comprehensive Health Professions Advising through the Center for Career Engagement. Many health professions programs require additional courses in biology, chemistry, physics, psychology, or mathematics. Health Sciences faculty advisors and Health Professions advisors work with students to plan their course of study to meet their professional school requirements.",
+    "course_codes": [
+      "BIO 111",
+      "BIO 112",
+      "BIO 211",
+      "BIO 212",
+      "BIO 230",
+      "BIO 260",
+      "CHEM 107",
+      "CHEM 108",
+      "HS 120",
+      "HS 209",
+      "HS 210",
+      "HS 230",
+      "HS 232",
+      "HS 300",
+      "HS 309",
+      "HS 310",
+      "HS 311",
+      "HS 312",
+      "HS 319",
+      "HS 322",
+      "HS 323",
+      "HS 326",
+      "HS 328",
+      "HS 330",
+      "HS 340",
+      "HS 350",
+      "HS 376",
+      "HS 390",
+      "HS 460",
+      "HS 478",
+      "HS 488",
+      "MATH 207",
+      "PHY 103",
+      "PHY 104"
+    ],
+    "fetched_at": "2026-09-28T10:28:36+00:00"
+  }
 }

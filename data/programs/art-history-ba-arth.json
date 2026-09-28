@@ -48,5 +48,45 @@
     }
   ],
   "source": "PeopleSoft academic advisement (What-If report)",
-  "scraped_at": "2026-09-28T10:18:23+00:00"
+  "scraped_at": "2026-09-28T10:18:23+00:00",
+  "catalog": {
+    "url": "https://www.gettysburg.edu/academic-programs/art-and-art-history/programs/major-minor",
+    "text": "Major & Minor - Art & Art History - Gettysburg College\nMajor & Minor\nStudents interested in a major or minor in art history or studio art should contact the department for a current check sheet.\nThere are two tracks available for the Art History Major, the Major in Art History Track (below) and the Art History and Museum Studies Track\nMajor in Art History\nTo complete a major in art history students are required to complete eleven courses:\nARTH 125 or ARTH 126\nMethods Course ARTH 214\nOne course in ancient or medieval fields (ARTH 201 or 202)\nOne course in Renaissance or Baroque fields (ARTH 203, 245, 284, 303, 306, 307, 308 or FYS 188-1, FYS 197)\nOne course in 19th century or modern fields (ARTH 206, 210, 217, 221, 240, 318, 322)\nOne course in a non-western field (ARTH 131, 234, 235, 236)\nTwo additional course in art history or theory (May include approved Internships and Independent Studies)\nTwo Studio Courses\nMajor Capstone course (ARTH 400)\nMay use no more than two transfer or off-campus study courses toward the minimum requirements for the major.\nMajor in Studio Art\nTo complete a major in studio art students are required to take the following courses:\nARTS 141\nFour Core Studio classes (ARTS 251, 255, 261, and 263)\nTwo second-level Studio core courses (or a second level drawing)\nOne elective Studio (may use approved media or internship)\nThree courses in theory and history (Must include one entry-level survey in art history (ARTH 125 or ARTH 126) and one upper-level course on the history of art after 1945 (ARTH 318). Third course may include FYS 188, 197, PHIL 334 or any other art history course.\nMajor Capstone course ARTS 401\nMay use no more than two transfer or off-campus study courses toward the minimum requirements for the major.\nMinor in Art History\nTo complete a minor in art history students are required to take the following courses.\nARTH 214 or substitute at the discretion of the department chair\nThree 200-400 level Art History or Theory courses\nOne course in a non-western field (ARTH 131, 234, 235, 236)\nOne studio course\nPlease note that no more than two 100-level courses are acceptable to fulfill the requirements for the minor.\nMinor in Studio Art\nTo complete a minor in studio art students are required to take the following courses\nARTS 141\nMust take two of the following:\n-Introduction to Painting (ARTS 251)\n-Introduction to Printmaking (ARTS 255)\n-Introduction to Sculpture (ARTS 261)\n-Introduction to Ceramics (ARTS 263)\nMust take one second-level of the core you chose above. May include second-level drawing here as well.\nMust include one entry-level survey in art history, and one other art history\nThe minor must include 6 courses; no more than two of which shall be 100-level courses. May use no more than two transfer or off-campus study courses toward the minimum requirements for the minor.",
+    "course_codes": [
+      "ARTH 125",
+      "ARTH 126",
+      "ARTH 131",
+      "ARTH 201",
+      "ARTH 202",
+      "ARTH 203",
+      "ARTH 206",
+      "ARTH 210",
+      "ARTH 214",
+      "ARTH 217",
+      "ARTH 221",
+      "ARTH 234",
+      "ARTH 235",
+      "ARTH 236",
+      "ARTH 240",
+      "ARTH 245",
+      "ARTH 284",
+      "ARTH 303",
+      "ARTH 306",
+      "ARTH 307",
+      "ARTH 308",
+      "ARTH 318",
+      "ARTH 322",
+      "ARTH 400",
+      "ARTS 141",
+      "ARTS 251",
+      "ARTS 255",
+      "ARTS 261",
+      "ARTS 263",
+      "ARTS 401",
+      "FYS 188",
+      "FYS 197",
+      "PHIL 334"
+    ],
+    "fetched_at": "2026-09-28T10:28:25+00:00"
+  }
 }

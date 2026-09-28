@@ -49,5 +49,23 @@
     }
   ],
   "source": "PeopleSoft academic advisement (What-If report)",
-  "scraped_at": "2026-09-28T10:18:45+00:00"
+  "scraped_at": "2026-09-28T10:18:45+00:00",
+  "catalog": {
+    "url": "https://www.gettysburg.edu/academic-programs/economics/programs/major-minor",
+    "text": "The Economics Department recommends that students complete their core requirements (100-level and 200-level courses) as early as possible. This strategy will not only make the more advanced courses easier to handle, but will give the student flexibility in planning course schedules in the third and fourth year of study.\nCareful planning is especially important for students who plan to attend off-campus programs. The most appropriate time for going abroad is during the third year of study.\nHaving completed core requirements prior to off-campus study, students can undertake the off-campus experience knowing that they are on track for timely completion of their major program.\nMajor Requirements\nA minimum of eleven courses is required for the major. Students completing the major in economics must take the following:\nMajor Course Checklist\nCore Courses\nEconomics 103 and 104\nEconomics 241, 243, 245 and 249\nEconomics 350\nAdditional Courses:\nEconomics Electives: Three courses from 250-399, at least two from 300-399\nOne senior seminar\nCourse Guidelines:\nEconomics 350 is a core course and cannot also count as one of the required 300-level courses in the major.\nAll courses above the 100-level require the completion of 103 and 104.\nSome 200-level courses are recommended for some 300-level courses and required by others.\nAll 400-level courses require the completion of all core requirements plus at least two 300-level courses. However, a student may petition the instructor of a course for waiver of course prerequisites. Further, the student must also demonstrate achievement in mathematics equivalent to one semester of college-level calculus. This may be demonstrated by successful completion of Mathematics 105-106 or 111. Students may not take core courses off-campus.\nMinor Requirements\nSix courses are required for the Economics minor.\nMinor Course Checklist\nRequirements\nEconomics 103 and 104\nTwo courses from among Economics 241, 243, 245, 249, 350\nTwo additional courses from among those numbered 250 and above.",
+    "course_codes": [
+      "ECON 103",
+      "ECON 104",
+      "ECON 241",
+      "ECON 243",
+      "ECON 245",
+      "ECON 249",
+      "ECON 250",
+      "ECON 350",
+      "MATH 105",
+      "MATH 106",
+      "MATH 111"
+    ],
+    "fetched_at": "2026-09-28T10:28:29+00:00"
+  }
 }

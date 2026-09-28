@@ -43,5 +43,13 @@
     }
   ],
   "source": "PeopleSoft academic advisement (What-If report)",
-  "scraped_at": "2026-09-28T10:19:06+00:00"
+  "scraped_at": "2026-09-28T10:19:06+00:00",
+  "catalog": {
+    "url": "https://www.gettysburg.edu/academic-programs/history/programs/major-minor",
+    "text": "Major Requirements\nHistory Major Check Sheet\nRequirements for a major in history consist of ten courses.\nA 100-level world history course\nA Historical Method course that provides special opportunities for group work and collaborative research\nAt least three courses at the 300 (advanced) level\nFour courses at the 200 or 300 level, chosen from at least four of the following groups: North American, European, Asian, Latin American, African, Islamic, Comparative History.\nView list of 200-300 level History Courses counting towards the History Major Field Distribution Requirements .\nView list of First Year Seminars that may be counted as 100-level electives for credit towards the History Major .\nView a list of Non-Departmental Courses eligible for credit toward the History Major .\nThe Capstone Experience: Senior Research Seminar\nAs a senior, each history major must select a research seminar as the capstone course in the history program.\nA selection of senior seminars is offered each year. They provide students with an opportunity to work in small groups with a faculty member in research of a selected topic. Typically, participants are expected to engage in reading, discussion, oral reports, writing of formal papers based on individual research, and critiques of each other's work.\nMinor Requirements\nHistory Minor Check Sheet\nThe minor consists of six courses.\nNo more than two of the courses may be at the 100 level\nAt least two must be at the 300 level, and one of which must be History 300: Historical Method\nOne course may be from the Courses from Other Departments list for the major.\nNo more than one AP or transfer credit may count toward the minor\nMinor courses may not be taken S/U.",
+    "course_codes": [
+      "HIST 300"
+    ],
+    "fetched_at": "2026-09-28T10:28:36+00:00"
+  }
 }

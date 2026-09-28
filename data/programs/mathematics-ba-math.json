@@ -57,5 +57,23 @@
     }
   ],
   "source": "PeopleSoft academic advisement (What-If report)",
-  "scraped_at": "2026-09-28T10:19:17+00:00"
+  "scraped_at": "2026-09-28T10:19:17+00:00",
+  "catalog": {
+    "url": "https://www.gettysburg.edu/academic-programs/mathematics/programs/major-minor",
+    "text": "Requirements for the Mathematics Major\nThe Mathematics Major consists of the following courses:\nMathematics 111, 112, 211, 212, and 215\nIncoming students who initially place themselves into, and successfully complete, Math 112 have satisfied the Math 111 requirement for the math major. Incoming students who initially place themselves into, and successfully complete, Math 211, 212, or 225 have satisfied the Math 111 and Math 112 requirements for the math major.\nComputer Science 107 or 111\nFour 300-level Mathematics courses, which must include at least one selected from Mathematics 315, 321, or 331\nCapstone requirement: In addition to the courses listed above, a 300-level math course from the list of departmentally designated &ldquo;math capstone courses,&rdquo; to be taken senior year (unless special permission is granted by the department)\nOne additional elective at the 200-level or above\nStudents considering graduate study in mathematics are advised to take both Mathematics 321 and 331.\nRequirements for the Mathematics Minor\nThe minor in mathematics consists of six mathematics courses numbered 111 or higher, including at least one course at the 300 level.\nGrade Requirements\nBy College policy, once declaring a major or minor in mathematics, students must take all courses in mathematics using the A-F grading system. To advance to a course with prerequisites, a minimum grade of C- is required for each prerequisite course.",
+    "course_codes": [
+      "CS 107",
+      "CS 111",
+      "MATH 111",
+      "MATH 112",
+      "MATH 211",
+      "MATH 212",
+      "MATH 215",
+      "MATH 225",
+      "MATH 315",
+      "MATH 321",
+      "MATH 331"
+    ],
+    "fetched_at": "2026-09-28T10:28:40+00:00"
+  }
 }

@@ -74,5 +74,44 @@
     }
   ],
   "source": "PeopleSoft academic advisement (What-If report)",
-  "scraped_at": "2026-09-28T10:18:40+00:00"
+  "scraped_at": "2026-09-28T10:18:40+00:00",
+  "catalog": {
+    "url": "https://www.gettysburg.edu/academic-programs/classics/programs/major-minor",
+    "text": "Requirements:\nI. 9 CLA, Latin, or Greek courses:\nAny CLA 100-level courses and ANTH 106: students may count up to 2;\nLatin 102 and Greek 102: students may count both (not required);\nCLA, Latin, or Greek courses at the 200 or 300 level and above: at least 1 must be at the 300-level.\nII. 1 Extra-disciplinary Approach Course: ANTH 221, 227, 300; ENG 299, 210, 211, 212, 213, 214, 221, 223, 310, 312, 315, 316, 317; ES 230; HIST 208, 300; POL 102; REL 204, 205; THA 203; or other course approved by the Department.\nIII. Capstone Seminar or approved CLA 464 or other approved 400-level course.\nClassical Studies Minor\nSix courses are required: Any Classical Studies course beyond the 100-level, or any Greek or Latin course at any level. May include two from the following: CLA 103, 104, 130, CLA/HIST 102, ANTH 106.\nGreek Minor\nA minor in Greek (GRK) shall consist of any six courses at any level; OR any five courses in Greek (GRK) at any level, plus one course in Classics (CLA) at any level. (See course offerings under &ldquo; Greek .&rdquo;)\nLatin Minor\nAny six courses in Latin (LAT) at any level; OR any five courses in Latin (LAT) at any level, plus one course in Classics (CLA) at any level. (See course offerings under &ldquo; Latin .&rdquo;)",
+    "course_codes": [
+      "ANTH 106",
+      "ANTH 221",
+      "ANTH 227",
+      "ANTH 300",
+      "CLA 102",
+      "CLA 103",
+      "CLA 104",
+      "CLA 130",
+      "CLA 464",
+      "ENG 210",
+      "ENG 211",
+      "ENG 212",
+      "ENG 213",
+      "ENG 214",
+      "ENG 221",
+      "ENG 223",
+      "ENG 299",
+      "ENG 310",
+      "ENG 312",
+      "ENG 315",
+      "ENG 316",
+      "ENG 317",
+      "ES 230",
+      "GRK 102",
+      "HIST 102",
+      "HIST 208",
+      "HIST 300",
+      "LAT 102",
+      "POL 102",
+      "REL 204",
+      "REL 205",
+      "THA 203"
+    ],
+    "fetched_at": "2026-09-28T10:28:29+00:00"
+  }
 }

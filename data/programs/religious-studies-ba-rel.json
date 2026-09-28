@@ -17,5 +17,15 @@
     }
   ],
   "source": "PeopleSoft academic advisement (What-If report)",
-  "scraped_at": "2026-09-28T10:19:33+00:00"
+  "scraped_at": "2026-09-28T10:19:33+00:00",
+  "catalog": {
+    "url": "https://www.gettysburg.edu/academic-programs/religious-studies/programs/major-minor",
+    "text": "Major Requirements\nTen courses are required for the major. At least two courses must be at the 200-level; at least two courses must be at the 300-level or above. Beginning with the class of 2020, majors must take REL 260: Theories of Religion (ideally prior to taking the senior capstone), which trains students in the theories and methods of the academic study of religion. This counts as one of the 200-level courses. In addition to the two required 300-level or above courses, beginning with the class of 2019 majors must take REL 400: Capstone Experience in Religious Studies in their senior year.\nMajors and minors are encouraged to take Religion 101 early in their careers, though it is not a requirement for the major. Students are encouraged to take courses that examine varying religious traditions and religion in varying regions and contexts.\nMinor Requirements\nSix courses are required for the minor. At least one must be at the 200 level, and at least one must be at the 300 level or above. One of the six may be taken outside the department, but may not be in the student's major. Minors are encouraged to take REL 260: Theories of Religion.\nUp to two courses from outside the department may be counted toward a major or minor upon permission of the department chair and on a case-by-case basis.",
+    "course_codes": [
+      "REL 101",
+      "REL 260",
+      "REL 400"
+    ],
+    "fetched_at": "2026-09-28T10:28:45+00:00"
+  }
 }

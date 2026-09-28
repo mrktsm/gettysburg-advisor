@@ -52,5 +52,24 @@
     }
   ],
   "source": "PeopleSoft academic advisement (What-If report)",
-  "scraped_at": "2026-09-28T10:19:33+00:00"
+  "scraped_at": "2026-09-28T10:19:33+00:00",
+  "catalog": {
+    "url": "https://www.gettysburg.edu/academic-programs/public-policy/programs/major",
+    "text": "Requirements\nAll public policy majors are required to take the following core courses:\nPP 221 (Introduction to Public Policy)\nPP 251 (Reseach Design and Methodology)\nPP 305 (Advanced Policy Analysis and Communication)\nPP 306 The Public and Its Problems\nOne course on Ethics and Values chosen from this list OR approved by the Ethics and Values Committee\nOne course on societal-level forces related to Public Policy, such as ECON 104 Macroeconomics or another pre-approved course\nAt least two electives in the Public Policy Department or pre-approved policy-related course from another department approved by the students' Public Policy faculty adviser.\nPP 470 Internship with Policy Concept Paper\nPP 401 (Public Policy Capstone Course)\nAdditionally, all Public Policy students take two additional courses:\nEither ECON 103 (Microeconomics) or ECON 105 Economics for Public Problems and\nOne foundational Political Science Course, either POL 101 American Government or POL 103 or POL 104",
+    "course_codes": [
+      "ECON 103",
+      "ECON 104",
+      "ECON 105",
+      "POL 101",
+      "POL 103",
+      "POL 104",
+      "PP 221",
+      "PP 251",
+      "PP 305",
+      "PP 306",
+      "PP 401",
+      "PP 470"
+    ],
+    "fetched_at": "2026-09-28T10:28:45+00:00"
+  }
 }

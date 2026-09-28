@@ -17,5 +17,31 @@
     }
   ],
   "source": "PeopleSoft academic advisement (What-If report)",
-  "scraped_at": "2026-09-28T10:18:56+00:00"
+  "scraped_at": "2026-09-28T10:18:56+00:00",
+  "catalog": {
+    "url": "https://www.gettysburg.edu/academic-programs/german-studies/programs/major-minor",
+    "text": "Requirements\nGerman 202 or equivalent proficiency is considered a prerequisite to all higher-numbered German courses, unless specified otherwise.\nMajor Requirements:\nA major consists of a minimum of eleven courses beyond the elementary language level, including:\n201: Intermediate German (if relevant)\n202: Intermediate German (if relevant)\n240: Introduction to German Studies: Methods and Theories\n301: Advanced German\n302: Advanced German\nA minimum of three 300-level courses taught in German above the 302 level\n400: Senior Seminar\nNo more than two courses taught in English, selected from the following list of courses:\nFirst-Year Seminars taught by members of the German Department\n120: German Literature in Translation\n225: Yiddish Literature in Translation\n250: Fairy Tales from Grimms to Disney\n260: Media Violence/Violence in the Media\n270: Transnational Writing and Film: Gender, Race, and Ethnicity in the New European Context\n280: European Cinema\n285: European Jews: History, Holocaust, Future\n351: The German-Jewish Experience\nHIST-218: Modern Germany\nMUS_CLAS-109: W.A. Mozart: The Man and His Music\nPHIL-208: Kant and the 19th Century\nPHIL-366: Great Philosophers - Nietzsche\nMajors must spend at least one semester studying in an approved program in a German-speaking country. Majors may count no more than two courses per semester abroad toward the major, or four courses for a year abroad. All majors are required to take at least two German courses in their senior year.\nMajors who, by the end of the junior year, have not demonstrated a satisfactory level of competency in reading, writing, speaking, and listening comprehension of German, as determined by the department's staff, will be assigned additional work as necessary and appropriate to the attainment of such competency by the end of the senior year.\nMinor Requirements:\nA minor consists of a minimum of six courses, including:\n201: Intermediate German (if relevant)\n202: Intermediate German (if relevant)\n301: Advanced German\n302: Advanced German\nAny 300-level course taught in German above the 302 level.\nStudents who place into 201 will be permitted to take no more than one course in English that counts toward the minor. Students who place into 301 will be permitted to take two courses in English that count toward the minor. These courses are listed above under the German Major and include GER-240.\nMinors are strongly encouraged, but not required, to study abroad in a German-speaking country. Minors may count up to two courses taken abroad for minor credit.",
+    "course_codes": [
+      "ENG 301",
+      "GER 120",
+      "GER 201",
+      "GER 202",
+      "GER 225",
+      "GER 240",
+      "GER 250",
+      "GER 260",
+      "GER 270",
+      "GER 280",
+      "GER 285",
+      "GER 301",
+      "GER 302",
+      "GER 400",
+      "HIST 218",
+      "HIST 351",
+      "MUS_CLAS 109",
+      "PHIL 208",
+      "PHIL 366"
+    ],
+    "fetched_at": "2026-09-28T10:28:29+00:00"
+  }
 }

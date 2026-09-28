@@ -48,5 +48,19 @@
     }
   ],
   "source": "PeopleSoft academic advisement (What-If report)",
-  "scraped_at": "2026-09-28T10:18:23+00:00"
+  "scraped_at": "2026-09-28T10:18:23+00:00",
+  "catalog": {
+    "url": "https://www.gettysburg.edu/academic-programs/anthropology/programs/major-minor",
+    "text": "Requirements for the Anthropology Major\nThe Anthropology major consists of 5 required and 5 elective courses.\nCore Courses - All students are required to take the following courses:\nANTH 103: Introduction to Cultural Anthropology\nANTH 106: Introduction to Archaeology and Physical Anthropology\nANTH 300: History of Anthropological Theory\nANTH 323: Field Methods in Cultural Anthropology OR ANTH 324: Field Methods in Archaeology\nANTH 400: Capstone Experience in Anthropology (ONLY offered in the spring semester)\nStudents must earn a minimum of a C-minus in ANTH 103 and 106. No course may be taken Satisfactory/Unsatisfactory (S/U).\nElectives - The five electives may be chosen from 200- and 300-level Anthropology courses .\nAt least one elective must be a 300-level course. Students who take both methods courses (ANTH 323 and 324) may count one of them as a 200-level elective. Up to two courses taken while studying abroad may count as 200-level electives subject to departmental approval. 400-level courses (Individualized Study, including internships and tutorials) do not generally count as electives. No course may be taken Satisfactory/Unsatisfactory (S/U).\nRequirements for the Anthropology Minor\nThe Anthropology minor consists of six courses:\nAnth 103: Introduction to Cultural Anthropology\nAnth 106: Introduction to Archaeology and Physical Anthropology\nStudents in the minor are required to take ONE of the following three courses:\nAnth 300: History of Anthropological Theory\nAnth 323: Field Methods in Cultural Anthropology\nAnth 324: Field Methods in Archaeology\n3 electives which may include 200- and 300-level Anthropology courses . Students who take two of above required 300-level courses (ANTH 300, ANTH 323 or ANTH 324) may count one of them as an elective.\nOne course taken while studying abroad may count as a 200-level elective for the minor subject to departmental approval.\nStudents must earn a minimum of a C-minus in ANTH 103 and 106. No course may be taken Satisfactory/Unsatisfactory (S/U).",
+    "course_codes": [
+      "ANTH 103",
+      "ANTH 106",
+      "ANTH 200",
+      "ANTH 300",
+      "ANTH 323",
+      "ANTH 324",
+      "ANTH 400"
+    ],
+    "fetched_at": "2026-09-28T10:28:25+00:00"
+  }
 }

@@ -44,5 +44,30 @@
     }
   ],
   "source": "PeopleSoft academic advisement (What-If report)",
-  "scraped_at": "2026-09-28T10:18:40+00:00"
+  "scraped_at": "2026-09-28T10:18:40+00:00",
+  "catalog": {
+    "url": "https://www.gettysburg.edu/academic-programs/computer-science/programs/major-minor",
+    "text": "Requirements for the Computer Science major\nThe requirements for a Bachelor of Arts in computer science are 10 courses in computer science at the level of Computer Science 111 or above. One of the courses may be selected from a list of approved courses offered by other departments.\nThe 10 courses must include:\nComputer Science 111: Computer Science I\nComputer Science 112: Computer Science II\nComputer Science 201: The Mathematics of Computation OR Math 215: Abstract Mathematics I\nComputer Science 216: Data Structures\nComputer Science 221: Computer Organization and Assembly Language Programming\nComputer Science 301: Theory of Computation\nComputer Science 440: Advanced Systems Design (taken during the senior year)\nPlus three CS elective courses (non-core) at the 200- or 300-level, optionally including at most one from the following list:\nMathematics 353 and 366\nPhysics 240\nPsychology 315, 316 or 338\nIn addition to the 10 courses in computer science, students must take:\nEquivalent of Mathematics 111 or above (usually taken during the first year)\nBachelor of Science major in Computer Science\nA Bachelor of Science major in Computer Science has the same requirements as a Bachelor of Arts major in Computer Science plus four additional courses from formal and/or natural science departments. At most two of the additional courses may be at the 100-level.\nRequirements for the Computer Science minor\nThe minor in Computer Science consists of any six Computer Science courses numbered 111 or above and must include CS216 and at least one 300 level course (other than CS301).\nGrade Requirements: All courses taken to satisfy the requirements for the major or minor must be taken using the A-F grading system. To advance to a course with prerequisites, a minimum grade of C- is required for each prerequisite course. A student completing a Computer Science major course may not concurrently or subsequently be enrolled in a prerequisite, alternate prerequisite, or non-major Computer Science course. For example,\n216 disallows 103, 107, 111, 112.\n112 disallows 103, 107, 111.\n111 disallows 103, 107.\n107 disallows 103.\nNote: Starting with Fall 2020 CS107 is no longer equivalent to CS111.",
+    "course_codes": [
+      "CS 103",
+      "CS 107",
+      "CS 111",
+      "CS 112",
+      "CS 200",
+      "CS 201",
+      "CS 216",
+      "CS 221",
+      "CS 301",
+      "CS 440",
+      "MATH 111",
+      "MATH 215",
+      "MATH 353",
+      "MATH 366",
+      "PHY 240",
+      "PSYCH 315",
+      "PSYCH 316",
+      "PSYCH 338"
+    ],
+    "fetched_at": "2026-09-28T10:28:29+00:00"
+  }
 }
