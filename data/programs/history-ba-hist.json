@@ -1,0 +1,47 @@
+{
+  "code": "HIST",
+  "name": "History - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": null,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "History Major Core Requirements - one 100-level global survey course, HIST 300, three 300-level courses, one seminar (2051)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "HIST 300"
+      ],
+      "requirement_id": "000002051",
+      "requirement_group": "000326"
+    },
+    {
+      "line": "0010",
+      "text": "History major elective requirement - four additional courses (2052)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002052",
+      "requirement_group": "000326"
+    },
+    {
+      "line": null,
+      "text": "One course at the 200 or 300 level must come from four of the following areas: North America, Africa, Europe, Latin America, Asia, Middle East, Comparative. (2053)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002053",
+      "requirement_group": "000326"
+    },
+    {
+      "line": "0010",
+      "text": "History Major GPA (2054)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002054",
+      "requirement_group": "000326"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:06+00:00"
+}

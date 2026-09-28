@@ -1,0 +1,40 @@
+{
+  "code": "ENG",
+  "name": "English - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 11,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "English Major Core Requirements (2106)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002106",
+      "requirement_group": "000406"
+    },
+    {
+      "line": "0010",
+      "text": "English Major Electives (2107)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002107",
+      "requirement_group": "000406"
+    },
+    {
+      "line": "0040",
+      "text": "ENG Period RQ - 3 of the 11 crs must focus on literature pre-1900. At least 2 of the 3 must focus on literature pre-1800. 1 of the 11 crs must focus on literature post-1900. 1 diversity course at the 200-, 300-, or 400-level is also required. (2695)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "ENG 200",
+        "ENG 300"
+      ],
+      "requirement_id": "000002695",
+      "requirement_group": "000406"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:50+00:00"
+}

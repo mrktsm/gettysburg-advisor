@@ -1,0 +1,57 @@
+{
+  "code": "AFS",
+  "name": "Africana Studies Major - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 10,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Africana Studies Core Requirements: Two courses are required from AFS 130, 131, or 132; One Sub-Saharan Africa course; one Caribbean specific course; and one Gender specific course (2188)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "AFS 130",
+        "AFS 131",
+        "AFS 132"
+      ],
+      "requirement_id": "000002188",
+      "requirement_group": "000667"
+    },
+    {
+      "line": null,
+      "text": "AFS Intellectual History course (2194)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002194",
+      "requirement_group": "000667"
+    },
+    {
+      "line": "0010",
+      "text": "AFS Capstone Requirement (2364)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002364",
+      "requirement_group": "000667"
+    },
+    {
+      "line": "0010",
+      "text": "Africana Studies Major Electives - Three additional AFS, Cross-Listed, or affiliated courses are required. One of which must be at the 300 or 400 level (2195)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002195",
+      "requirement_group": "000667"
+    },
+    {
+      "line": "0010",
+      "text": "Africana Studies Major GPA requirement (2176)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002176",
+      "requirement_group": "000667"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:23+00:00"
+}

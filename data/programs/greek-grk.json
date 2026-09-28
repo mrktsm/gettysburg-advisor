@@ -1,0 +1,37 @@
+{
+  "code": "GRK",
+  "name": "Greek",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 11,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Greek Major Core Requirements (2281)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002281",
+      "requirement_group": "000670"
+    },
+    {
+      "line": "0010",
+      "text": "Greek Major Electives (2282)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002282",
+      "requirement_group": "000670"
+    },
+    {
+      "line": "0010",
+      "text": "Greek capstone course (2283)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002283",
+      "requirement_group": "000670"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:01+00:00"
+}

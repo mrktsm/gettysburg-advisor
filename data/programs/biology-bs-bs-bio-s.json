@@ -1,0 +1,63 @@
+{
+  "code": "BIO-S",
+  "name": "Biology- BS - BS",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": null,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Biology Core Courses (2204)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002204",
+      "requirement_group": "000339"
+    },
+    {
+      "line": "0010",
+      "text": "Biology BS major concentration and cognate courses. Take either 6 biology concentration based courses and 2 cognate courses OR 5 biology concentration based courses and 4 cognate course consisting of CHEM 203 and 204 with a pair of Physics courses (2611)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "CHEM 203",
+        "CHEM 204"
+      ],
+      "requirement_id": "000002611",
+      "requirement_group": "000339"
+    },
+    {
+      "line": "0010",
+      "text": "Three Cognate Courses Required: CHEM 107, CHEM 108, and a Mathematics Couse. (2215)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "CHEM 107",
+        "CHEM 108"
+      ],
+      "requirement_id": "000002215",
+      "requirement_group": "000339"
+    },
+    {
+      "line": "0010",
+      "text": "Biology Capstone Experience may be fulfilled by taking one of the following: BIO 307, 314, 320, 336, 340, 351, 359, 460 or 461, BIO 334 (if taken in Spring, 2025 or prior), BIO 335 (if taken in Fall, 2025 or prior). (2485)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "BIO 307",
+        "BIO 314",
+        "BIO 320",
+        "BIO 336",
+        "BIO 340",
+        "BIO 351",
+        "BIO 359",
+        "BIO 460",
+        "BIO 461",
+        "BIO 334",
+        "BIO 335"
+      ],
+      "requirement_id": "000002485",
+      "requirement_group": "000339"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:34+00:00"
+}

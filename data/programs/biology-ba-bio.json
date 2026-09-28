@@ -1,0 +1,57 @@
+{
+  "code": "BIO",
+  "name": "Biology - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": null,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Biology Core Courses (2204)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002204",
+      "requirement_group": "000337"
+    },
+    {
+      "line": "0010",
+      "text": "Five Biology elective courses chosen based on Biology BA major concentration (2205)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002205",
+      "requirement_group": "000337"
+    },
+    {
+      "line": "0010",
+      "text": "Four Biology BA Cognate Courses (2207)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002207",
+      "requirement_group": "000337"
+    },
+    {
+      "line": "0010",
+      "text": "Biology Capstone Experience may be fulfilled by taking one of the following: BIO 307, 314, 320, 336, 340, 351, 359, 460 or 461, BIO 334 (if taken in Spring, 2025 or prior), BIO 335 (if taken in Fall, 2025 or prior). (2485)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "BIO 307",
+        "BIO 314",
+        "BIO 320",
+        "BIO 336",
+        "BIO 340",
+        "BIO 351",
+        "BIO 359",
+        "BIO 460",
+        "BIO 461",
+        "BIO 334",
+        "BIO 335"
+      ],
+      "requirement_id": "000002485",
+      "requirement_group": "000337"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:34+00:00"
+}

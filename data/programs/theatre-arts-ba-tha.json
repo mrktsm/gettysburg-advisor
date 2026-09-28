@@ -1,0 +1,74 @@
+{
+  "code": "THA",
+  "name": "Theatre Arts - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 10,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Required Introduction Course, THA 105 (2422)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "THA 105"
+      ],
+      "requirement_id": "000002422",
+      "requirement_group": "000417"
+    },
+    {
+      "line": "0010",
+      "text": "Theatre History and Dramatic Literature Core: 4 courses from THA 203; THA 214 and either 329 or 331; one ENG Shakespeare course. (2423)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "THA 203",
+        "THA 214",
+        "THA 329",
+        "THA 331"
+      ],
+      "requirement_id": "000002423",
+      "requirement_group": "000417"
+    },
+    {
+      "line": "0010",
+      "text": "Theatre Arts Studio Core, one course from each of the following groups: Design, Acting and Dance, Directing and Playwriting. (2424)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002424",
+      "requirement_group": "000417"
+    },
+    {
+      "line": "0010",
+      "text": "THA Elective Courses: One 200 or 300-lvl elective from those THA courses not used above or from the following: CLA 264, 266, 270, ENG 214, 312, THA 204, 320, 382, IDS 241, AS 248, SPAN 355 (2608)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "THA 200",
+        "THA 300",
+        "CLA 264",
+        "CLA 266",
+        "CLA 270",
+        "ENG 214",
+        "ENG 312",
+        "THA 204",
+        "THA 320",
+        "THA 382",
+        "IDS 241",
+        "AS 248",
+        "SPAN 355"
+      ],
+      "requirement_id": "000002608",
+      "requirement_group": "000417"
+    },
+    {
+      "line": null,
+      "text": "Senior Capstone: Students may take an Individualized study course or honors project. Students that incorporate their Capstone project in a pre-existing course must take an elective course. (2510)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002510",
+      "requirement_group": "000417"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:39+00:00"
+}

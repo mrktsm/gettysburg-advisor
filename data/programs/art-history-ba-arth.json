@@ -1,0 +1,52 @@
+{
+  "code": "ARTH",
+  "name": "Art History - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 11,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Art History Introductory Courses: Students are required to take ARTH 125, 126, or 131 and ARTH 214 (2427)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "ARTH 125",
+        "ARTH 126",
+        "ARTH 131",
+        "ARTH 214"
+      ],
+      "requirement_id": "000002427",
+      "requirement_group": "000418"
+    },
+    {
+      "line": "0010",
+      "text": "Art History Studio Requirement - Students are required to take two Basic Studio Arts Courses. (2428)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002428",
+      "requirement_group": "000418"
+    },
+    {
+      "line": "0010",
+      "text": "Six Additional Art History Courses as specified (2425)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002425",
+      "requirement_group": "000418"
+    },
+    {
+      "line": "0010",
+      "text": "Art History Capstone Requirement ARTH 400 (2429-0010)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "ARTH 400"
+      ],
+      "requirement_id": "000002429",
+      "requirement_group": "000418"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:23+00:00"
+}

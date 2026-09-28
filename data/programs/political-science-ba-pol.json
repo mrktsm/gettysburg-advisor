@@ -1,0 +1,65 @@
+{
+  "code": "POL",
+  "name": "Political Science - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": null,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Three of four introductory courses from POL 101, 102, 103 and 104. (2095)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "POL 101",
+        "POL 102",
+        "POL 103",
+        "POL 104"
+      ],
+      "requirement_id": "000002095",
+      "requirement_group": "000414"
+    },
+    {
+      "line": "0010",
+      "text": "Political Science Research Methods, POL 215, grade of C must be earned (2301)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "POL 215"
+      ],
+      "requirement_id": "000002301",
+      "requirement_group": "000414"
+    },
+    {
+      "line": null,
+      "text": "4 courses; a 200-level and a 300-level course in two of the subfields; American Government, International Politics, Comparative Politics, Political Theory. (2347)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002347",
+      "requirement_group": "000414"
+    },
+    {
+      "line": "0010",
+      "text": "One additional course at the 200 or 300-level (2097)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002097",
+      "requirement_group": "000414"
+    },
+    {
+      "line": "0010",
+      "text": "Political Science Capstone; POL 401, 402, 403 or 404. (2098)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "POL 401",
+        "POL 402",
+        "POL 403",
+        "POL 404"
+      ],
+      "requirement_id": "000002098",
+      "requirement_group": "000414"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:28+00:00"
+}

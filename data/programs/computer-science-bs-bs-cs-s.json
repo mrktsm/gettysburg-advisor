@@ -1,0 +1,56 @@
+{
+  "code": "CS-S",
+  "name": "Computer Science- BS - BS",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": null,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "CS MAJOR CORE REQUIREMENTS (2252)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002252",
+      "requirement_group": "000869"
+    },
+    {
+      "line": "0010",
+      "text": "CS ELECTIVE REQUIREMENTS: 3 non-core courses required at the 200 or 300 level; one course may be from the following: MATH 353, 366, PHY 240, PSYCH 315, 316, or 338. (2253)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "MATH 353",
+        "MATH 366",
+        "PHY 240",
+        "PSYCH 315",
+        "PSYCH 316",
+        "PSYCH 338"
+      ],
+      "requirement_id": "000002253",
+      "requirement_group": "000869"
+    },
+    {
+      "line": "0020",
+      "text": "CS MATH REQUIREMENT: MATH 105 and 106 or MATH 111 (2254)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "MATH 105",
+        "MATH 106",
+        "MATH 111"
+      ],
+      "requirement_id": "000002254",
+      "requirement_group": "000869"
+    },
+    {
+      "line": "0010",
+      "text": "CS-S Formal and Natural Sciences- Students are required to take 4 courses, only 2 of which may be at the 100 level. (2581)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002581",
+      "requirement_group": "000869"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:45+00:00"
+}

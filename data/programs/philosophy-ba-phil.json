@@ -1,0 +1,39 @@
+{
+  "code": "PHIL",
+  "name": "Philosophy - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 9,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Philosophy Major Core Requirement (2084)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002084",
+      "requirement_group": "000343"
+    },
+    {
+      "line": "0010",
+      "text": "Philosophy Major - Senior Seminar: PHIL 400 (2309)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "PHIL 400"
+      ],
+      "requirement_id": "000002309",
+      "requirement_group": "000343"
+    },
+    {
+      "line": "0010",
+      "text": "Philosophy Electives - Two elective courses in Philosophy at the 300-level are required. (2085)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002085",
+      "requirement_group": "000343"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:23+00:00"
+}

@@ -1,0 +1,70 @@
+{
+  "code": "HS",
+  "name": "Health Sciences - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 11,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Health Science Core Requirements (2284)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002284",
+      "requirement_group": "000671"
+    },
+    {
+      "line": "0010",
+      "text": "Health Science Electives - Four courses from the following: HS 309, 310, 311, 312, 318, 319, 322, 326, 330, 340, 350, 376, 390. Limit of one course from an off-campus study program may count with the approval of the HS Chair. (2286)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "HS 309",
+        "HS 310",
+        "HS 311",
+        "HS 312",
+        "HS 318",
+        "HS 319",
+        "HS 322",
+        "HS 326",
+        "HS 330",
+        "HS 340",
+        "HS 350",
+        "HS 376",
+        "HS 390"
+      ],
+      "requirement_id": "000002286",
+      "requirement_group": "000671"
+    },
+    {
+      "line": "0010",
+      "text": "HS Natural Science Requirement: Students are required to take BIO 111 and BIO 112 (2285)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "BIO 111",
+        "BIO 112"
+      ],
+      "requirement_id": "000002285",
+      "requirement_group": "000671"
+    },
+    {
+      "line": "0010",
+      "text": "HS Capstone (2287)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002287",
+      "requirement_group": "000671"
+    },
+    {
+      "line": "0010",
+      "text": "Health Sciences Major GPA (2173)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002173",
+      "requirement_group": "000671"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:01+00:00"
+}

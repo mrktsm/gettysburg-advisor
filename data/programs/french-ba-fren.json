@@ -1,0 +1,37 @@
+{
+  "code": "FREN",
+  "name": "French - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 10,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "French Major Core Requirements (2277)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002277",
+      "requirement_group": "000407"
+    },
+    {
+      "line": "0010",
+      "text": "Seven elective courses are required above the 300-level. With the approval of the French department Chairperson, up to 3 courses may be from an approved study abroad program. (2278)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002278",
+      "requirement_group": "000407"
+    },
+    {
+      "line": null,
+      "text": "One semester studying abroad in a program approved by the French department. The number of courses taken abroad for credit toward the FREN major is limited to three (2612)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002612",
+      "requirement_group": "000407"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:56+00:00"
+}

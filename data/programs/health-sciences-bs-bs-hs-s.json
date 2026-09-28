@@ -1,0 +1,74 @@
+{
+  "code": "HS-S",
+  "name": "Health Sciences- BS - BS",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 13,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Health Sciences BS Major Requirements (2297)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002297",
+      "requirement_group": "000675"
+    },
+    {
+      "line": "0010",
+      "text": "Health Science BS Electives - Four courses required from the following: HS 309, 310, 311, 312, 318, 319, 322, 326, 330, 340, 350, 376, 390. Limit of one course from an off-campus study program may count with the approval of the HS Chair. (2298)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "HS 309",
+        "HS 310",
+        "HS 311",
+        "HS 312",
+        "HS 318",
+        "HS 319",
+        "HS 322",
+        "HS 326",
+        "HS 330",
+        "HS 340",
+        "HS 350",
+        "HS 376",
+        "HS 390"
+      ],
+      "requirement_id": "000002298",
+      "requirement_group": "000675"
+    },
+    {
+      "line": "0010",
+      "text": "Health Sciences BS requires four related science courses: BIO 111 and 112 AND CHEM 107 and CHEM 108 OR PHY 103 and PHY 104. (2299)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "BIO 111",
+        "BIO 112",
+        "CHEM 107",
+        "CHEM 108",
+        "PHY 103",
+        "PHY 104"
+      ],
+      "requirement_id": "000002299",
+      "requirement_group": "000675"
+    },
+    {
+      "line": "0010",
+      "text": "Health Sciences BS Capstone (2300)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002300",
+      "requirement_group": "000675"
+    },
+    {
+      "line": "0010",
+      "text": "Health Sciences Major, Bachelor of Science GPA (2174)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002174",
+      "requirement_group": "000675"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:01+00:00"
+}

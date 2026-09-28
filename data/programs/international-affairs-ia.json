@@ -1,0 +1,77 @@
+{
+  "code": "IA",
+  "name": "International Affairs",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": null,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "IA - Economics Core (2444)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002444",
+      "requirement_group": "000724"
+    },
+    {
+      "line": "0010",
+      "text": "IA - History Core (2445)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002445",
+      "requirement_group": "000724"
+    },
+    {
+      "line": "0010",
+      "text": "IA - Political Science Core (2446)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002446",
+      "requirement_group": "000724"
+    },
+    {
+      "line": "0010",
+      "text": "IA Methods Course (2596)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002596",
+      "requirement_group": "000724"
+    },
+    {
+      "line": "0010",
+      "text": "IA - Capstone (2447)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002447",
+      "requirement_group": "000724"
+    },
+    {
+      "line": "0020",
+      "text": "IA - Electives (2448)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002448",
+      "requirement_group": "000724"
+    },
+    {
+      "line": null,
+      "text": "IA -Second Major Required - Students are required to have a second major.( 2502)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002502",
+      "requirement_group": "000724"
+    },
+    {
+      "line": "0010",
+      "text": "IA - Major GPA Requirement (2449)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002449",
+      "requirement_group": "000724"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:06+00:00"
+}

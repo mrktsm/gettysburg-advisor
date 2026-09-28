@@ -87,6 +87,31 @@ A cross-listed course gets one record per subject; for example, SOC 245 and ANTH
 - every course in the term data matches its catalog record exactly
 - each course's `terms_open` agrees with the terms it actually has sections in
 
+## Program requirements (`data/programs/`)
+
+`python -m scraper.programs --majors` pulls degree requirements for every major.
+
+PeopleSoft has no "here are the requirements for major X" endpoint — the advisement engine only
+renders requirements *evaluated against a student record*. So the scraper drives the **What-If**
+report (which runs that engine against any program), then strips the personal overlay and keeps
+the template. Notes:
+
+- Each run **writes an academic-advisement record to your account**. Reports are cached in
+  `data/raw/whatif/` and never re-requested; `--refresh` forces new ones. Tell your advisor
+  before doing this in bulk.
+- The engine evaluates exactly **three programs per run**, so plans are batched in threes and
+  short batches are padded.
+- `programs.json` lists all 90 plans (majors, minors, concentrations, degrees) — pure reference data.
+- Each `<program>.json` holds the requirement lines: the rule text, the requirement/line ids, and
+  any course codes named in the text (resolved against the course catalog).
+
+**What this does not give you:** the explicit list of courses that satisfies each requirement.
+PeopleSoft's `DegreeProgressCrs` looks like that list but is actually the *student's own* courses
+mapped to requirement lines (75 of 85 rows carried a grade), so it is personal data and is not
+used. Of 189 requirement lines across 44 majors, 63 name course codes in their text and 126 are
+prose only — "Economics Core Courses" doesn't say which courses those are. Filling that gap needs
+either the public catalog site or hand-authoring. See [Known limitations](#known-limitations).
+
 ## Known limitations
 
 These are known gaps in the data. The chatbot, and anyone building tools on this data, should take them into account.
@@ -130,3 +155,9 @@ These are known gaps in the data. The chatbot, and anyone building tools on this
 - **Browse Classes** must have a record for every course it lists.
 
 Items marked `error` mean the data is wrong. Items marked `review` are for a person to read. `tests/test_normalize.py` pins each parsing quirk found in real data to the course it came from.
+
+**Program requirements**
+- **Requirement lines are often prose only.** 126 of 189 lines across 44 majors name no course codes ("Economics Core Courses", "three 300-level courses"). The rule text is authoritative and complete as *text*; turning it into a checkable list needs the catalog site or hand-authoring.
+- **Templates are evaluated at one catalog year** (`requirement_term` in each file). A student on a different catalog year may have different requirements.
+- **Two plans returned nothing** (JPN, LAT) — their requirements may not be defined for that requirement term.
+- **Minors and concentrations are not scraped yet**, only the 44 majors; `programs.json` lists all 90 plans.

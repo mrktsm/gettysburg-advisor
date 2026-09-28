@@ -15,7 +15,8 @@ from playwright.sync_api import sync_playwright
 from . import config
 
 LOGIN_TIMEOUT_MS = 5 * 60 * 1000
-LANDED = re.compile(r"psinfo1\.gettysburg\.edu/ps[cp]/.*IScript_Main")
+# Any HCX page: after SSO you may land on the dashboard rather than where you started.
+LANDED = re.compile(r"psinfo1\.gettysburg\.edu/ps[cp]/.*IScript_")
 
 
 def login() -> None:
@@ -31,11 +32,25 @@ def login() -> None:
         page.goto(config.BROWSE_CLASSES_MAIN)
         print("Log in to PeopleSoft in the browser window that just opened (waiting up to 5 minutes)...")
         page.wait_for_url(LANDED, timeout=LOGIN_TIMEOUT_MS)
-        page.wait_for_function("() => window.highpoint && window.highpoint.terms", timeout=60_000)
+        # Let the app settle, but don't fail the login over it: not every HCX page
+        # exposes window.highpoint, and the cookies are what we actually need.
+        try:
+            page.wait_for_function("() => window.highpoint", timeout=15_000)
+        except PlaywrightError:
+            pass
         context.storage_state(path=str(config.AUTH_STATE))
         browser.close()
     config.AUTH_STATE.chmod(0o600)
     print(f"Saved session to {config.AUTH_STATE.relative_to(config.ROOT)}")
+
+    # Verify with a real request rather than by guessing at page internals.
+    from .client import PeopleSoftClient
+
+    try:
+        terms = PeopleSoftClient(delay=0).bootstrap()["terms"]
+    except Exception as e:  # noqa: BLE001 - report whatever went wrong
+        sys.exit(f"Session saved but not working ({e}). Try `python -m scraper.auth` again.")
+    print(f"Session works: {len(terms)} terms visible.")
 
 
 if __name__ == "__main__":

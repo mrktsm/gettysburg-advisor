@@ -1,0 +1,89 @@
+{
+  "code": "ECON-S",
+  "name": "Mathematical Economics - BS",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 17,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Economics Intro Courses (2572)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002572",
+      "requirement_group": "000864"
+    },
+    {
+      "line": "0010",
+      "text": "Mathematical Economics BS Core Courses - Students are required to take Econ 241, 243, 245, 249, 350 and 352. (2573)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "ECON 241",
+        "ECON 243",
+        "ECON 245",
+        "ECON 249",
+        "ECON 350",
+        "ECON 352"
+      ],
+      "requirement_id": "000002573",
+      "requirement_group": "000864"
+    },
+    {
+      "line": "0020",
+      "text": "Econ BS Economics Electives - Students must take two courses from Econ 250-399, one of which must be at the 300-level. (2574)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002574",
+      "requirement_group": "000864"
+    },
+    {
+      "line": "0010",
+      "text": "Econ BS Math Core Courses - Students are required to take Math 111, 112, 211, 212. (2575)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "MATH 111",
+        "MATH 112",
+        "MATH 211",
+        "MATH 212"
+      ],
+      "requirement_id": "000002575",
+      "requirement_group": "000864"
+    },
+    {
+      "line": "0010",
+      "text": "Econ BS Math or CS Electives - Students are required to take two of the following courses, only one may be at the 100-level, Math 225, 321, 353, any other 300-level math course, CS 216, and only one from CS 107, 111 or DS 256. (2576)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "MATH 225",
+        "MATH 321",
+        "MATH 353",
+        "CS 216",
+        "CS 107",
+        "CS 111",
+        "DS 256"
+      ],
+      "requirement_id": "000002576",
+      "requirement_group": "000864"
+    },
+    {
+      "line": "0010",
+      "text": "Econ BS Capstone Experience. (2577)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002577",
+      "requirement_group": "000864"
+    },
+    {
+      "line": "0010",
+      "text": "Mathematical Economics Major GPA (2578)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002578",
+      "requirement_group": "000864"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:17+00:00"
+}

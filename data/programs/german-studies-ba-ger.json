@@ -1,0 +1,21 @@
+{
+  "code": "GER",
+  "name": "German Studies - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 11,
+  "requirements": [
+    {
+      "line": null,
+      "text": "7 German Studies Courses: At least 3 crs at the 300 level in German. 4 additional German Studies courses including up to 2 courses taught in English. (2280)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002280",
+      "requirement_group": "000408"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:56+00:00"
+}

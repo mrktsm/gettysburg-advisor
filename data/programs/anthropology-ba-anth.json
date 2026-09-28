@@ -1,0 +1,52 @@
+{
+  "code": "ANTH",
+  "name": "Anthropology - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 10,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Anthropology Major Core Courses (2198)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002198",
+      "requirement_group": "000674"
+    },
+    {
+      "line": "0010",
+      "text": "Anthropology Capstone Requirement (2199)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002199",
+      "requirement_group": "000674"
+    },
+    {
+      "line": "0010",
+      "text": "Elective 300-level Anthropology Course (2200)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002200",
+      "requirement_group": "000674"
+    },
+    {
+      "line": "0010",
+      "text": "Anthropology 200 or 300-level electives: Students must take four 200 or 300 level Anthropology courses or three 200 or 300 level Anthropology courses and one of the following: WGS 231, REL 226, REL 320, FREN 315, FREN 337, or SYS 218. (2302)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "WGS 231",
+        "REL 226",
+        "REL 320",
+        "FREN 315",
+        "FREN 337",
+        "SYS 218"
+      ],
+      "requirement_id": "000002302",
+      "requirement_group": "000674"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:23+00:00"
+}

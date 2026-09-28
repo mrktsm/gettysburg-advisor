@@ -1,0 +1,29 @@
+{
+  "code": "CHEM-S",
+  "name": "Chemistry- BS - BS",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 17,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Chemistry BS Core Courses (2225)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002225",
+      "requirement_group": "000403"
+    },
+    {
+      "line": "0010",
+      "text": "Chemistry BS Required Courses Form Outside the Chemistry Department (2226)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002226",
+      "requirement_group": "000403"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:40+00:00"
+}

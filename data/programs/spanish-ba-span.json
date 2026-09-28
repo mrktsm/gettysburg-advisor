@@ -1,0 +1,53 @@
+{
+  "code": "SPAN",
+  "name": "Spanish - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 9,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Spanish Required Courses - Students are required to take SPAN 301 or 302 and 305. (2059)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "SPAN 301",
+        "SPAN 302",
+        "SPAN 305"
+      ],
+      "requirement_id": "000002059",
+      "requirement_group": "000841"
+    },
+    {
+      "line": "0010",
+      "text": "SPAN major - Six courses above SPAN 305 (2588)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "SPAN 305"
+      ],
+      "requirement_id": "000002588",
+      "requirement_group": "000841"
+    },
+    {
+      "line": "0010",
+      "text": "Spanish Capstone: SPAN 400 (2420)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "SPAN 400"
+      ],
+      "requirement_id": "000002420",
+      "requirement_group": "000841"
+    },
+    {
+      "line": "0010",
+      "text": "Spanish Major GPA (2566)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002566",
+      "requirement_group": "000841"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:39+00:00"
+}

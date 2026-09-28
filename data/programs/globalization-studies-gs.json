@@ -1,0 +1,69 @@
+{
+  "code": "GS",
+  "name": "Globalization Studies",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 12,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Globalization Foundation (2394)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002394",
+      "requirement_group": "000720"
+    },
+    {
+      "line": "0010",
+      "text": "Globalization Methods (2395)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002395",
+      "requirement_group": "000720"
+    },
+    {
+      "line": "0010",
+      "text": "Globalization Studies Regional and Comparative Track. Three courses to be identified at the time of declaration. (2481)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002481",
+      "requirement_group": "000720"
+    },
+    {
+      "line": "0010",
+      "text": "Globalization Studies- Thematic Track: Three courses to be identified at the time of declaration. (2482)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002482",
+      "requirement_group": "000720"
+    },
+    {
+      "line": "0010",
+      "text": "IGS-Verify Regional Foreign Language (2483)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002483",
+      "requirement_group": "000720"
+    },
+    {
+      "line": "0010",
+      "text": "Globalization Studies Capstone (2404)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002404",
+      "requirement_group": "000720"
+    },
+    {
+      "line": "0010",
+      "text": "Verify Semester Abroad (2484)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002484",
+      "requirement_group": "000720"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:56+00:00"
+}

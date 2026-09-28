@@ -1,0 +1,45 @@
+{
+  "code": "PSYCH",
+  "name": "Psychology - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 9,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Psychology Major Core Requirement (2091)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002091",
+      "requirement_group": "000401"
+    },
+    {
+      "line": "0010",
+      "text": "Four additional 200-level courses in Psychology: two courses from Group A and two courses from Group B (2093)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002093",
+      "requirement_group": "000401"
+    },
+    {
+      "line": "0010",
+      "text": "Psychology advanced laboratory requirement, one course from each group. The advanced laboratory courses together are the Capstone experience for Psychology majors. (2092)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002092",
+      "requirement_group": "000401"
+    },
+    {
+      "line": "0010",
+      "text": "Psychology Natural Science requirement: One laboratory courses in the division of natural sciences from among those that satisfy the natural science requirement. (2094)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002094",
+      "requirement_group": "000401"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:28+00:00"
+}

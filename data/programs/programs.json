@@ -1,0 +1,452 @@
+[
+  {
+    "code": "EDUC-C",
+    "name": "Teacher Certification Program",
+    "type": "concentration"
+  },
+  {
+    "code": "HP-C",
+    "name": "Health Professions Preparation",
+    "type": "concentration"
+  },
+  {
+    "code": "BA",
+    "name": "Bachelor of Arts - BA",
+    "type": "degree"
+  },
+  {
+    "code": "BMUS",
+    "name": "Bachelor of Music - BMUS",
+    "type": "degree"
+  },
+  {
+    "code": "BS",
+    "name": "Bachelor of Science - BS",
+    "type": "degree"
+  },
+  {
+    "code": "AFS",
+    "name": "Africana Studies Major - BA",
+    "type": "major"
+  },
+  {
+    "code": "AHMS",
+    "name": "Art History and Museum Studies - BA",
+    "type": "major"
+  },
+  {
+    "code": "ANTH",
+    "name": "Anthropology - BA",
+    "type": "major"
+  },
+  {
+    "code": "ARTH",
+    "name": "Art History - BA",
+    "type": "major"
+  },
+  {
+    "code": "ARTS",
+    "name": "Art Studio - BA",
+    "type": "major"
+  },
+  {
+    "code": "BIO",
+    "name": "Biology - BA",
+    "type": "major"
+  },
+  {
+    "code": "BIO-S",
+    "name": "Biology- BS - BS",
+    "type": "major"
+  },
+  {
+    "code": "BMB-S",
+    "name": "Biochemistry-Molecular Biology - BS",
+    "type": "major"
+  },
+  {
+    "code": "CHEM",
+    "name": "Chemistry - BA",
+    "type": "major"
+  },
+  {
+    "code": "CHEM-S",
+    "name": "Chemistry- BS - BS",
+    "type": "major"
+  },
+  {
+    "code": "CLA",
+    "name": "Classical Studies - BA",
+    "type": "major"
+  },
+  {
+    "code": "CS",
+    "name": "Computer Science - BA",
+    "type": "major"
+  },
+  {
+    "code": "CS-S",
+    "name": "Computer Science- BS - BS",
+    "type": "major"
+  },
+  {
+    "code": "ECON",
+    "name": "Economics - BA",
+    "type": "major"
+  },
+  {
+    "code": "ECON-S",
+    "name": "Mathematical Economics - BS",
+    "type": "major"
+  },
+  {
+    "code": "ENG",
+    "name": "English - BA",
+    "type": "major"
+  },
+  {
+    "code": "ENGC",
+    "name": "Engl w/Writing Concentration - BA",
+    "type": "major"
+  },
+  {
+    "code": "ES",
+    "name": "Environmental Studies - BA",
+    "type": "major"
+  },
+  {
+    "code": "ES-S",
+    "name": "Environmental Studies- BS - BS",
+    "type": "major"
+  },
+  {
+    "code": "FREN",
+    "name": "French - BA",
+    "type": "major"
+  },
+  {
+    "code": "GER",
+    "name": "German Studies - BA",
+    "type": "major"
+  },
+  {
+    "code": "GRK",
+    "name": "Greek",
+    "type": "major"
+  },
+  {
+    "code": "GS",
+    "name": "Globalization Studies",
+    "type": "major"
+  },
+  {
+    "code": "HIST",
+    "name": "History - BA",
+    "type": "major"
+  },
+  {
+    "code": "HS",
+    "name": "Health Sciences - BA",
+    "type": "major"
+  },
+  {
+    "code": "HS-S",
+    "name": "Health Sciences- BS - BS",
+    "type": "major"
+  },
+  {
+    "code": "IA",
+    "name": "International Affairs",
+    "type": "major"
+  },
+  {
+    "code": "IND",
+    "name": "Individual - BA",
+    "type": "major"
+  },
+  {
+    "code": "ITAL",
+    "name": "Italian Studies - BA",
+    "type": "major"
+  },
+  {
+    "code": "ITAL-LANG",
+    "name": "Italian Language - BA",
+    "type": "major"
+  },
+  {
+    "code": "JPN",
+    "name": "Japanese Studies",
+    "type": "major"
+  },
+  {
+    "code": "LAT",
+    "name": "Latin",
+    "type": "major"
+  },
+  {
+    "code": "MATH",
+    "name": "Mathematics - BA",
+    "type": "major"
+  },
+  {
+    "code": "MUS",
+    "name": "Music - BA",
+    "type": "major"
+  },
+  {
+    "code": "PHIL",
+    "name": "Philosophy - BA",
+    "type": "major"
+  },
+  {
+    "code": "PHY",
+    "name": "Physics - BA",
+    "type": "major"
+  },
+  {
+    "code": "PHY-S",
+    "name": "Physics- BS - BS",
+    "type": "major"
+  },
+  {
+    "code": "POL",
+    "name": "Political Science - BA",
+    "type": "major"
+  },
+  {
+    "code": "PP",
+    "name": "Public Policy - BA",
+    "type": "major"
+  },
+  {
+    "code": "PSYCH",
+    "name": "Psychology - BA",
+    "type": "major"
+  },
+  {
+    "code": "REL",
+    "name": "Religious Studies - BA",
+    "type": "major"
+  },
+  {
+    "code": "SOC",
+    "name": "Sociology - BA",
+    "type": "major"
+  },
+  {
+    "code": "SPAN",
+    "name": "Spanish - BA",
+    "type": "major"
+  },
+  {
+    "code": "SPAN-LING",
+    "name": "Spanish Linguistics - BA",
+    "type": "major"
+  },
+  {
+    "code": "THA",
+    "name": "Theatre Arts - BA",
+    "type": "major"
+  },
+  {
+    "code": "WGS",
+    "name": "Women,Gender & Sexuality St - BA",
+    "type": "major"
+  },
+  {
+    "code": "AFS-M",
+    "name": "Africana Studies-M",
+    "type": "minor"
+  },
+  {
+    "code": "ANTH-M",
+    "name": "Anthropology-M",
+    "type": "minor"
+  },
+  {
+    "code": "ARTH-M",
+    "name": "Art History-M",
+    "type": "minor"
+  },
+  {
+    "code": "ARTS-M",
+    "name": "Studio Art-M",
+    "type": "minor"
+  },
+  {
+    "code": "BIO-M",
+    "name": "Biology-M",
+    "type": "minor"
+  },
+  {
+    "code": "BUS-M",
+    "name": "Business-M",
+    "type": "minor"
+  },
+  {
+    "code": "CHEM-M",
+    "name": "Chemistry-M",
+    "type": "minor"
+  },
+  {
+    "code": "CLA-M",
+    "name": "Classics-M",
+    "type": "minor"
+  },
+  {
+    "code": "CS-M",
+    "name": "Computer Science-M",
+    "type": "minor"
+  },
+  {
+    "code": "CWES-M",
+    "name": "Civil War Era Studies-M",
+    "type": "minor"
+  },
+  {
+    "code": "EAS-M",
+    "name": "East Asian Studies-M",
+    "type": "minor"
+  },
+  {
+    "code": "ECON-M",
+    "name": "Economics-M",
+    "type": "minor"
+  },
+  {
+    "code": "EDST-M",
+    "name": "Educational Studies",
+    "type": "minor"
+  },
+  {
+    "code": "ENG-M",
+    "name": "English-M",
+    "type": "minor"
+  },
+  {
+    "code": "ES-M",
+    "name": "Environmental Studies-M",
+    "type": "minor"
+  },
+  {
+    "code": "FREN-M",
+    "name": "French-M",
+    "type": "minor"
+  },
+  {
+    "code": "GER-M",
+    "name": "German-M",
+    "type": "minor"
+  },
+  {
+    "code": "GRK-M",
+    "name": "Greek-M",
+    "type": "minor"
+  },
+  {
+    "code": "HIST-M",
+    "name": "History-M",
+    "type": "minor"
+  },
+  {
+    "code": "ITAL-M",
+    "name": "Italian Studies-M",
+    "type": "minor"
+  },
+  {
+    "code": "JPN-M",
+    "name": "Japanese Studies-M",
+    "type": "minor"
+  },
+  {
+    "code": "JUDST-M",
+    "name": "Judaic Studies",
+    "type": "minor"
+  },
+  {
+    "code": "LAT-M",
+    "name": "Latin-M",
+    "type": "minor"
+  },
+  {
+    "code": "MATH-M",
+    "name": "Mathematics-M",
+    "type": "minor"
+  },
+  {
+    "code": "MEIS-M",
+    "name": "Middle East & Islamic Studies",
+    "type": "minor"
+  },
+  {
+    "code": "MUS-M",
+    "name": "Music-M",
+    "type": "minor"
+  },
+  {
+    "code": "NSCI-M",
+    "name": "Neuroscience-M",
+    "type": "minor"
+  },
+  {
+    "code": "PHIL-M",
+    "name": "Philosophy-M",
+    "type": "minor"
+  },
+  {
+    "code": "PHY-M",
+    "name": "Physics-M",
+    "type": "minor"
+  },
+  {
+    "code": "PJS-M",
+    "name": "Peace and Justice Studies-M",
+    "type": "minor"
+  },
+  {
+    "code": "POL-M",
+    "name": "Political Science-M",
+    "type": "minor"
+  },
+  {
+    "code": "REL-M",
+    "name": "Religion-M",
+    "type": "minor"
+  },
+  {
+    "code": "SOC-M",
+    "name": "Sociology-M",
+    "type": "minor"
+  },
+  {
+    "code": "SPAN-M",
+    "name": "Spanish-M",
+    "type": "minor"
+  },
+  {
+    "code": "THA-M",
+    "name": "Theatre Arts-M",
+    "type": "minor"
+  },
+  {
+    "code": "WGS-M",
+    "name": "Women,Gender & Sexuality-M",
+    "type": "minor"
+  },
+  {
+    "code": "WRIT-M",
+    "name": "Writing-M",
+    "type": "minor"
+  },
+  {
+    "code": "NONE",
+    "name": "None",
+    "type": "none"
+  },
+  {
+    "code": "UNDECLARED",
+    "name": "Undeclared - BA",
+    "type": "prp"
+  }
+]

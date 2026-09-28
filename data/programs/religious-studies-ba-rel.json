@@ -1,0 +1,21 @@
+{
+  "code": "REL",
+  "name": "Religious Studies - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 9,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Religion Major Requirements (2049)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002049",
+      "requirement_group": "000325"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:33+00:00"
+}

@@ -1,0 +1,45 @@
+{
+  "code": "ES",
+  "name": "Environmental Studies - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 11,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "ES Major Core Requirements (2184)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002184",
+      "requirement_group": "000334"
+    },
+    {
+      "line": "0010",
+      "text": "Environmental Studies - Electives: 5 courses at the 200 or 300-level required. Up to 2 courses may be taken off-campus or in other departments, subject to advisor approval. An area of concentration must be completed. (2186)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002186",
+      "requirement_group": "000334"
+    },
+    {
+      "line": "0010",
+      "text": "ES Major Capstone (2187)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002187",
+      "requirement_group": "000334"
+    },
+    {
+      "line": "0010",
+      "text": "Environmental Studies Major GPA (2113)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002113",
+      "requirement_group": "000334"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:50+00:00"
+}

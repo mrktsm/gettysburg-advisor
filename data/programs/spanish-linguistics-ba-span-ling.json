@@ -1,0 +1,86 @@
+{
+  "code": "SPAN-LING",
+  "name": "Spanish Linguistics - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 11,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Spanish Required Courses - Students are required to take SPAN 301 or 302 and 305. (2059)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "SPAN 301",
+        "SPAN 302",
+        "SPAN 305"
+      ],
+      "requirement_id": "000002059",
+      "requirement_group": "000792"
+    },
+    {
+      "line": "0010",
+      "text": "Spanish Cultural Perspectives Courses - Students are required to take two from the following SPAN 306, 307, 310, 311, 316, 320 or 321. One of these must be at the 310 level or above. (2550)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "SPAN 306",
+        "SPAN 307",
+        "SPAN 310",
+        "SPAN 311",
+        "SPAN 316",
+        "SPAN 320",
+        "SPAN 321"
+      ],
+      "requirement_id": "000002550",
+      "requirement_group": "000792"
+    },
+    {
+      "line": "0010",
+      "text": "Spanish Linguistics Courses - Students are required to take three courses from SPAN 380 to 389. (2413)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "SPAN 380",
+        "SPAN 389"
+      ],
+      "requirement_id": "000002513",
+      "requirement_group": "000792"
+    },
+    {
+      "line": "0010",
+      "text": "Span Elective - One Spanish course at the 350-level or above is required. (2551)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002551",
+      "requirement_group": "000792"
+    },
+    {
+      "line": "0010",
+      "text": "Spanish Capstone course for SPAN-LING: SPAN 400 (2519)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "SPAN 400"
+      ],
+      "requirement_id": "000002519",
+      "requirement_group": "000792"
+    },
+    {
+      "line": null,
+      "text": "Spanish Major Study Abroad (2500)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002500",
+      "requirement_group": "000792"
+    },
+    {
+      "line": "0010",
+      "text": "SPAN-LING Major GPA Req (2515)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002515",
+      "requirement_group": "000792"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:39+00:00"
+}

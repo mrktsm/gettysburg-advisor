@@ -1,0 +1,39 @@
+{
+  "code": "IND",
+  "name": "Individual - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 12,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Individual Major (2434)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002434",
+      "requirement_group": "000722"
+    },
+    {
+      "line": null,
+      "text": "IDS 464 Capstone- (2683)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "IDS 464"
+      ],
+      "requirement_id": "000002683",
+      "requirement_group": "000722"
+    },
+    {
+      "line": "0010",
+      "text": "Individual Major GPA (2489)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002489",
+      "requirement_group": "000722"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:06+00:00"
+}

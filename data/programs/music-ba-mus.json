@@ -1,0 +1,60 @@
+{
+  "code": "MUS",
+  "name": "Music - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 12,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Music Bachelor of Arts Core Requirements (2234) Students are required to take eight courses.",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002234",
+      "requirement_group": "000410"
+    },
+    {
+      "line": "0230",
+      "text": "Music Bachelor of Arts Studio Lessons Courses: Minimum of 6 semesters of private lessons on the student's principal instrument/voice. (2241)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002241",
+      "requirement_group": "000410"
+    },
+    {
+      "line": "0010",
+      "text": "Music - Bachelor of Arts Major Electives: One course from the following MUS_CLAS 304, 318, 341, 342 or other with Conservatory approval. (2242)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "MUS_CLAS 304",
+        "MUS_CLAS 318",
+        "MUS_CLAS 341",
+        "MUS_CLAS 342"
+      ],
+      "requirement_id": "000002242",
+      "requirement_group": "000410"
+    },
+    {
+      "line": "0010",
+      "text": "Music 456 Senior Recital course (2243)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "MUSIC 456"
+      ],
+      "requirement_id": "000002243",
+      "requirement_group": "000410"
+    },
+    {
+      "line": "0010",
+      "text": "Music Major GPA BA (2042)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002042",
+      "requirement_group": "000410"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:23+00:00"
+}

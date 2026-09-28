@@ -1,0 +1,45 @@
+{
+  "code": "ITAL-LANG",
+  "name": "Italian Language - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 9,
+  "requirements": [
+    {
+      "line": null,
+      "text": "Italian Language Intro Courses",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002667",
+      "requirement_group": "001013"
+    },
+    {
+      "line": null,
+      "text": "ITAL Major: Four courses at the 300 or 400-level taught in Italian. (2531)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002531",
+      "requirement_group": "001013"
+    },
+    {
+      "line": null,
+      "text": "Italian Study Abroad (2533)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002533",
+      "requirement_group": "001013"
+    },
+    {
+      "line": "0010",
+      "text": "Italian Major GPA (2534)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002534",
+      "requirement_group": "001013"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:12+00:00"
+}

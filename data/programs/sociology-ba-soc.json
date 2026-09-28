@@ -1,0 +1,61 @@
+{
+  "code": "SOC",
+  "name": "Sociology - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 10,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Two required Sociology courses (2406)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002406",
+      "requirement_group": "000415"
+    },
+    {
+      "line": "0010",
+      "text": "One Social Inequality course (2407)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002407",
+      "requirement_group": "000415"
+    },
+    {
+      "line": "0010",
+      "text": "One seminar in Social Theory (2408)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002408",
+      "requirement_group": "000415"
+    },
+    {
+      "line": "0010",
+      "text": "Two Methods courses are required - Field Methods in Social Research and Data Analysis & Statistics. (2409)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002409",
+      "requirement_group": "000415"
+    },
+    {
+      "line": "0010",
+      "text": "Sociology Capstone Seminar (2411)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002411",
+      "requirement_group": "000415"
+    },
+    {
+      "line": "0010",
+      "text": "Three additional sociology courses. (2410)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002410",
+      "requirement_group": "000415"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:33+00:00"
+}

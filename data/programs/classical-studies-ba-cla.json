@@ -1,0 +1,78 @@
+{
+  "code": "CLA",
+  "name": "Classical Studies - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 11,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Classics Core Requirements- One CLA, GRK, or LAT course at the 300-level (2693-0010)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002693",
+      "requirement_group": "000404"
+    },
+    {
+      "line": "0010",
+      "text": "CLA Major Additional Courses- 8 additional crs are required; may include 2 CLA crs at the 100-lvl OR 1 CLA 100-lvl crs and ANTH 106, LAT 102, GRK 102, any CLA, LAT, or GRK crs at the 200 or 300-lvl (2694)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "CLA 100",
+        "ANTH 106",
+        "LAT 102",
+        "GRK 102",
+        "GRK 200",
+        "GRK 300"
+      ],
+      "requirement_id": "000002694",
+      "requirement_group": "000404"
+    },
+    {
+      "line": null,
+      "text": "Ancient Greek & Roman Studies Extra-Disciplinary Course - Take one of the following: ANTH 221, 227, 300, ENG 210, 211, 212, 213, 214, 223, 299, 310, 312, 315, 316, 317, ES 230, HIST 208, 300, POL 102, REL 204, 205, THA 203 or other course approved by department. (2546)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "ANTH 221",
+        "ANTH 227",
+        "ANTH 300",
+        "ENG 210",
+        "ENG 211",
+        "ENG 212",
+        "ENG 213",
+        "ENG 214",
+        "ENG 223",
+        "ENG 299",
+        "ENG 310",
+        "ENG 312",
+        "ENG 315",
+        "ENG 316",
+        "ENG 317",
+        "ES 230",
+        "HIST 208",
+        "HIST 300",
+        "POL 102",
+        "REL 204",
+        "REL 205",
+        "THA 203"
+      ],
+      "requirement_id": "000002546",
+      "requirement_group": "000404"
+    },
+    {
+      "line": null,
+      "text": "Ancient Greek & Roman Studies Capstone - CLA 400, or by department approval CLA 464 or another 400-level course (2230)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "CLA 400",
+        "CLA 464"
+      ],
+      "requirement_id": "000002230",
+      "requirement_group": "000404"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:40+00:00"
+}

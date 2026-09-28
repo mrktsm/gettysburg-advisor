@@ -1,0 +1,34 @@
+{
+  "code": "CHEM",
+  "name": "Chemistry - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 12,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Chemistry BA Core Courses (2221)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002221",
+      "requirement_group": "000402"
+    },
+    {
+      "line": "0010",
+      "text": "Chemistry BA Required Courses outside the department: PHY 109, 110 and Mathematics 111, 112. (2222)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "PHY 109",
+        "PHY 110",
+        "MATH 111",
+        "MATH 112"
+      ],
+      "requirement_id": "000002222",
+      "requirement_group": "000402"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:34+00:00"
+}

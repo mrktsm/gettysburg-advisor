@@ -1,0 +1,57 @@
+{
+  "code": "PHY",
+  "name": "Physics - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": null,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Three course combination required. Choose from PHY 111, PHY 112, and PHY 211, OR PHY 109, PHY 110, and a 200-level or higher Physics elective. (2312)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "PHY 111",
+        "PHY 112",
+        "PHY 211",
+        "PHY 109",
+        "PHY 110"
+      ],
+      "requirement_id": "000002312",
+      "requirement_group": "000412"
+    },
+    {
+      "line": "0010",
+      "text": "The following 7 courses are required: PHY 255, PHY 310, 1 Physics advanced lab, 1 Physics elective at the 300-level, 2 electives at the 200-level or higher, and PHY 420. (2595)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "PHY 255",
+        "PHY 310",
+        "PHY 420"
+      ],
+      "requirement_id": "000002595",
+      "requirement_group": "000412"
+    },
+    {
+      "line": "0010",
+      "text": "Physics Bachelor of Arts Math Requirement (2314) Students are required to take Mathematics courses through Mathematics 211.",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "MATH 211"
+      ],
+      "requirement_id": "000002314",
+      "requirement_group": "000412"
+    },
+    {
+      "line": "0010",
+      "text": "Physics Major BA GPA (2038)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002038",
+      "requirement_group": "000412"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:23+00:00"
+}

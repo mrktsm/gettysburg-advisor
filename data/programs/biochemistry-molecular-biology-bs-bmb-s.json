@@ -1,0 +1,56 @@
+{
+  "code": "BMB-S",
+  "name": "Biochemistry-Molecular Biology - BS",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": null,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Biochemistry and Molecular Biology Major Core Courses (2217)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002217",
+      "requirement_group": "000344"
+    },
+    {
+      "line": "0010",
+      "text": "Biochemistry and Molecular Biology Cognate Course Requirement (2218)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002218",
+      "requirement_group": "000344"
+    },
+    {
+      "line": null,
+      "text": "Biochemistry and Molecular Biology Elective Requirement - 2 courses required, 1 of which must contain formal laboratory experience, 1 must be at the 300-lvl, only one research course may be used to fulfill the elective requirement. (2219)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "BIO 300"
+      ],
+      "requirement_id": "000002219",
+      "requirement_group": "000344"
+    },
+    {
+      "line": "0010",
+      "text": "The BMB Capstone Experience can be fulfilled by taking one of the following: BIO 320, BIO 351, BIO/CHEM 334, BIO 460, BIO 461, CHEM 460 or CHEM 465. (2490)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "BIO 320",
+        "BIO 351",
+        "BIO 334",
+        "CHEM 334",
+        "BIO 460",
+        "BIO 461",
+        "CHEM 460",
+        "CHEM 465"
+      ],
+      "requirement_id": "000002490",
+      "requirement_group": "000344"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:28+00:00"
+}

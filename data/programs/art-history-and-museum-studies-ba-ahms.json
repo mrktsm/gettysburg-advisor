@@ -1,0 +1,55 @@
+{
+  "code": "AHMS",
+  "name": "Art History and Museum Studies - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 11,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Three Art History Museum Studies Courses (2706)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002706",
+      "requirement_group": "001117"
+    },
+    {
+      "line": "0010",
+      "text": "Five Art History Courses with Onsite Museum Work (2707)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002707",
+      "requirement_group": "001117"
+    },
+    {
+      "line": "0010",
+      "text": "AHMS Experiential/Hands-on Curatorial Practice (2708)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002708",
+      "requirement_group": "001117"
+    },
+    {
+      "line": "0010",
+      "text": "Art History Capstone Requirement ARTH 400 (2429-0010)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "ARTH 400"
+      ],
+      "requirement_id": "000002429",
+      "requirement_group": "001117"
+    },
+    {
+      "line": "0010",
+      "text": "Art History and Museum Studies Major GPA (2709)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002709",
+      "requirement_group": "001117"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:28+00:00"
+}

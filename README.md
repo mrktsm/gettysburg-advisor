@@ -7,7 +7,7 @@ Senior capstone: an AI course-advising chatbot for Gettysburg College. A student
 | Path | What it is |
 |---|---|
 | [`scraper/`](scraper/README.md) | Python scraper and validator for PeopleSoft course data |
-| `data/` | What the scraper produces: per-term courses and sections, the full catalog, validation reports |
+| `data/` | What the scraper produces: per-term courses and sections, the full catalog, program requirements, validation reports |
 | [`client/`](client/README.md) | React chat front end (Vite, TypeScript, Tailwind) |
 | `tests/` | Tests for the scraper's parsing, pinned to real catalog quirks |
 

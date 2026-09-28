@@ -1,0 +1,61 @@
+{
+  "code": "WGS",
+  "name": "Women,Gender & Sexuality St - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 9,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "WGS Introduction & Theory - Students must take WGS 120 and WGS 300, 310 or ES 335. (2390)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "WGS 120",
+        "WGS 300",
+        "WGS 310",
+        "ES 335"
+      ],
+      "requirement_id": "000002390",
+      "requirement_group": "000815"
+    },
+    {
+      "line": "0010",
+      "text": "WGS Practicum and Methods - Students must take WGS 320 and WGS 340 (2443)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "WGS 320",
+        "WGS 340"
+      ],
+      "requirement_id": "000002443",
+      "requirement_group": "000815"
+    },
+    {
+      "line": "0010",
+      "text": "Major Electives- 4 courses are required. 1 course that focused WGS issues outside the US and Europe & 1 course that focuses on experiences of marginalized women, on ways gender intersects with other forms of inequality, or LGBT/Queer Scholarship (2442)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002442",
+      "requirement_group": "000815"
+    },
+    {
+      "line": "0010",
+      "text": "WGS Senior Seminar (2392)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002392",
+      "requirement_group": "000815"
+    },
+    {
+      "line": "0010",
+      "text": "Women, Gender, & Sexuality Studies Major GPA (2535)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002535",
+      "requirement_group": "000815"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:44+00:00"
+}

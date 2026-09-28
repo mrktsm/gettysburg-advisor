@@ -1,0 +1,72 @@
+{
+  "code": "PHY-S",
+  "name": "Physics- BS - BS",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 14,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Three course combination required. Choose from PHY 111, PHY 112, and PHY 211, OR PHY 109, PHY 110, and a 200-level or higher Physics elective. (2315)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "PHY 111",
+        "PHY 112",
+        "PHY 211",
+        "PHY 109",
+        "PHY 110"
+      ],
+      "requirement_id": "000002315",
+      "requirement_group": "000413"
+    },
+    {
+      "line": "0010",
+      "text": "The following 4 courses are required: PHY 255, PHY 310, 1 Physics advanced lab, and PHY 420 or 460. (2727)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "PHY 255",
+        "PHY 310",
+        "PHY 420",
+        "PHY 460"
+      ],
+      "requirement_id": "000002727",
+      "requirement_group": "000413"
+    },
+    {
+      "line": "0010",
+      "text": "Five courses are required. Three Physics courses from the following: PHY 312, 319, 330, 341; and 2 Physic elective courses at the 200-level or higher. (2316)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "PHY 312",
+        "PHY 319",
+        "PHY 330",
+        "PHY 341"
+      ],
+      "requirement_id": "000002316",
+      "requirement_group": "000413"
+    },
+    {
+      "line": "0010",
+      "text": "Physics Bachelor of Science - Math through 211 and MATH 225 are required. (2318)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "MATH 211",
+        "MATH 225"
+      ],
+      "requirement_id": "000002318",
+      "requirement_group": "000413"
+    },
+    {
+      "line": "0010",
+      "text": "Physics Major BS GPA (2039)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002039",
+      "requirement_group": "000413"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:28+00:00"
+}

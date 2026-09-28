@@ -1,0 +1,61 @@
+{
+  "code": "ES-S",
+  "name": "Environmental Studies- BS - BS",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 14,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "ES Major Core Requirements (2184)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002184",
+      "requirement_group": "000668"
+    },
+    {
+      "line": "0010",
+      "text": "ES BS Mathematics and Statistics Requirement (2206)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002206",
+      "requirement_group": "000668"
+    },
+    {
+      "line": null,
+      "text": "ES BS Natural Science Requirement: two science sequence courses in two different natural science disciplines are required. (2209)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002209",
+      "requirement_group": "000668"
+    },
+    {
+      "line": "0010",
+      "text": "Environmental Science Electives: 3 courses at the 200 or 300-level required. Up to 2 courses may be taken off-campus or in other departments, subject to advisor approval. An area of concentration must be completed. (2211)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002211",
+      "requirement_group": "000668"
+    },
+    {
+      "line": "0010",
+      "text": "ES Major Capstone (2187)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002187",
+      "requirement_group": "000668"
+    },
+    {
+      "line": "0010",
+      "text": "Environmental Science BS Major GPA (2071)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002071",
+      "requirement_group": "000668"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:50+00:00"
+}

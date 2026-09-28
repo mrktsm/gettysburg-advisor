@@ -1,0 +1,53 @@
+{
+  "code": "ECON",
+  "name": "Economics - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": null,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Economics Introduction Courses (2255)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002255",
+      "requirement_group": "000405"
+    },
+    {
+      "line": "0010",
+      "text": "Economics Core Courses (2256)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002256",
+      "requirement_group": "000405"
+    },
+    {
+      "line": "0010",
+      "text": "Economics Application Courses: Three courses from 250-399; at least two from 300-399. (2257)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002257",
+      "requirement_group": "000405"
+    },
+    {
+      "line": "0010",
+      "text": "Economics Capstone Experience: One Seminar from 401-403. (2258)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002258",
+      "requirement_group": "000405"
+    },
+    {
+      "line": "0010",
+      "text": "Economics Math Preparation (2259)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002259",
+      "requirement_group": "000405"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:18:45+00:00"
+}

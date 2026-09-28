@@ -1,0 +1,56 @@
+{
+  "code": "PP",
+  "name": "Public Policy - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 11,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Four Foundational Courses: PP 221, PP 251, Introductory Government course, and ECON 105 or 103. (2705)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "PP 221",
+        "PP 251",
+        "ECON 105",
+        "ECON 103"
+      ],
+      "requirement_id": "000002705",
+      "requirement_group": "000863"
+    },
+    {
+      "line": "0010",
+      "text": "Public Policy Advanced Courses - PP 305, PP 306, an Ethics & Values course, a Societal - Level Policy Analysis course, and 2 Public Policy electives. (2567)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "PP 305",
+        "PP 306"
+      ],
+      "requirement_id": "000002567",
+      "requirement_group": "000863"
+    },
+    {
+      "line": "0010",
+      "text": "PP 470 Public Policy Internship and PP 401 Capstone (2568)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "PP 470",
+        "PP 401"
+      ],
+      "requirement_id": "000002568",
+      "requirement_group": "000863"
+    },
+    {
+      "line": "0010",
+      "text": "Public Policy Major GPA (2571)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002571",
+      "requirement_group": "000863"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:33+00:00"
+}

@@ -1,0 +1,61 @@
+{
+  "code": "MATH",
+  "name": "Mathematics - BA",
+  "type": "major",
+  "program": "LA",
+  "career": "UGRD",
+  "requirement_term": "2232",
+  "courses_required": 12,
+  "requirements": [
+    {
+      "line": "0010",
+      "text": "Mathematics Major Core (2232) Students must complete five core courses.",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002232",
+      "requirement_group": "000409"
+    },
+    {
+      "line": "0010",
+      "text": "Mathematics Major Computer Science Requirement: Students must complete one of the following Computer Science courses: CS 107, CS 111, DS 256. (2236)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "CS 107",
+        "CS 111",
+        "DS 256"
+      ],
+      "requirement_id": "000002236",
+      "requirement_group": "000409"
+    },
+    {
+      "line": "0010",
+      "text": "Mathematics Abstract Requirement Students must take one of the following mathematics courses: MATH 315, 321, 331. (2237)",
+      "units_required": null,
+      "mentioned_course_codes": [
+        "MATH 315",
+        "MATH 321",
+        "MATH 331"
+      ],
+      "requirement_id": "000002237",
+      "requirement_group": "000409"
+    },
+    {
+      "line": "0010",
+      "text": "Mathematics Major Electives (2238)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002238",
+      "requirement_group": "000409"
+    },
+    {
+      "line": null,
+      "text": "Math - Capstone Course: a 300-level math course from the list of designated capstone courses, must be taken in the senior year. (2239)",
+      "units_required": null,
+      "mentioned_course_codes": [],
+      "requirement_id": "000002239",
+      "requirement_group": "000409"
+    }
+  ],
+  "source": "PeopleSoft academic advisement (What-If report)",
+  "scraped_at": "2026-09-28T10:19:17+00:00"
+}
