@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { motion } from 'framer-motion';
 
 const FADE_DURATION_S = 0.28;
@@ -12,19 +13,22 @@ export function StreamedText({ content }: { content: string }) {
   return (
     <p
       aria-label={content}
-      className="w-full break-words font-serif text-[20px] leading-[1.5] tracking-[-0.01em] text-gburg-ink [overflow-wrap:anywhere] md:text-[22px]"
+      className="w-full break-words font-serif text-[21px] leading-[1.4] tracking-[-0.025em] text-gburg-ink [overflow-wrap:anywhere] md:text-[25px]"
     >
+      {/* A real space between words, not a margin, so the gaps are the font's own. */}
       {words.map((word, index) => (
-        <motion.span
-          key={index}
+        <Fragment key={index}>
+          {index > 0 && ' '}
+          <motion.span
           aria-hidden="true"
           initial={{ opacity: 0, y: 4, filter: 'blur(3px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           transition={{ duration: FADE_DURATION_S, ease: [0.22, 1, 0.36, 1] }}
-          className="mr-[0.25em] inline-block max-w-full [overflow-wrap:anywhere]"
-        >
-          {word}
-        </motion.span>
+          className="inline-block max-w-full [overflow-wrap:anywhere]"
+          >
+            {word}
+          </motion.span>
+        </Fragment>
       ))}
     </p>
   );

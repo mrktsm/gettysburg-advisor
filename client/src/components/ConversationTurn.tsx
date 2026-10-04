@@ -21,7 +21,7 @@ export function ConversationTurn({ turn, isLast, ref }: ConversationTurnProps) {
   return (
     <section ref={ref} className={cn('scroll-mt-20 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
       <div className="flex justify-end">
-        <div className="animate-rise-in max-w-[80%] break-words rounded-[1.5rem] bg-gburg-sand px-5 py-3 font-serif text-[20px] leading-[1.4] tracking-[-0.01em] text-gburg-ink [overflow-wrap:anywhere] md:text-[22px]">
+        <div className="animate-rise-in max-w-[80%] break-words rounded-[1.5rem] bg-gburg-sand px-5 py-3 font-serif text-[21px] leading-[1.35] tracking-[-0.025em] text-gburg-ink [overflow-wrap:anywhere] md:text-[25px]">
           {turn.user.content}
         </div>
       </div>

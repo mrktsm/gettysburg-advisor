@@ -39,13 +39,12 @@ src/
     mockClient.ts          canned replies, streamed word by word
     useChat.ts             conversation state: send, stop, retry, errors
     turns.ts               pairs user messages with replies
-    prompts.ts             the starter prompts (edit freely)
-    scenes.ts              campus photos for the welcome card, and which topics bring each one up
+    scenes.ts              carousel photos, their example questions, and the topics that bring each one up
   components/              presentational only; no network calls
     Composer.tsx           input box, send/stop button
-    WelcomeScreen.tsx      first screen: greeting, photo card, composer on top
-    CampusPhotos.tsx       the crossfading photo stack behind the composer
-    SuggestedPrompts.tsx   starter prompt chips over the photo
+    WelcomeScreen.tsx      first screen: greeting, photo carousel with the composer on top, playback controls
+    CampusPhotos.tsx       the sliding carousel frame (swipeable)
+    useCarousel.ts         carousel state: looping slide positions, step, jump
     Conversation.tsx       chat view, follow-the-stream scrolling, error banner
     ConversationTurn.tsx   one question (bubble, right) + reply (full width)
     StreamedText.tsx       fades in each word as it arrives
@@ -122,11 +121,12 @@ Nothing else needs to change.
 
 | Want to change | File |
 |---|---|
-| Starter prompts | `src/chat/prompts.ts` |
+| Example questions shown in the composer | `example` in `src/chat/scenes.ts` |
 | Heading and subtitle | `src/components/WelcomeScreen.tsx` |
 | Canned replies | `src/chat/mockClient.ts` |
 | Colors and fonts | `tailwind.config.js` (Gettysburg brand palette), `src/index.css` (`@font-face`) |
-| Campus photos, captions, topic matching | `src/chat/scenes.ts`, images in `public/campus/` |
+| Campus photos and topic matching | `src/chat/scenes.ts`, images in `public/campus/` |
+| Carousel speed | `ADVANCE_EVERY_MS` in `src/chat/scenes.ts` |
 | Typing speed of the mock | `WORD_INTERVAL_MS` in `src/chat/mockClient.ts` |
 | Fade-in of streamed words | `FADE_DURATION_S` in `src/components/StreamedText.tsx` |
 
@@ -135,6 +135,7 @@ Nothing else needs to change.
 - The composer is one component rendered in both screens. The shared `layoutId="chat-composer"` is what makes it glide into place when a chat starts, so keep that prop if you move it.
 - `useChat` holds all conversation state. It exposes `send`, `stop` (aborts the stream and keeps the partial reply), and `retry` (re-sends the last user message).
 - Sending a message scrolls its question to the top of the view, with the reply streaming below it. The newest turn carries a `min-h` that is exactly the room needed for that, so you can never scroll into empty space past the last message. Scrolling up through history still works.
-- The design follows the [Gettysburg brand guide](https://www.gettysburg.edu/brand-guide/visual-style): ITC Avant Garde for headings and UI, Mrs Eaves for reading text (files in `public/fonts/`, from gettysburg.edu), and the core blue/orange/sand palette. Photos are the college's own from gettysburg.edu, except Glatfelter Hall, which is CC BY 4.0 from Wikimedia Commons and credited on the card.
-- The welcome photo rotates every 7 seconds, holds still while a prompt is hovered or something is typed, and switches to the photo whose `topics` match the question. It doesn't rotate for users with reduced motion turned on.
+- The design follows the [Gettysburg brand guide](https://www.gettysburg.edu/brand-guide/visual-style): ITC Avant Garde for headings and UI, Mrs Eaves for reading text (files in `public/fonts/`, from gettysburg.edu), and the core blue/orange/sand palette. Photos are the college's own from gettysburg.edu, except Glatfelter Hall (Wikimedia Commons, CC BY 4.0, by RococoLouise); swap it for an official shot before release.
+- The welcome screen copies america.gov's hero: a looping photo carousel with the composer floating on top, each photo bringing its own example question into the placeholder, and the current photo washed across the page behind. It advances every 5 seconds, pauses while something is typed or after the pause button, and jumps to the photo whose `topics` match the question. It doesn't auto-advance for users with reduced motion turned on.
+- Mrs Eaves is a light, narrow face with a small space, so it's set tight (about -0.025em) and dark, and words are separated by real spaces rather than margins. Loosening the tracking or greying the text makes it look spindly.
 - There is no chat history or persistence yet; a refresh starts over.

@@ -1,18 +1,16 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ROTATE_EVERY_MS, ROTATION, sceneFor } from '../chat/scenes';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ADVANCE_EVERY_MS, SCENES, sceneFor } from '../chat/scenes';
 import { CampusPhotos } from './CampusPhotos';
-import { SuggestedPrompts } from './SuggestedPrompts';
-
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+import { useCarousel } from './useCarousel';
 
 /** Wait this long after the last keystroke before matching a photo to what's typed. */
 const TYPING_SETTLE_MS = 350;
 
 type WelcomeScreenProps = {
-  /** What's in the composer, so the photo can follow the question being typed. */
+  /** What's in the composer, so the carousel can follow the question being typed. */
   input: string;
-  onSelectPrompt: (prompt: string) => void;
   /**
    * Renders the shared composer, passed in so it can animate into the conversation view.
    * Called with the current photo's example question, for the placeholder.
@@ -20,37 +18,37 @@ type WelcomeScreenProps = {
   renderComposer: (placeholder: string) => ReactNode;
 };
 
-/** First screen: greeting, then the campus photo card with the composer floating on top. */
-export function WelcomeScreen({ input, onSelectPrompt, renderComposer }: WelcomeScreenProps) {
+const controlClass =
+  'flex h-14 w-14 items-center justify-center rounded-full border border-black/[0.03] bg-[#f3f3f3] text-gburg-ink shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:bg-[#e9e9e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gburg-blue';
+
+/**
+ * First screen, laid out like america.gov: a big greeting, then a photo carousel with
+ * the composer floating on top of it and playback controls underneath.
+ */
+export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
   const reduceMotion = useReducedMotion();
-  const [rotationIndex, setRotationIndex] = useState(0);
-  const [previewed, setPreviewed] = useState<string | null>(null);
-  const [settledInput, setSettledInput] = useState(input);
+  const carousel = useCarousel(SCENES.length);
+  const { current, goTo, step } = carousel;
+  const [userPaused, setUserPaused] = useState(false);
+  const scene = SCENES[current];
 
+  // Once typing settles, bring up the photo that matches the question, if any.
   useEffect(() => {
-    const timer = setTimeout(() => setSettledInput(input), TYPING_SETTLE_MS);
+    const timer = setTimeout(() => {
+      const match = sceneFor(input);
+      if (match) goTo(SCENES.indexOf(match));
+    }, TYPING_SETTLE_MS);
     return () => clearTimeout(timer);
-  }, [input]);
+  }, [input, goTo]);
 
-  // Rotate only while nothing is hovered or typed, so the photo holds still for the student.
-  const paused = Boolean(reduceMotion || previewed || input.trim());
+  // Hold still while the student is typing, or after they press pause.
+  const playing = !userPaused && !reduceMotion && !input.trim();
   useEffect(() => {
-    if (paused) return;
-    const timer = setInterval(() => setRotationIndex((index) => (index + 1) % ROTATION.length), ROTATE_EVERY_MS);
-    return () => clearInterval(timer);
-  }, [paused]);
-
-  const scene =
-    (previewed && sceneFor(previewed)) || sceneFor(settledInput) || ROTATION[rotationIndex];
-
-  // When a hover ends on a photo that's in the rotation, carry on from there rather than jumping back.
-  const handlePreview = (prompt: string | null) => {
-    if (prompt === null) {
-      const index = ROTATION.findIndex((candidate) => candidate.id === scene.id);
-      if (index !== -1) setRotationIndex(index);
-    }
-    setPreviewed(prompt);
-  };
+    if (!playing) return;
+    // Restarts on every change of photo, so a manual step gets a full turn too.
+    const timer = setTimeout(() => step(1), ADVANCE_EVERY_MS);
+    return () => clearTimeout(timer);
+  }, [playing, current, step]);
 
   return (
     <motion.section
@@ -58,50 +56,66 @@ export function WelcomeScreen({ input, onSelectPrompt, renderComposer }: Welcome
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.985, filter: 'blur(7px)' }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute inset-0 overflow-y-auto p-2 md:p-3"
+      className="absolute inset-0 overflow-y-auto p-2 md:p-8"
     >
-      <div className="flex min-h-full flex-col rounded-[2rem] bg-gradient-to-b from-[#f7f2ec] via-[#faf8f5] to-white px-4 pb-6 md:rounded-[3rem] md:px-10 md:pb-10">
-        <header className="flex items-center gap-3 pt-5 md:pt-8">
+      <div className="relative isolate flex min-h-full flex-col rounded-[40px] px-4 pb-10 md:rounded-[48px] md:px-10">
+        {/* The current photo, blown up and washed out across the whole panel, as on america.gov. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit] bg-[#fbf9f6]">
+          <div className="absolute -left-[12%] -top-[16%] h-[132%] w-[124%] opacity-10">
+            {SCENES.map((candidate) => (
+              <img
+                key={candidate.id}
+                src={candidate.src}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700"
+                style={{ opacity: candidate.id === scene.id ? 1 : 0 }}
+              />
+            ))}
+          </div>
+        </div>
+
+        <header className="flex items-center gap-3 pt-6 md:pt-10">
           <span className="font-sans text-[19px] tracking-[-0.04em] text-gburg-blue md:text-[22px]">Gettysburg College</span>
           <span aria-hidden="true" className="h-5 w-px bg-gburg-blue/25" />
-          <span className="font-serif text-[19px] text-gburg-ink/80 md:text-[22px]">Course Advisor</span>
+          <span className="font-serif text-[21px] tracking-[-0.02em] text-[#3a3a3a] md:text-[24px]">Course Advisor</span>
         </header>
 
-        <div className="flex flex-1 flex-col items-center justify-center py-8 md:py-10">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: EASE_OUT }}
-            className="mb-8 w-full text-center md:mb-10"
-          >
-            <h1 className="font-sans text-[44px] leading-[1.02] tracking-[-0.05em] text-gburg-ink sm:text-[60px] lg:text-[84px]">
+        <div className="flex flex-1 flex-col items-center justify-center pt-12 md:pt-16">
+          <div className="mb-10 flex flex-col items-center gap-4 text-center md:mb-12 md:gap-5">
+            <h1 className="animate-hero-fade font-sans text-[clamp(40px,11vw,48px)] leading-none tracking-[-0.054em] text-gburg-ink [animation-delay:60ms] md:text-[80px] lg:text-[96px]">
               Hello, Gettysburg.
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl font-serif text-[22px] leading-[1.25] tracking-[-0.01em] text-[#4d4d4d] md:text-[28px]">
-              Plan your path forward. Ask about requirements, prerequisites, or your next semester.
+            <p className="animate-hero-fade max-w-2xl font-serif text-[24px] leading-[1.15] tracking-[-0.03em] text-[#3a3a3a] [animation-delay:220ms] md:text-[30px]">
+              Whatever you need to plan your degree, start here.
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
-            className="relative flex h-[clamp(420px,56vh,580px)] w-full max-w-[1040px] flex-col justify-between overflow-hidden rounded-[2rem] p-3 shadow-[0_30px_60px_-30px_rgba(4,51,113,0.45)] md:rounded-[2.75rem] md:p-5"
-          >
-            <CampusPhotos active={scene} />
-
-            <div className="relative flex justify-center">
+          <div className="relative w-full max-w-[688px]">
+            <div className="animate-hero-fade absolute inset-x-3 top-3 z-20 [animation-delay:400ms]">
               {renderComposer(`Try ‘${scene.example}’`)}
             </div>
 
-            <div className="relative">
-              <p title={scene.credit} className="mb-3 px-1 font-sans text-[13px] tracking-[-0.01em] text-white/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.4)]">
-                {scene.caption}
-                {scene.credit && <span className="ml-2 hidden font-serif text-[13px] text-white/65 md:inline">{scene.credit}</span>}
-              </p>
-              <SuggestedPrompts onSelect={onSelectPrompt} onPreview={handlePreview} />
+            <div className="animate-hero-fade [animation-delay:560ms]">
+              <CampusPhotos {...carousel} onSwipe={step} />
             </div>
-          </motion.div>
+
+            <div className="animate-hero-fade mt-10 flex items-center justify-center gap-2.5 [animation-delay:320ms]">
+              <button type="button" aria-label="Previous photo" onClick={() => step(-1)} className={controlClass}>
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
+                onClick={() => setUserPaused((paused) => !paused)}
+                className={controlClass}
+              >
+                {userPaused ? <Play className="h-5 w-5 fill-current" /> : <Pause className="h-5 w-5 fill-current" />}
+              </button>
+              <button type="button" aria-label="Next photo" onClick={() => step(1)} className={controlClass}>
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </motion.section>

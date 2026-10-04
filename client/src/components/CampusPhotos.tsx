@@ -1,46 +1,69 @@
+import { useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { SCENES, type Scene } from '../chat/scenes';
+import { SCENES } from '../chat/scenes';
+import { cn } from '../lib/utils';
 
-const FADE = 'opacity 1s ease-out';
+/** How far a swipe has to travel before it counts as one. */
+const SWIPE_PX = 40;
+
+type CampusPhotosProps = {
+  current: number;
+  offsets: number[];
+  animate: boolean[];
+  fades: number[];
+  onSwipe: (direction: 1 | -1) => void;
+};
 
 /**
- * Every campus photo stacked in one frame, crossfading to `active`. All of them stay
- * mounted so they load once up front and a switch never waits on the network.
+ * The carousel frame: every photo sits side by side in a clipped card and slides
+ * sideways, as on america.gov. All of them stay mounted, so they load once up front.
  */
-export function CampusPhotos({ active }: { active: Scene }) {
+export function CampusPhotos({ current, offsets, animate, fades, onSwipe }: CampusPhotosProps) {
   const reduceMotion = useReducedMotion();
+  const swipeStart = useRef<number | null>(null);
 
   return (
-    <div className="absolute inset-0 bg-gburg-blue">
+    <div
+      onPointerDown={(event) => {
+        swipeStart.current = event.clientX;
+      }}
+      onPointerUp={(event) => {
+        if (swipeStart.current === null) return;
+        const distance = event.clientX - swipeStart.current;
+        swipeStart.current = null;
+        if (Math.abs(distance) >= SWIPE_PX) onSwipe(distance < 0 ? 1 : -1);
+      }}
+      onPointerCancel={() => {
+        swipeStart.current = null;
+      }}
+      className="relative isolate aspect-[400/493] w-full cursor-grab touch-pan-y select-none overflow-hidden rounded-[40px] bg-gburg-sand shadow-[0_19px_21px_rgba(0,0,0,0.05),0_76px_38px_rgba(0,0,0,0.04),0_170px_51px_rgba(0,0,0,0.03),0_303px_60px_rgba(0,0,0,0.01)] active:cursor-grabbing sm:aspect-[3/2] md:rounded-[64px]"
+    >
       {SCENES.map((scene, index) => {
-        const isActive = scene.id === active.id;
+        const isCurrent = index === current;
         return (
           <img
-            key={scene.id}
+            // A new key replays the fade-in when this photo is jumped to.
+            key={`${scene.id}-${fades[index]}`}
             src={scene.src}
-            alt={isActive ? scene.alt : ''}
-            aria-hidden={!isActive}
+            alt={isCurrent ? scene.alt : ''}
+            aria-hidden={!isCurrent}
+            draggable={false}
             decoding="async"
             fetchPriority={index === 0 ? 'high' : 'low'}
-            className="absolute inset-0 h-full w-full object-cover"
+            className={cn(
+              'absolute inset-0 h-full w-full object-cover',
+              // Stays on, so it runs only when the key remounts the photo, never mid-slide.
+              fades[index] > 0 && !reduceMotion && 'animate-photo-in',
+            )}
             style={{
               objectPosition: scene.position,
-              opacity: isActive ? 1 : 0,
-              // Slow push-in on the active photo. A hidden one resets its zoom only after
-              // it has faded out, so the reset is never visible.
-              transform: isActive && !reduceMotion ? 'scale(1.04)' : 'scale(1)',
-              transition: reduceMotion
-                ? 'none'
-                : isActive
-                  ? `${FADE}, transform 9s ease-out`
-                  : `${FADE}, transform 0s 1s`,
+              transform: `translateX(${offsets[index] * 100}%)`,
+              transition: animate[index] && !reduceMotion ? 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
+              zIndex: isCurrent ? 2 : offsets[index] === 0 ? 1 : 0,
             }}
           />
         );
       })}
-
-      {/* Keeps the prompt chips and caption readable over bright photos. */}
-      <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
     </div>
   );
 }

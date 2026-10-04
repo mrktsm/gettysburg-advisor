@@ -45,11 +45,53 @@
   .animate-rise-in {
     animation: rise-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+
+  /* Welcome screen pieces fade in one after another, as on america.gov. */
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .animate-hero-fade {
+    animation: hero-fade 0.85s backwards;
+  }
+
+  /* A carousel photo jumped to from further than one slide away. */
+  @keyframes photo-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .animate-photo-in {
+    animation: photo-in 0.6s ease-out both;
+  }
+
+  /* Each word of a new placeholder example. */
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      filter: blur(4px);
+      transform: translateY(4px);
+    }
+  }
+
+  .animate-word-in {
+    animation: word-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-hero-fade,
+    .animate-word-in {
+      animation: none;
+    }
+  }
 }
 
 @layer base {
   body {
-    @apply bg-white text-gburg-ink antialiased;
+    @apply bg-white text-gburg-ink;
   }
 }
 

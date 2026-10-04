@@ -89,7 +89,7 @@ export function Conversation({ turns, title, error, onRetry, composer }: Convers
           {error && (
             <div
               role="alert"
-              className="-mt-4 mb-6 flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 font-serif text-[18px] text-red-800"
+              className="-mt-4 mb-6 flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 font-serif text-[20px] tracking-[-0.02em] text-red-800"
             >
               <span>{error}</span>
               <button
