@@ -74,13 +74,7 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
           </div>
         </div>
 
-        <header className="flex items-center gap-3 pt-6 md:pt-10">
-          <span className="font-sans text-[19px] tracking-[-0.04em] text-gburg-blue md:text-[22px]">Gettysburg College</span>
-          <span aria-hidden="true" className="h-5 w-px bg-gburg-blue/25" />
-          <span className="font-serif text-[21px] tracking-[-0.02em] text-[#3a3a3a] md:text-[24px]">Course Advisor</span>
-        </header>
-
-        <div className="flex flex-1 flex-col items-center justify-center pt-12 md:pt-16">
+        <div className="flex flex-1 flex-col items-center justify-center pt-16 md:pt-28">
           <div className="mb-10 flex flex-col items-center gap-4 text-center md:mb-12 md:gap-5">
             <h1 className="animate-hero-fade font-sans text-[clamp(40px,11vw,48px)] leading-none tracking-[-0.054em] text-gburg-ink [animation-delay:60ms] md:text-[80px] lg:text-[96px]">
               Hello, Gettysburg.
