@@ -40,10 +40,12 @@ src/
     useChat.ts             conversation state: send, stop, retry, errors
     turns.ts               pairs user messages with replies
     prompts.ts             the starter prompts (edit freely)
+    scenes.ts              campus photos for the welcome card, and which topics bring each one up
   components/              presentational only; no network calls
     Composer.tsx           input box, send/stop button
-    WelcomeScreen.tsx      first screen
-    SuggestedPrompts.tsx   starter prompt cards
+    WelcomeScreen.tsx      first screen: greeting, photo card, composer on top
+    CampusPhotos.tsx       the crossfading photo stack behind the composer
+    SuggestedPrompts.tsx   starter prompt chips over the photo
     Conversation.tsx       chat view, follow-the-stream scrolling, error banner
     ConversationTurn.tsx   one question (bubble, right) + reply (full width)
     StreamedText.tsx       fades in each word as it arrives
@@ -123,7 +125,8 @@ Nothing else needs to change.
 | Starter prompts | `src/chat/prompts.ts` |
 | Heading and subtitle | `src/components/WelcomeScreen.tsx` |
 | Canned replies | `src/chat/mockClient.ts` |
-| Colors and fonts | `tailwind.config.js`, `index.html` (Google Fonts link) |
+| Colors and fonts | `tailwind.config.js` (Gettysburg brand palette), `src/index.css` (`@font-face`) |
+| Campus photos, captions, topic matching | `src/chat/scenes.ts`, images in `public/campus/` |
 | Typing speed of the mock | `WORD_INTERVAL_MS` in `src/chat/mockClient.ts` |
 | Fade-in of streamed words | `FADE_DURATION_S` in `src/components/StreamedText.tsx` |
 
@@ -132,4 +135,6 @@ Nothing else needs to change.
 - The composer is one component rendered in both screens. The shared `layoutId="chat-composer"` is what makes it glide into place when a chat starts, so keep that prop if you move it.
 - `useChat` holds all conversation state. It exposes `send`, `stop` (aborts the stream and keeps the partial reply), and `retry` (re-sends the last user message).
 - Sending a message scrolls its question to the top of the view, with the reply streaming below it. The newest turn carries a `min-h` that is exactly the room needed for that, so you can never scroll into empty space past the last message. Scrolling up through history still works.
+- The design follows the [Gettysburg brand guide](https://www.gettysburg.edu/brand-guide/visual-style): ITC Avant Garde for headings and UI, Mrs Eaves for reading text (files in `public/fonts/`, from gettysburg.edu), and the core blue/orange/sand palette. Photos are the college's own from gettysburg.edu, except Glatfelter Hall, which is CC BY 4.0 from Wikimedia Commons and credited on the card.
+- The welcome photo rotates every 7 seconds, holds still while a prompt is hovered or something is typed, and switches to the photo whose `topics` match the question. It doesn't rotate for users with reduced motion turned on.
 - There is no chat history or persistence yet; a refresh starts over.

@@ -20,10 +20,11 @@ export default function App() {
     setInput('');
   };
 
-  const composer = (
+  const renderComposer = (placeholder?: string) => (
     <Composer
       value={input}
       isStreaming={status === 'streaming'}
+      placeholder={placeholder}
       onChange={setInput}
       onSubmit={handleSubmit}
       onStop={stop}
@@ -31,13 +32,13 @@ export default function App() {
   );
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-white font-sans text-slate-900">
+    <div className="h-screen w-full overflow-hidden bg-white font-sans text-gburg-ink">
       <main className="relative h-full overflow-hidden bg-white">
         <AnimatePresence initial={false} mode="popLayout">
           {hasStarted ? (
-            <Conversation key="conversation" turns={turns} title={title} error={error} onRetry={retry} composer={composer} />
+            <Conversation key="conversation" turns={turns} title={title} error={error} onRetry={retry} composer={renderComposer('Ask a follow-up…')} />
           ) : (
-            <WelcomeScreen key="welcome" onSelectPrompt={setInput} composer={composer} />
+            <WelcomeScreen key="welcome" input={input} onSelectPrompt={setInput} renderComposer={renderComposer} />
           )}
         </AnimatePresence>
       </main>

@@ -65,7 +65,7 @@ export function Conversation({ turns, title, error, onRetry, composer }: Convers
         transition={{ duration: 0.4, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
         className="pointer-events-none absolute inset-x-0 top-0 z-40 flex h-12 items-center justify-center px-16"
       >
-        <p className="max-w-xl truncate text-center text-[13px] font-medium text-slate-600">{title}</p>
+        <p className="max-w-xl truncate text-center font-sans text-[14px] tracking-[-0.02em] text-gburg-blue">{title}</p>
       </motion.header>
 
       {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
@@ -75,8 +75,8 @@ export function Conversation({ turns, title, error, onRetry, composer }: Convers
         onScroll={handleScroll}
         className="absolute inset-0 overflow-y-auto px-4 pb-44 pt-20 md:px-12"
       >
-        {/* 21px = the composer's px-5 plus its 1px border, so message text lines up with the input text. */}
-        <div className="mx-auto flex w-full max-w-3xl flex-col px-[21px]">
+        {/* 25px = the composer's pl-6 plus its 1px border, so message text lines up with the input text. */}
+        <div className="mx-auto flex w-full max-w-3xl flex-col px-[25px]">
           {turns.map((turn, index) => (
             <ConversationTurn
               key={turn.user.id}
@@ -89,13 +89,13 @@ export function Conversation({ turns, title, error, onRetry, composer }: Convers
           {error && (
             <div
               role="alert"
-              className="-mt-4 mb-6 flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700"
+              className="-mt-4 mb-6 flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 font-serif text-[18px] text-red-800"
             >
               <span>{error}</span>
               <button
                 type="button"
                 onClick={onRetry}
-                className="shrink-0 rounded-lg border border-red-200 bg-white px-2.5 py-1 font-medium transition-colors hover:bg-red-100"
+                className="shrink-0 rounded-full border border-red-200 bg-white px-3 py-1 font-sans text-[13px] transition-colors hover:bg-red-100"
               >
                 Try again
               </button>

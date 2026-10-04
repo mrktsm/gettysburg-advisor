@@ -12,7 +12,7 @@ export function StreamedText({ content }: { content: string }) {
   return (
     <p
       aria-label={content}
-      className="w-full break-words text-[14px] leading-7 text-slate-700 [overflow-wrap:anywhere]"
+      className="w-full break-words font-serif text-[20px] leading-[1.5] tracking-[-0.01em] text-gburg-ink [overflow-wrap:anywhere] md:text-[22px]"
     >
       {words.map((word, index) => (
         <motion.span

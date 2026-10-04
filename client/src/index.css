@@ -2,6 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Gettysburg College webfonts, from gettysburg.edu/main/fonts. Avant Garde only ships in
+   one (bold) cut, so every weight maps to it; that stops the browser faking a bolder one. */
+@font-face {
+  font-family: "ITC Avant Garde Pro";
+  src: url("/fonts/ITCAvantGardePro-Bold.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mrs Eaves";
+  src: url("/fonts/mrseavesxlsernarot-reg-webfont.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mrs Eaves";
+  src: url("/fonts/mrseavesxlsernarot-regitalic-webfont.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
 @layer utilities {
   /* Entrance for message bubbles. Plain CSS so it always runs on mount, without
      depending on Framer Motion's presence context. */
@@ -23,7 +49,7 @@
 
 @layer base {
   body {
-    @apply bg-background text-text antialiased;
+    @apply bg-white text-gburg-ink antialiased;
   }
 }
 
