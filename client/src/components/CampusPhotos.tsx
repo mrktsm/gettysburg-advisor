@@ -43,28 +43,51 @@ export function CampusPhotos({ current, offsets, animate, fades, onSwipe }: Camp
     >
       {SCENES.map((scene, index) => {
         const isCurrent = index === current;
-        return (
+        const photo = (className: string) => (
           <img
-            // A new key replays the fade-in when this photo is jumped to.
-            key={`${scene.id}-${fades[index]}`}
             src={scene.src}
             alt={isCurrent ? scene.alt : ''}
-            aria-hidden={!isCurrent}
             draggable={false}
             decoding="async"
             fetchPriority={index === 0 ? 'high' : 'low'}
+            className={cn('absolute h-full w-full object-cover', className)}
+            style={{ objectPosition: scene.position }}
+          />
+        );
+
+        return (
+          <div
+            // A new key replays the fade-in when this photo is jumped to.
+            key={`${scene.id}-${fades[index]}`}
+            aria-hidden={!isCurrent}
             className={cn(
-              'absolute inset-0 h-full w-full object-cover',
+              'absolute inset-0 overflow-hidden',
               // Stays on, so it runs only when the key remounts the photo, never mid-slide.
               fades[index] > 0 && !reduceMotion && 'animate-photo-in',
             )}
             style={{
-              objectPosition: scene.position,
               transform: `translateX(${offsets[index] * 100}%)`,
               transition: animate[index] && !reduceMotion ? `transform ${SLIDE_TRANSITION}` : 'none',
               zIndex: isCurrent ? 2 : offsets[index] === 0 ? 1 : 0,
             }}
-          />
+          >
+            {scene.belowComposer ? (
+              <>
+                {/* Behind the composer: the same photo, blurred, so the card still reads as one image. */}
+                <div aria-hidden="true" className="absolute inset-0 scale-110 blur-2xl">
+                  {photo('inset-0')}
+                </div>
+                {/* The photo itself starts just below the composer (12px inset + pill height: 108px on
+                    phones, 96px wider, plus 4px), with a short fade into the blurred strip. Starting
+                    any higher put the pill on the top of heads that sit near the photo's edge. */}
+                <div className="absolute inset-x-0 bottom-0 top-[124px] [mask-image:linear-gradient(to_bottom,transparent,black_14px)] md:top-[112px]">
+                  {photo('inset-0')}
+                </div>
+              </>
+            ) : (
+              photo('inset-0')
+            )}
+          </div>
         );
       })}
     </div>
