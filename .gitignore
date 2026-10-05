@@ -9,3 +9,8 @@ data/raw/
 logs/
 # Partial test runs (--subject / --limit)
 data/samples/
+
+# Local backend settings and secrets
+.env
+.env.*
+!.env.example
