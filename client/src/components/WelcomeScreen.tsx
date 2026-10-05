@@ -8,6 +8,12 @@ import { useCarousel } from './useCarousel';
 /** Wait this long after the last keystroke before matching a photo to what's typed. */
 const TYPING_SETTLE_MS = 350;
 
+/**
+ * Wash the current photo across the page behind the carousel, as on america.gov. Off: a
+ * plain sand panel, so the carousel is the only image.
+ */
+const PHOTO_BACKGROUND = false;
+
 type WelcomeScreenProps = {
   /** What's in the composer, so the carousel can follow the question being typed. */
   input: string;
@@ -58,26 +64,27 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       className="absolute inset-0 overflow-y-auto p-2 md:p-8"
     >
-      <div className="relative isolate flex min-h-full flex-col rounded-[40px] px-4 pb-10 md:rounded-[48px] md:px-10">
-        {/* The current photo, blown up and washed out across the whole panel, as on america.gov. It
-            fades on the slide's own timing, so it changes with the card instead of trailing behind. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit] bg-[#fbf9f6]">
-          <div className="absolute -left-[12%] -top-[16%] h-[132%] w-[124%] opacity-10">
-            {SCENES.map((candidate) => (
-              <img
-                key={candidate.id}
-                src={candidate.src}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover"
-                style={{
-                  opacity: candidate.id === scene.id ? 1 : 0,
-                  transition: reduceMotion ? 'none' : `opacity ${SLIDE_TRANSITION}`,
-                }}
-              />
-            ))}
+      <div className="relative isolate flex min-h-full flex-col rounded-[40px] bg-gradient-to-b from-[#f5efe7] to-[#faf7f2] px-4 pb-10 md:rounded-[48px] md:px-10">
+        {/* The current photo, blown up and washed out across the whole panel. It fades on the
+            slide's own timing, so it changes with the card instead of trailing behind. */}
+        {PHOTO_BACKGROUND && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit] bg-[#fbf9f6]">
+            <div className="absolute -left-[12%] -top-[16%] h-[132%] w-[124%] opacity-10">
+              {SCENES.map((candidate) => (
+                <img
+                  key={candidate.id}
+                  src={candidate.src}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={{
+                    opacity: candidate.id === scene.id ? 1 : 0,
+                    transition: reduceMotion ? 'none' : `opacity ${SLIDE_TRANSITION}`,
+                  }}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-
+        )}
 
         <div className="flex flex-1 flex-col items-center justify-center pt-16 md:pt-28">
           <div className="mb-10 flex flex-col items-center gap-4 text-center md:mb-12 md:gap-5">
