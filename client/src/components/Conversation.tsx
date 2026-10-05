@@ -67,10 +67,11 @@ export function Conversation({ turns, title, error, onRetry, composer }: Convers
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="absolute inset-0 overflow-y-auto px-4 pb-44 pt-20 md:px-12"
+        className="absolute inset-0 overflow-y-auto px-6 pb-44 pt-20 md:px-12"
       >
-        {/* 30px = the composer's pl-7 plus its 2px border, so message text lines up with the input text. */}
-        <div className="mx-auto flex w-full max-w-3xl flex-col px-[30px]">
+        {/* Phones: messages sit 24px from the screen edge, as on america.gov. Wider: 30px = the
+            composer's pl-7 plus its 2px border, so message text lines up with the input text. */}
+        <div className="mx-auto flex w-full max-w-3xl flex-col md:px-[30px]">
           {turns.map((turn, index) => (
             <ConversationTurn
               key={turn.user.id}
