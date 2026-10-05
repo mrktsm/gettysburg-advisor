@@ -10,7 +10,7 @@ const TYPING_SETTLE_MS = 350;
 
 /**
  * Wash the current photo across the page behind the carousel, as on america.gov. Off: a
- * plain sand panel, so the carousel is the only image.
+ * plain light-gray panel, so the carousel is the only image.
  */
 const PHOTO_BACKGROUND = false;
 
@@ -64,7 +64,7 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       className="absolute inset-0 overflow-y-auto p-2 md:p-8"
     >
-      <div className="relative isolate flex min-h-full flex-col rounded-[40px] bg-gradient-to-b from-[#f5efe7] to-[#faf7f2] px-4 pb-10 md:rounded-[48px] md:px-10">
+      <div className="relative isolate flex min-h-full flex-col rounded-[40px] bg-gradient-to-b from-[#f3f3f2] to-[#f8f8f7] px-4 pb-10 md:rounded-[48px] md:px-10">
         {/* The current photo, blown up and washed out across the whole panel. It fades on the
             slide's own timing, so it changes with the card instead of trailing behind. */}
         {PHOTO_BACKGROUND && (
