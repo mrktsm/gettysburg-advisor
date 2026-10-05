@@ -9,3 +9,8 @@ data/raw/
 logs/
 # Partial test runs (--subject / --limit)
 data/samples/
+
+# Generated student/session store — accumulates real student data locally,
+# never belongs in git history. Recreate with `python3 -m database.init_user_db`.
+database/user_data.db
+database/user_data.db-journal
