@@ -88,9 +88,9 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
 
         <div className="flex flex-1 flex-col items-center justify-center pt-16 md:pt-28">
           <div className="mb-10 flex flex-col items-center gap-4 text-center md:mb-12 md:gap-5">
-            {/* About as wide as the photo card at 56px, so heading and card read as one block. */}
-            <h1 className="animate-hero-fade font-sans text-[clamp(34px,9vw,40px)] leading-[1.05] tracking-[-0.05em] text-gburg-ink [animation-delay:60ms] [text-wrap:balance] md:text-[52px] lg:text-[56px]">
-              Plan your Gettysburg degree.
+            {/* At 96px this runs a little wider than the photo card, as "Hello, America" does on america.gov. */}
+            <h1 className="animate-hero-fade font-sans text-[clamp(40px,11vw,48px)] leading-none tracking-[-0.054em] text-gburg-ink [animation-delay:60ms] md:text-[80px] lg:text-[96px]">
+              Hello, Gettysburg.
             </h1>
             <p className="animate-hero-fade max-w-2xl font-ui text-[20px] leading-[1.25] tracking-[-0.01em] text-gburg-ink/65 [animation-delay:220ms] md:text-[24px]">
               Ask about requirements, prerequisites, or next semester.
