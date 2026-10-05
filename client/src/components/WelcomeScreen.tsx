@@ -9,6 +9,14 @@ import { useCarousel } from './useCarousel';
 const TYPING_SETTLE_MS = 350;
 
 /**
+ * The term students are planning for: spring registration runs in the fall semester,
+ * fall registration in the spring, so August through December looks ahead to spring.
+ */
+function upcomingTerm(today = new Date()) {
+  return today.getMonth() >= 7 ? 'spring' : 'fall';
+}
+
+/**
  * Wash the current photo across the page behind the carousel, as on america.gov. Off: a
  * plain light-gray panel, so the carousel is the only image.
  */
@@ -90,10 +98,10 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
           <div className="mb-10 flex flex-col items-center gap-4 text-center md:mb-12 md:gap-5">
             {/* At 96px this runs a little wider than the photo card, as "Hello, America" does on america.gov. */}
             <h1 className="animate-hero-fade font-sans text-[clamp(40px,11vw,48px)] leading-none tracking-[-0.054em] text-gburg-ink [animation-delay:60ms] md:text-[80px] lg:text-[96px]">
-              Hello, Gettysburg.
+              Ready for {upcomingTerm()}?
             </h1>
             <p className="animate-hero-fade max-w-2xl font-ui text-[20px] leading-[1.25] tracking-[-0.01em] text-gburg-ink/65 [animation-delay:220ms] md:text-[24px]">
-              Ask about requirements, prerequisites, or next semester.
+              Ask about requirements, prerequisites, or what to take.
             </p>
           </div>
 
