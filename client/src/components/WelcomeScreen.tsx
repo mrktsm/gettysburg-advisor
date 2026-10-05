@@ -84,7 +84,7 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
             <h1 className="animate-hero-fade font-sans text-[clamp(40px,11vw,48px)] leading-none tracking-[-0.054em] text-gburg-ink [animation-delay:60ms] md:text-[80px] lg:text-[96px]">
               Hello, Gettysburg.
             </h1>
-            <p className="animate-hero-fade max-w-2xl font-serif text-[24px] leading-[1.15] tracking-[-0.03em] text-[#3a3a3a] [animation-delay:220ms] md:text-[30px]">
+            <p className="animate-hero-fade max-w-2xl font-ui text-[20px] leading-[1.25] tracking-[-0.01em] text-gburg-ink/65 [animation-delay:220ms] md:text-[24px]">
               Whatever you need to plan your degree, start here.
             </p>
           </div>

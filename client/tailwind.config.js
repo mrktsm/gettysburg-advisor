@@ -22,6 +22,9 @@ export default {
         // ITC Avant Garde for headings and UI, Mrs Eaves for reading text.
         sans: ['"ITC Avant Garde Pro"', '"Century Gothic"', 'Futura', 'Helvetica', 'Arial', 'sans-serif'],
         serif: ['"Mrs Eaves"', 'Georgia', 'serif'],
+        // Plain text the student types or reads at a glance (their messages, the input, the
+        // subtitle). Avant Garde only ships in bold, and gettysburg.edu uses Helvetica here too.
+        ui: ['"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
       },
     },
   },
