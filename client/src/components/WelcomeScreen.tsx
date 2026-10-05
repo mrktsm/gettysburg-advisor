@@ -58,7 +58,23 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       className="absolute inset-0 overflow-y-auto p-2 md:p-8"
     >
-      <div className="relative flex min-h-full flex-col rounded-[40px] bg-gradient-to-b from-[#f5efe7] to-[#faf7f2] px-4 pb-10 md:rounded-[48px] md:px-10">
+      <div className="relative isolate flex min-h-full flex-col rounded-[40px] px-4 pb-10 md:rounded-[48px] md:px-10">
+        {/* The current photo, blown up and washed out across the whole panel, as on america.gov. The
+            slow crossfade keeps it drifting behind the carousel rather than flipping with every slide. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit] bg-[#fbf9f6]">
+          <div className="absolute -left-[12%] -top-[16%] h-[132%] w-[124%] opacity-10">
+            {SCENES.map((candidate) => (
+              <img
+                key={candidate.id}
+                src={candidate.src}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover transition-opacity duration-[2500ms] ease-in-out"
+                style={{ opacity: candidate.id === scene.id ? 1 : 0 }}
+              />
+            ))}
+          </div>
+        </div>
+
 
         <div className="flex flex-1 flex-col items-center justify-center pt-16 md:pt-28">
           <div className="mb-10 flex flex-col items-center gap-4 text-center md:mb-12 md:gap-5">
