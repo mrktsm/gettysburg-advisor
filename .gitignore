@@ -14,3 +14,7 @@ data/samples/
 # never belongs in git history. Recreate with `python3 -m database.init_user_db`.
 database/user_data.db
 database/user_data.db-journal
+
+# BMAD agent tooling (Claude Code integration) — personal workflow aid, not shared project config.
+.claude/
+_bmad/
