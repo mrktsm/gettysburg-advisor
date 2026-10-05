@@ -9,6 +9,14 @@ import { useCarousel } from './useCarousel';
 const TYPING_SETTLE_MS = 350;
 
 /**
+ * The term students are planning for: spring registration runs in the fall semester,
+ * fall registration in the spring, so August through December looks ahead to spring.
+ */
+function upcomingTerm(today = new Date()) {
+  return today.getMonth() >= 7 ? 'spring' : 'fall';
+}
+
+/**
  * Wash the current photo across the page behind the carousel, as on america.gov. Off: a
  * plain light-gray panel, so the carousel is the only image.
  */
@@ -90,12 +98,13 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
         <div className="flex flex-1 flex-col items-center justify-center pt-24 md:pt-28">
           {/* On phones the photo runs edge to edge, as on america.gov; only the text keeps a 32px margin. */}
           <div className="mb-[60px] flex flex-col items-center gap-4 px-8 text-center md:mb-12 md:gap-5 md:px-0">
-            {/* At 96px this runs a little wider than the photo card, as "Hello, America" does on america.gov. */}
-            <h1 className="animate-hero-fade font-sans text-[clamp(30px,9.4vw,40px)] leading-none tracking-[-0.054em] text-gburg-ink [animation-delay:60ms] md:text-[80px] lg:text-[96px]">
-              Hello, Gettysburg.
+            {/* Heading and subtitle stay within the photo card's 688px width. Balanced wrapping keeps a
+                lone word off a second line. */}
+            <h1 className="animate-hero-fade font-sans text-[clamp(30px,9.4vw,40px)] leading-none tracking-[-0.054em] text-gburg-ink [animation-delay:60ms] [text-wrap:balance] md:text-[72px] lg:text-[80px]">
+              Ready for {upcomingTerm()}?
             </h1>
-            <p className="animate-hero-fade max-w-2xl font-ui text-[20px] leading-[1.25] tracking-[-0.01em] text-gburg-ink/65 [animation-delay:220ms] md:text-[24px]">
-              Ask about requirements, prerequisites, or what to take next.
+            <p className="animate-hero-fade max-w-[688px] font-ui text-[20px] leading-[1.25] tracking-[-0.01em] text-gburg-ink/65 [animation-delay:220ms] [text-wrap:balance] md:text-[24px]">
+              Ask about Gettysburg requirements, prerequisites, or what to take.
             </p>
           </div>
 
