@@ -1,11 +1,11 @@
 import { Fragment } from 'react';
-import { motion } from 'framer-motion';
-
-const FADE_DURATION_S = 0.28;
 
 /**
  * Renders assistant text, fading in each new word as it streams in. Words already on
  * screen keep their position in the list, so only the newly arrived ones animate.
+ *
+ * The fade is a CSS animation of opacity and position only. A blur filter on every word
+ * made Firefox drop some words from the page entirely once they had faded in.
  */
 export function StreamedText({ content }: { content: string }) {
   const words = content.split(/(\s+)/).filter((part) => part.trim().length > 0);
@@ -19,15 +19,9 @@ export function StreamedText({ content }: { content: string }) {
       {words.map((word, index) => (
         <Fragment key={index}>
           {index > 0 && ' '}
-          <motion.span
-          aria-hidden="true"
-          initial={{ opacity: 0, y: 4, filter: 'blur(3px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: FADE_DURATION_S, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-block max-w-full [overflow-wrap:anywhere]"
-          >
+          <span aria-hidden="true" className="animate-word-in inline-block max-w-full [overflow-wrap:anywhere]">
             {word}
-          </motion.span>
+          </span>
         </Fragment>
       ))}
     </p>

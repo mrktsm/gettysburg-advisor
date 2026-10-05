@@ -128,7 +128,7 @@ Nothing else needs to change.
 | Campus photos and topic matching | `src/chat/scenes.ts`, images in `public/campus/` |
 | Carousel speed | `ADVANCE_EVERY_MS` in `src/chat/scenes.ts` |
 | Typing speed of the mock | `WORD_INTERVAL_MS` in `src/chat/mockClient.ts` |
-| Fade-in of streamed words | `FADE_DURATION_S` in `src/components/StreamedText.tsx` |
+| Fade-in of streamed words | `.animate-word-in` in `src/index.css` |
 
 ## Notes
 

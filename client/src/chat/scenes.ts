@@ -10,7 +10,10 @@ export type Scene = {
   alt: string;
   /** CSS object-position, so the subject stays in frame as the card changes shape. */
   position?: string;
-  /** Placeholder for the composer while this photo is showing. */
+  /**
+   * Placeholder for the composer while this photo is showing, sent as-is if the student
+   * presses send without typing. Keep it near 30 characters so it fits on a phone.
+   */
   example: string;
   /** What a question has to mention to bring this photo up. */
   topics?: RegExp;
@@ -22,7 +25,7 @@ export const SCENES: Scene[] = [
     src: '/campus/glatfelter.webp',
     alt: 'Glatfelter Hall in late-afternoon sun',
     position: 'center 35%',
-    example: 'What do I need before I can take CS 216?',
+    example: 'What do I need before CS 216?',
     // Departments housed in Glatfelter (gettysburg.edu department pages).
     topics:
       /\b(cs|comp(uter)?\s*sci(ence)?|math(ematics)?|quantitative|stat(istic)?s|econ(omics)?|political science|poli\s?sci|management|sociology|globalization|international affairs)\b/i,
@@ -31,7 +34,7 @@ export const SCENES: Scene[] = [
     id: 'advising',
     src: '/campus/advising.webp',
     alt: 'A faculty member and a student talking in an office',
-    example: 'Which degree requirements do I still need?',
+    example: 'What requirements do I have left?',
     topics: /\b(advis\w*|requirements?|degree|major|minor|graduat\w*|progress|audit|on track)\b/i,
   },
   {
@@ -39,7 +42,7 @@ export const SCENES: Scene[] = [
     src: '/campus/pennsylvania-hall.webp',
     alt: 'Two Adirondack chairs on the lawn facing Pennsylvania Hall',
     position: 'center 30%',
-    example: 'Help me plan a balanced schedule for spring.',
+    example: 'Help me plan my spring schedule.',
     topics: /\b(semester|schedule|registration|register|registrar|enroll\w*|plan\w*|open (seats|sections))\b/i,
   },
   {
@@ -47,14 +50,14 @@ export const SCENES: Scene[] = [
     src: '/campus/masters-hall.webp',
     alt: 'The fountain in front of Masters Hall in autumn',
     position: 'center 40%',
-    example: 'Which physics courses are offered next term?',
+    example: 'Which physics courses are open?',
     topics: /\b(physics|astronomy|planetarium)\b/i,
   },
   {
     id: 'library',
     src: '/campus/library.webp',
     alt: 'A student studying between rows of library shelves',
-    example: 'Which history courses still have open seats?',
+    example: 'Which history classes have seats?',
     topics: /\b(library|research|thesis|writing|english|history|literature)\b/i,
   },
   {
@@ -62,7 +65,7 @@ export const SCENES: Scene[] = [
     src: '/campus/science-lab.webp',
     alt: 'A student in safety glasses working at a lab bench',
     position: 'center 30%',
-    example: 'Which biology courses have a lab this term?',
+    example: 'Which biology courses have labs?',
     topics: /\b(bio(logy|chem\w*)?|chem(istry)?|neuro\w*|health sciences?|pre-?med|pre-?health|labs?)\b/i,
   },
   {
@@ -70,7 +73,7 @@ export const SCENES: Scene[] = [
     src: '/campus/computer-science.webp',
     alt: 'Two computer science students testing a virtual reality headset',
     position: 'center 30%',
-    example: 'Which CS electives could I take next?',
+    example: 'Which CS electives can I take?',
     topics: /\b(programming|coding|software|machine learning|artificial intelligence|ai|vr|robotics?)\b/i,
   },
 ];

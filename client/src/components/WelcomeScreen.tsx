@@ -19,9 +19,10 @@ type WelcomeScreenProps = {
   input: string;
   /**
    * Renders the shared composer, passed in so it can animate into the conversation view.
-   * Called with the current photo's example question, for the placeholder.
+   * Called with the current photo's example question, which pressing send on an empty
+   * composer asks.
    */
-  renderComposer: (placeholder: string) => ReactNode;
+  renderComposer: (example: string) => ReactNode;
 };
 
 const controlClass =
@@ -62,9 +63,9 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.985, filter: 'blur(7px)' }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute inset-0 overflow-y-auto p-2 md:p-8"
+      className="absolute inset-0 overflow-y-auto pt-2 md:p-8"
     >
-      <div className="relative isolate flex min-h-full flex-col rounded-[40px] bg-gradient-to-b from-[#f3f3f2] to-[#f8f8f7] px-4 pb-10 md:rounded-[48px] md:px-10">
+      <div className="relative isolate flex min-h-full flex-col rounded-[40px] bg-gradient-to-b from-[#f3f3f2] to-[#f8f8f7] pb-10 md:rounded-[48px] md:px-10">
         {/* The current photo, blown up and washed out across the whole panel. It fades on the
             slide's own timing, so it changes with the card instead of trailing behind. */}
         {PHOTO_BACKGROUND && (
@@ -86,10 +87,11 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
           </div>
         )}
 
-        <div className="flex flex-1 flex-col items-center justify-center pt-16 md:pt-28">
-          <div className="mb-10 flex flex-col items-center gap-4 text-center md:mb-12 md:gap-5">
+        <div className="flex flex-1 flex-col items-center justify-center pt-24 md:pt-28">
+          {/* On phones the photo runs edge to edge, as on america.gov; only the text keeps a 32px margin. */}
+          <div className="mb-[60px] flex flex-col items-center gap-4 px-8 text-center md:mb-12 md:gap-5 md:px-0">
             {/* At 96px this runs a little wider than the photo card, as "Hello, America" does on america.gov. */}
-            <h1 className="animate-hero-fade font-sans text-[clamp(40px,11vw,48px)] leading-none tracking-[-0.054em] text-gburg-ink [animation-delay:60ms] md:text-[80px] lg:text-[96px]">
+            <h1 className="animate-hero-fade font-sans text-[clamp(30px,9.4vw,40px)] leading-none tracking-[-0.054em] text-gburg-ink [animation-delay:60ms] md:text-[80px] lg:text-[96px]">
               Hello, Gettysburg.
             </h1>
             <p className="animate-hero-fade max-w-2xl font-ui text-[20px] leading-[1.25] tracking-[-0.01em] text-gburg-ink/65 [animation-delay:220ms] md:text-[24px]">
@@ -99,14 +101,17 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
 
           <div className="relative w-full max-w-[688px]">
             <div className="animate-hero-fade absolute inset-x-3 top-3 z-20 [animation-delay:400ms]">
-              {renderComposer(`Try ‘${scene.example}’`)}
+              {renderComposer(scene.example)}
             </div>
 
             <div className="animate-hero-fade [animation-delay:560ms]">
               <CampusPhotos {...carousel} onSwipe={step} />
             </div>
 
-            <div className="animate-hero-fade mt-10 flex items-center justify-center gap-2.5 [animation-delay:320ms]">
+            {/* Own layer above the photo (as on america.gov): the photo's long shadow reaches down here,
+                and without z-index it painted over the buttons once their fade-in ended, turning them
+                grey. Fading in with the photo also keeps the panel around them from darkening late. */}
+            <div className="animate-hero-fade relative z-20 mt-10 flex items-center justify-center gap-2.5 [animation-delay:560ms]">
               <button type="button" aria-label="Previous photo" onClick={() => step(-1)} className={controlClass}>
                 <ChevronLeft className="h-5 w-5" />
               </button>

@@ -9,10 +9,15 @@ type ComposerProps = {
   value: string;
   isStreaming: boolean;
   placeholder?: string;
+  /**
+   * An example question, shown as "Try '…'" and sent as-is if the student presses send
+   * without typing anything, as on america.gov. Replaces `placeholder`.
+   */
+  suggestion?: string;
   /** `hero` is the tall outlined pill on the welcome photo; `docked` sits under the conversation. */
   variant?: 'hero' | 'docked';
   onChange: (value: string) => void;
-  onSubmit: () => void;
+  onSubmit: (text: string) => void;
   onStop: () => void;
 };
 
@@ -23,7 +28,8 @@ type ComposerProps = {
 export function Composer({
   value,
   isStreaming,
-  placeholder = 'Ask a question…',
+  placeholder: plainPlaceholder = 'Ask a question…',
+  suggestion,
   variant = 'docked',
   onChange,
   onSubmit,
@@ -31,7 +37,9 @@ export function Composer({
 }: ComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const exampleId = useId();
-  const canSubmit = value.trim().length > 0 && !isStreaming;
+  const placeholder = suggestion ? `Try ‘${suggestion}’` : plainPlaceholder;
+  const text = value.trim() ? value : (suggestion ?? '');
+  const canSubmit = text.trim().length > 0 && !isStreaming;
   const isHero = variant === 'hero';
 
   // Grow with the text, up to MAX_HEIGHT_PX.
@@ -45,7 +53,7 @@ export function Composer({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (canSubmit) onSubmit();
+    if (canSubmit) onSubmit(text);
   };
 
   return (
@@ -59,7 +67,8 @@ export function Composer({
         'flex w-full cursor-text items-end gap-2 rounded-[40px] border-2 border-gburg-ink bg-white shadow-[0_10px_20px_rgba(1,14,36,0.08)]',
         isHero
           ? // On phones the text gets its own row and the button drops below it, as on america.gov.
-            'p-[22px] pl-7 max-md:flex-col max-md:items-stretch max-md:gap-1 md:rounded-[48px] md:pl-10'
+            // Phone sizes are america.gov's: 32px corners, 12px padding, 40px button.
+            'rounded-[32px] p-3 pl-5 max-md:flex-col max-md:items-stretch max-md:gap-1 md:rounded-[48px] md:p-[22px] md:pl-10'
           : // Shorter when docked. pl-7 + the 2px border is the inset message text lines up with (see Conversation).
             'p-4 pl-7',
       )}
@@ -79,8 +88,8 @@ export function Composer({
             }
           }}
           className={cn(
-            'min-h-12 w-full resize-none border-none bg-transparent py-[9px] font-ui text-[18px] leading-[30px] tracking-[-0.01em] text-gburg-ink outline-none md:text-[20px]',
-            isHero && 'max-md:min-h-[60px] max-md:py-0',
+            'min-h-12 w-full resize-none border-none bg-transparent py-[9px] font-ui text-[17px] leading-[30px] tracking-[-0.01em] text-gburg-ink outline-none md:text-[20px]',
+            isHero && 'max-md:min-h-9 max-md:py-[3px]',
           )}
         />
 
@@ -96,8 +105,8 @@ export function Composer({
             aria-hidden="true"
             className={cn(
               // Block, not flex, so the spaces between the word spans survive. Padding matches the textarea's.
-              'pointer-events-none absolute inset-0 overflow-hidden whitespace-nowrap py-[9px] font-ui text-[18px] leading-[30px] tracking-[-0.01em] text-[#666] [mask-image:linear-gradient(to_right,black_85%,transparent)] md:text-[20px]',
-              isHero && 'max-md:whitespace-normal max-md:py-0 max-md:[mask-image:none]',
+              'pointer-events-none absolute inset-0 overflow-hidden whitespace-nowrap py-[9px] font-ui text-[17px] leading-[30px] tracking-[-0.01em] text-[#666] [mask-image:linear-gradient(to_right,black_85%,transparent)] md:text-[20px]',
+              isHero && 'max-md:py-[3px]',
             )}
           >
             {placeholder.split(' ').map((word, index) => (
@@ -123,7 +132,7 @@ export function Composer({
           className={cn(
             'flex shrink-0 items-center justify-center rounded-full bg-gburg-blue text-white transition-colors hover:bg-[#0a3f87]',
             'h-12 w-12',
-            isHero && 'max-md:self-end',
+            isHero && 'max-md:h-10 max-md:w-10 max-md:self-end',
           )}
         >
           <Square className="h-4 w-4 fill-current" />
@@ -136,7 +145,7 @@ export function Composer({
           className={cn(
             'flex shrink-0 items-center justify-center rounded-full bg-gburg-blue text-white transition-all duration-300',
             'h-12 w-12',
-            isHero && 'max-md:self-end',
+            isHero && 'max-md:h-10 max-md:w-10 max-md:self-end',
             canSubmit ? 'shadow-md hover:bg-[#0a3f87]' : 'cursor-default',
             // On the welcome pill the button stays solid, as on america.gov; docked, it dims until there's text.
             !canSubmit && !isHero && 'bg-gburg-blue/10 text-gburg-blue/40',

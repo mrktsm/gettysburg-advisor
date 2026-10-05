@@ -68,17 +68,17 @@
     animation: photo-in 0.6s ease-out both;
   }
 
-  /* Each word of a new placeholder example. */
+  /* Each word of a streamed reply or a new placeholder example. No blur: animating a
+     filter on many words made Firefox leave some of them invisible. */
   @keyframes word-in {
     from {
       opacity: 0;
-      filter: blur(4px);
       transform: translateY(4px);
     }
   }
 
   .animate-word-in {
-    animation: word-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: word-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @media (prefers-reduced-motion: reduce) {
