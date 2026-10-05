@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { ADVANCE_EVERY_MS, SCENES, sceneFor } from '../chat/scenes';
-import { CampusPhotos } from './CampusPhotos';
+import { CampusPhotos, SLIDE_TRANSITION } from './CampusPhotos';
 import { useCarousel } from './useCarousel';
 
 /** Wait this long after the last keystroke before matching a photo to what's typed. */
@@ -59,8 +59,8 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
       className="absolute inset-0 overflow-y-auto p-2 md:p-8"
     >
       <div className="relative isolate flex min-h-full flex-col rounded-[40px] px-4 pb-10 md:rounded-[48px] md:px-10">
-        {/* The current photo, blown up and washed out across the whole panel, as on america.gov. The
-            slow crossfade keeps it drifting behind the carousel rather than flipping with every slide. */}
+        {/* The current photo, blown up and washed out across the whole panel, as on america.gov. It
+            fades on the slide's own timing, so it changes with the card instead of trailing behind. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit] bg-[#fbf9f6]">
           <div className="absolute -left-[12%] -top-[16%] h-[132%] w-[124%] opacity-10">
             {SCENES.map((candidate) => (
@@ -68,8 +68,11 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
                 key={candidate.id}
                 src={candidate.src}
                 alt=""
-                className="absolute inset-0 h-full w-full object-cover transition-opacity duration-[2500ms] ease-in-out"
-                style={{ opacity: candidate.id === scene.id ? 1 : 0 }}
+                className="absolute inset-0 h-full w-full object-cover"
+                style={{
+                  opacity: candidate.id === scene.id ? 1 : 0,
+                  transition: reduceMotion ? 'none' : `opacity ${SLIDE_TRANSITION}`,
+                }}
               />
             ))}
           </div>

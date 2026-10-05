@@ -76,7 +76,7 @@ export const SCENES: Scene[] = [
 ];
 
 /** How long each photo stays up before the carousel moves on. */
-export const ADVANCE_EVERY_MS = 5000;
+export const ADVANCE_EVERY_MS = 8000;
 
 /**
  * The photo for a question, or undefined if nothing matches. More specific topics

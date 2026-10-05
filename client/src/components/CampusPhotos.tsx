@@ -3,6 +3,9 @@ import { useReducedMotion } from 'framer-motion';
 import { SCENES } from '../chat/scenes';
 import { cn } from '../lib/utils';
 
+/** The slide motion; the page background behind the carousel fades on the same curve. */
+export const SLIDE_TRANSITION = '0.7s cubic-bezier(0.22, 1, 0.36, 1)';
+
 /** How far a swipe has to travel before it counts as one. */
 const SWIPE_PX = 40;
 
@@ -58,7 +61,7 @@ export function CampusPhotos({ current, offsets, animate, fades, onSwipe }: Camp
             style={{
               objectPosition: scene.position,
               transform: `translateX(${offsets[index] * 100}%)`,
-              transition: animate[index] && !reduceMotion ? 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
+              transition: animate[index] && !reduceMotion ? `transform ${SLIDE_TRANSITION}` : 'none',
               zIndex: isCurrent ? 2 : offsets[index] === 0 ? 1 : 0,
             }}
           />
