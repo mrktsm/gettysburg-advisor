@@ -9,8 +9,11 @@ export default {
       colors: {
         background: '#f8fafc',
         surface: '#ffffff',
-        primary: '#3b82f6',
-        'primary-hover': '#2563eb',
+        navy: '#043371',
+        orange: '#CC4E00',
+        cornflower: '#84BAFF',
+        primary: '#043371',
+        'primary-hover': '#CC4E00',
         text: '#0f172a',
         'text-muted': '#64748b',
         border: '#e2e8f0',
