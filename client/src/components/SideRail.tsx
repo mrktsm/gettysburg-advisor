@@ -32,7 +32,7 @@ export function SideRail({
         type="button"
         aria-label={showingSessions ? 'Switch to welcome' : 'Switch to chat history'}
         onClick={onMenu}
-        className="mb-8 flex w-full items-center justify-end gap-3 text-sm font-semibold"
+        className="flex w-full shrink-0 items-center justify-end gap-3 text-sm font-semibold"
       >
         <span className="whitespace-nowrap">{showingSessions ? 'Chat history' : 'Welcome'}</span>
         <span
@@ -48,14 +48,14 @@ export function SideRail({
       </button>
 
       {view === 'branding' ? (
-        <>
+        <div className="flex min-h-0 flex-1 flex-col justify-center">
           <img src="/wordmark-white.png" alt="Gettysburg College" className="w-full" />
           <hr className="mt-5 h-1 w-16 border-0 bg-orange" />
           <p className="mt-5 text-lg font-semibold text-cornflower">Course Advisor</p>
           <h1 className="mt-3 font-serif text-2xl font-normal leading-snug">Plan your path forward.</h1>
-        </>
+        </div>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div className="mt-8 flex min-h-0 flex-1 flex-col">
           <h2 className="text-xl font-semibold">Sessions</h2>
           <button
             type="button"
