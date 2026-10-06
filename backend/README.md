@@ -40,13 +40,39 @@ The course ID and code  identify a catalog listing; term identifies the requeste
 Missing prerequisite records return null; empty fields do not establish that
 there are no prerequisites. GET /health reports process liveness only.
 
+## Chat endpoint
+
+`POST /chat` accepts the conversation history:
+
+```json
+{"messages": [{"role": "user", "content": "Tell me about CS 440"}]}
+```
+
+Messages use `user` or `assistant` roles, and the last message must be from the
+user. Send 1–50 messages, each with nonblank content of at most 16,000 characters;
+the conversation is limited to 64,000 characters. Invalid requests return 422.
+
+Replies stream as `application/x-ndjson`, one JSON event per line:
+
+```json
+{"type": "text", "text": "Hello"}
+{"type": "error", "message": "Unable to generate a reply. Please try again."}
+```
+
+An error after streaming starts is an error event within the HTTP 200 response.
+Provider details are logged on the server. Set `API_KEY` and `MODEL` in
+`backend/.env` to enable Gemini generation. Chat currently generates text only;
+course lookup tool calling is the next implementation step, so replies are not
+yet grounded in the database. Conversation history is supplied by the client
+and is not saved on the server.
+
 ## Structure and contribution conventions
 
 - app.py: app factory and router registration.
 - config.py and db.py: configuration and read-only connections.
 - routes/: validate HTTP requests, call services, map results to HTTP responses.
 - services/: reusable application logic; no FastAPI or OpenRouter dependencies.
-- llm/: reserved for future model integration.
+- llm/: Gemini provider adapter.
 - course_lookup.py: compatibility entry point for the existing CLI and imports.
 
 For a new feature, define its inputs and output first, implement a service,
@@ -57,7 +83,7 @@ that opens them. Do not share a global SQLite connection between requests.
 Run the backend tests:
 
 ```sh
-.venv/bin/python -m pytest tests/test_course_lookup.py tests/test_api.py
+.venv/bin/python -m pytest tests/test_course_lookup.py tests/test_api.py tests/test_chat.py
 ```
 
 Tests create temporary databases from database/schema.sql and need no scraped
