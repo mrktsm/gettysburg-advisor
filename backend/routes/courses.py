@@ -5,12 +5,12 @@ from backend.services.course_lookup import get_course_details
 
 router = APIRouter(prefix="/courses", tags=["courses"])
 
-@router.get("/{course_id}")
-def course_details(request: Request, course_id: str,
+@router.get("")
+def course_details(request: Request,
                    code: str = Query(..., min_length=1),
                    term: str = Query(..., min_length=1)):
     try:
-        result = get_course_details(course_id, code, term,
+        result = get_course_details(code, term,
                                     db_path=request.app.state.database_path)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
