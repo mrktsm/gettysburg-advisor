@@ -27,8 +27,8 @@ export function WelcomeScreen({ onSelectPrompt, composer }: WelcomeScreenProps) 
           transition={{ duration: 0.6, ease: EASE_OUT }}
           className="mb-[26px] w-full text-left"
         >
-          <p className="font-serif text-[17px] leading-snug text-[#747474]">
-            Ask about degree requirements, prerequisites, course options, or your next semester.
+          <p className="font-serif text-[22px] leading-snug text-navy">
+            See what courses are offered, inquire about course details, and plan your next semester.
           </p>
         </motion.div>
 
