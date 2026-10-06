@@ -85,9 +85,14 @@ Replies stream as `application/x-ndjson`, one JSON event per line:
 
 An error after streaming starts is an error event within the HTTP 200 response.
 Provider details are logged on the server. Set `API_KEY` and `MODEL` in
-`backend/.env` to enable Gemini generation. Chat currently generates text only;
-course lookup tool calling is the next implementation step, so replies are not
-yet grounded in the database. Conversation history is supplied by the client
+`backend/.env` to enable Gemini generation. Gemini can call
+`lookup_course(code, term)` to answer from the configured database. Say
+"Look up CS 440 in Fall 2026"; `lookup_term(query)` resolves the semester
+from stored term names before course lookup. Case, commas, and extra spaces
+are ignored. Partial names return all matches for clarification; missing terms
+are reported as unavailable. The course endpoint and CLI still accept term IDs.
+Multiple matches are returned for clarification. Tool calls are limited to eight
+per request. Conversation history is supplied by the client
 and is not saved on the server.
 
 ## Connect the frontend
@@ -129,7 +134,7 @@ that opens them. Do not share a global SQLite connection between requests.
 Run the backend tests:
 
 ```sh
-.venv/bin/python -m pytest tests/test_course_lookup.py tests/test_api.py tests/test_chat.py
+.venv/bin/python -m pytest tests/test_course_lookup.py tests/test_api.py tests/test_chat.py tests/test_tools.py
 ```
 
 Tests create temporary databases from database/schema.sql and need no scraped

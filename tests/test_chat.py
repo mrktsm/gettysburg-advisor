@@ -19,6 +19,7 @@ def test_chat_stream():
         {"type": "text", "text": "Hello"}, {"type": "text", "text": " world"}]
     assert [(m.role, m.content) for m in reply.call_args.args[0]] == [
         (m["role"], m["content"]) for m in messages]
+    assert reply.call_args.kwargs["db_path"] == create_app().state.database_path
 
 
 def test_invalid_chat_requests_do_not_call_provider():
@@ -36,7 +37,7 @@ def test_invalid_chat_requests_do_not_call_provider():
 
 
 def test_provider_failure_after_partial_reply():
-    def fail(messages):
+    def fail(messages, **kwargs):
         yield "Partial reply"
         raise RuntimeError("sensitive provider details")
 

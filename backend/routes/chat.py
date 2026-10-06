@@ -1,5 +1,5 @@
 import json
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -30,9 +30,9 @@ class ChatRequest(BaseModel):
         return self
 
 @router.post("/chat")
-def chat(request: ChatRequest):
+def chat(request: ChatRequest, http_request: Request):
     def generate():
-        for event in stream_chat(request.messages):
+        for event in stream_chat(request.messages, db_path=http_request.app.state.database_path):
             yield json.dumps(event) + "\n"
 
     return StreamingResponse(generate(), media_type="application/x-ndjson")
