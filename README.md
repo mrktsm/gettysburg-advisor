@@ -44,3 +44,7 @@ The data is already committed, so you only need the scraper to refresh it. Full 
 ## A note on credentials
 
 `scraper.auth` saves your PeopleSoft session to `.auth/`, which is gitignored and must never be shared — it is equivalent to your login. Everyone runs `scraper.auth` with their own account. The committed data contains no student-specific information: only courses, sections, seats, and instructor names, the same things Browse Classes shows any student.
+
+## Backend development
+
+The local FastAPI backend now exposes course lookup. See [backend setup and contribution instructions](backend/README.md). Chat streaming and LLM integration are not implemented yet.
