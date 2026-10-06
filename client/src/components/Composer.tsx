@@ -40,7 +40,7 @@ export function Composer({ value, isStreaming, onChange, onSubmit, onStop }: Com
       layoutId="chat-composer"
       onSubmit={handleSubmit}
       transition={{ layout: { type: 'spring', stiffness: 230, damping: 26, mass: 0.9 } }}
-      className="w-full max-w-3xl rounded-[1.5rem] border border-slate-200/80 bg-white shadow-sm transition-[border-color,box-shadow] duration-300 focus-within:border-slate-300 focus-within:shadow-md"
+      className="w-full max-w-3xl rounded-[1.5rem] border border-slate-200/80 bg-white shadow-sm transition-[border-color,box-shadow] duration-300 focus-within:border-orange/40 focus-within:shadow-[0_4px_18px_rgba(204,78,0,0.10)]"
     >
       <div className="px-5 pb-2 pt-4">
         <textarea
