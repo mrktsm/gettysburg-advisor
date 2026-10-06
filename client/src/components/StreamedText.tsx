@@ -59,19 +59,16 @@ function closeDanglingMarkers(text: string) {
 }
 
 /**
- * Mrs Eaves ships in one weight, and its @font-face claims every weight so the
- * browser won't fake a bolder one, so bold and headings move to the sans, which
- * is what the brand uses for emphasis. Everything else stays in the reading face.
- *
- * Colours and rules are expressed against the current text colour rather than
- * palette tokens, so a reply renders correctly under any theme.
+ * Mrs Eaves ships in one weight, so bold has to be expressed some other way.
+ * Setting it in the sans puts a geometric face inside a sentence of serif, which
+ * is far too loud for the mid-sentence emphasis the model reaches for; Mrs Eaves'
+ * real italic is the classical answer and stays in the reading face. The sans is
+ * kept for headings, which is what the brand guide gives it.
  */
 const components: Components = {
   p: ({ children }) => <p className="mb-[0.7em] last:mb-0">{children}</p>,
 
-  strong: ({ children }) => (
-    <strong className="font-sans font-semibold text-[0.88em] tracking-[-0.015em]">{children}</strong>
-  ),
+  strong: ({ children }) => <strong className="font-normal italic">{children}</strong>,
   em: ({ children }) => <em className="italic">{children}</em>,
 
   ul: ({ children }) => <ul className="mb-[0.7em] list-disc pl-[1.1em] last:mb-0">{children}</ul>,
