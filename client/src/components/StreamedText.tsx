@@ -1,61 +1,97 @@
+import { Children, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Components } from 'react-markdown';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { visit } from 'unist-util-visit';
-import type { Element, Root, RootContent } from 'hast';
-
-/** Word spans would break the layout of preformatted text. */
-const NO_WORD_SPANS = new Set(['code', 'pre']);
 
 /**
- * Wraps each word in a span so new ones can fade in as they stream.
+ * How long the reply takes to catch up to what has arrived. The model answers in
+ * a handful of bursts a few hundred milliseconds apart, so without this the words
+ * all mount at once and fade as a block instead of running on.
  *
- * React reuses the DOM nodes of words that keep their position, so only the
- * words that just arrived animate. Done as a rehype plugin, after markdown is
- * parsed, so the structure (lists, tables, emphasis) survives intact.
+ * It is a catch-up window rather than a fixed speed: the further behind the text
+ * falls the faster it reveals, so a long answer never trails its own stream.
  */
-function rehypeWordFade() {
-  return (tree: Root) => {
-    visit(tree, 'text', (node, index, parent) => {
-      if (!parent || index === undefined) return;
-      if (parent.type === 'element' && NO_WORD_SPANS.has(parent.tagName)) return;
+const CATCH_UP_MS = 450;
 
-      const parts = node.value.split(/(\s+)/).filter(Boolean);
-      if (parts.length === 0) return;
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-      const replacement: RootContent[] = parts.map((part) =>
-        /^\s+$/.test(part)
-          ? { type: 'text', value: part }
-          : ({
-              type: 'element',
-              tagName: 'span',
-              properties: { className: ['animate-word-in', 'inline-block'] },
-              children: [{ type: 'text', value: part }],
-            } satisfies Element),
-      );
+/** Reveals `full` a few words at a time, on whole-word boundaries. */
+function useRevealed(full: string) {
+  const [shown, setShown] = useState('');
+  const target = useRef(full);
 
-      parent.children.splice(index, 1, ...replacement);
-      return index + replacement.length;
-    });
-  };
+  useEffect(() => {
+    target.current = full;
+  }, [full]);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+
+    let frame = 0;
+    let previous = performance.now();
+
+    const step = (now: number) => {
+      const elapsed = now - previous;
+      previous = now;
+
+      setShown((current) => {
+        const text = target.current;
+        // A retry or a new reply replaces the text rather than extending it.
+        if (!text.startsWith(current)) return text;
+        if (current.length >= text.length) return current;
+
+        const remaining = text.length - current.length;
+        let next = Math.min(
+          text.length,
+          current.length + Math.max(1, Math.round((elapsed * remaining) / CATCH_UP_MS)),
+        );
+        // Finish the word that lands on, so words appear whole. Extending forward
+        // rather than trimming back is what guarantees progress: trimming can undo
+        // a small step entirely and stall the reveal.
+        while (next < text.length && !/\s/.test(text[next])) next += 1;
+
+        return text.slice(0, next);
+      });
+
+      frame = requestAnimationFrame(step);
+    };
+
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return prefersReducedMotion() ? full : shown;
 }
 
 /**
- * Closes emphasis a half-streamed reply hasn't closed yet, so `**Instructor`
- * reads as bold rather than flashing its asterisks until the rest arrives.
+ * Wraps each word in a span so new ones fade in as they stream.
+ *
+ * The keys are what make it work: a word keeps its index as the reply grows, so
+ * React reuses its DOM node and leaves its finished animation alone, and only
+ * the words that just arrived mount and fade. Without stable keys the whole
+ * reply remounts on every chunk and fades as one block.
+ *
+ * Only string children are touched, so markdown elements pass through untouched
+ * and each handles its own text.
  */
-function closeDanglingMarkers(text: string) {
-  let out = text;
+function fadeWords(children: ReactNode): ReactNode {
+  return Children.map(children, (child) => {
+    if (typeof child !== 'string') return child;
 
-  // A lone trailing `*` is the start of `**`, not emphasis of its own.
-  if (/(^|[^*])\*$/.test(out)) out = out.slice(0, -1);
-
-  if ((out.match(/\*\*/g) ?? []).length % 2) {
-    out = out.endsWith('**') ? out.slice(0, -2) : `${out}**`;
-  }
-  if ((out.match(/`/g) ?? []).length % 2) out = `${out}\``;
-
-  return out;
+    return child
+      .split(/(\s+)/)
+      .filter(Boolean)
+      .map((part, index) =>
+        /^\s+$/.test(part) ? (
+          part
+        ) : (
+          <span key={index} className="animate-word-in inline-block">
+            {part}
+          </span>
+        ),
+      );
+  });
 }
 
 /**
@@ -64,21 +100,25 @@ function closeDanglingMarkers(text: string) {
  * is far too loud for the mid-sentence emphasis the model reaches for; Mrs Eaves'
  * real italic is the classical answer and stays in the reading face. The sans is
  * kept for headings, which is what the brand guide gives it.
+ *
+ * Text inside code keeps its spacing, so it is left unsplit.
  */
 const components: Components = {
-  p: ({ children }) => <p className="mb-[0.7em] last:mb-0">{children}</p>,
+  p: ({ children }) => <p className="mb-[0.7em] last:mb-0">{fadeWords(children)}</p>,
 
-  strong: ({ children }) => <strong className="font-normal italic">{children}</strong>,
-  em: ({ children }) => <em className="italic">{children}</em>,
+  strong: ({ children }) => <strong className="font-normal italic">{fadeWords(children)}</strong>,
+  em: ({ children }) => <em className="italic">{fadeWords(children)}</em>,
 
   ul: ({ children }) => <ul className="mb-[0.7em] list-disc pl-[1.1em] last:mb-0">{children}</ul>,
   ol: ({ children }) => <ol className="mb-[0.7em] list-decimal pl-[1.2em] last:mb-0">{children}</ol>,
-  li: ({ children }) => <li className="mb-[0.25em] last:mb-0 [&>ul]:mt-[0.25em] [&>ul]:mb-0">{children}</li>,
+  li: ({ children }) => (
+    <li className="mb-[0.25em] last:mb-0 [&>ul]:mt-[0.25em] [&>ul]:mb-0">{fadeWords(children)}</li>
+  ),
 
-  h1: ({ children }) => <h2 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.84em] first:mt-0">{children}</h2>,
-  h2: ({ children }) => <h3 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.84em] first:mt-0">{children}</h3>,
-  h3: ({ children }) => <h4 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{children}</h4>,
-  h4: ({ children }) => <h5 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{children}</h5>,
+  h1: ({ children }) => <h2 className="mb-[0.3em] mt-[0.9em] font-sans text-[0.84em] first:mt-0">{fadeWords(children)}</h2>,
+  h2: ({ children }) => <h3 className="mb-[0.3em] mt-[0.9em] font-sans text-[0.84em] first:mt-0">{fadeWords(children)}</h3>,
+  h3: ({ children }) => <h4 className="mb-[0.3em] mt-[0.9em] font-sans text-[0.8em] first:mt-0">{fadeWords(children)}</h4>,
+  h4: ({ children }) => <h5 className="mb-[0.3em] mt-[0.9em] font-sans text-[0.8em] first:mt-0">{fadeWords(children)}</h5>,
 
   a: ({ href, children }) => (
     <a
@@ -87,7 +127,7 @@ const components: Components = {
       rel="noopener noreferrer"
       className="underline decoration-1 underline-offset-[3px]"
     >
-      {children}
+      {fadeWords(children)}
     </a>
   ),
 
@@ -111,10 +151,31 @@ const components: Components = {
     </div>
   ),
   th: ({ children }) => (
-    <th className="border-b border-current/20 px-2 py-1 text-left font-sans font-semibold">{children}</th>
+    <th className="border-b border-current/20 px-2 py-1 text-left font-sans">{fadeWords(children)}</th>
   ),
-  td: ({ children }) => <td className="border-b border-current/10 px-2 py-1 align-top">{children}</td>,
+  td: ({ children }) => <td className="border-b border-current/10 px-2 py-1 align-top">{fadeWords(children)}</td>,
 };
+
+/** Plugins are module constants so the markdown processor isn't rebuilt each render. */
+const remarkPlugins = [remarkGfm];
+
+/**
+ * Closes emphasis a half-streamed reply hasn't closed yet, so `*Instructor`
+ * reads as emphasis rather than flashing its asterisks until the rest arrives.
+ */
+function closeDanglingMarkers(text: string) {
+  let out = text;
+
+  // A lone trailing `*` is the start of `**`, not emphasis of its own.
+  if (/(^|[^*])\*$/.test(out)) out = out.slice(0, -1);
+
+  if ((out.match(/\*\*/g) ?? []).length % 2) {
+    out = out.endsWith('**') ? out.slice(0, -2) : `${out}**`;
+  }
+  if ((out.match(/`/g) ?? []).length % 2) out = `${out}\``;
+
+  return out;
+}
 
 /**
  * An assistant reply: markdown, with each new word fading in as it streams.
@@ -122,10 +183,12 @@ const components: Components = {
  * Raw HTML is not enabled, so nothing in a reply can inject markup.
  */
 export function StreamedText({ content }: { content: string }) {
+  const revealed = useRevealed(content);
+
   return (
     <div className="w-full break-words font-serif text-[21px] leading-[1.4] tracking-[-0.025em] text-gburg-ink [overflow-wrap:anywhere] md:text-[25px]">
-      <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeWordFade]} components={components}>
-        {closeDanglingMarkers(content)}
+      <Markdown remarkPlugins={remarkPlugins} components={components}>
+        {closeDanglingMarkers(revealed)}
       </Markdown>
     </div>
   );
