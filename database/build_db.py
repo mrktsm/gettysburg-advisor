@@ -103,11 +103,11 @@ def load_courses(conn, courses):
             """INSERT INTO courses
                (course_id, code, subject, catalog_number, title, description,
                 credits_min, credits_max, grading_basis, components,
-                administrative, catalog_effective_date, listing_effective_date)
+                administrative)
                VALUES
                (:course_id, :code, :subject, :catalog_number, :title, :description,
                 :credits_min, :credits_max, :grading_basis, :components,
-                :administrative, :catalog_effective_date, :listing_effective_date)""",
+                :administrative)""",
             {
                 "course_id": course_id,
                 "code": code,
@@ -120,8 +120,6 @@ def load_courses(conn, courses):
                 "grading_basis": course.get("grading_basis"),
                 "components": flatten_components(course.get("components", [])),
                 "administrative": int(bool(course.get("administrative"))),
-                "catalog_effective_date": course.get("catalog_effective_date"),
-                "listing_effective_date": course.get("listing_effective_date"),
             },
         )
 
@@ -193,34 +191,32 @@ def load_sections(conn, term, known_courses):
         details = sec.get("details") or {}
         conn.execute(
             """INSERT INTO sections
-               (term, class_number, course_id, course_code, section, title, topic,
-                component, section_type, credits, status, class_status,
+               (term, class_number, course_id, course_code, section, topic,
+                component, section_type, status, class_status,
                 enrollment_section, session, session_code, printed_in_schedule,
                 capacity, enrolled, seats_available, waitlist_capacity, waitlist_total,
                 start_date, end_date, combined_section, required_components,
-                class_notes, subject_notes, add_consent, drop_consent,
+                class_notes, add_consent, drop_consent,
                 enrollment_requirements, requirement_designation, class_attributes_text,
-                grading_basis, instruction_mode, textbooks)
+                instruction_mode)
                VALUES
-               (:term, :class_number, :course_id, :course_code, :section, :title, :topic,
-                :component, :section_type, :credits, :status, :class_status,
+               (:term, :class_number, :course_id, :course_code, :section, :topic,
+                :component, :section_type, :status, :class_status,
                 :enrollment_section, :session, :session_code, :printed_in_schedule,
                 :capacity, :enrolled, :seats_available, :waitlist_capacity, :waitlist_total,
                 :start_date, :end_date, :combined_section, :required_components,
-                :class_notes, :subject_notes, :add_consent, :drop_consent,
+                :class_notes, :add_consent, :drop_consent,
                 :enrollment_requirements, :requirement_designation, :class_attributes_text,
-                :grading_basis, :instruction_mode, :textbooks)""",
+                :instruction_mode)""",
             {
                 "term": sec["term"],
                 "class_number": sec["class_number"],
                 "course_id": sec["course_id"],
                 "course_code": sec["course_code"],
                 "section": sec["section"],
-                "title": sec.get("title"),
                 "topic": sec.get("topic"),
                 "component": sec.get("component"),
                 "section_type": sec.get("section_type"),
-                "credits": sec.get("credits"),
                 "status": sec.get("status"),
                 "class_status": sec.get("class_status"),
                 "enrollment_section": int(bool(sec.get("enrollment_section"))),
@@ -237,15 +233,12 @@ def load_sections(conn, term, known_courses):
                 "combined_section": int(bool(sec.get("combined_section"))),
                 "required_components": flatten_text_list(details.get("required_components", [])),
                 "class_notes": details.get("class_notes"),
-                "subject_notes": details.get("subject_notes"),
                 "add_consent": details.get("add_consent"),
                 "drop_consent": details.get("drop_consent"),
                 "enrollment_requirements": details.get("enrollment_requirements"),
                 "requirement_designation": details.get("requirement_designation"),
                 "class_attributes_text": details.get("class_attributes_text"),
-                "grading_basis": details.get("grading_basis"),
                 "instruction_mode": details.get("instruction_mode"),
-                "textbooks": details.get("textbooks"),
             },
         )
 

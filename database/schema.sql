@@ -59,8 +59,6 @@ CREATE TABLE courses (
     grading_basis            TEXT,           -- e.g. 'Graded', 'Pass/Fail'
     components               TEXT,           -- flattened list, e.g. 'Lecture, Laboratory'
     administrative           INTEGER NOT NULL DEFAULT 0,  -- 1 = placeholder (e.g. study abroad), not a real class
-    catalog_effective_date   TEXT,           -- date this catalog entry took effect
-    listing_effective_date   TEXT,           -- date this specific listing (code) took effect
     PRIMARY KEY (course_id, code)
 );
 
@@ -151,11 +149,9 @@ CREATE TABLE sections (
     course_id                   TEXT NOT NULL,     -- part of FK to courses: which course this is a section of
     course_code                 TEXT NOT NULL,     -- part of FK to courses: which course this is a section of
     section                     TEXT NOT NULL,     -- section letter, e.g. 'A'
-    title                       TEXT,              -- often a truncated echo of courses.title; can differ for Topics-style courses
     topic                       TEXT,              -- specific topic for a Topics-style course; null otherwise
     component                   TEXT,              -- short component code, e.g. 'LEC', 'LAB'
     section_type                TEXT,              -- full component name, e.g. 'Lecture', 'Laboratory'
-    credits                     REAL,              -- credits for THIS component (can be 0, e.g. a lab paired with a lecture)
     status                      TEXT,              -- enrollment status: 'Open' / 'Closed' / 'Wait List'
     class_status                TEXT,              -- whether the class itself is happening: 'Active' / 'Cancelled'
     enrollment_section          INTEGER,           -- 0 for a 0-credit lab taken alongside a lecture
@@ -172,15 +168,12 @@ CREATE TABLE sections (
     combined_section            INTEGER,           -- whether combined/cross-listed with another section
     required_components         TEXT,              -- flattened, e.g. 'Laboratory Required, Lecture Required'
     class_notes                 TEXT,              -- free-text notes, e.g. reserved-seat rules
-    subject_notes               TEXT,              -- department-level notes for this section
     add_consent                 TEXT,              -- consent required to add this section, if any
     drop_consent                TEXT,              -- consent required to drop this section, if any
     enrollment_requirements     TEXT,              -- section-specific requirement text; can differ from the course's
     requirement_designation     TEXT,              -- e.g. designation code tied to a requirement
     class_attributes_text       TEXT,              -- human-readable summary of this section's attribute tags
-    grading_basis               TEXT,              -- specific grading option, e.g. 'A through F Grading'
     instruction_mode            TEXT,              -- e.g. in-person / online, when set
-    textbooks                   TEXT,              -- textbook info, often placeholder text
     PRIMARY KEY (term, class_number),
     FOREIGN KEY (course_id, course_code) REFERENCES courses(course_id, code)
 );
