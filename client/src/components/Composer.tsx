@@ -78,7 +78,7 @@ export function Composer({ value, isStreaming, onChange, onSubmit, onStop }: Com
             className={cn(
               'mr-1 flex h-[38px] w-[38px] items-center justify-center rounded-full transition-all duration-300',
               canSubmit
-                ? 'bg-slate-900 text-white shadow-md hover:-translate-y-0.5 hover:bg-slate-800'
+                ? 'bg-orange text-white shadow-md hover:-translate-y-0.5 hover:brightness-95'
                 : 'cursor-default bg-slate-200 text-slate-400',
             )}
           >
