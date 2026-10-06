@@ -4,13 +4,13 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from backend.app import create_app
+from server.app import create_app
 
 
 def test_chat_stream():
     messages = [{"role": "assistant", "content": "Which course?"},
                 {"role": "user", "content": "CS 440"}]
-    with patch("backend.services.chat.stream_reply", return_value=iter(["Hello", " world"])) as reply:
+    with patch("server.services.chat.stream_reply", return_value=iter(["Hello", " world"])) as reply:
         with TestClient(create_app()) as client:
             response = client.post("/chat", json={"messages": messages})
     assert response.status_code == 200
@@ -29,7 +29,7 @@ def test_invalid_chat_requests_do_not_call_provider():
                [{"role": "user", "content": "x" * 16001}],
                [{"role": "user", "content": "x"}] * 51,
                [{"role": "user", "content": "x" * 16000}] * 5]
-    with patch("backend.services.chat.stream_reply") as reply:
+    with patch("server.services.chat.stream_reply") as reply:
         with TestClient(create_app()) as client:
             for messages in invalid:
                 assert client.post("/chat", json={"messages": messages}).status_code == 422
@@ -41,7 +41,7 @@ def test_provider_failure_after_partial_reply():
         yield "Partial reply"
         raise RuntimeError("sensitive provider details")
 
-    with patch("backend.services.chat.stream_reply", side_effect=fail):
+    with patch("server.services.chat.stream_reply", side_effect=fail):
         with TestClient(create_app()) as client:
             response = client.post("/chat", json={"messages": [{"role": "user", "content": "Hi"}]})
     events = [json.loads(line) for line in response.text.splitlines()]

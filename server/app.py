@@ -1,9 +1,9 @@
-"""Run from repository root: python -m uvicorn backend.app:app --reload."""
+"""Run from repository root: python -m uvicorn server.app:app --reload."""
 from pathlib import Path
 from fastapi import FastAPI
-from backend.config import database_path
-from backend.routes.courses import router
-from backend.routes.chat import router as chat_router
+from server.config import database_path
+from server.routes.courses import router
+from server.routes.chat import router as chat_router
 
 def create_app(db_path=None):
     app = FastAPI(title="Course Advisor API", version="0.1.0")
