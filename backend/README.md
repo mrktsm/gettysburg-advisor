@@ -25,10 +25,33 @@ do not run it merely to start the backend. The API opens SQLite read-only.
 ## Try a simple course lookup
 
 ```sh
-curl 'http://localhost:8000/courses/001910?code=CS%20440&term=2268'
+curl 'http://localhost:8000/courses?code=CS%20440&term=2268'
 ```
 
-The course ID and code  identify a catalog listing; term identifies the requested semester. The JSON response contains status, course, term, prerequisites, and sections. Each section has instructors and meetings; each meeting has days. Database nulls remain null. Prerequisite text is returned without evaluating eligibility for now. Seats reflect the scraped snapshot, not live registration availability. Existing section status and class_status are retained, including closed or cancelled sections.
+Supply only a human-readable course code and term. The service resolves internal
+PeopleSoft IDs and returns **all exact-code matches**, ordered by course ID.
+Case and repeated input whitespace are normalized (e.g. ` cs   440 ` → `CS 440`).
+This is not a prefix or fuzzy search. If a code matches multiple listings,
+show their titles and IDs so the student can choose; do not silently pick the first.
+
+The response contains `status`, normalized `code`, `term`, and a `matches` list.
+Every match contains `course` (including course_id and code), `prerequisites`,
+`sections`, and its own `status` (`ok` or `no_sections`). Instructors and meetings
+remain nested under their section. Listings with no sections remain in the list.
+The top-level status is `ok` if any match has sections, otherwise `no_sections`.
+Unknown terms are checked first; unknown terms/codes return an empty matches list.
+Database nulls remain null; prerequisite text does not establish eligibility.
+Seats reflect scraped data rather than live availability. Closed/cancelled
+sections retain their original status fields.
+
+CLI equivalent:
+
+```sh
+python3 -m backend.course_lookup "CS 440" 2268
+```
+
+This replaces the earlier ID-based endpoint and CLI arguments. Python callers
+now use `get_course_details(code, term)` and consume `result["matches"]`.
 
 | HTTP status | Meaning and response |
 |---|---|
@@ -47,7 +70,7 @@ there are no prerequisites. GET /health reports process liveness only.
 - routes/: validate HTTP requests, call services, map results to HTTP responses.
 - services/: reusable application logic; no FastAPI or OpenRouter dependencies.
 - llm/: reserved for future model integration.
-- course_lookup.py: compatibility entry point for the existing CLI and imports.
+- course_lookup.py: entry point for the code-based CLI and service imports.
 
 For a new feature, define its inputs and output first, implement a service,
 add a router and register it in app.py, and test success and missing/error cases.
