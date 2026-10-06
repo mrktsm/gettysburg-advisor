@@ -70,6 +70,24 @@ export function useChat(client: ChatClient) {
   /** Stops the stream and keeps whatever has arrived so far. */
   const stop = useCallback(() => abortRef.current?.abort(), []);
 
+  /** Drops the open conversation so a new one can start. */
+  const clear = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setMessages([]);
+    setError(null);
+    setStatus('idle');
+  }, []);
+
+  /** Replaces the open conversation, for example when a saved session is opened. */
+  const load = useCallback((next: Message[]) => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setMessages(next);
+    setError(null);
+    setStatus('idle');
+  }, []);
+
   /** Re-sends the last user message, replacing the failed or stopped reply. */
   const retry = useCallback(() => {
     if (abortRef.current) return;
@@ -80,5 +98,5 @@ export function useChat(client: ChatClient) {
     void run(messagesRef.current.slice(0, lastUserIndex + 1));
   }, [run]);
 
-  return { messages, status, error, send, stop, retry };
+  return { messages, status, error, send, stop, retry, clear, load };
 }
