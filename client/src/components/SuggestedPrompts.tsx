@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { RefreshCw } from 'lucide-react';
 import { SUGGESTED_PROMPTS, VISIBLE_PROMPT_COUNT } from '../chat/prompts';
 
 /** The starter prompts under the welcome composer; "Refresh" rotates through the list. */
@@ -11,29 +10,27 @@ export function SuggestedPrompts({ onSelect }: { onSelect: (prompt: string) => v
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-[14px] md:grid-cols-3">
         {visible.map((prompt) => (
           <button
             key={prompt.title}
             type="button"
             onClick={() => onSelect(prompt.description)}
-            className="group rounded-[1.25rem] border border-slate-200 bg-[#f8fafc] p-4 text-left transition-all duration-200 hover:border-slate-300/50 hover:bg-slate-50"
+            className="rounded-[18px] border border-[#e6e6e6] bg-[#F5F5F5] px-4 pb-[18px] pt-4 text-left transition-colors hover:border-[#d4d4d4]"
           >
-            <h2 className="mb-1.5 text-[13px] font-semibold text-slate-800 transition-colors group-hover:text-slate-900">
-              {prompt.title}
-            </h2>
-            <p className="pr-2 text-[12px] leading-relaxed text-slate-500">{prompt.description}</p>
+            <h2 className="mb-1.5 text-[15px] font-bold text-navy">{prompt.title}</h2>
+            <p className="font-serif text-[14px] leading-snug text-[#747474]">{prompt.description}</p>
           </button>
         ))}
       </div>
 
-      <div className="mt-2 flex items-center px-2">
+      <div className="mt-4 flex justify-center">
         <button
           type="button"
           onClick={() => setOffset((current) => current + VISIBLE_PROMPT_COUNT)}
-          className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 transition-colors hover:text-slate-600"
+          className="text-[13px] font-bold text-[#1948B4]"
         >
-          Refresh prompts <RefreshCw className="h-3 w-3" />
+          Refresh prompts
         </button>
       </div>
     </>

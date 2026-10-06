@@ -20,26 +20,28 @@ export function WelcomeScreen({ onSelectPrompt, composer }: WelcomeScreenProps) 
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       className="absolute inset-0 flex flex-col items-center justify-center overflow-y-auto px-4 py-10 md:px-12 lg:px-24"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: EASE_OUT }}
-        className="mb-6 w-full text-center"
-      >
-        <p className="font-sans text-[15px] text-slate-600">
-          Ask about degree requirements, prerequisites, course options, or your next semester.
-        </p>
-      </motion.div>
+      <div className="flex w-full max-w-3xl flex-col">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: EASE_OUT }}
+          className="mb-[26px] w-full text-left"
+        >
+          <p className="font-serif text-[17px] leading-snug text-[#747474]">
+            Ask about degree requirements, prerequisites, course options, or your next semester.
+          </p>
+        </motion.div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
-        className="flex w-full max-w-3xl flex-col gap-4"
-      >
-        {composer}
-        <SuggestedPrompts onSelect={onSelectPrompt} />
-      </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
+          className="flex w-full flex-col gap-4"
+        >
+          {composer}
+          <SuggestedPrompts onSelect={onSelectPrompt} />
+        </motion.div>
+      </div>
     </motion.section>
   );
 }
