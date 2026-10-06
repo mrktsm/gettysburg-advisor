@@ -5,6 +5,7 @@ import { groupIntoTurns } from './chat/turns';
 import { useChat } from './chat/useChat';
 import { Composer } from './components/Composer';
 import { Conversation } from './components/Conversation';
+import { SideRail } from './components/SideRail';
 import { WelcomeScreen } from './components/WelcomeScreen';
 
 export default function App() {
@@ -31,8 +32,9 @@ export default function App() {
   );
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-white font-sans text-slate-900">
-      <main className="relative h-full overflow-hidden bg-white">
+    <div className="flex h-screen w-full overflow-hidden bg-white font-sans text-slate-900">
+      <SideRail />
+      <main className="relative h-full min-w-0 flex-1 overflow-hidden bg-white">
         <AnimatePresence initial={false} mode="popLayout">
           {hasStarted ? (
             <Conversation key="conversation" turns={turns} title={title} error={error} onRetry={retry} composer={composer} />

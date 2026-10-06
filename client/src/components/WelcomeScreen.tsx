@@ -10,7 +10,7 @@ type WelcomeScreenProps = {
   composer: ReactNode;
 };
 
-/** First screen: heading, composer, and starter prompts. */
+/** First screen: subtitle, composer, and starter prompts. The heading lives in the side rail. */
 export function WelcomeScreen({ onSelectPrompt, composer }: WelcomeScreenProps) {
   return (
     <motion.section
@@ -24,11 +24,8 @@ export function WelcomeScreen({ onSelectPrompt, composer }: WelcomeScreenProps) 
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: EASE_OUT }}
-        className="mb-10 w-full text-center"
+        className="mb-6 w-full text-center"
       >
-        <h1 className="mb-3 font-serif text-4xl font-medium tracking-tight text-slate-800 lg:text-[40px]">
-          Plan your path forward.
-        </h1>
         <p className="font-sans text-[15px] text-slate-600">
           Ask about degree requirements, prerequisites, course options, or your next semester.
         </p>
