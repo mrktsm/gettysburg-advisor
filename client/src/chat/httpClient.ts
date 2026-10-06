@@ -1,5 +1,5 @@
 import { API_URL } from '../config';
-import type { ChatClient, Message } from '../types';
+import type { ChatClient, ChatEvent, Message } from '../types';
 
 /**
  * Talks to the Python backend at `POST {VITE_API_URL}/chat`.
@@ -7,8 +7,10 @@ import type { ChatClient, Message } from '../types';
  * Request body: `{ "messages": [{ "role": "user", "content": "..." }] }`
  *
  * The response is read as a stream. Two shapes work:
- *   - newline-delimited JSON: `{"type": "text", "text": "Hello"}` per line (preferred,
- *     because it leaves room for other event types later, e.g. tool calls)
+ *   - newline-delimited JSON, one event per line:
+ *     `{"type": "text", "text": "Hello"}` to append text, and
+ *     `{"type": "tool", "name": "lookup_course", "arguments": {...}}` when the
+ *     assistant starts a tool call and is waiting on it
  *   - plain text: whatever arrives is shown as-is
  *
  * A line with `{"type": "error", "message": "..."}` surfaces as an error in the UI.
@@ -41,8 +43,8 @@ export const httpClient: ChatClient = {
       buffer = lines.pop() ?? '';
 
       for (const line of lines) {
-        const text = parseLine(line);
-        if (text) yield text;
+        const event = parseLine(line);
+        if (event) yield event;
       }
     }
 
@@ -51,21 +53,29 @@ export const httpClient: ChatClient = {
   },
 };
 
-function parseLine(line: string): string {
+function parseLine(line: string): ChatEvent | null {
   const trimmed = line.trim();
-  if (!trimmed) return '';
+  if (!trimmed) return null;
 
-  if (!trimmed.startsWith('{')) return line; // plain-text stream
+  if (!trimmed.startsWith('{')) return { type: 'text', text: line }; // plain-text stream
 
-  let event: { type?: string; text?: string; message?: string };
+  let event: { type?: string; text?: string; message?: string; name?: string; arguments?: unknown };
   try {
     event = JSON.parse(trimmed);
   } catch {
-    return line;
+    return { type: 'text', text: line };
   }
 
   if (event.type === 'error') {
     throw new Error(event.message ?? 'The backend reported an error.');
   }
-  return event.text ?? '';
+  if (event.type === 'tool' && event.name) {
+    const args = event.arguments;
+    return {
+      type: 'tool',
+      name: event.name,
+      arguments: typeof args === 'object' && args !== null ? (args as Record<string, unknown>) : {},
+    };
+  }
+  return event.text ? { type: 'text', text: event.text } : null;
 }
