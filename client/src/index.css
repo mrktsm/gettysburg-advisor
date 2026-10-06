@@ -90,14 +90,11 @@
   .shimmer {
     position: relative;
     display: inline-block;
-    /* Overridable so the effect survives a change of palette or typeface. The
-       fallbacks are gburg-gray, gburg-ink, and the font-ui stack, so the line
-       still looks right where those theme tokens don't exist. */
-    --shimmer-base: #747474;
-    --shimmer-highlight: #222222;
-    --shimmer-font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    /* Variables so a caller can retune the sweep, but the defaults come from the
+       theme, so the palette stays defined in one place. */
+    --shimmer-base: theme('colors.gburg.gray');
+    --shimmer-highlight: theme('colors.gburg.ink');
     color: var(--shimmer-base);
-    font-family: var(--shimmer-font);
   }
 
   .shimmer::before {
