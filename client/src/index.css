@@ -81,10 +81,64 @@
     animation: word-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  /* A band of ink sweeping through grey text, for the wait between a question and
+     the first words of the reply. Inverted from the usual dark-background shimmer:
+     on white the highlight has to be darker than the base, not lighter.
+
+     ::before repeats the text via content: attr(data-text) and clips the moving
+     gradient to those glyphs, so both layers must carry the same string. */
+  .shimmer {
+    position: relative;
+    display: inline-block;
+    /* Overridable so the effect survives a change of palette; the fallbacks are
+       gburg-gray and gburg-ink. */
+    --shimmer-base: #747474;
+    --shimmer-highlight: #222222;
+    color: var(--shimmer-base);
+  }
+
+  .shimmer::before {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 40%,
+      var(--shimmer-highlight) 50%,
+      transparent 60%,
+      transparent 100%
+    );
+    background-size: 400% 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 2s linear infinite;
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0% 0;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-hero-fade,
-    .animate-word-in {
+    .animate-word-in,
+    .animate-rise-in {
       animation: none;
+    }
+
+    /* Leave the text legible in its base colour rather than frozen mid-sweep. */
+    .shimmer::before {
+      animation: none;
+      display: none;
     }
   }
 }
