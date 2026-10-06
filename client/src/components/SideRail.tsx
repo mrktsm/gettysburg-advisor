@@ -1,5 +1,3 @@
-import { Menu } from 'lucide-react';
-
 export type RailSession = {
   id: string;
   title: string;
@@ -15,8 +13,8 @@ type SideRailProps = {
 };
 
 /**
- * Fixed-width navy column. The menu swaps branding and sessions
- * without changing the 20rem width.
+ * Navy column at the mockup width (400px). The labeled toggle swaps
+ * branding and sessions without changing that width.
  */
 export function SideRail({
   view,
@@ -26,15 +24,27 @@ export function SideRail({
   onNewSession,
   onSelectSession,
 }: SideRailProps) {
+  const showingSessions = view === 'sessions';
+
   return (
-    <aside className="flex h-full w-80 shrink-0 flex-col bg-navy px-8 py-7 text-white">
+    <aside className="flex h-full w-[400px] shrink-0 flex-col bg-navy px-10 py-7 text-white">
       <button
         type="button"
-        aria-label={view === 'sessions' ? 'Show branding' : 'Show sessions'}
+        aria-label={showingSessions ? 'Switch to welcome' : 'Switch to chat history'}
         onClick={onMenu}
-        className="mb-8 flex h-8 w-8 items-center justify-center text-white"
+        className="mb-8 flex w-full items-center justify-end gap-3 text-sm font-semibold"
       >
-        <Menu className="h-5 w-5" />
+        <span className="whitespace-nowrap">{showingSessions ? 'Chat history' : 'Welcome'}</span>
+        <span
+          aria-hidden
+          className={`relative h-6 w-11 shrink-0 rounded-full ${showingSessions ? 'bg-orange' : 'bg-cornflower'}`}
+        >
+          <span
+            className={`absolute top-0.5 h-5 w-5 rounded-full bg-white ${
+              showingSessions ? 'left-5' : 'left-0.5'
+            }`}
+          />
+        </span>
       </button>
 
       {view === 'branding' ? (
