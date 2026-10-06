@@ -42,7 +42,12 @@ class ToolTests(CourseDatabaseFixture, unittest.TestCase):
         course_call = types.Part(function_call=types.FunctionCall(name="lookup_course", args={"code": "CS 1", "term": "fall"}))
         result, history, client = self.run_stream([
             [chunk(term_call)], [chunk(course_call)], [chunk(types.Part(text="Two sections."))]])
-        self.assertEqual(result, ["Two sections."])
+        # A tool event is emitted before each call runs, so the UI can name what it waits on.
+        self.assertEqual(result, [
+            {"type": "tool", "name": "lookup_term", "arguments": {"query": "Fall 2026"}},
+            {"type": "tool", "name": "lookup_course", "arguments": {"code": "CS 1", "term": "fall"}},
+            "Two sections.",
+        ])
         self.assertEqual(history[1][-1].parts[0].function_response.response["matches"][0]["term"], "fall")
         self.assertEqual(history[2][-1].parts[0].function_response.response["status"], "ok")
         declarations = client.models.generate_content_stream.call_args.kwargs["config"].tools[0].function_declarations
@@ -84,7 +89,11 @@ class ToolTests(CourseDatabaseFixture, unittest.TestCase):
         call = types.Part(function_call=types.FunctionCall(name="lookup_course", id="one", args={"code": "CS 1", "term": "fall"}), thought_signature=b"signature")
         other = types.Part(function_call=types.FunctionCall(name="lookup_course", id="two", args={"code": "missing", "term": "fall"}))
         result, history, client = self.run_stream([[chunk(call, other)], [chunk(types.Part(text="Two sections."))]])
-        self.assertEqual(result, ["Two sections."])
+        self.assertEqual(result, [
+            {"type": "tool", "name": "lookup_course", "arguments": {"code": "CS 1", "term": "fall"}},
+            {"type": "tool", "name": "lookup_course", "arguments": {"code": "missing", "term": "fall"}},
+            "Two sections.",
+        ])
         self.assertEqual(history[1][-2].parts[0].thought_signature, b"signature")
         responses = history[1][-1].parts
         self.assertEqual(responses[0].function_response.id, "one")
