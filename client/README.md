@@ -1,22 +1,30 @@
 # Course Advisor chat
 
-The React front end for the course-advising chatbot: a streaming chat UI built with Vite, TypeScript, Tailwind, and Framer Motion.
+The React front end for the Gettysburg course advisor. A navy rail sits beside the chat. It shows the college branding, or the chats from this browser tab. The welcome screen asks what courses are offered, what a course involves, and what to take next semester.
 
-It runs on its own with canned replies, so you can work on the UI before the backend exists. Point it at the Python backend by setting one environment variable.
+For time being, It runs on its own with canned replies. It needs to point at the Python backend in order to have Gemini to answer from the catalog database.
+
+<p align="center">
+  <img src="preview/welcome.png" alt="Welcome rail beside the welcome prompts" width="33%">
+</p>
 
 ## Quick start
+
+From this folder:
 
 ```sh
 npm install
 npm run dev          # http://localhost:3000, canned replies
 ```
 
-To use the real backend:
+To use the real backend, start it first. Setup, the database, and `API_KEY` / `MODEL` are in [backend/README.md](../backend/README.md). Then:
 
 ```sh
 cp .env.example .env.local    # VITE_API_URL=/api
 npm run dev                   # /api is proxied to http://localhost:8000
 ```
+
+Leave `VITE_API_URL` unset and the app stays on canned replies. `VITE_API_PROXY` changes the proxy target. Restart Vite after changing either one.
 
 | Script | Does |
 |---|---|
@@ -26,35 +34,60 @@ npm run dev                   # /api is proxied to http://localhost:8000
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript only |
 
+## What you see
+
+The rail is 400px and stays that width. The switch at its top right moves between two views:
+
+- **Welcome** shows the white wordmark, an orange rule, “Course Advisor,” and “Plan your path forward.”
+- **Chat history** lists this tab’s chats and a New session button.
+
+<p align="center">
+  <img src="preview/chat-history.png" alt="Chat history rail, with no earlier sessions" width="33%">
+</p>
+
+The main column is the welcome line, the message box, three starter cards, and Refresh prompts. Sending a message replaces that column with the conversation. The same message box glides between the two because it keeps `layoutId="chat-composer"`.
+
+The send button is orange when there is text to send. An empty box stays gray. Focusing the box gives it a light orange edge. Prompt cards and Refresh prompts pick up the same orange on hover.
+
 ## Project structure
 
 ```
+public/wordmark-white.png    college wordmark used in the rail
+preview/welcome.png          welcome rail screenshot
+preview/chat-history.png     chat history rail screenshot
 src/
-  App.tsx                  screen switch (welcome vs. conversation) + input state
-  types.ts                 Message, Turn, and the ChatClient contract
-  config.ts                reads VITE_API_URL
-  chat/                    everything that isn't UI
-    client.ts              picks the backend: http when VITE_API_URL is set, else mock
-    httpClient.ts          talks to the Python backend
-    mockClient.ts          canned replies, streamed word by word
-    useChat.ts             conversation state: send, stop, retry, errors
-    turns.ts               pairs user messages with replies
-    prompts.ts             the starter prompts (edit freely)
-  components/              presentational only; no network calls
-    Composer.tsx           input box, send/stop button
-    WelcomeScreen.tsx      first screen
-    SuggestedPrompts.tsx   starter prompt cards
-    Conversation.tsx       chat view, follow-the-stream scrolling, error banner
-    ConversationTurn.tsx   one question (bubble, right) + reply (full width)
-    StreamedText.tsx       fades in each word as it arrives
-  lib/utils.ts             cn() for merging Tailwind classes
+  App.tsx                    rail, in-memory sessions, welcome vs conversation
+  types.ts                   Message, Turn, and the ChatClient contract
+  config.ts                  reads VITE_API_URL
+  chat/                      everything that isn't UI
+    client.ts                http when VITE_API_URL is set, otherwise mock
+    httpClient.ts            POST /chat and read the NDJSON stream
+    mockClient.ts            canned replies, streamed word by word
+    useChat.ts               send, stop, retry, clear, load
+    turns.ts                 pairs user messages with replies
+    prompts.ts               the starter prompts
+  components/                presentational only; no network calls
+    SideRail.tsx             branding or chat history
+    Composer.tsx             message box, send and stop
+    WelcomeScreen.tsx        welcome line, composer, starter prompts
+    SuggestedPrompts.tsx     prompt cards and Refresh prompts
+    Conversation.tsx         chat view, scrolling, error banner
+    ConversationTurn.tsx     one question and its reply
+    StreamedText.tsx         fades in each word as it arrives
+  lib/utils.ts               cn() for merging Tailwind classes
 ```
 
-The rule of thumb: **`chat/` knows about the backend, `components/` knows about pixels.** If you add a feature that fetches something, the fetch belongs in `chat/`.
+`chat/` talks to the server. `components/` only render. A new fetch belongs in `chat/`.
+
+## Sessions
+
+Chats live in React state for the open tab. New session files the current chat under its first question, clears the transcript, and returns the rail to Welcome. Choosing a saved chat brings that transcript back.
+
+A refresh drops the list. Nothing is written to `user_data.db`, and the server does not store the conversation. The client sends the messages it already has on each request.
 
 ## Connecting the backend
 
-Everything the UI needs from a backend is this one type (`src/types.ts`):
+The UI only needs this contract from `src/types.ts`:
 
 ```ts
 type ChatClient = {
@@ -62,9 +95,7 @@ type ChatClient = {
 };
 ```
 
-It yields the reply in pieces. The UI appends each piece and animates the new words, so anything that streams text works, and you never touch the components.
-
-`httpClient.ts` already implements it against this contract:
+Each yielded string is appended to the reply. `httpClient.ts` implements it against the FastAPI server.
 
 **Request** — `POST {VITE_API_URL}/chat`
 
@@ -72,64 +103,35 @@ It yields the reply in pieces. The UI appends each piece and animates the new wo
 { "messages": [{ "role": "user", "content": "What do I need before CS 216?" }] }
 ```
 
-**Response** — a stream of newline-delimited JSON, one object per line:
+The last message must be from the user. Limits and error codes are documented in [backend/README.md](../backend/README.md).
+
+**Response** — newline-delimited JSON:
 
 ```
 {"type": "text", "text": "You need "}
 {"type": "text", "text": "CS 112 "}
-{"type": "error", "message": "..."}
+{"type": "error", "message": "Unable to generate a reply. Please try again."}
 ```
 
-`error` lines surface in the UI with a "Try again" button. A plain-text stream also works: any line that isn't JSON is shown as-is.
+An `error` line shows a Try again button. A line that is not JSON is shown as plain text.
 
-A FastAPI endpoint that satisfies this:
+With `VITE_API_URL=/api`, Vite proxies `/api/chat` to `http://localhost:8000/chat`, so the backend needs no CORS setup in development.
 
-```python
-import json
-from fastapi import FastAPI
-from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
-
-app = FastAPI()
-
-class ChatRequest(BaseModel):
-    messages: list[dict]
-
-@app.post("/chat")
-def chat(request: ChatRequest):
-    def stream():
-        for chunk in answer(request.messages):        # your LLM loop
-            yield json.dumps({"type": "text", "text": chunk}) + "\n"
-
-    return StreamingResponse(stream(), media_type="application/x-ndjson")
-```
-
-With `VITE_API_URL=/api`, the dev server proxies `/api/chat` to `http://localhost:8000/chat` (set `VITE_API_PROXY` to change the target), so the backend needs no CORS configuration in development.
-
-### Adding tool calls later
-
-The assistant will call tools like `get_course` and `search_courses`. When you want to show that in the UI ("Looked up CS 216…"), add a line type in the backend, for example `{"type": "tool", "name": "get_course"}`, then:
-
-1. widen the yielded type in `ChatClient` from `string` to a small union,
-2. handle the new case in `httpClient.parseLine` and `useChat`,
-3. render it in `ConversationTurn`.
-
-Nothing else needs to change.
+Course facts stay on the server. Gemini may call `lookup_term` and `lookup_course` while it writes the reply. Those calls are not sent to the browser. The UI only receives the text and error lines above.
 
 ## Common edits
 
 | Want to change | File |
 |---|---|
 | Starter prompts | `src/chat/prompts.ts` |
-| Heading and subtitle | `src/components/WelcomeScreen.tsx` |
+| Welcome line | `src/components/WelcomeScreen.tsx` |
+| Rail copy and wordmark | `src/components/SideRail.tsx`, `public/wordmark-white.png` |
 | Canned replies | `src/chat/mockClient.ts` |
-| Colors and fonts | `tailwind.config.js`, `index.html` (Google Fonts link) |
-| Typing speed of the mock | `WORD_INTERVAL_MS` in `src/chat/mockClient.ts` |
+| Colors | `tailwind.config.js` (`navy`, `orange`, `cornflower`) |
+| Mock typing speed | `WORD_INTERVAL_MS` in `src/chat/mockClient.ts` |
 | Fade-in of streamed words | `FADE_DURATION_S` in `src/components/StreamedText.tsx` |
 
 ## Notes
 
-- The composer is one component rendered in both screens. The shared `layoutId="chat-composer"` is what makes it glide into place when a chat starts, so keep that prop if you move it.
-- `useChat` holds all conversation state. It exposes `send`, `stop` (aborts the stream and keeps the partial reply), and `retry` (re-sends the last user message).
-- Sending a message scrolls its question to the top of the view, with the reply streaming below it. The newest turn carries a `min-h` that is exactly the room needed for that, so you can never scroll into empty space past the last message. Scrolling up through history still works.
-- There is no chat history or persistence yet; a refresh starts over.
+- `useChat` holds the open conversation. `send` starts a reply, `stop` aborts the stream and keeps the partial text, `retry` sends the last user message again, `clear` wipes the transcript, and `load` replaces it with a saved one.
+- Sending a message scrolls that question to the top, and the reply streams underneath. The newest turn is tall enough to fill the view, so you cannot scroll into empty space past the last message. Scrolling up through older turns still works.
