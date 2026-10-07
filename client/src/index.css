@@ -46,7 +46,7 @@
     animation: rise-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  /* Welcome screen pieces fade in one after another, as on america.gov. */
+  /* Welcome screen pieces fade in one after another. */
   @keyframes hero-fade {
     from {
       opacity: 0;

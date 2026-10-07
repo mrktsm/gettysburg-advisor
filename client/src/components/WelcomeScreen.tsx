@@ -17,7 +17,7 @@ function upcomingTerm(today = new Date()) {
 }
 
 /**
- * Wash the current photo across the page behind the carousel, as on america.gov. Off: a
+ * Wash the current photo across the page behind the carousel. Off: a
  * plain light-gray panel, so the carousel is the only image.
  */
 const PHOTO_BACKGROUND = false;
@@ -37,7 +37,7 @@ const controlClass =
   'flex h-14 w-14 items-center justify-center rounded-full border border-black/[0.03] bg-[#f3f3f3] text-gburg-ink shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:bg-[#e9e9e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gburg-blue';
 
 /**
- * First screen, laid out like america.gov: a big greeting, then a photo carousel with
+ * First screen: a big greeting, then a photo carousel with
  * the composer floating on top of it and playback controls underneath.
  */
 export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
@@ -96,7 +96,7 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
         )}
 
         <div className="flex flex-1 flex-col items-center justify-center pt-24 md:pt-28">
-          {/* On phones the photo runs edge to edge, as on america.gov; only the text keeps a 32px margin. */}
+          {/* On phones the photo runs edge to edge; only the text keeps a 32px margin. */}
           <div className="mb-[60px] flex flex-col items-center gap-4 px-8 text-center md:mb-12 md:gap-5 md:px-0">
             {/* Heading and subtitle stay within the photo card's 688px width; at 22px the subtitle fits on
                 one line there. On phones it wraps, balanced so no line ends with a lone word. */}
@@ -117,7 +117,7 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
               <CampusPhotos {...carousel} onSwipe={step} />
             </div>
 
-            {/* Own layer above the photo (as on america.gov): the photo's long shadow reaches down here,
+            {/* Own layer above the photo: the photo's long shadow reaches down here,
                 and without z-index it painted over the buttons once their fade-in ended, turning them
                 grey. Fading in with the photo also keeps the panel around them from darkening late. */}
             <div className="animate-hero-fade relative z-20 mt-10 flex items-center justify-center gap-2.5 [animation-delay:560ms]">

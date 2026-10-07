@@ -11,7 +11,7 @@ type ComposerProps = {
   placeholder?: string;
   /**
    * An example question, shown as "Try '…'" and sent as-is if the student presses send
-   * without typing anything, as on america.gov. Replaces `placeholder`.
+   * without typing anything. Replaces `placeholder`.
    */
   suggestion?: string;
   /** `hero` is the tall outlined pill on the welcome photo; `docked` sits under the conversation. */
@@ -63,11 +63,11 @@ export function Composer({
       onClick={() => textareaRef.current?.focus()}
       transition={{ layout: { type: 'spring', stiffness: 230, damping: 26, mass: 0.9 } }}
       className={cn(
-        // The america.gov pill: 2px dark outline, soft drop shadow, 96px tall on the welcome photo.
+        // The welcome pill: 2px dark outline, soft drop shadow, 96px tall on the welcome photo.
         'flex w-full cursor-text items-end gap-2 rounded-[40px] border-2 border-gburg-ink bg-white shadow-[0_10px_20px_rgba(1,14,36,0.08)]',
         isHero
-          ? // On phones the text gets its own row and the button drops below it, as on america.gov.
-            // Phone sizes are america.gov's: 32px corners, 12px padding, 40px button.
+          ? // On phones the text gets its own row and the button drops below it.
+            // Phone sizes: 32px corners, 12px padding, 40px button.
             'rounded-[32px] p-3 pl-5 max-md:flex-col max-md:items-stretch max-md:gap-1 md:rounded-[48px] md:p-[22px] md:pl-10'
           : // Shorter when docked. pl-7 + the 2px border is the inset message text lines up with (see Conversation).
             'p-4 pl-7',
@@ -147,7 +147,7 @@ export function Composer({
             'h-12 w-12',
             isHero && 'max-md:h-10 max-md:w-10 max-md:self-end',
             canSubmit ? 'shadow-md hover:bg-[#0a3f87]' : 'cursor-default',
-            // On the welcome pill the button stays solid, as on america.gov; docked, it dims until there's text.
+            // On the welcome pill the button stays solid; docked, it dims until there's text.
             !canSubmit && !isHero && 'bg-gburg-blue/10 text-gburg-blue/40',
           )}
         >
