@@ -82,15 +82,16 @@ function fadeWords(children: ReactNode): ReactNode {
     return child
       .split(/(\s+)/)
       .filter(Boolean)
-      .map((part, index) =>
-        /^\s+$/.test(part) ? (
-          part
-        ) : (
+      .map((part, index) => {
+        if (/^\s+$/.test(part)) {
+          return part.includes(LINE_BREAK) ? <br key={index} /> : part;
+        }
+        return (
           <span key={index} className="animate-word-in inline-block">
             {part}
           </span>
-        ),
-      );
+        );
+      });
   });
 }
 
@@ -160,11 +161,21 @@ const components: Components = {
 const remarkPlugins = [remarkGfm];
 
 /**
- * Closes emphasis a half-streamed reply hasn't closed yet, so `*Instructor`
- * reads as emphasis rather than flashing its asterisks until the rest arrives.
+ * Stands in for a `<br>` between the markdown and the rendered output. Raw HTML
+ * stays disabled, so the tag itself would show as literal text; a character the
+ * markdown parser treats as whitespace survives the trip to `fadeWords`, which
+ * turns it back into a break. It is also legal inside a table cell, where a real
+ * newline would end the row.
  */
-function closeDanglingMarkers(text: string) {
-  let out = text;
+const LINE_BREAK = '\u2028';
+
+/**
+ * Closes emphasis a half-streamed reply hasn't closed yet, so `*Instructor`
+ * reads as emphasis rather than flashing its asterisks until the rest arrives,
+ * and turns the line breaks the model writes as HTML into something renderable.
+ */
+function prepareMarkdown(text: string) {
+  let out = text.replace(/<br\s*\/?>/gi, LINE_BREAK);
 
   // A lone trailing `*` is the start of `**`, not emphasis of its own.
   if (/(^|[^*])\*$/.test(out)) out = out.slice(0, -1);
@@ -188,7 +199,7 @@ export function StreamedText({ content }: { content: string }) {
   return (
     <div className="w-full break-words font-serif text-[21px] leading-[1.4] tracking-[-0.025em] text-gburg-ink [overflow-wrap:anywhere] md:text-[25px]">
       <Markdown remarkPlugins={remarkPlugins} components={components}>
-        {closeDanglingMarkers(revealed)}
+        {prepareMarkdown(revealed)}
       </Markdown>
     </div>
   );
