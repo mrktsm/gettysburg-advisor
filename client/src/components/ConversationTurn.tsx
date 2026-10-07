@@ -1,10 +1,13 @@
 import type { Ref } from 'react';
 import { cn } from '../lib/utils';
 import type { Turn } from '../types';
+import { ActivityLine } from './ActivityLine';
 import { StreamedText } from './StreamedText';
 
 type ConversationTurnProps = {
   turn: Turn;
+  /** Shown in place of the reply until its first words arrive. */
+  activity?: string | null;
   /**
    * The newest turn is tall enough that its question can sit at the top of the view
    * while the reply streams in below. The number is what's left of the viewport once
@@ -17,7 +20,9 @@ type ConversationTurnProps = {
 };
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
-export function ConversationTurn({ turn, isLast, ref }: ConversationTurnProps) {
+export function ConversationTurn({ turn, activity, isLast, ref }: ConversationTurnProps) {
+  const waiting = Boolean(activity) && !turn.assistant?.content;
+
   return (
     <section ref={ref} className={cn('scroll-mt-20 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
       <div className="flex justify-end">
@@ -26,7 +31,13 @@ export function ConversationTurn({ turn, isLast, ref }: ConversationTurnProps) {
         </div>
       </div>
 
-      {turn.assistant && (
+      {waiting && (
+        <div className="mt-4">
+          <ActivityLine label={activity as string} />
+        </div>
+      )}
+
+      {turn.assistant?.content && (
         <div className="mt-4">
           <StreamedText content={turn.assistant.content} />
         </div>

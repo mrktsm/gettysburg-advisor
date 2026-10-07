@@ -12,6 +12,20 @@ export type Turn = {
   assistant?: Message;
 };
 
+/** A tool the assistant is running, with the arguments it chose. */
+export type ToolCall = {
+  name: string;
+  arguments: Record<string, unknown>;
+};
+
+/**
+ * One piece of a streamed reply: either text to append, or notice that the
+ * assistant has started a tool call and is waiting on it.
+ */
+export type ChatEvent =
+  | { type: 'text'; text: string }
+  | ({ type: 'tool' } & ToolCall);
+
 /**
  * The seam between the UI and the backend.
  *
@@ -20,5 +34,5 @@ export type Turn = {
  * `mockClient` (canned replies) and `httpClient` (the Python backend).
  */
 export type ChatClient = {
-  stream(messages: Message[], signal: AbortSignal): AsyncIterable<string>;
+  stream(messages: Message[], signal: AbortSignal): AsyncIterable<ChatEvent>;
 };
