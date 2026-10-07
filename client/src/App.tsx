@@ -33,7 +33,7 @@ export default function App() {
       ? [{ id: 'current', title: currentTitle, startedAt: currentStartedAt ?? Date.now() }]
       : []),
     ...savedSessions,
-  ];
+  ].sort((a, b) => b.startedAt - a.startedAt);
 
   const archiveCurrent = (withoutId?: string) => {
     if (!currentTitle) return savedSessions.filter((session) => session.id !== withoutId);
