@@ -9,13 +9,15 @@ const AT_BOTTOM_SLACK_PX = 40;
 type ConversationProps = {
   turns: Turn[];
   title: string;
+  /** What the assistant is doing, while the newest reply has no words yet. */
+  activity?: string | null;
   error: string | null;
   onRetry: () => void;
   composer: ReactNode;
 };
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
-export function Conversation({ turns, title, error, onRetry, composer }: ConversationProps) {
+export function Conversation({ turns, title, activity, error, onRetry, composer }: ConversationProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastTurnRef = useRef<HTMLElement>(null);
   const followRef = useRef(false);
@@ -82,6 +84,7 @@ export function Conversation({ turns, title, error, onRetry, composer }: Convers
               key={turn.user.id}
               ref={index === turnCount - 1 ? lastTurnRef : undefined}
               turn={turn}
+              activity={index === turnCount - 1 ? activity : null}
               isLast={index === turnCount - 1}
             />
           ))}
