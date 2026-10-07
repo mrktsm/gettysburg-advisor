@@ -87,7 +87,7 @@ export default function App() {
         onSelectSession={handleSelectSession}
       />
       <main className="relative h-full min-w-0 flex-1 overflow-hidden bg-white">
-        <AnimatePresence initial={false} mode="popLayout">
+        <AnimatePresence initial={false} mode="wait">
           {hasStarted ? (
             <Conversation key="conversation" turns={turns} title={title} error={error} onRetry={retry} composer={composer} />
           ) : (
