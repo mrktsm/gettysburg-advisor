@@ -1,7 +1,19 @@
 export type RailSession = {
   id: string;
   title: string;
+  startedAt: number;
 };
+
+/** Today, Yesterday, or a short date such as Sep 28. */
+export function sessionDateLabel(startedAt: number, now = new Date()): string {
+  const start = new Date(startedAt);
+  const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((today.getTime() - startDay.getTime()) / 86_400_000);
+  if (diffDays <= 0) return 'Today';
+  if (diffDays === 1) return 'Yesterday';
+  return start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
 
 type SideRailProps = {
   view: 'branding' | 'sessions';
@@ -77,7 +89,10 @@ export function SideRail({
                     session.id === activeSessionId ? 'bg-white/10' : 'hover:bg-white/5'
                   }`}
                 >
-                  {session.title}
+                  <span className="block">{session.title}</span>
+                  <span className="mt-0.5 block text-xs font-medium text-cornflower">
+                    {sessionDateLabel(session.startedAt)}
+                  </span>
                 </button>
               ))
             )}

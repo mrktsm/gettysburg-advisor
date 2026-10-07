@@ -20,6 +20,7 @@ export default function App() {
   const [input, setInput] = useState('');
   const [railView, setRailView] = useState<'branding' | 'sessions'>('branding');
   const [savedSessions, setSavedSessions] = useState<SavedSession[]>([]);
+  const [currentStartedAt, setCurrentStartedAt] = useState<number | null>(null);
   const { messages, status, error, send, stop, retry, clear, load } = useChat(chatClient);
 
   const turns = groupIntoTurns(messages);
@@ -28,19 +29,22 @@ export default function App() {
 
   const currentTitle = messages.find((message) => message.role === 'user')?.content;
   const sessions: RailSession[] = [
-    ...(currentTitle ? [{ id: 'current', title: currentTitle }] : []),
+    ...(currentTitle
+      ? [{ id: 'current', title: currentTitle, startedAt: currentStartedAt ?? Date.now() }]
+      : []),
     ...savedSessions,
   ];
 
   const archiveCurrent = (withoutId?: string) => {
     if (!currentTitle) return savedSessions.filter((session) => session.id !== withoutId);
     return [
-      { id: newId(), title: currentTitle, messages },
+      { id: newId(), title: currentTitle, messages, startedAt: currentStartedAt ?? Date.now() },
       ...savedSessions.filter((session) => session.id !== withoutId),
     ];
   };
 
   const handleSubmit = () => {
+    if (!currentTitle) setCurrentStartedAt(Date.now());
     send(input);
     setInput('');
   };
@@ -49,6 +53,7 @@ export default function App() {
     if (currentTitle) setSavedSessions(archiveCurrent());
     clear();
     setInput('');
+    setCurrentStartedAt(null);
     setRailView('branding');
   };
 
@@ -57,6 +62,7 @@ export default function App() {
     const chosen = savedSessions.find((session) => session.id === id);
     if (!chosen) return;
     setSavedSessions(archiveCurrent(id));
+    setCurrentStartedAt(chosen.startedAt);
     load(chosen.messages);
   };
 
