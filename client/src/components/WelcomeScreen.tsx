@@ -97,14 +97,15 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
 
         <div className="flex flex-1 flex-col items-center justify-center pt-24 md:pt-28">
           {/* On phones the photo runs edge to edge; only the text keeps a 32px margin. */}
-          <div className="mb-[60px] flex flex-col items-center gap-4 px-8 text-center md:mb-12 md:gap-5 md:px-0">
-            {/* Heading and subtitle stay within the photo card's 688px width; at 22px the subtitle fits on
-                one line there. On phones it wraps, balanced so no line ends with a lone word. */}
-            <h1 className="animate-hero-fade font-sans text-[clamp(30px,9.4vw,40px)] leading-none tracking-[-0.054em] text-gburg-ink [animation-delay:60ms] [text-wrap:balance] md:text-[72px] lg:text-[80px]">
+          <div className="mb-[60px] flex w-full max-w-[688px] flex-col items-center gap-3 px-8 text-center md:mb-12 md:gap-4 md:px-0">
+            {/* Both lines stay unbroken on phones. The shorter mobile subtitle gives
+                Gettysburg room without shrinking the text excessively. */}
+            <h1 className="animate-hero-fade whitespace-nowrap font-serif text-[clamp(24px,8.4vw,40px)] font-normal leading-[1.15] tracking-[-0.035em] text-gburg-ink [animation-delay:60ms] md:text-[64px] lg:text-[72px]">
               Ready for {upcomingTerm()}?
             </h1>
-            <p className="animate-hero-fade max-w-[688px] font-ui text-[20px] leading-[1.25] tracking-[-0.01em] text-gburg-ink/65 [animation-delay:220ms] [text-wrap:balance] md:text-[22px]">
-              Ask about Gettysburg requirements, prerequisites, or what to take.
+            <p className="animate-hero-fade max-w-[500px] whitespace-nowrap font-ui text-[clamp(14px,4vw,18px)] leading-[1.5] text-gburg-ink/65 [animation-delay:220ms] md:text-[20px]">
+              <span className="sm:hidden">Plan your Gettysburg semester.</span>
+              <span className="hidden sm:inline">Find courses. Plan your semester at Gettysburg.</span>
             </p>
           </div>
 
