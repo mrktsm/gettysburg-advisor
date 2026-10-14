@@ -61,24 +61,19 @@ export function Conversation({ turns, title, activity, error, onRetry, composer 
         transition={{ duration: 0.4, delay: 0.3 }}
         className="pointer-events-none absolute inset-x-0 top-0 z-30 h-20 bg-gradient-to-b from-white from-[60%] via-white/60 via-[80%] to-transparent"
       />
-      <motion.header
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute inset-x-0 top-0 z-40 flex h-12 items-center justify-center px-16"
-      >
-        <p className="max-w-xl truncate text-center text-[13px] font-medium text-slate-600">{title}</p>
-      </motion.header>
+      {/* Named for screen readers only; a visible title read as too much. */}
+      <h1 className="sr-only">{title}</h1>
 
       {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
           anchor, and clear of the fade; pb leaves room for the composer floating over the bottom. */}
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="absolute inset-0 overflow-y-auto px-4 pb-44 pt-20 md:px-12"
+        className="absolute inset-0 overflow-y-auto px-6 pb-44 pt-20 md:px-12"
       >
-        {/* 21px = the composer's px-5 plus its 1px border, so message text lines up with the input text. */}
-        <div className="mx-auto flex w-full max-w-3xl flex-col px-[21px]">
+        {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the
+            composer's pl-7 plus its 2px border, so message text lines up with the input text. */}
+        <div className="mx-auto flex w-full max-w-3xl flex-col md:px-[30px]">
           {turns.map((turn, index) => (
             <ConversationTurn
               key={turn.user.id}
@@ -92,13 +87,13 @@ export function Conversation({ turns, title, activity, error, onRetry, composer 
           {error && (
             <div
               role="alert"
-              className="-mt-4 mb-6 flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700"
+              className="-mt-4 mb-6 flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 font-ui text-[16px] text-red-800"
             >
               <span>{error}</span>
               <button
                 type="button"
                 onClick={onRetry}
-                className="shrink-0 rounded-lg border border-red-200 bg-white px-2.5 py-1 font-medium transition-colors hover:bg-red-100"
+                className="shrink-0 rounded-full border border-red-200 bg-white px-3 py-1 font-sans text-[13px] transition-colors hover:bg-red-100"
               >
                 Try again
               </button>

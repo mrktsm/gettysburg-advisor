@@ -6,19 +6,25 @@ export default {
   ],
   theme: {
     extend: {
+      // Gettysburg College brand palette: https://www.gettysburg.edu/brand-guide/visual-style
       colors: {
-        background: '#f8fafc',
-        surface: '#ffffff',
-        primary: '#3b82f6',
-        'primary-hover': '#2563eb',
-        text: '#0f172a',
-        'text-muted': '#64748b',
-        border: '#e2e8f0',
+        gburg: {
+          blue: '#043371',
+          orange: '#CC4E00',
+          sky: '#8fdbff',
+          sand: '#f3ebe2',
+          ink: '#222222',
+          gray: '#747474',
+        },
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        // Georgia first: it ships with macOS/Windows, so no webfont to load.
-        serif: ['Georgia', 'ui-serif', 'Cambria', 'Times New Roman', 'Times', 'serif'],
+        // The college's digital typefaces (files in public/fonts, declared in index.css):
+        // ITC Avant Garde for headings and UI, Mrs Eaves for reading text.
+        sans: ['"ITC Avant Garde Pro"', '"Century Gothic"', 'Futura', 'Helvetica', 'Arial', 'sans-serif'],
+        serif: ['"Mrs Eaves"', 'Georgia', 'serif'],
+        // Plain text the student types or reads at a glance (their messages, the input, the
+        // subtitle). Avant Garde only ships in bold, and gettysburg.edu uses Helvetica here too.
+        ui: ['"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
       },
     },
   },
