@@ -20,7 +20,7 @@ from the repository root. Actual .env files are ignored by Git.
 
 The database must already exist. If it does not, `python3 database/build_db.py`
 builds it from committed data. That command replaces an existing database, so
-do not run it merely to start the backend. The API opens SQLite read-only.
+do not run it merely to start the server. The API opens SQLite read-only.
 
 ## Try a simple course lookup
 
@@ -84,8 +84,15 @@ Replies stream as `application/x-ndjson`, one JSON event per line:
 ```
 
 An error after streaming starts is an error event within the HTTP 200 response.
-Provider details are logged on the server. Set `API_KEY` and `MODEL` in
-`server/.env` to enable Gemini generation. Gemini can call
+Provider details are logged on the server. Set `LLM_PROVIDER=openrouter`,
+`OPENROUTER_API_KEY`, and `OPENROUTER_MODEL=google/gemini-3.5-flash-lite` in
+`server/.env` to use the department key through OpenRouter. To try another
+model, change `OPENROUTER_MODEL` to its OpenRouter model ID and restart the
+server. Choose a model that supports tool calling; see the
+[OpenRouter model list](https://openrouter.ai/models?supported_parameters=tools).
+For direct Gemini, set `LLM_PROVIDER=gemini`, `API_KEY`, and `MODEL` instead.
+If `LLM_PROVIDER` is omitted, the existing direct Gemini configuration still works.
+Both providers can call
 `lookup_course(code, term)` to answer from the configured database. Say
 "Look up CS 440 in Fall 2026"; `lookup_term(query)` resolves the semester
 from stored term names before course lookup. Case, commas, and extra spaces
@@ -97,7 +104,7 @@ and is not saved on the server.
 
 ## Connect the frontend
 
-Set `API_KEY` and `MODEL` in `server/.env`, then start the backend from the
+Configure the provider in `server/.env` as described above, then start the backend from the
 repository root:
 
 ```sh
@@ -123,7 +130,7 @@ Keep both servers running. If using another backend port, update
 - config.py and db.py: configuration and read-only connections.
 - routes/: validate HTTP requests, call services, map results to HTTP responses.
 - services/: reusable application logic; no FastAPI or OpenRouter dependencies.
-- llm/: Gemini provider adapter.
+- llm/: provider selection, shared prompt, Gemini and OpenRouter adapters.
 - course_lookup.py: entry point for the code-based CLI and service imports.
 
 For a new feature, define its inputs and output first, implement a service,

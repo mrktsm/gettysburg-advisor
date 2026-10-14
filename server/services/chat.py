@@ -1,7 +1,7 @@
 """Conversation orchestration, independent of HTTP response formatting."""
 import logging
 
-from server.llm.gemini_client import stream_reply
+from server.llm.provider import stream_reply
 
 logger = logging.getLogger(__name__)
 
