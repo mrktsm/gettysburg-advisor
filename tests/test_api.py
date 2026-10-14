@@ -1,6 +1,6 @@
 """HTTP integration checks with an isolated SQLite fixture."""
 from fastapi.testclient import TestClient
-from backend.app import create_app
+from server.app import create_app
 import unittest
 from test_course_lookup import CourseDatabaseFixture
 

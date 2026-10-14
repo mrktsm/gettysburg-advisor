@@ -1,7 +1,7 @@
 """Streaming text generation via the Gemini API."""
 import os
 from google.genai import Client, types
-from backend.llm.tools import LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION, execute_tool
+from server.llm.tools import LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION, execute_tool
 
 MAX_TOOL_CALLS = 8
 SYSTEM_INSTRUCTION = """You are a course advising assistant. General conversation is welcome.

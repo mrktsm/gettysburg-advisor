@@ -3,9 +3,9 @@ import sqlite3
 import unittest
 from unittest.mock import MagicMock, patch
 from google.genai import types
-from backend.llm.tools import execute_tool
-from backend.llm.gemini_client import stream_reply
-from backend.routes.chat import Message
+from server.llm.tools import execute_tool
+from server.llm.gemini_client import stream_reply
+from server.routes.chat import Message
 from test_course_lookup import CourseDatabaseFixture
 
 
@@ -63,7 +63,7 @@ class ToolTests(CourseDatabaseFixture, unittest.TestCase):
         self.assertEqual(result["matches"][1]["status"], "no_sections")
         for code, term, status in [("missing", "fall", "course_not_found"), ("CS 1", "missing", "term_not_found")]:
             self.assertEqual(execute_tool("lookup_course", {"code": code, "term": term}, db_path=self.db)["status"], status)
-        with patch("backend.llm.tools.get_course_details") as lookup:
+        with patch("server.llm.tools.get_course_details") as lookup:
             for args in [None, {}, {"code": "CS 1", "term": 123}, {"code": " ", "term": "fall"},
                          {"code": "CS 1", "term": "fall", "db_path": "injected"}]:
                 self.assertEqual(execute_tool("lookup_course", args, db_path=self.db)["status"], "invalid_arguments")
@@ -80,7 +80,7 @@ class ToolTests(CourseDatabaseFixture, unittest.TestCase):
             snapshots.append(list(kwargs["contents"]))
             return iter(streams[len(snapshots) - 1])
         client.models.generate_content_stream.side_effect = generate
-        with patch.dict("os.environ", {"API_KEY": "test", "MODEL": "test"}), patch("backend.llm.gemini_client.Client") as factory:
+        with patch.dict("os.environ", {"API_KEY": "test", "MODEL": "test"}), patch("server.llm.gemini_client.Client") as factory:
             factory.return_value.__enter__.return_value = client
             result = list(stream_reply([Message(role="user", content="CS 1 in term fall")], db_path=self.db))
         return result, snapshots, client
@@ -111,7 +111,7 @@ class ToolTests(CourseDatabaseFixture, unittest.TestCase):
 
     def test_call_limit_prevents_database_access(self):
         call = types.Part(function_call=types.FunctionCall(name="lookup_course", args={"code": "CS 1", "term": "fall"}))
-        with patch("backend.llm.gemini_client.MAX_TOOL_CALLS", 1), patch("backend.llm.gemini_client.execute_tool", return_value={"status": "ok"}) as execute:
+        with patch("server.llm.gemini_client.MAX_TOOL_CALLS", 1), patch("server.llm.gemini_client.execute_tool", return_value={"status": "ok"}) as execute:
             with self.assertRaisesRegex(RuntimeError, "limit exceeded"):
                 self.run_stream([[chunk(call)], [chunk(call)]])
             self.assertEqual(execute.call_count, 1)

@@ -4,7 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 
-from backend.course_lookup import get_course_details
+from server.course_lookup import get_course_details
 
 
 class CourseDatabaseFixture:

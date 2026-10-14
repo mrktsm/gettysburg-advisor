@@ -2,8 +2,8 @@
 import logging
 import sqlite3
 from pydantic import BaseModel, ConfigDict, StrictStr, ValidationError, field_validator
-from backend.services.course_lookup import get_course_details
-from backend.services.term_lookup import get_term_matches
+from server.services.course_lookup import get_course_details
+from server.services.term_lookup import get_term_matches
 
 logger = logging.getLogger(__name__)
 LOOKUP_COURSE_DECLARATION = {

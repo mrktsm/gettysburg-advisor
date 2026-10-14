@@ -3,7 +3,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
-from backend.services.chat import stream_chat
+from server.services.chat import stream_chat
 
 router = APIRouter(tags=["chat"])
 

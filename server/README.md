@@ -8,14 +8,14 @@ Run these commands from the repository root:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r backend/requirements-dev.txt
-cp backend/.env.example backend/.env
-.venv/bin/python -m uvicorn backend.app:app --reload --env-file backend/.env
+.venv/bin/python -m pip install -r server/requirements-dev.txt
+cp server/.env.example server/.env
+.venv/bin/python -m uvicorn server.app:app --reload --env-file server/.env
 ```
 
 The server listens on localhost:8000. Visit http://localhost:8000/docs for
 interactive API documentation. Configuration comes from environment variables;
-the command above loads backend/.env. Relative DATABASE_PATH values resolve
+the command above loads server/.env. Relative DATABASE_PATH values resolve
 from the repository root. Actual .env files are ignored by Git.
 
 The database must already exist. If it does not, `python3 database/build_db.py`
@@ -48,7 +48,7 @@ sections retain their original status fields.
 CLI equivalent:
 
 ```sh
-.venv/bin/python -m backend.course_lookup "CS 440" 2268
+.venv/bin/python -m server.course_lookup "CS 440" 2268
 ```
 
 This replaces the earlier ID-based endpoint and CLI arguments. Python callers
@@ -85,7 +85,7 @@ Replies stream as `application/x-ndjson`, one JSON event per line:
 
 An error after streaming starts is an error event within the HTTP 200 response.
 Provider details are logged on the server. Set `API_KEY` and `MODEL` in
-`backend/.env` to enable Gemini generation. Gemini can call
+`server/.env` to enable Gemini generation. Gemini can call
 `lookup_course(code, term)` to answer from the configured database. Say
 "Look up CS 440 in Fall 2026"; `lookup_term(query)` resolves the semester
 from stored term names before course lookup. Case, commas, and extra spaces
@@ -97,11 +97,11 @@ and is not saved on the server.
 
 ## Connect the frontend
 
-Set `API_KEY` and `MODEL` in `backend/.env`, then start the backend from the
+Set `API_KEY` and `MODEL` in `server/.env`, then start the backend from the
 repository root:
 
 ```sh
-.venv/bin/python -m uvicorn backend.app:app --reload --env-file backend/.env
+.venv/bin/python -m uvicorn server.app:app --reload --env-file server/.env
 ```
 
 In another terminal (Node.js/npm required):
@@ -115,7 +115,7 @@ npm run dev
 
 Open the URL printed by Vite. It proxies `/api/chat` to backend `/chat`.
 Keep both servers running. If using another backend port, update
-`VITE_API_PROXY` and restart Vite. Keep API keys in `backend/.env` only.
+`VITE_API_PROXY` and restart Vite. Keep API keys in `server/.env` only.
 
 ## Structure and contribution conventions
 

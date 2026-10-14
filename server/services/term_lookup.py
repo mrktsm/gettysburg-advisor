@@ -1,6 +1,6 @@
 """Resolve semester names using stored terms, without inventing term IDs."""
 import re
-from backend.db import connect_readonly
+from server.db import connect_readonly
 
 
 def _words(value):
