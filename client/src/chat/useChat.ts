@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChatClient, Message } from '../types';
+import type { ChatClient, Message, ToolCall } from '../types';
 
 export type ChatStatus = 'idle' | 'streaming';
 
@@ -15,6 +15,7 @@ const newId = () =>
 export function useChat(client: ChatClient) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [status, setStatus] = useState<ChatStatus>('idle');
+  const [tool, setTool] = useState<ToolCall | null>(null);
   const [error, setError] = useState<string | null>(null);
   const messagesRef = useRef(messages);
   const abortRef = useRef<AbortController | null>(null);
@@ -31,13 +32,21 @@ export function useChat(client: ChatClient) {
 
       setError(null);
       setStatus('streaming');
+      setTool(null);
       setMessages([...history, reply]);
 
       try {
-        for await (const delta of client.stream(history, controller.signal)) {
+        for await (const event of client.stream(history, controller.signal)) {
+          if (event.type === 'tool') {
+            setTool({ name: event.name, arguments: event.arguments });
+            continue;
+          }
+
+          // The first words mean the waiting is over, whatever it was waiting on.
+          setTool(null);
           setMessages((current) =>
             current.map((message) =>
-              message.id === reply.id ? { ...message, content: message.content + delta } : message,
+              message.id === reply.id ? { ...message, content: message.content + event.text } : message,
             ),
           );
         }
@@ -51,6 +60,7 @@ export function useChat(client: ChatClient) {
         if (abortRef.current === controller) {
           abortRef.current = null;
           setStatus('idle');
+          setTool(null);
         }
       }
     },
@@ -80,5 +90,5 @@ export function useChat(client: ChatClient) {
     void run(messagesRef.current.slice(0, lastUserIndex + 1));
   }, [run]);
 
-  return { messages, status, error, send, stop, retry };
+  return { messages, status, tool, error, send, stop, retry };
 }

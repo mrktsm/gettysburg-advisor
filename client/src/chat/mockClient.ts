@@ -27,15 +27,31 @@ const wait = (ms: number, signal: AbortSignal) =>
     }, { once: true });
   });
 
-/** Stands in for the backend until VITE_API_URL is set: replies word by word. */
+/** A course code in the question, so the fake tool call names the same one. */
+const codeIn = (text: string) => text.match(/\b([A-Za-z]{2,5})\s?-?\s?(\d{3})\b/);
+
+/**
+ * Stands in for the backend until VITE_API_URL is set: replies word by word,
+ * after a pause that imitates the real model's thinking and tool calls, so the
+ * activity line can be worked on without a server or an API key.
+ */
 export const mockClient: ChatClient = {
   async *stream(messages: Message[], signal: AbortSignal) {
     const lastUserMessage = [...messages].reverse().find((message) => message.role === 'user');
-    const words = replyTo(lastUserMessage?.content ?? '').split(' ');
+    const question = lastUserMessage?.content ?? '';
 
+    await wait(900, signal); // "Planning next moves": no tool chosen yet.
+
+    const code = codeIn(question);
+    if (code) {
+      yield { type: 'tool', name: 'lookup_course', arguments: { code: `${code[1].toUpperCase()} ${code[2]}` } };
+      await wait(1400, signal);
+    }
+
+    const words = replyTo(question).split(' ');
     for (const [index, word] of words.entries()) {
       await wait(WORD_INTERVAL_MS, signal);
-      yield index === 0 ? word : ` ${word}`;
+      yield { type: 'text', text: index === 0 ? word : ` ${word}` };
     }
   },
 };

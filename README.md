@@ -22,7 +22,7 @@ client/  ──POST /chat──▶  server/  ──reads──▶  database/  �
 
 The client talks to the server over a documented streaming contract: see [Connecting the backend](client/README.md#connecting-the-backend). With `VITE_API_URL` unset it answers with canned replies instead, so the UI runs on its own.
 
-**Next step:** more tools for the LLM (`search_courses`, program requirements) and a markdown renderer in the client.
+**Next step:** more tools for the LLM (`search_courses`, program requirements).
 
 ## Quick start
 
