@@ -11,11 +11,6 @@ export type Scene = {
   /** CSS object-position, so the subject stays in frame as the card changes shape. */
   position?: string;
   /**
-   * For photos of people: start the photo just below the composer, so the pill never sits
-   * on a face, and fill the strip behind the pill with a blurred copy of the same photo.
-   */
-  belowComposer?: boolean;
-  /**
    * Placeholder for the composer while this photo is showing, sent as-is if the student
    * presses send without typing. Keep it near 30 characters so it fits on a phone.
    */
@@ -37,10 +32,9 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'advising',
-    src: '/campus/advising.webp',
+    src: '/campus/advising-outpainted.webp',
     alt: 'A faculty member and a student talking in an office',
     position: 'center top',
-    belowComposer: true,
     example: 'What requirements do I have left?',
     topics: /\b(advis\w*|requirements?|degree|major|minor|graduat\w*|progress|audit|on track)\b/i,
   },
@@ -70,19 +64,17 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'science-lab',
-    src: '/campus/science-lab.webp',
+    src: '/campus/science-lab-outpainted.webp',
     alt: 'A student in safety glasses working at a lab bench',
     position: '25% top',
-    belowComposer: true,
     example: 'Which biology courses have labs?',
     topics: /\b(bio(logy|chem\w*)?|chem(istry)?|neuro\w*|health sciences?|pre-?med|pre-?health|labs?)\b/i,
   },
   {
     id: 'computer-science',
-    src: '/campus/computer-science.webp',
+    src: '/campus/computer-science-outpainted.webp',
     alt: 'Two computer science students testing a virtual reality headset',
     position: '55% top',
-    belowComposer: true,
     example: 'Which CS electives can I take?',
     topics: /\b(programming|coding|software|machine learning|artificial intelligence|ai|vr|robotics?)\b/i,
   },

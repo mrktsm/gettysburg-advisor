@@ -19,7 +19,7 @@ type CampusPhotosProps = {
 
 /**
  * The carousel frame: every photo sits side by side in a clipped card and slides
- * sideways, as on america.gov. All of them stay mounted, so they load once up front.
+ * sideways. All of them stay mounted, so they load once up front.
  */
 export function CampusPhotos({ current, offsets, animate, fades, onSwipe }: CampusPhotosProps) {
   const reduceMotion = useReducedMotion();
@@ -43,17 +43,6 @@ export function CampusPhotos({ current, offsets, animate, fades, onSwipe }: Camp
     >
       {SCENES.map((scene, index) => {
         const isCurrent = index === current;
-        const photo = (className: string) => (
-          <img
-            src={scene.src}
-            alt={isCurrent ? scene.alt : ''}
-            draggable={false}
-            decoding="async"
-            fetchPriority={index === 0 ? 'high' : 'low'}
-            className={cn('absolute h-full w-full object-cover', className)}
-            style={{ objectPosition: scene.position }}
-          />
-        );
 
         return (
           <div
@@ -71,22 +60,15 @@ export function CampusPhotos({ current, offsets, animate, fades, onSwipe }: Camp
               zIndex: isCurrent ? 2 : offsets[index] === 0 ? 1 : 0,
             }}
           >
-            {scene.belowComposer ? (
-              <>
-                {/* Behind the composer: the same photo, blurred, so the card still reads as one image. */}
-                <div aria-hidden="true" className="absolute inset-0 scale-110 blur-2xl">
-                  {photo('inset-0')}
-                </div>
-                {/* The photo itself starts just below the composer (12px inset + pill height: 108px on
-                    phones, 96px wider, plus 4px), with a short fade into the blurred strip. Starting
-                    any higher put the pill on the top of heads that sit near the photo's edge. */}
-                <div className="absolute inset-x-0 bottom-0 top-[124px] [mask-image:linear-gradient(to_bottom,transparent,black_14px)] md:top-[112px]">
-                  {photo('inset-0')}
-                </div>
-              </>
-            ) : (
-              photo('inset-0')
-            )}
+            <img
+              src={scene.src}
+              alt={isCurrent ? scene.alt : ''}
+              draggable={false}
+              decoding="async"
+              fetchPriority={index === 0 ? 'high' : 'low'}
+              className="absolute inset-0 h-full w-full object-cover"
+              style={{ objectPosition: scene.position }}
+            />
           </div>
         );
       })}
