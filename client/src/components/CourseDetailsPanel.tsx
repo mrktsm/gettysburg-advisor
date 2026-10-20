@@ -7,7 +7,13 @@ import { availability } from './CourseCard';
 import { GettysburgLogo } from './GettysburgLogo';
 
 /** Wide enough for the panel beside a full chat column. Narrower screens get a bottom sheet. */
-const SIDE_PANEL_QUERY = '(min-width: 1024px)';
+const WIDE_QUERY = '(min-width: 1024px)';
+
+/** `?panel=modal` shows details in a centered window over the chat instead of a side panel, to compare the two. */
+const WIDE_LAYOUT: 'side' | 'modal' = new URLSearchParams(window.location.search).get('panel') === 'modal' ? 'modal' : 'side';
+
+/** Where open course details are shown: beside the chat, over it with the composer still in reach, or as a phone sheet. */
+export type CoursePanelLayout = 'side' | 'modal' | 'sheet';
 
 type CoursePanelState = {
   openId: string | null;
@@ -38,19 +44,27 @@ function useMediaQuery(query: string) {
 
 type ProviderProps = {
   onAsk: (text: string) => void;
-  /** The chat, given whether the side panel is taking room beside it. */
-  children: (sidePanelOpen: boolean) => ReactNode;
+  /** Changes when the student sends a message; details close so the answer is in view. */
+  closeKey: unknown;
+  /** The chat, given how open details are laid out (null when closed). */
+  children: (layout: CoursePanelLayout | null) => ReactNode;
 };
 
 /**
  * Course details open beside the chat rather than inside the list, so the list keeps
  * its size and the conversation stays usable. The plan is shared by every list in the chat.
  */
-export function CoursePanelProvider({ onAsk, children }: ProviderProps) {
+export function CoursePanelProvider({ onAsk, closeKey, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [saved, setSaved] = useState<string[]>([]);
-  const side = useMediaQuery(SIDE_PANEL_QUERY);
+  const layout: CoursePanelLayout = useMediaQuery(WIDE_QUERY) ? WIDE_LAYOUT : 'sheet';
   const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (layout !== 'side') setCourse(null);
+    // Only a new message should close details, not a change of layout.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [closeKey]);
 
   const state: CoursePanelState = {
     openId: course?.id ?? null,
@@ -70,19 +84,19 @@ export function CoursePanelProvider({ onAsk, children }: ProviderProps) {
 
   return (
     <CoursePanelContext.Provider value={state}>
-      {children(side && course !== null)}
+      {children(course ? layout : null)}
       <AnimatePresence>
         {course && (
           <CourseDetails
-            key={side ? 'side' : 'sheet'}
+            key={layout}
             course={course}
-            side={side}
+            layout={layout}
             saved={saved.includes(course.id)}
             onToggleSave={() => state.toggleSave(course.id)}
             onClose={close}
             onAsk={(text) => {
-              // The sheet covers the chat, so get it out of the way of the answer.
-              if (!side) setCourse(null);
+              // The modal and sheet cover the chat, so get them out of the way of the answer.
+              if (layout !== 'side') setCourse(null);
               onAsk(text);
             }}
           />
@@ -94,7 +108,7 @@ export function CoursePanelProvider({ onAsk, children }: ProviderProps) {
 
 type DetailsProps = {
   course: CourseCardData;
-  side: boolean;
+  layout: CoursePanelLayout;
   saved: boolean;
   onToggleSave: () => void;
   onClose: () => void;
@@ -103,11 +117,13 @@ type DetailsProps = {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-function CourseDetails({ course, side, saved, onToggleSave, onClose, onAsk }: DetailsProps) {
+function CourseDetails({ course, layout, saved, onToggleSave, onClose, onAsk }: DetailsProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   // The sheet drags down to close from its header only, so the body can still scroll.
   const dragControls = useDragControls();
+  const side = layout === 'side';
+  const sheet = layout === 'sheet';
 
   // Opening another course swaps the content in place; start it from the top.
   useEffect(() => {
@@ -125,8 +141,8 @@ function CourseDetails({ course, side, saved, onToggleSave, onClose, onAsk }: De
 
   const content = (
     <>
-      <header className="course-panel-head" onPointerDown={side ? undefined : (event) => dragControls.start(event)}>
-        {!side && <span aria-hidden="true" className="course-panel-grabber" />}
+      <header className="course-panel-head" onPointerDown={sheet ? (event) => dragControls.start(event) : undefined}>
+        {sheet && <span aria-hidden="true" className="course-panel-grabber" />}
         <GettysburgLogo />
         <div className="min-w-0 flex-1">
           <h2 id={`course-panel-${course.id}`} className="course-panel-title">{course.title}</h2>
@@ -212,6 +228,39 @@ function CourseDetails({ course, side, saved, onToggleSave, onClose, onAsk }: De
       >
         {content}
       </motion.aside>
+    );
+  }
+
+  const scrim = (
+    <motion.div
+      aria-hidden="true"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      onClick={onClose}
+      className="course-panel-scrim"
+    />
+  );
+
+  if (layout === 'modal') {
+    // Over the chat, but the composer stays above the dim so the student can ask while reading.
+    return (
+      <>
+        {scrim}
+        <motion.div
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby={`course-panel-${course.id}`}
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.97 }}
+          transition={{ duration: 0.2, ease: EASE }}
+          className="course-panel course-panel-modal"
+        >
+          {content}
+        </motion.div>
+      </>
     );
   }
 

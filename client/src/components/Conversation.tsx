@@ -68,10 +68,10 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, co
       {/* Named for screen readers only; a visible title read as too much. */}
       <h1 className="sr-only">{title}</h1>
 
-      <CoursePanelProvider onAsk={onAsk}>
-        {(sidePanelOpen) => (
+      <CoursePanelProvider onAsk={onAsk} closeKey={turnCount}>
+        {(panel) => (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
-          <div className={cn('absolute inset-y-0 left-0 transition-[right] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]', sidePanelOpen ? 'right-[var(--course-panel-width)]' : 'right-0')}>
+          <div className={cn('absolute inset-y-0 left-0 transition-[right] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]', panel === 'side' ? 'right-[var(--course-panel-width)]' : 'right-0')}>
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom. */}
             <div
@@ -111,7 +111,8 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, co
               </div>
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-white via-white/95 to-transparent px-4 pb-5 pt-20 md:px-12">
+            {/* Over an open details modal the composer rises above the dim, without its white fade. */}
+            <div className={cn('pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-20 md:px-12', panel === 'modal' ? 'z-[60]' : 'z-30 bg-gradient-to-t from-white via-white/95 to-transparent')}>
               <div className="pointer-events-auto mx-auto flex w-full max-w-3xl justify-center">{composer}</div>
             </div>
           </div>
