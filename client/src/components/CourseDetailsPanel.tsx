@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
-import type { CourseCardData } from '../types/course';
+import { Check, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
+import type { CourseCardData, CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
 import { availability } from './CourseCard';
 import { GettysburgLogo } from './GettysburgLogo';
@@ -44,7 +44,10 @@ function useMediaQuery(query: string) {
 }
 
 type ProviderProps = {
-  onAsk: (text: string) => void;
+  /** Attaches a course to the composer's next message, or clears it (null). */
+  onAttach: (course: CourseRef | null) => void;
+  /** Puts the cursor in the composer. */
+  onFocusComposer: () => void;
   /** Changes when the student sends a message; details close so the answer is in view. */
   closeKey: unknown;
   /** The chat, given how open details are laid out (null when closed). */
@@ -55,7 +58,7 @@ type ProviderProps = {
  * Course details open beside the chat rather than inside the list, so the list keeps
  * its size and the conversation stays usable. The plan is shared by every list in the chat.
  */
-export function CoursePanelProvider({ onAsk, closeKey, children }: ProviderProps) {
+export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
@@ -63,6 +66,16 @@ export function CoursePanelProvider({ onAsk, closeKey, children }: ProviderProps
   const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
   const layout: CoursePanelLayout = useMediaQuery(WIDE_QUERY) ? WIDE_LAYOUT : 'sheet';
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  // "Ask about it" closes the sheet or modal on purpose, and the chip should outlive it.
+  const keepAttachmentRef = useRef(false);
+
+  // The open course rides along with whatever the student types next, as a chip they can remove.
+  useEffect(() => {
+    if (course) onAttach({ code: course.code, title: course.title, term: course.term });
+    else if (!keepAttachmentRef.current) onAttach(null);
+    keepAttachmentRef.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [course?.id]);
 
   useEffect(() => {
     if (!notice) return;
@@ -114,10 +127,14 @@ export function CoursePanelProvider({ onAsk, closeKey, children }: ProviderProps
             saved={saved.includes(course.id)}
             onToggleSave={() => state.toggleSave(course)}
             onClose={close}
-            onAsk={(text) => {
-              // The modal and sheet cover the chat, so get them out of the way of the answer.
-              if (layout !== 'side') setCourse(null);
-              onAsk(text);
+            onAskAbout={() => {
+              onAttach({ code: course.code, title: course.title, term: course.term });
+              // The modal and sheet cover the composer, so step aside and keep the chip.
+              if (layout !== 'side') {
+                keepAttachmentRef.current = true;
+                setCourse(null);
+              }
+              onFocusComposer();
             }}
           />
         )}
@@ -155,12 +172,12 @@ type DetailsProps = {
   saved: boolean;
   onToggleSave: () => void;
   onClose: () => void;
-  onAsk: (text: string) => void;
+  onAskAbout: () => void;
 };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-function CourseDetails({ course, position, onStep, layout, saved, onToggleSave, onClose, onAsk }: DetailsProps) {
+function CourseDetails({ course, position, onStep, layout, saved, onToggleSave, onClose, onAskAbout }: DetailsProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   // The sheet drags down to close from its header only, so the body can still scroll.
@@ -274,9 +291,8 @@ function CourseDetails({ course, position, onStep, layout, saved, onToggleSave, 
           {saved ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
           {saved ? 'In your plan' : 'Add to plan'}
         </button>
-        <button type="button" onClick={() => onAsk(`Tell me more about ${course.code}. Is it a good fit for me?`)} className="course-row-link">
-          Ask about it
-          <ArrowUpRight aria-hidden="true" />
+        <button type="button" onClick={onAskAbout} className="course-row-link">
+          Ask about this course
         </button>
       </footer>
     </>

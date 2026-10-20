@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { CourseRef } from './types/course';
 import { AnimatePresence } from 'framer-motion';
 import { activityLabel } from './chat/activity';
 import { chatClient } from './chat/client';
@@ -15,6 +16,9 @@ const isCoursePreview = new URLSearchParams(window.location.search).get('preview
 
 export default function App() {
   const [input, setInput] = useState('');
+  // A course from the list attached to the next message (the chip in the composer).
+  const [attachment, setAttachment] = useState<CourseRef | null>(null);
+  const [composerFocus, setComposerFocus] = useState(0);
   const { messages, status, tool, error, send, stop, retry } = useChat(
     isCoursePreview ? mockClient : chatClient,
     isCoursePreview ? coursePreviewMessages : undefined,
@@ -29,8 +33,9 @@ export default function App() {
   const title = messages.find((message) => message.role === 'user')?.content ?? '';
 
   const handleSubmit = (text: string) => {
-    send(text);
+    send(text, attachment ?? undefined);
     setInput('');
+    setAttachment(null);
   };
 
   const renderComposer = (variant: 'hero' | 'docked', suggestion?: string) => (
@@ -40,6 +45,9 @@ export default function App() {
       placeholder="Ask anything…"
       suggestion={suggestion}
       variant={variant}
+      attachment={variant === 'docked' ? attachment : null}
+      onRemoveAttachment={() => setAttachment(null)}
+      focusKey={composerFocus}
       onChange={setInput}
       onSubmit={handleSubmit}
       onStop={stop}
@@ -51,7 +59,7 @@ export default function App() {
       <main className="relative h-full overflow-hidden bg-white">
         <AnimatePresence initial={false} mode="popLayout">
           {hasStarted ? (
-            <Conversation key="conversation" turns={turns} title={title} activity={activity} error={error} onRetry={retry} onAsk={send} composer={renderComposer('docked')} />
+            <Conversation key="conversation" turns={turns} title={title} activity={activity} error={error} onRetry={retry} onAsk={send} onAttach={setAttachment} onFocusComposer={() => setComposerFocus((n) => n + 1)} composer={renderComposer('docked')} />
           ) : (
             <WelcomeScreen
               key="welcome"

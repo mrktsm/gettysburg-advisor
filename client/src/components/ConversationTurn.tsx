@@ -26,6 +26,11 @@ type ConversationTurnProps = {
 export function ConversationTurn({ turn, activity, isLast, onAsk, ref }: ConversationTurnProps) {
   return (
     <section ref={ref} className={cn('scroll-mt-20 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
+      {turn.user.about && (
+        <p className="mb-1.5 mr-5 text-right font-ui text-[14px] text-[#747474]">
+          About {turn.user.about.code} · {turn.user.about.title}
+        </p>
+      )}
       <div className="flex justify-end">
         {/* DM Sans keeps student messages distinct from the serif advisor reply. */}
         <div className="animate-rise-in max-w-[80%] break-words rounded-[32px] bg-gburg-blue/[0.05] px-5 py-3.5 font-ui text-[17px] leading-[1.45] tracking-[-0.01em] text-gburg-ink [overflow-wrap:anywhere] md:text-[18px]">

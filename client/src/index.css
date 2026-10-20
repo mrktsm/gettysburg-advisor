@@ -218,6 +218,29 @@
 .soft-scroll::-webkit-scrollbar-thumb { background: transparent; }
 .soft-scroll[data-scrolling]::-webkit-scrollbar-thumb { background: rgb(0 0 0 / 22%); }
 
+/* A course attached to the next message, above the composer's text. */
+.composer-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0 4px -10px;
+  border-radius: 999px;
+  background: rgb(4 51 113 / 6%);
+  padding: 5px 4px 5px 12px;
+  color: #043371;
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.composer-chip strong { font-weight: 600; }
+.composer-chip button { display: flex; flex-shrink: 0; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 999px; color: rgb(4 51 113 / 70%); }
+.composer-chip button:hover { background: rgb(4 51 113 / 10%); color: #043371; }
+.composer-chip button:focus-visible { outline: 2px solid #043371; outline-offset: 1px; }
+.composer-chip svg { width: 14px; height: 14px; }
+
 /* Course recommendations: one titled list set in DM Sans, like the composer and bubbles. */
 .course-list {
   overflow: hidden;

@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useId, useRef, type FormEvent } from 'react';
-import { ArrowRight, Square } from 'lucide-react';
+import { ArrowRight, Square, X } from 'lucide-react';
 import { motion } from 'framer-motion';
+import type { CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
 
 const MAX_HEIGHT_PX = 200;
@@ -16,6 +17,11 @@ type ComposerProps = {
   suggestion?: string;
   /** `hero` is the tall outlined pill on the welcome photo; `docked` sits under the conversation. */
   variant?: 'hero' | 'docked';
+  /** A course attached to the next message, shown as a chip above the text. */
+  attachment?: CourseRef | null;
+  onRemoveAttachment?: () => void;
+  /** Changing this puts the cursor in the composer, e.g. after "Ask about it". */
+  focusKey?: number;
   onChange: (value: string) => void;
   onSubmit: (text: string) => void;
   onStop: () => void;
@@ -31,6 +37,9 @@ export function Composer({
   placeholder: plainPlaceholder = 'Ask a question…',
   suggestion,
   variant = 'docked',
+  attachment,
+  onRemoveAttachment,
+  focusKey,
   onChange,
   onSubmit,
   onStop,
@@ -51,6 +60,10 @@ export function Composer({
     textarea.style.height = `${Math.min(textarea.scrollHeight, MAX_HEIGHT_PX)}px`;
   }, [value]);
 
+  useEffect(() => {
+    if (focusKey) textareaRef.current?.focus();
+  }, [focusKey]);
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (canSubmit) onSubmit(text);
@@ -59,6 +72,9 @@ export function Composer({
   return (
     <motion.form
       layoutId="chat-composer"
+      // Only the move from the welcome screen to the chat animates its size; a chip appearing
+      // or the course panel opening would otherwise squash it mid-animation.
+      layoutDependency={variant}
       onSubmit={handleSubmit}
       onClick={() => textareaRef.current?.focus()}
       transition={{ layout: { type: 'spring', stiffness: 230, damping: 26, mass: 0.9 } }}
@@ -75,56 +91,76 @@ export function Composer({
             'p-[18px] pl-[30px]',
       )}
     >
-      <div className={cn('relative flex min-w-0 flex-1 self-center', isHero && 'max-md:self-stretch')}>
-        <textarea
-          ref={textareaRef}
-          aria-label="Message"
-          aria-describedby={exampleId}
-          rows={1}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
-            }
-          }}
-          className={cn(
-            'min-h-12 w-full resize-none border-none bg-transparent py-[9px] font-ui text-[17px] leading-[30px] tracking-[-0.01em] text-gburg-ink outline-none',
-            // Docked, it matches the conversation text; the welcome pill stays a size up.
-            isHero ? 'max-md:min-h-9 max-md:py-[3px] md:text-[20px]' : 'md:text-[18px]',
-          )}
-        />
-
-        <span id={exampleId} className="sr-only">
-          {placeholder}
-        </span>
-
-        {/* Drawn over the empty textarea instead of a native placeholder, so each new example
-            can fade in word by word as the photo changes, and never wraps the pill. */}
-        {!value && (
-          <span
-            key={placeholder}
-            aria-hidden="true"
-            className={cn(
-              // Block, not flex, so the spaces between the word spans survive. Padding matches the textarea's.
-              'pointer-events-none absolute inset-0 overflow-hidden whitespace-nowrap py-[9px] font-ui text-[17px] leading-[30px] tracking-[-0.01em] text-[#666] [mask-image:linear-gradient(to_right,black_85%,transparent)]',
-              isHero ? 'max-md:py-[3px] md:text-[20px]' : 'md:text-[18px]',
-            )}
-          >
-            {placeholder.split(' ').map((word, index) => (
-              <Fragment key={index}>
-                {index > 0 && ' '}
-                <span
-                  className={cn('inline-block', isHero && 'animate-word-in')}
-                  style={isHero ? { animationDelay: `${index * 35}ms` } : undefined}
-                >
-                  {word}
-                </span>
-              </Fragment>
-            ))}
+      <div className={cn('flex min-w-0 flex-1 flex-col self-center', isHero && 'max-md:self-stretch')}>
+        {attachment && (
+          <span className="composer-chip">
+            <span className="truncate">
+              About <strong>{attachment.code}</strong> · {attachment.title}
+            </span>
+            <button
+              type="button"
+              aria-label={`Don't ask about ${attachment.code}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onRemoveAttachment?.();
+                textareaRef.current?.focus();
+              }}
+            >
+              <X aria-hidden="true" />
+            </button>
           </span>
         )}
+        <div className="relative flex min-w-0">
+          <textarea
+            ref={textareaRef}
+            aria-label="Message"
+            aria-describedby={exampleId}
+            rows={1}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            className={cn(
+              'min-h-12 w-full resize-none border-none bg-transparent py-[9px] font-ui text-[17px] leading-[30px] tracking-[-0.01em] text-gburg-ink outline-none',
+              // Docked, it matches the conversation text; the welcome pill stays a size up.
+              isHero ? 'max-md:min-h-9 max-md:py-[3px] md:text-[20px]' : 'md:text-[18px]',
+            )}
+          />
+
+          <span id={exampleId} className="sr-only">
+            {placeholder}
+          </span>
+
+          {/* Drawn over the empty textarea instead of a native placeholder, so each new example
+              can fade in word by word as the photo changes, and never wraps the pill. */}
+          {!value && (
+            <span
+              key={placeholder}
+              aria-hidden="true"
+              className={cn(
+                // Block, not flex, so the spaces between the word spans survive. Padding matches the textarea's.
+                'pointer-events-none absolute inset-0 overflow-hidden whitespace-nowrap py-[9px] font-ui text-[17px] leading-[30px] tracking-[-0.01em] text-[#666] [mask-image:linear-gradient(to_right,black_85%,transparent)]',
+                isHero ? 'max-md:py-[3px] md:text-[20px]' : 'md:text-[18px]',
+              )}
+            >
+              {placeholder.split(' ').map((word, index) => (
+                <Fragment key={index}>
+                  {index > 0 && ' '}
+                  <span
+                    className={cn('inline-block', isHero && 'animate-word-in')}
+                    style={isHero ? { animationDelay: `${index * 35}ms` } : undefined}
+                  >
+                    {word}
+                  </span>
+                </Fragment>
+              ))}
+            </span>
+          )}
+        </div>
       </div>
 
       {isStreaming ? (

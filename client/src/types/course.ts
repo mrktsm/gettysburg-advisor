@@ -1,3 +1,6 @@
+/** A course a student attached to a message, so the advisor knows what "it" means. */
+export type CourseRef = { code: string; title: string; term: string };
+
 /** What a course counts toward for this student, as judged by the advisor. */
 export type CourseTag = 'Major' | 'Minor' | 'Gen ed' | 'Elective';
 

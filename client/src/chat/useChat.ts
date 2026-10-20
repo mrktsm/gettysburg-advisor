@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChatClient, Message, ReplyPart, ToolCall } from '../types';
+import type { CourseRef } from '../types/course';
 
 export type ChatStatus = 'idle' | 'streaming';
 
@@ -81,11 +82,11 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
   );
 
   const send = useCallback(
-    (text: string) => {
+    (text: string, about?: CourseRef) => {
       const content = text.trim();
       if (!content || abortRef.current) return;
 
-      void run([...messagesRef.current, { id: newId(), role: 'user', content }]);
+      void run([...messagesRef.current, { id: newId(), role: 'user', content, ...(about && { about }) }]);
     },
     [run],
   );
