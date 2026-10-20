@@ -1,7 +1,7 @@
 # Knowledge preparation
 
-Prepared text for future Nomic/Chroma indexing. These scripts generate passages,
-not embeddings, and do not modify SQLite.
+Prepared text for Chroma later. The prepare scripts do not modify SQLite.
+`embed_knowledge.py` turns the selected passages into local Nomic vectors.
 
 ## Generate
 
@@ -43,6 +43,21 @@ Titles/topics do not establish detailed content, eligibility, or live availabili
 Replace overlapping course samples when loading the full export. Use current
 website program passages instead of older CS requirement samples. Remove stale
 source records during re-indexing; upsert alone does not remove obsolete IDs.
+
+## Embed
+
+```sh
+.venv/bin/python -m pip install -r knowledge/requirements.txt
+python3 scripts/embed_knowledge.py
+```
+
+Writes `knowledge/embeddings.jsonl`, one `id` and vector per passage. For now
+that is only the generated CS BA, BS, and minor file,
+`programs/computer-science.jsonl`. Course descriptions, the older samples,
+the checksheet, and the full catalog export are left out. Run
+`prepare_cs_program_knowledge.py` first. Passages use Nomic's
+`search_document` task. A question uses `search_query`. No API key, and
+Chroma is not involved yet.
 
 ## Test
 

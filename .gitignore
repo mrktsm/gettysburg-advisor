@@ -30,3 +30,4 @@ _bmad/
 /knowledge/checksheet.jsonl
 /knowledge/snapshots/*.html
 /knowledge/programs/*.jsonl
+/knowledge/embeddings.jsonl
