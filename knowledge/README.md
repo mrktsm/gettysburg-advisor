@@ -34,7 +34,8 @@ Produces ignored `courses.jsonl` and `course_extraction_report.json` locally.
 The report accounts for skipped administrative placeholders and missing
 descriptions, and identifies duplicate course codes. Cross-listings and duplicate
 codes retain distinct `(course_id, code)` identities. Output order is stable.
-SQLite remains read-only; no embeddings or semester data are generated.
+SQLite remains read-only; no embeddings are generated. Stored section topics
+retain their term and section identity; availability must still be checked separately.
 Generate this file locally rather than committing thousands of generated lines.
 Its course IDs overlap the course samples: replace those sample records when
 loading the full export, rather than adding duplicate documents.
@@ -48,10 +49,11 @@ alternate listings with the same course ID nor the stored term-level course
 files provide replacement descriptions.
 
 These include 24 first-year seminars, research/internship/thesis listings,
-AP/IB credit entries, and selected-topics courses. They are excluded from the
-description export but remain in SQLite for exact lookup. Two administrative
-placeholders are skipped separately, yielding 2,197 passages from 2,262 listings
-in this snapshot. Regenerate the extraction report for updated counts.
+AP/IB credit entries, and selected-topics courses. The original export excluded
+all 63 and produced 2,197 description passages. The current export also uses
+informative titles and explicit section topics, without inventing descriptions.
+All listings remain in SQLite for exact lookup. Regenerate the extraction report
+for updated counts and per-course coverage.
 
 Three affected courses have scheduled sections in the stored terms:
 
@@ -63,7 +65,31 @@ Three affected courses have scheduled sections in the stored terms:
 
 The other 60 have no sections in those two scraped terms; this does not establish
 that they are discontinued. Prioritize official descriptions for the three
-scheduled courses. COMM section topics could support separate term-specific
-passages later; they are not currently exported. Do not invent descriptions or
+scheduled courses. COMM section topics are now separate term/section-specific
+passages. CS 391 remains excluded because its generic title and absent topic do
+not establish subject content. Do not invent descriptions or
 interpret absence from semantic search as absence from the catalog or schedule.
-The local `course_extraction_report.json` lists each skipped course and reason.
+The report lists remaining skipped courses and reasons. `missing_descriptions`
+retains all 63 cases with any fallback passage IDs; `exported_listings` counts
+unique course identities while `exported_passages` also counts separate topics.
+
+### Fallback evidence policy
+
+- Full descriptions use `evidence_type=description`, `description_status=available`.
+- Informative titles use `evidence_type=title_only`, `description_status=missing`.
+  Their text explicitly states the description is unavailable. The title record
+  reuses the description ID so a later real description can replace it.
+- Missing-description courses with nonblank topics on Active stored sections
+  produce `document_type=section_topic` records with term, class number, and
+  section metadata. These are scoped source labels, not inferred descriptions.
+- A conservative keyword filter excludes generic topic/research/thesis/internship
+  labels and AP/IB credit entries from title-only retrieval. This is a coverage
+  choice, not an official classification; review misses before expanding it.
+- The current snapshot has 2,197 description, 39 title-only, and 6 topic passages
+  covering 2,238 listings. Twenty-two missing-description listings and two
+  administrative placeholders remain excluded. No section topic establishes
+  live availability, assignments, workload, or prerequisites.
+
+Evaluate title/topic retrieval before treating these weaker records as reliable
+recommendation evidence. When re-indexing, remove obsolete topic IDs per source;
+an upsert alone does not remove records for topics no longer exported.
