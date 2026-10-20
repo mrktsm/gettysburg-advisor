@@ -144,10 +144,10 @@ function CourseDetails({ course, position, onStep, layout, saved, onToggleSave, 
   }, []);
 
   // Opening another course swaps the content in place; start it from the top, and beside the
-  // chat, bring its row into view so the pressed Details shows which one this is.
+  // chat, bring its row into view.
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: 0 });
-    if (side) document.querySelector('.course-row-link[aria-expanded="true"]')?.closest('.course-row')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (side) document.querySelector('.course-row-name[aria-expanded="true"]')?.closest('.course-row')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [course.id, side]);
 
   useEffect(() => {

@@ -285,8 +285,9 @@
   transition: background-color 150ms;
 }
 .course-row-link svg { width: 16px; height: 16px; }
-/* The open course is marked on its Details button, which stays pressed while the panel shows it. */
-.course-row-link[aria-expanded='true'] { background: rgb(4 51 113 / 8%); }
+.course-row-name { border-radius: 4px; text-align: left; text-decoration-color: rgb(34 34 34 / 35%); text-underline-offset: 3px; }
+.course-row-name:hover { text-decoration-line: underline; }
+.course-row-name:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 .course-row-link:hover { background: rgb(4 51 113 / 5%); }
 .course-row-link:focus-visible { outline: 2px solid #043371; outline-offset: 1px; }
 

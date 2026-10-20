@@ -36,7 +36,10 @@ export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, on
           <GettysburgLogo />
           <span className="course-row-head">
             <h3 className="course-row-title">
-              {course.title}
+              {/* The title opens the details too, since it's where people click first. */}
+              <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={onToggleOpen} className="course-row-name">
+                {course.title}
+              </button>
               {course.tag && <span className={cn('course-tag', `course-tag-${course.tag.replace(' ', '').toLowerCase()}`)}>{course.tag}</span>}
             </h3>
             <span className="course-row-sub">
@@ -50,7 +53,7 @@ export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, on
           <p className="course-row-reason">{course.reason ?? course.summary}</p>
           <div className="course-row-actions">
             <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={onToggleOpen} className="course-row-link">
-              Details
+              {open ? 'Hide details' : 'Details'}
               <ChevronRight aria-hidden="true" />
             </button>
             {full && (
