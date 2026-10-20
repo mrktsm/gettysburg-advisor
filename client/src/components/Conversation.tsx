@@ -80,7 +80,7 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, co
               ref={scrollRef}
               onScroll={handleScroll}
               // Beside the course panel the chat is already narrow, so its side margins shrink.
-              className={cn('absolute inset-0 overflow-y-auto px-6 pb-44 pt-20', panel === 'side' ? 'md:px-6' : 'md:px-12')}
+              className={cn('soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-20', panel === 'side' ? 'md:px-6' : 'md:px-12')}
             >
               {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the composer's 30px
                   left padding, so message text lines up with the input text. Beside the course panel
