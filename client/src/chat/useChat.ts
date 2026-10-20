@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChatClient, Message, ToolCall } from '../types';
+import type { ChatClient, Message, ReplyPart, ToolCall } from '../types';
 
 export type ChatStatus = 'idle' | 'streaming';
 
@@ -7,6 +7,21 @@ const newId = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random()}`;
+
+/** Adds streamed text to the reply's last text part, or starts a new part after a course list. */
+function appendToReply(message: Message, event: ReplyPart): Message {
+  const parts = message.parts ?? [];
+  const last = parts[parts.length - 1];
+  if (event.type === 'courses') return { ...message, parts: [...parts, event] };
+  return {
+    ...message,
+    content: message.content + event.text,
+    parts:
+      last?.type === 'text'
+        ? [...parts.slice(0, -1), { type: 'text', text: last.text + event.text }]
+        : [...parts, { type: 'text', text: event.text }],
+  };
+}
 
 /**
  * Owns the conversation: sends a message, streams the reply in, and exposes
@@ -42,29 +57,17 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
             continue;
           }
 
-          if (event.type === 'courses') {
-            const { courses } = event;
-            setMessages((current) =>
-              current.map((message) => (message.id === reply.id ? { ...message, courses } : message)),
-            );
-            continue;
-          }
-
-          // The first words mean the waiting is over, whatever it was waiting on.
+          // Words or a course list mean the waiting is over, whatever it was waiting on.
           setTool(null);
           setMessages((current) =>
-            current.map((message) =>
-              message.id === reply.id ? { ...message, content: message.content + event.text } : message,
-            ),
+            current.map((message) => (message.id === reply.id ? appendToReply(message, event) : message)),
           );
         }
       } catch (cause) {
         if (!controller.signal.aborted) {
           setError(cause instanceof Error ? cause.message : 'Something went wrong.');
           // Drop the empty bubble so the conversation doesn't end on a blank reply.
-          setMessages((current) =>
-            current.filter((message) => message.id !== reply.id || message.content || message.courses),
-          );
+          setMessages((current) => current.filter((message) => message.id !== reply.id || message.parts?.length));
         }
       } finally {
         if (abortRef.current === controller) {

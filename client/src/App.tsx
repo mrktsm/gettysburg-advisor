@@ -21,7 +21,10 @@ export default function App() {
   );
 
   const turns = groupIntoTurns(messages);
-  const activity = status === 'streaming' ? activityLabel(tool) : null;
+  // Shown before the reply starts, and again whenever the assistant pauses mid-reply for a tool.
+  const reply = messages[messages.length - 1];
+  const replying = reply?.role === 'assistant' && Boolean(reply.parts?.length);
+  const activity = status === 'streaming' && (tool || !replying) ? activityLabel(tool) : null;
   const hasStarted = messages.length > 0;
   const title = messages.find((message) => message.role === 'user')?.content ?? '';
 

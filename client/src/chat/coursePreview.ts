@@ -36,7 +36,11 @@ export const coursePreviewMessages: Message[] = [
   { id: 'preview-question', role: 'user', content: 'What courses could I take next in Computer Science, Economics, or Psychology?' },
   {
     id: 'preview-answer', role: 'assistant',
-    content: 'Here are three courses that fit where you are. Open one for prerequisites and section details.',
-    courses,
+    content: 'Here are three courses that fit where you are. Open one for prerequisites and section details. CS 216 has two seats left, so register early if it’s your pick.',
+    parts: [
+      { type: 'text', text: 'Here are three courses that fit where you are. Open one for prerequisites and section details.' },
+      { type: 'courses', courses },
+      { type: 'text', text: 'CS 216 has two seats left, so register early if it’s your pick.' },
+    ],
   },
 ];
