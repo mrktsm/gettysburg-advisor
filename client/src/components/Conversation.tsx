@@ -77,7 +77,8 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, co
             <div
               ref={scrollRef}
               onScroll={handleScroll}
-              className="absolute inset-0 overflow-y-auto px-6 pb-44 pt-20 md:px-12"
+              // Beside the course panel the chat is already narrow, so its side margins shrink.
+              className={cn('absolute inset-0 overflow-y-auto px-6 pb-44 pt-20', panel === 'side' ? 'md:px-6' : 'md:px-12')}
             >
               {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the
                   composer's 30px left padding, so message text lines up with the input text. */}
@@ -112,7 +113,7 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, co
             </div>
 
             {/* Over an open details modal the composer rises above the dim, without its white fade. */}
-            <div className={cn('pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-20 md:px-12', panel === 'modal' ? 'z-[60]' : 'z-30 bg-gradient-to-t from-white via-white/95 to-transparent')}>
+            <div className={cn('pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-20', panel === 'side' ? 'md:px-6' : 'md:px-12', panel === 'modal' ? 'z-[60]' : 'z-30 bg-gradient-to-t from-white via-white/95 to-transparent')}>
               <div className="pointer-events-auto mx-auto flex w-full max-w-3xl justify-center">{composer}</div>
             </div>
           </div>
