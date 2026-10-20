@@ -311,8 +311,8 @@
 .course-save-on, .course-save-on:hover { background: #043371; box-shadow: none; color: #fff; }
 
 
-/* Course details: a pane beside the chat on wide screens, shaped like the app's other soft
-   surfaces; a bottom sheet over the chat on narrower ones. */
+/* Course details: a full-height pane beside the chat on wide screens, set off by a soft
+   shadow like the app's other surfaces; a bottom sheet over the chat on narrower ones. */
 /* About a third of the window: roomy on laptops while the chat column keeps its width. */
 :root { --course-panel-width: clamp(400px, 38vw, 600px); }
 .course-panel {
@@ -326,14 +326,12 @@
   letter-spacing: -0.01em;
 }
 .course-panel-side {
-  top: 12px;
-  right: 12px;
-  bottom: 12px;
-  width: calc(var(--course-panel-width) - 24px);
-  overflow: hidden;
-  border-radius: 32px;
-  /* The same hairline and soft lift as the composer and the course list. */
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 4%), 0 16px 40px -12px rgb(0 0 0 / 14%);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--course-panel-width);
+  /* No hard divider: the composer's faint hairline and soft lift, cast toward the chat. */
+  box-shadow: -1px 0 0 rgb(0 0 0 / 4%), -2px 0 6px rgb(0 0 0 / 3%), -16px 0 40px -12px rgb(0 0 0 / 12%);
 }
 .course-panel-sheet {
   right: 0;
