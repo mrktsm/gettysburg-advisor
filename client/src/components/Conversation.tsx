@@ -71,7 +71,8 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, co
       <CoursePanelProvider onAsk={onAsk} closeKey={turnCount}>
         {(panel) => (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
-          <div className={cn('absolute inset-y-0 left-0 transition-[right] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]', panel === 'side' ? 'right-[var(--course-panel-width)]' : 'right-0')}>
+          // Its width changes in one step, not animated, so the text rewraps once instead of every frame.
+          <div className={cn('absolute inset-y-0 left-0', panel === 'side' ? 'right-[var(--course-panel-width)]' : 'right-0')}>
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom. */}
             <div
