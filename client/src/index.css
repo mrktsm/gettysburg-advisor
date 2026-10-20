@@ -207,6 +207,17 @@
   width: 4px;
 }
 
+/* Scrollbars that stay out of sight until you scroll, then fade back out (see lib/scrollbars.ts).
+   scrollbar-color covers Firefox and current Chrome; the -webkit- rules cover Safari. */
+.soft-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  transition: scrollbar-color 0.5s ease-out;
+}
+.soft-scroll[data-scrolling] { scrollbar-color: rgb(0 0 0 / 22%) transparent; transition-duration: 0.15s; }
+.soft-scroll::-webkit-scrollbar-thumb { background: transparent; }
+.soft-scroll[data-scrolling]::-webkit-scrollbar-thumb { background: rgb(0 0 0 / 22%); }
+
 /* Course recommendations: one titled list set in DM Sans, like the composer and bubbles. */
 .course-list {
   overflow: hidden;

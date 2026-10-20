@@ -71,7 +71,7 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.985, filter: 'blur(7px)' }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute inset-0 overflow-y-auto pt-2 md:p-8"
+      className="soft-scroll absolute inset-0 overflow-y-auto pt-2 md:p-8"
     >
       <div className="relative isolate flex min-h-full flex-col rounded-[40px] bg-gradient-to-b from-[#f3f3f2] to-[#f8f8f7] pb-10 md:rounded-[48px] md:px-10">
         {/* The current photo, blown up and washed out across the whole panel. It fades on the

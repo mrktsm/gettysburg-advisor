@@ -194,7 +194,7 @@ function CourseDetails({ course, position, onStep, layout, saved, onToggleSave, 
         </div>
       </header>
 
-      <div ref={bodyRef} className="course-panel-body">
+      <div ref={bodyRef} className="course-panel-body soft-scroll">
         <p className="course-panel-description">{course.description}</p>
 
         {/* Label and value rows split by hairlines, like the rows of the course list. */}
