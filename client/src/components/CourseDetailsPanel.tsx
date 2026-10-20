@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { ArrowUpRight, Check, Plus, X } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
 import type { CourseCardData } from '../types/course';
 import { cn } from '../lib/utils';
 import { availability } from './CourseCard';
@@ -18,7 +18,8 @@ export type CoursePanelLayout = 'side' | 'modal' | 'sheet';
 type CoursePanelState = {
   openId: string | null;
   saved: string[];
-  open: (course: CourseCardData) => void;
+  /** Opens a course from a list; the panel can step through the rest of that list. */
+  open: (course: CourseCardData, list: CourseCardData[]) => void;
   close: () => void;
   toggleSave: (id: string) => void;
 };
@@ -56,6 +57,7 @@ type ProviderProps = {
  */
 export function CoursePanelProvider({ onAsk, closeKey, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
+  const [list, setList] = useState<CourseCardData[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
   const layout: CoursePanelLayout = useMediaQuery(WIDE_QUERY) ? WIDE_LAYOUT : 'sheet';
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -69,8 +71,9 @@ export function CoursePanelProvider({ onAsk, closeKey, children }: ProviderProps
   const state: CoursePanelState = {
     openId: course?.id ?? null,
     saved,
-    open: (next) => {
+    open: (next, nextList) => {
       if (document.activeElement instanceof HTMLElement) returnFocusRef.current = document.activeElement;
+      setList(nextList);
       setCourse((current) => (current?.id === next.id ? null : next));
     },
     close: () => setCourse(null),
@@ -90,6 +93,11 @@ export function CoursePanelProvider({ onAsk, closeKey, children }: ProviderProps
           <CourseDetails
             key={layout}
             course={course}
+            position={{ index: list.findIndex((item) => item.id === course.id), count: list.length }}
+            onStep={(offset) => {
+              const next = list[list.findIndex((item) => item.id === course.id) + offset];
+              if (next) setCourse(next);
+            }}
             layout={layout}
             saved={saved.includes(course.id)}
             onToggleSave={() => state.toggleSave(course.id)}
@@ -108,6 +116,9 @@ export function CoursePanelProvider({ onAsk, closeKey, children }: ProviderProps
 
 type DetailsProps = {
   course: CourseCardData;
+  /** Where this course sits in the list it was opened from. */
+  position: { index: number; count: number };
+  onStep: (offset: -1 | 1) => void;
   layout: CoursePanelLayout;
   saved: boolean;
   onToggleSave: () => void;
@@ -117,7 +128,7 @@ type DetailsProps = {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-function CourseDetails({ course, layout, saved, onToggleSave, onClose, onAsk }: DetailsProps) {
+function CourseDetails({ course, position, onStep, layout, saved, onToggleSave, onClose, onAsk }: DetailsProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   // The sheet drags down to close from its header only, so the body can still scroll.
@@ -125,19 +136,32 @@ function CourseDetails({ course, layout, saved, onToggleSave, onClose, onAsk }: 
   const side = layout === 'side';
   const sheet = layout === 'sheet';
 
-  // Opening another course swaps the content in place; start it from the top.
+  const hasPrevious = position.index > 0;
+  const hasNext = position.index >= 0 && position.index < position.count - 1;
+
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  // Opening another course swaps the content in place; start it from the top, and beside the
+  // chat, bring its row into view so the pressed Details shows which one this is.
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: 0 });
-    closeRef.current?.focus({ preventScroll: true });
-  }, [course.id]);
+    if (side) document.querySelector('.course-row-link[aria-expanded="true"]')?.closest('.course-row')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [course.id, side]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
+      // Arrow keys step through the list, except while typing.
+      const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable="true"]');
+      if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === 'ArrowLeft' && hasPrevious) onStep(-1);
+      if (event.key === 'ArrowRight' && hasNext) onStep(1);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  }, [onClose, onStep, hasPrevious, hasNext]);
 
   const content = (
     <>
@@ -152,9 +176,22 @@ function CourseDetails({ course, layout, saved, onToggleSave, onClose, onAsk }: 
             <span>{course.credits} {course.credits === 1 ? 'credit' : 'credits'}</span>
           </p>
         </div>
-        <button ref={closeRef} type="button" aria-label="Close course details" onClick={onClose} className="course-panel-close">
-          <X aria-hidden="true" />
-        </button>
+        <div className="course-panel-tools">
+          {position.count > 1 && (
+            <>
+              <button type="button" aria-label="Previous course" disabled={!hasPrevious} onClick={() => onStep(-1)} className="course-panel-close">
+                <ChevronLeft aria-hidden="true" />
+              </button>
+              <span className="course-panel-count" aria-live="polite">{position.index + 1} of {position.count}</span>
+              <button type="button" aria-label="Next course" disabled={!hasNext} onClick={() => onStep(1)} className="course-panel-close">
+                <ChevronRight aria-hidden="true" />
+              </button>
+            </>
+          )}
+          <button ref={closeRef} type="button" aria-label="Close course details" onClick={onClose} className="course-panel-close">
+            <X aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
       <div ref={bodyRef} className="course-panel-body">
