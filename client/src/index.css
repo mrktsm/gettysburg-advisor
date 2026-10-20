@@ -216,14 +216,8 @@
   color: #222;
   font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
   letter-spacing: -0.01em;
-  /* A short delay lets the words before the list finish revealing first. */
-  animation: course-list-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
 }
 
-@keyframes course-list-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
 .course-list-title { padding: 20px 24px 4px; color: #747474; font-size: 15px; font-weight: 500; line-height: 1.4; }
 
 .course-row { position: relative; }
@@ -334,6 +328,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .course-list { animation: none; }
   .course-row-link, .course-row-link svg, .course-save { transition: none; }
 }
