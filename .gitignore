@@ -23,3 +23,10 @@ database/user_data.db-journal
 # BMAD agent tooling (Claude Code integration) — personal workflow aid, not shared project config.
 .claude/
 _bmad/
+
+# Reproducible full-catalog knowledge exports; keep code reviews small.
+/knowledge/courses.jsonl
+/knowledge/course_extraction_report.json
+/knowledge/checksheet.jsonl
+/knowledge/snapshots/*.html
+/knowledge/programs/*.jsonl
