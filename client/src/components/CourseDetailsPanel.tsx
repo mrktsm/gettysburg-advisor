@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { Check, MessageCircle, Plus, X } from 'lucide-react';
+import { ArrowUpRight, Check, Plus, X } from 'lucide-react';
 import type { CourseCardData } from '../types/course';
 import { cn } from '../lib/utils';
 import { availability } from './CourseCard';
@@ -127,16 +127,14 @@ function CourseDetails({ course, side, saved, onToggleSave, onClose, onAsk }: De
     <>
       <header className="course-panel-head" onPointerDown={side ? undefined : (event) => dragControls.start(event)}>
         {!side && <span aria-hidden="true" className="course-panel-grabber" />}
-        <div className="course-panel-heading">
-          <GettysburgLogo />
-          <div className="min-w-0">
-            <h2 id={`course-panel-${course.id}`} className="course-panel-title">{course.title}</h2>
-            <p className="course-panel-sub">
-              <span>{course.code}</span>
-              <span>{course.term}</span>
-              <span>{course.credits} {course.credits === 1 ? 'credit' : 'credits'}</span>
-            </p>
-          </div>
+        <GettysburgLogo />
+        <div className="min-w-0 flex-1">
+          <h2 id={`course-panel-${course.id}`} className="course-panel-title">{course.title}</h2>
+          <p className="course-panel-sub">
+            <span>{course.code}</span>
+            <span>{course.term}</span>
+            <span>{course.credits} {course.credits === 1 ? 'credit' : 'credits'}</span>
+          </p>
         </div>
         <button ref={closeRef} type="button" aria-label="Close course details" onClick={onClose} className="course-panel-close">
           <X aria-hidden="true" />
@@ -144,15 +142,19 @@ function CourseDetails({ course, side, saved, onToggleSave, onClose, onAsk }: De
       </header>
 
       <div ref={bodyRef} className="course-panel-body">
-        {course.reason && (
-          <p className="course-panel-reason">
-            {course.tag && <span className={cn('course-tag', `course-tag-${course.tag.replace(' ', '').toLowerCase()}`)}>{course.tag}</span>}
-            {course.reason}
-          </p>
-        )}
         <p className="course-panel-description">{course.description}</p>
 
-        <dl className="course-panel-facts">
+        {/* Label and value rows split by hairlines, like the rows of the course list. */}
+        <dl className="course-panel-rows">
+          {course.reason && (
+            <div>
+              <dt>Why it’s here</dt>
+              <dd>
+                {course.tag && <span className={cn('course-tag', `course-tag-${course.tag.replace(' ', '').toLowerCase()}`)}>{course.tag}</span>}
+                {course.reason}
+              </dd>
+            </div>
+          )}
           <div><dt>Prerequisites</dt><dd>{course.prerequisites}</dd></div>
           {course.restrictions && <div><dt>Restrictions</dt><dd>{course.restrictions}</dd></div>}
           {course.curriculum && course.curriculum.length > 0 && (
@@ -160,20 +162,19 @@ function CourseDetails({ course, side, saved, onToggleSave, onClose, onAsk }: De
           )}
         </dl>
 
-        <h3 className="course-panel-label">{course.sections.length === 1 ? 'Section' : `${course.sections.length} sections`}</h3>
+        <h3 className="course-panel-label">{course.sections.length === 1 ? 'Section' : 'Sections'}</h3>
         {course.sections.length > 0 ? (
           <ul className="course-panel-sections">
             {course.sections.map((section) => {
               const status = availability(section);
               return (
                 <li key={section.name}>
-                  <div className="course-panel-section-top">
-                    <span className="course-panel-section-name">Section {section.name}</span>
+                  <p className="course-panel-section-top">
+                    <span>{section.schedule.split('; ').map((part) => <span key={part} className="block">{part}</span>)}</span>
                     <span className={`course-seats-${status.tone}`}>{status.label}</span>
-                  </div>
-                  <p>{section.schedule.split('; ').map((part) => <span key={part} className="block">{part}</span>)}</p>
-                  <p className="course-panel-muted">{section.instructor} · {section.location}</p>
-                  {section.notes && <p className="course-panel-muted">{section.notes}</p>}
+                  </p>
+                  <p className="course-panel-muted">Section {section.name} · {section.instructor} · {section.location}</p>
+                  {section.notes && <p className="course-panel-note">{section.notes}</p>}
                 </li>
               );
             })}
@@ -188,9 +189,9 @@ function CourseDetails({ course, side, saved, onToggleSave, onClose, onAsk }: De
           {saved ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
           {saved ? 'In your plan' : 'Add to plan'}
         </button>
-        <button type="button" onClick={() => onAsk(`Tell me more about ${course.code}. Is it a good fit for me?`)} className="course-panel-secondary">
-          <MessageCircle aria-hidden="true" />
+        <button type="button" onClick={() => onAsk(`Tell me more about ${course.code}. Is it a good fit for me?`)} className="course-row-link">
           Ask about it
+          <ArrowUpRight aria-hidden="true" />
         </button>
       </footer>
     </>
