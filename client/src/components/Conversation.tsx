@@ -71,8 +71,9 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, co
       <CoursePanelProvider onAsk={onAsk} closeKey={turnCount}>
         {(panel) => (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
-          // Its width changes in one step, not animated, so the text rewraps once instead of every frame.
-          <div className={cn('absolute inset-y-0 left-0', panel === 'side' ? 'right-[var(--course-panel-width)]' : 'right-0')}>
+          // Its width changes in one step, so the text rewraps once rather than every frame, and then
+          // it slides from where it was to its new place alongside the panel (see useSlideOnResize).
+          <ChatColumn side={panel === 'side'}>
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom. */}
             <div
@@ -118,9 +119,39 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, co
             <div className={cn('pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-20', panel === 'side' ? 'md:px-6' : 'md:px-12', panel === 'modal' ? 'z-[60]' : 'z-30 bg-gradient-to-t from-white via-white/95 to-transparent')}>
               <div className="pointer-events-auto mx-auto flex w-full max-w-3xl justify-center">{composer}</div>
             </div>
-          </div>
+          </ChatColumn>
         )}
       </CoursePanelProvider>
     </motion.section>
+  );
+}
+
+/**
+ * The chat's area, which gives up the right edge to the course panel. Its width changes in one
+ * step; to move with the panel instead of jumping, it then slides from its old center to its new
+ * one with the panel's timing. Only a transform animates, so nothing rewraps mid-slide.
+ */
+function ChatColumn({ side, children }: { side: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const widthRef = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const width = element.getBoundingClientRect().width;
+    const previous = widthRef.current;
+    widthRef.current = width;
+    if (previous === null || previous === width || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Centered content moves by half the change in width.
+    element.animate(
+      [{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }],
+      { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    );
+  }, [side]);
+
+  return (
+    <div ref={ref} className={cn('absolute inset-y-0 left-0', side ? 'right-[var(--course-panel-width)]' : 'right-0')}>
+      {children}
+    </div>
   );
 }
