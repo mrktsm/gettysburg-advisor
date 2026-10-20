@@ -313,8 +313,9 @@
 
 /* Course details: a full-height pane beside the chat on wide screens, set off by a soft
    shadow like the app's other surfaces; a bottom sheet over the chat on narrower ones. */
-/* About a third of the window: roomy on laptops while the chat column keeps its width. */
-:root { --course-panel-width: clamp(400px, 38vw, 600px); }
+/* About half the window, like a split view: details get room to read and the chat narrows to
+   make it, but keeps at least 640px so course rows don't break apart. */
+:root { --course-panel-width: clamp(400px, min(48vw, 100vw - 640px), 800px); }
 .course-panel {
   position: fixed;
   z-index: 50;
