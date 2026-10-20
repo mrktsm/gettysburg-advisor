@@ -228,7 +228,7 @@
 
 .course-row { position: relative; }
 .course-row + .course-row::before { content: ''; position: absolute; top: 0; right: 24px; left: 24px; height: 1px; background: #ededeb; }
-.course-row-main { position: relative; margin: 0 8px; border-radius: 24px; padding: 8px 4px; transition: background-color 150ms; }
+.course-row-main { position: relative; padding: 8px 12px; }
 
 /* The G sits beside the title and facts; the reason and links run the full width beneath. */
 .course-row-body {
@@ -285,9 +285,8 @@
   transition: background-color 150ms;
 }
 .course-row-link svg { width: 16px; height: 16px; }
-/* The row whose details are open in the panel. */
-.course-row-open .course-row-main { background: #f7f7f6; }
-.course-row-open + .course-row::before, .course-row-open::before { opacity: 0; }
+/* The open course is marked on its Details button, which stays pressed while the panel shows it. */
+.course-row-link[aria-expanded='true'] { background: rgb(4 51 113 / 8%); }
 .course-row-link:hover { background: rgb(4 51 113 / 5%); }
 .course-row-link:focus-visible { outline: 2px solid #043371; outline-offset: 1px; }
 
@@ -419,5 +418,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .course-list { animation: none; }
-  .course-row-main, .course-row-link, .course-save { transition: none; }
+  .course-row-link, .course-save { transition: none; }
 }
