@@ -6,7 +6,10 @@ import re
 from pathlib import Path
 import sqlite3
 
-from prepare_knowledge_samples import ROOT, OUTPUT, record, validate
+if __package__:
+    from .prepare_knowledge_samples import ROOT, OUTPUT, record, validate
+else:
+    from prepare_knowledge_samples import ROOT, OUTPUT, record, validate
 
 DATABASE = ROOT / "database/course_advising.db"
 

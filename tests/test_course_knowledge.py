@@ -3,12 +3,10 @@ import hashlib
 from collections import Counter
 from pathlib import Path
 import sqlite3
-import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from prepare_course_knowledge import extract_courses
+from scripts.prepare_course_knowledge import extract_courses
 
 
 class CourseKnowledgeTests(unittest.TestCase):
