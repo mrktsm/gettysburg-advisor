@@ -7,10 +7,18 @@ import { useChat } from './chat/useChat';
 import { Composer } from './components/Composer';
 import { Conversation } from './components/Conversation';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { mockClient } from './chat/mockClient';
+import { coursePreviewMessages } from './chat/coursePreview';
+
+/** `?preview=courses` opens a canned conversation with a course list, for working on its design. */
+const isCoursePreview = new URLSearchParams(window.location.search).get('preview') === 'courses';
 
 export default function App() {
   const [input, setInput] = useState('');
-  const { messages, status, tool, error, send, stop, retry } = useChat(chatClient);
+  const { messages, status, tool, error, send, stop, retry } = useChat(
+    isCoursePreview ? mockClient : chatClient,
+    isCoursePreview ? coursePreviewMessages : undefined,
+  );
 
   const turns = groupIntoTurns(messages);
   const activity = status === 'streaming' ? activityLabel(tool) : null;
