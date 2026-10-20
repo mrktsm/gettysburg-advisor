@@ -1,0 +1,33 @@
+{
+  "source_url": "https://www.gettysburg.edu/academics/curriculum/checksheet",
+  "fetched_at": "2026-10-20T18:14:15+00:00",
+  "response_sha256": "8b482966094262763a3684ab590f08b14f4f5daf6d15fcc95be83e60901c485a",
+  "sections": {
+    "First-Year Critical Skills": [
+      "First-Year Writing (1 course)",
+      "First-Year Data & Society (1 course)"
+    ],
+    "Gettysburg Seminars": [
+      "First-Year Seminar (1 course)",
+      "Sophomore Year Seminar: Communities & Change (1 course)"
+    ],
+    "Modes of Inquiry": [
+      "Arts (1 course)",
+      "Humanities (1 course)",
+      "Formal Science (1 course)",
+      "Natural Science with lab (1 course)",
+      "Social Science (1 course)"
+    ],
+    "Perspectives & Social Change": [
+      "Identities & Cultures (1 course)",
+      "Race, Power, & Equity (1 course)",
+      "Non-Native Language (2 courses in sequence in the same language)"
+    ],
+    "Notes:": [
+      "Individualized Study and Internships may not be used to fulfill Curricular Goals",
+      "Satisfactory/ Unsatisfactory graded courses may not be used to fulfill Curricular Goals",
+      "First-Year Critical Skills and Gettysburg Seminars cannot count as Modes of Inquiry or Perspectives & Social Change courses and vice versa",
+      "All students must complete a capstone in their major field of study."
+    ]
+  }
+}
