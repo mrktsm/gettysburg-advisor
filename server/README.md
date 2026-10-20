@@ -76,6 +76,10 @@ Messages use `user` or `assistant` roles, and the last message must be from the
 user. Send 1–50 messages, each with nonblank content of at most 16,000 characters;
 the conversation is limited to 64,000 characters. Invalid requests return 422.
 
+A user message may carry the course the student had open when asking, as
+`"about": {"code": "CS 216", "title": "Data Structures and Algorithms", "term": "Fall 2026"}`.
+The model reads it as a short note before the message, so "is it hard?" means that course.
+
 Replies stream as `application/x-ndjson`, one JSON event per line:
 
 ```json
