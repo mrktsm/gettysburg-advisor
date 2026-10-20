@@ -5,7 +5,7 @@ import os
 import httpx
 
 from server.llm.prompt import MAX_TOOL_CALLS, SYSTEM_INSTRUCTION
-from server.llm.tools import LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION, execute_tool
+from server.llm.tools import TOOL_DECLARATIONS, execute_tool, split_display
 
 CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 TOOLS = [
@@ -14,12 +14,12 @@ TOOLS = [
         "description": declaration["description"],
         "parameters": declaration["parameters_json_schema"],
     }}
-    for declaration in (LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION)
+    for declaration in TOOL_DECLARATIONS
 ]
 
 
 def stream_reply(messages, *, db_path):
-    """Yield text and tool activity, retaining signatures in tool round trips."""
+    """Yield text, tool activity, and course cards, retaining signatures in tool round trips."""
     history = [{"role": "system", "content": SYSTEM_INSTRUCTION}] + [
         {"role": message.role, "content": message.content} for message in messages
     ]
@@ -95,6 +95,8 @@ def stream_reply(messages, *, db_path):
                 if not isinstance(arguments, dict):
                     raise RuntimeError("OpenRouter returned invalid tool arguments")
                 yield {"type": "tool", "name": function["name"], "arguments": arguments}
-                result = execute_tool(function["name"], arguments, db_path=db_path)
+                result, display = split_display(function["name"], execute_tool(function["name"], arguments, db_path=db_path))
+                if display:
+                    yield display
                 history.append({"role": "tool", "tool_call_id": call["id"],
                                 "content": json.dumps(result)})

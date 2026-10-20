@@ -1,7 +1,7 @@
 """Streaming text generation via the Gemini API."""
 import os
 from google.genai import Client, types
-from server.llm.tools import LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION, execute_tool
+from server.llm.tools import TOOL_DECLARATIONS, execute_tool, split_display
 
 from server.llm.prompt import MAX_TOOL_CALLS, SYSTEM_INSTRUCTION
 
@@ -20,14 +20,14 @@ def stream_reply(messages, *, db_path):
     """Stream reply text as plain strings, and each tool call as an event dict.
 
     A tool event is yielded before the call runs, so the UI can say what it is
-    waiting on during the gap between the question and the first words.
+    waiting on during the gap between the question and the first words. A
+    show_courses call also yields a courses event with the cards to display.
     """
     contents = _to_contents(messages)
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM_INSTRUCTION,
         tools=[types.Tool(function_declarations=[
-            types.FunctionDeclaration(**LOOKUP_COURSE_DECLARATION),
-            types.FunctionDeclaration(**LOOKUP_TERM_DECLARATION),
+            types.FunctionDeclaration(**declaration) for declaration in TOOL_DECLARATIONS
         ])],
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
     )
@@ -58,7 +58,9 @@ def stream_reply(messages, *, db_path):
             responses = []
             for call in calls:
                 yield {"type": "tool", "name": call.name, "arguments": dict(call.args or {})}
-                result = execute_tool(call.name, call.args, db_path=db_path)
+                result, display = split_display(call.name, execute_tool(call.name, call.args, db_path=db_path))
+                if display:
+                    yield display
                 responses.append(types.Part(function_response=types.FunctionResponse(
                     name=call.name, id=call.id, response=result,
                 )))
