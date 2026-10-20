@@ -1,10 +1,9 @@
-import { useState } from 'react';
 import type { CourseCardData } from '../types/course';
 import { CourseCard } from './CourseCard';
+import { useCoursePanel } from './CourseDetailsPanel';
 
 export function CourseRecommendations({ courses, onAsk }: { courses: CourseCardData[]; onAsk: (text: string) => void }) {
-  const [saved, setSaved] = useState<string[]>([]);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const { openId, saved, open, toggleSave } = useCoursePanel();
   const term = courses[0]?.term;
 
   return (
@@ -18,8 +17,8 @@ export function CourseRecommendations({ courses, onAsk }: { courses: CourseCardD
             saved={saved.includes(course.id)}
             open={course.id === openId}
             onAsk={onAsk}
-            onToggleOpen={() => setOpenId((current) => current === course.id ? null : course.id)}
-            onToggleSave={() => setSaved((current) => current.includes(course.id) ? current.filter((id) => id !== course.id) : [...current, course.id])}
+            onToggleOpen={() => open(course)}
+            onToggleSave={() => toggleSave(course.id)}
           />
         ))}
       </ul>

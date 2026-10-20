@@ -1,0 +1,250 @@
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion, useDragControls } from 'framer-motion';
+import { Check, MessageCircle, Plus, X } from 'lucide-react';
+import type { CourseCardData } from '../types/course';
+import { cn } from '../lib/utils';
+import { availability } from './CourseCard';
+import { GettysburgLogo } from './GettysburgLogo';
+
+/** Wide enough for the panel beside a full chat column. Narrower screens get a bottom sheet. */
+const SIDE_PANEL_QUERY = '(min-width: 1024px)';
+
+type CoursePanelState = {
+  openId: string | null;
+  saved: string[];
+  open: (course: CourseCardData) => void;
+  close: () => void;
+  toggleSave: (id: string) => void;
+};
+
+const CoursePanelContext = createContext<CoursePanelState | null>(null);
+
+export function useCoursePanel() {
+  const state = useContext(CoursePanelContext);
+  if (!state) throw new Error('useCoursePanel must be used inside CoursePanelProvider');
+  return state;
+}
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const list = window.matchMedia(query);
+    const update = () => setMatches(list.matches);
+    list.addEventListener('change', update);
+    return () => list.removeEventListener('change', update);
+  }, [query]);
+  return matches;
+}
+
+type ProviderProps = {
+  onAsk: (text: string) => void;
+  /** The chat, given whether the side panel is taking room beside it. */
+  children: (sidePanelOpen: boolean) => ReactNode;
+};
+
+/**
+ * Course details open beside the chat rather than inside the list, so the list keeps
+ * its size and the conversation stays usable. The plan is shared by every list in the chat.
+ */
+export function CoursePanelProvider({ onAsk, children }: ProviderProps) {
+  const [course, setCourse] = useState<CourseCardData | null>(null);
+  const [saved, setSaved] = useState<string[]>([]);
+  const side = useMediaQuery(SIDE_PANEL_QUERY);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  const state: CoursePanelState = {
+    openId: course?.id ?? null,
+    saved,
+    open: (next) => {
+      if (document.activeElement instanceof HTMLElement) returnFocusRef.current = document.activeElement;
+      setCourse((current) => (current?.id === next.id ? null : next));
+    },
+    close: () => setCourse(null),
+    toggleSave: (id) => setSaved((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id])),
+  };
+
+  const close = () => {
+    setCourse(null);
+    returnFocusRef.current?.focus();
+  };
+
+  return (
+    <CoursePanelContext.Provider value={state}>
+      {children(side && course !== null)}
+      <AnimatePresence>
+        {course && (
+          <CourseDetails
+            key={side ? 'side' : 'sheet'}
+            course={course}
+            side={side}
+            saved={saved.includes(course.id)}
+            onToggleSave={() => state.toggleSave(course.id)}
+            onClose={close}
+            onAsk={(text) => {
+              // The sheet covers the chat, so get it out of the way of the answer.
+              if (!side) setCourse(null);
+              onAsk(text);
+            }}
+          />
+        )}
+      </AnimatePresence>
+    </CoursePanelContext.Provider>
+  );
+}
+
+type DetailsProps = {
+  course: CourseCardData;
+  side: boolean;
+  saved: boolean;
+  onToggleSave: () => void;
+  onClose: () => void;
+  onAsk: (text: string) => void;
+};
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+function CourseDetails({ course, side, saved, onToggleSave, onClose, onAsk }: DetailsProps) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // The sheet drags down to close from its header only, so the body can still scroll.
+  const dragControls = useDragControls();
+
+  // Opening another course swaps the content in place; start it from the top.
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
+    closeRef.current?.focus({ preventScroll: true });
+  }, [course.id]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  const content = (
+    <>
+      <header className="course-panel-head" onPointerDown={side ? undefined : (event) => dragControls.start(event)}>
+        {!side && <span aria-hidden="true" className="course-panel-grabber" />}
+        <div className="course-panel-heading">
+          <GettysburgLogo />
+          <div className="min-w-0">
+            <h2 id={`course-panel-${course.id}`} className="course-panel-title">{course.title}</h2>
+            <p className="course-panel-sub">
+              <span>{course.code}</span>
+              <span>{course.term}</span>
+              <span>{course.credits} {course.credits === 1 ? 'credit' : 'credits'}</span>
+            </p>
+          </div>
+        </div>
+        <button ref={closeRef} type="button" aria-label="Close course details" onClick={onClose} className="course-panel-close">
+          <X aria-hidden="true" />
+        </button>
+      </header>
+
+      <div ref={bodyRef} className="course-panel-body">
+        {course.reason && (
+          <p className="course-panel-reason">
+            {course.tag && <span className={cn('course-tag', `course-tag-${course.tag.replace(' ', '').toLowerCase()}`)}>{course.tag}</span>}
+            {course.reason}
+          </p>
+        )}
+        <p className="course-panel-description">{course.description}</p>
+
+        <dl className="course-panel-facts">
+          <div><dt>Prerequisites</dt><dd>{course.prerequisites}</dd></div>
+          {course.restrictions && <div><dt>Restrictions</dt><dd>{course.restrictions}</dd></div>}
+          {course.curriculum && course.curriculum.length > 0 && (
+            <div><dt>Counts toward</dt><dd>{course.curriculum.join(', ')}</dd></div>
+          )}
+        </dl>
+
+        <h3 className="course-panel-label">{course.sections.length === 1 ? 'Section' : `${course.sections.length} sections`}</h3>
+        {course.sections.length > 0 ? (
+          <ul className="course-panel-sections">
+            {course.sections.map((section) => {
+              const status = availability(section);
+              return (
+                <li key={section.name}>
+                  <div className="course-panel-section-top">
+                    <span className="course-panel-section-name">Section {section.name}</span>
+                    <span className={`course-seats-${status.tone}`}>{status.label}</span>
+                  </div>
+                  <p>{section.schedule.split('; ').map((part) => <span key={part} className="block">{part}</span>)}</p>
+                  <p className="course-panel-muted">{section.instructor} · {section.location}</p>
+                  {section.notes && <p className="course-panel-muted">{section.notes}</p>}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="course-panel-muted">Sections are not listed yet.</p>
+        )}
+      </div>
+
+      <footer className="course-panel-actions">
+        <button type="button" aria-pressed={saved} onClick={onToggleSave} className={cn('course-panel-primary', saved && 'course-panel-primary-on')}>
+          {saved ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+          {saved ? 'In your plan' : 'Add to plan'}
+        </button>
+        <button type="button" onClick={() => onAsk(`Tell me more about ${course.code}. Is it a good fit for me?`)} className="course-panel-secondary">
+          <MessageCircle aria-hidden="true" />
+          Ask about it
+        </button>
+      </footer>
+    </>
+  );
+
+  if (side) {
+    // Beside the chat, not over it: the conversation stays usable, so this isn't modal.
+    return (
+      <motion.aside
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby={`course-panel-${course.id}`}
+        initial={{ x: '100%' }}
+        animate={{ x: 0 }}
+        exit={{ x: '100%' }}
+        transition={{ duration: 0.3, ease: EASE }}
+        className="course-panel course-panel-side"
+      >
+        {content}
+      </motion.aside>
+    );
+  }
+
+  return (
+    <>
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        onClick={onClose}
+        className="course-panel-scrim"
+      />
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`course-panel-${course.id}`}
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        exit={{ y: '100%' }}
+        transition={{ duration: 0.32, ease: EASE }}
+        drag="y"
+        dragListener={false}
+        dragControls={dragControls}
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={{ top: 0, bottom: 0.6 }}
+        onDragEnd={(_, info) => {
+          if (info.offset.y > 120 || info.velocity.y > 600) onClose();
+        }}
+        className="course-panel course-panel-sheet"
+      >
+        {content}
+      </motion.div>
+    </>
+  );
+}
