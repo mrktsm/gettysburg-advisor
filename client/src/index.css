@@ -447,6 +447,22 @@
 .course-panel-primary-on, .course-panel-primary-on:hover { background: #e9f0fb; color: #043371; }
 .course-panel-primary:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 
+.course-plan-notice { position: fixed; bottom: 132px; left: 0; z-index: 70; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
+.course-plan-notice p {
+  border-radius: 999px;
+  background: #222;
+  padding: 10px 16px;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 30%);
+  color: #fff;
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+}
+/* On phones it sits above the sheet's buttons. */
+@media (max-width: 1023px) { .course-plan-notice { bottom: 100px; } }
+
 @media (max-width: 520px) {
   .course-panel-rows > div { grid-template-columns: 1fr; gap: 2px; }
   .course-list { border-radius: 28px; }

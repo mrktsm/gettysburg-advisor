@@ -21,7 +21,7 @@ type CoursePanelState = {
   /** Opens a course from a list; the panel can step through the rest of that list. */
   open: (course: CourseCardData, list: CourseCardData[]) => void;
   close: () => void;
-  toggleSave: (id: string) => void;
+  toggleSave: (course: CourseCardData) => void;
 };
 
 const CoursePanelContext = createContext<CoursePanelState | null>(null);
@@ -59,8 +59,16 @@ export function CoursePanelProvider({ onAsk, closeKey, children }: ProviderProps
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
+  // Plans aren't stored anywhere yet, so each change says so for a moment.
+  const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
   const layout: CoursePanelLayout = useMediaQuery(WIDE_QUERY) ? WIDE_LAYOUT : 'sheet';
   const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   useEffect(() => {
     if (layout !== 'side') setCourse(null);
@@ -77,7 +85,11 @@ export function CoursePanelProvider({ onAsk, closeKey, children }: ProviderProps
       setCourse((current) => (current?.id === next.id ? null : next));
     },
     close: () => setCourse(null),
-    toggleSave: (id) => setSaved((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id])),
+    toggleSave: (item) => {
+      const adding = !saved.includes(item.id);
+      setSaved((current) => (adding ? [...current, item.id] : current.filter((id) => id !== item.id)));
+      setNotice({ key: Date.now(), text: `${item.code} ${adding ? 'added' : 'removed'}. Saving your plan isn’t built yet.` });
+    },
   };
 
   const close = () => {
@@ -100,7 +112,7 @@ export function CoursePanelProvider({ onAsk, closeKey, children }: ProviderProps
             }}
             layout={layout}
             saved={saved.includes(course.id)}
-            onToggleSave={() => state.toggleSave(course.id)}
+            onToggleSave={() => state.toggleSave(course)}
             onClose={close}
             onAsk={(text) => {
               // The modal and sheet cover the chat, so get them out of the way of the answer.
@@ -110,6 +122,26 @@ export function CoursePanelProvider({ onAsk, closeKey, children }: ProviderProps
           />
         )}
       </AnimatePresence>
+      {/* Over the chat, just above the composer; beside the side panel it centers on the chat. */}
+      <div
+        role="status"
+        className="course-plan-notice"
+        style={{ right: course && layout === 'side' ? 'var(--course-panel-width)' : 0 }}
+      >
+        <AnimatePresence>
+          {notice && (
+            <motion.p
+              key={notice.key}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 4 }}
+              transition={{ duration: 0.2, ease: EASE }}
+            >
+              {notice.text}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
     </CoursePanelContext.Provider>
   );
 }
