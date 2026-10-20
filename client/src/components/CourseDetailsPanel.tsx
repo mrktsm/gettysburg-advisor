@@ -1,9 +1,10 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { Check, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
 import type { CourseCardData, CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
-import { availability } from './CourseCard';
+import { availability } from '../chat/seats';
+import { CoursePanelContext, type CoursePanelLayout, type CoursePanelState } from '../chat/coursePanel';
 import { GettysburgLogo } from './GettysburgLogo';
 
 /** Wide enough for the panel beside a full chat column. Narrower screens get a bottom sheet. */
@@ -11,26 +12,6 @@ const WIDE_QUERY = '(min-width: 1024px)';
 
 /** `?panel=modal` shows details in a centered window over the chat instead of a side panel, to compare the two. */
 const WIDE_LAYOUT: 'side' | 'modal' = new URLSearchParams(window.location.search).get('panel') === 'modal' ? 'modal' : 'side';
-
-/** Where open course details are shown: beside the chat, over it with the composer still in reach, or as a phone sheet. */
-export type CoursePanelLayout = 'side' | 'modal' | 'sheet';
-
-type CoursePanelState = {
-  openId: string | null;
-  saved: string[];
-  /** Opens a course from a list; the panel can step through the rest of that list. */
-  open: (course: CourseCardData, list: CourseCardData[]) => void;
-  close: () => void;
-  toggleSave: (course: CourseCardData) => void;
-};
-
-const CoursePanelContext = createContext<CoursePanelState | null>(null);
-
-export function useCoursePanel() {
-  const state = useContext(CoursePanelContext);
-  if (!state) throw new Error('useCoursePanel must be used inside CoursePanelProvider');
-  return state;
-}
 
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(() => window.matchMedia(query).matches);

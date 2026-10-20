@@ -1,13 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import type { Turn } from '../types';
 import type { CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
 import { ConversationTurn } from './ConversationTurn';
 import { CoursePanelProvider } from './CourseDetailsPanel';
-
-/** How close to the bottom still counts as "following along". */
-const AT_BOTTOM_SLACK_PX = 40;
 
 type ConversationProps = {
   turns: Turn[];
@@ -26,33 +23,15 @@ type ConversationProps = {
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
 export function Conversation({ turns, title, activity, error, onRetry, onAsk, onAttach, onFocusComposer, composer }: ConversationProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
   const lastTurnRef = useRef<HTMLElement>(null);
-  const followRef = useRef(false);
   const turnCount = turns.length;
 
-  // Put each new question at the top of the view, with room below it for the reply.
-  // Scrolling up to older turns still works; it just stops the auto-follow below.
+  // Put each new question at the top of the view, with room below it for the reply. The view
+  // then stays put while the reply streams in, so it reads from the top like a page; once it
+  // runs past the composer, the student scrolls when they're ready rather than chasing the text.
   useLayoutEffect(() => {
-    followRef.current = false;
     lastTurnRef.current?.scrollIntoView({ block: 'start' });
   }, [turnCount]);
-
-  // Once a reply grows past the bottom of the view, keep following it.
-  useEffect(() => {
-    const scroller = scrollRef.current;
-    if (scroller && followRef.current) {
-      scroller.scrollTop = scroller.scrollHeight;
-    }
-  });
-
-  const handleScroll = () => {
-    const scroller = scrollRef.current;
-    if (!scroller) return;
-
-    const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
-    followRef.current = distanceFromBottom < AT_BOTTOM_SLACK_PX;
-  };
 
   return (
     <motion.section
@@ -81,8 +60,6 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, on
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom. */}
             <div
-              ref={scrollRef}
-              onScroll={handleScroll}
               // Beside the course panel the chat is already narrow, so its side margins shrink.
               className={cn('soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-20', panel === 'side' ? 'md:px-6' : 'md:px-12')}
             >

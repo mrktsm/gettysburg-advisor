@@ -1,6 +1,6 @@
 import type { CourseCardData } from '../types/course';
 import { CourseCard } from './CourseCard';
-import { useCoursePanel } from './CourseDetailsPanel';
+import { useCoursePanel } from '../chat/coursePanel';
 
 export function CourseRecommendations({ courses, onAsk }: { courses: CourseCardData[]; onAsk: (text: string) => void }) {
   const { openId, saved, open, toggleSave } = useCoursePanel();

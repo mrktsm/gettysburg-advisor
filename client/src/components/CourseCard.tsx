@@ -1,6 +1,7 @@
 import { ArrowUpRight, Check, ChevronRight, Plus } from 'lucide-react';
 import type { CourseCardData } from '../types/course';
 import { parseSchedule, shortSchedule } from '../chat/schedule';
+import { availability } from '../chat/seats';
 import { cn } from '../lib/utils';
 import { GettysburgLogo } from './GettysburgLogo';
 
@@ -12,14 +13,6 @@ type CourseCardProps = {
   onToggleOpen: () => void;
   onAsk: (text: string) => void;
 };
-
-type Section = CourseCardData['sections'][number];
-
-export function availability(section: Section) {
-  if (section.seats === 0) return { label: 'Full', tone: 'full' } as const;
-  if (section.seats / section.capacity <= 0.15) return { label: `${section.seats} left`, tone: 'low' } as const;
-  return { label: `${section.seats} open`, tone: 'open' } as const;
-}
 
 /** One course as a row in the recommendations list, with explicit controls for details and the plan.
  *  Details open in the course panel beside the chat (see CourseDetailsPanel), so the row never grows. */
