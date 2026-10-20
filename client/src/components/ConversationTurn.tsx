@@ -30,7 +30,7 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, ref }: Convers
     <section ref={ref} className={cn('scroll-mt-20 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
       <div className="flex justify-end">
         {/* DM Sans keeps student messages distinct from the serif advisor reply. */}
-        <div className="animate-rise-in max-w-[80%] break-words rounded-[32px] bg-gburg-blue/[0.05] px-5 py-3.5 font-ui text-[18px] leading-[1.45] tracking-[-0.01em] text-gburg-ink [overflow-wrap:anywhere] md:text-[20px]">
+        <div className="animate-rise-in max-w-[80%] break-words rounded-[32px] bg-gburg-blue/[0.05] px-5 py-3.5 font-ui text-[17px] leading-[1.45] tracking-[-0.01em] text-gburg-ink [overflow-wrap:anywhere] md:text-[18px]">
           {turn.user.content}
         </div>
       </div>

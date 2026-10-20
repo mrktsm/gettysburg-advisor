@@ -74,7 +74,7 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, co
         className="absolute inset-0 overflow-y-auto px-6 pb-44 pt-20 md:px-12"
       >
         {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the
-            composer's pl-7 plus its 2px border, so message text lines up with the input text. */}
+            composer's 30px left padding, so message text lines up with the input text. */}
         <div className="mx-auto flex w-full max-w-3xl flex-col md:px-[30px]">
           {turns.map((turn, index) => (
             <ConversationTurn
