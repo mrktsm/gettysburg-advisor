@@ -63,10 +63,9 @@ export function Composer({
       onClick={() => textareaRef.current?.focus()}
       transition={{ layout: { type: 'spring', stiffness: 230, damping: 26, mass: 0.9 } }}
       className={cn(
-        // A hairline and soft lift instead of an outline, the same as the course list, with a navy ring while typing.
+        // A hairline and soft lift instead of an outline, the same as the course list; the caret alone shows focus.
         'flex w-full cursor-text items-end gap-2 rounded-[40px] bg-white transition-shadow',
         'shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_rgb(0_0_0/0.04),0_16px_40px_-12px_rgb(0_0_0/0.14)]',
-        'focus-within:shadow-[0_0_0_2px_rgb(4_51_113/0.55),0_2px_6px_rgb(0_0_0/0.04),0_16px_40px_-12px_rgb(0_0_0/0.14)]',
         isHero
           ? // On the welcome photo the ring is a little firmer, so the pill keeps a defined edge.
             // On phones the text gets its own row and the button drops below it.
