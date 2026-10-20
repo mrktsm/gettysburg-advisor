@@ -80,8 +80,13 @@ Replies stream as `application/x-ndjson`, one JSON event per line:
 
 ```json
 {"type": "text", "text": "Hello"}
+{"type": "tool", "name": "search_courses", "arguments": {"term": "2268", "subject": "CS"}}
+{"type": "courses", "courses": [{"code": "CS 216", "title": "Data Structures and Algorithms", "...": "..."}]}
 {"type": "error", "message": "Unable to generate a reply. Please try again."}
 ```
+
+A `tool` event arrives before each tool call runs. A `courses` event carries
+the course list cards the client renders under the reply.
 
 An error after streaming starts is an error event within the HTTP 200 response.
 Provider details are logged on the server. Set `LLM_PROVIDER=openrouter`,
@@ -98,8 +103,18 @@ Both providers can call
 from stored term names before course lookup. Case, commas, and extra spaces
 are ignored. Partial names return all matches for clarification; missing terms
 are reported as unavailable. The course endpoint and CLI still accept term IDs.
-Multiple matches are returned for clarification. Tool calls are limited to eight
-per request. Conversation history is supplied by the client
+Multiple matches are returned for clarification.
+
+To recommend courses, the model builds a list and then shows it.
+`search_courses(term, subject?, query?, curriculum?, level?)` finds courses
+with sections that term (at least one filter; up to 20 results, with open seats
+and Gettysburg Curriculum tags). `show_courses(term, courses)` takes up to eight
+`{code, reason, tag?}` picks and streams them to the client as a `courses`
+event. Every fact on a card comes from the database; the model supplies only
+the reason and the tag (Major, Minor, Gen ed, or Elective), and Gen ed is
+dropped for a course without a curriculum tag. The model is told which courses
+were shown, missing, or untagged, not the card contents. Tool calls are limited
+to eight per request. Conversation history is supplied by the client
 and is not saved on the server.
 
 ## Connect the frontend
@@ -141,7 +156,7 @@ that opens them. Do not share a global SQLite connection between requests.
 Run the backend tests:
 
 ```sh
-.venv/bin/python -m pytest tests/test_course_lookup.py tests/test_api.py tests/test_chat.py tests/test_tools.py
+.venv/bin/python -m pytest tests/test_course_lookup.py tests/test_api.py tests/test_chat.py tests/test_tools.py tests/test_course_list_services.py tests/test_course_list_tools.py
 ```
 
 Tests create temporary databases from database/schema.sql and need no scraped
