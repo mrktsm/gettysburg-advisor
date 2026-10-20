@@ -1,0 +1,134 @@
+"""Course list cards: database facts shaped for the client's course list.
+
+Everything on a card comes from the database except the advisor's judgment:
+`reason`, a line on why the course was picked, and `tag`, what it counts toward
+for this student. "Gen ed" is only accepted for courses with a Gettysburg
+Curriculum tag, so that label is always backed by the catalog.
+"""
+from server.db import connect_readonly
+from server.services.course_lookup import get_course_details
+
+MAX_CARDS = 8
+TAGS = ("Major", "Minor", "Gen ed", "Elective")
+DAY_ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+NO_PREREQUISITES = "No prerequisite information is listed. Confirm requirements with the department."
+
+
+def _clock(value):
+    """'13:10' -> ('1:10', 'PM')."""
+    hours, minutes = (int(part) for part in value.split(":"))
+    return f"{hours % 12 or 12}:{minutes:02d}", "PM" if hours >= 12 else "AM"
+
+
+def _time_range(start, end):
+    """'13:10'-'14:25' -> '1:10–2:25 PM'; the start keeps its suffix only when it differs."""
+    (start_time, start_suffix), (end_time, end_suffix) = _clock(start), _clock(end)
+    start_part = start_time if start_suffix == end_suffix else f"{start_time} {start_suffix}"
+    return f"{start_part}–{end_time} {end_suffix}"
+
+
+def _schedule(meetings):
+    """Meetings as 'Mon / Wed · 2:35–3:25 PM; Fri · 2:10–3:00 PM', the client's schedule format."""
+    timed = [m for m in meetings if not m["tba"] and m["days"] and m["start_time"] and m["end_time"]]
+    timed.sort(key=lambda m: DAY_ORDER.index(m["days"][0]) if m["days"][0] in DAY_ORDER else len(DAY_ORDER))
+    parts = [f"{' / '.join(m['days'])} · {_time_range(m['start_time'], m['end_time'])}" for m in timed]
+    return "; ".join(parts) or "Time to be announced"
+
+
+def _summary(description):
+    if not description:
+        return ""
+    first = description.split(". ")[0].strip()
+    return first if first.endswith(".") else first + "."
+
+
+def _curriculum(course_id, code, db_path):
+    connection = connect_readonly(db_path)
+    try:
+        return [row["value_descr"].removeprefix("MI-") for row in connection.execute(
+            "SELECT v.value_descr FROM course_attributes a JOIN attribute_values v "
+            "ON v.attribute = a.attribute AND v.value = a.value "
+            "WHERE a.course_id = ? AND a.code = ? AND a.attribute = 'GBC' ORDER BY v.value",
+            (course_id, code)) if row["value_descr"]]
+    finally:
+        connection.close()
+
+
+def _section(section, labs):
+    meetings = section["meetings"]
+    notes = []
+    if section.get("class_notes"):
+        # Registrar notes arrive with stray line breaks and double spaces.
+        note = " ".join(section["class_notes"].split())
+        notes.append(note if note.endswith((".", "!", "?")) else note + ".")
+    if labs:
+        notes.append("A lab section is also required. Pick one when registering.")
+    capacity = section["capacity"] or 0
+    return {
+        "name": section["section"],
+        "instructor": ", ".join(section["instructors"]) or "To be announced",
+        "schedule": _schedule(meetings),
+        "location": next((m["location"] for m in meetings if m.get("location")), "To be announced"),
+        "seats": max(section["seats_available"] or 0, 0),
+        "capacity": capacity,
+        **({"notes": " ".join(notes)} if notes else {}),
+    }
+
+
+def _card(match, term_name, pick, curriculum):
+    course = match["course"]
+    prerequisites = match["prerequisites"] or {}
+    active = [s for s in match["sections"] if s.get("class_status") != "Cancelled"]
+    # Students register for the enrollment section; a 0-credit lab rides along with it.
+    enrollable = [s for s in active if s.get("enrollment_section") != 0]
+    labs = len(enrollable) < len(active)
+    # Open sections first, so the row's schedule and seats describe one a student can get.
+    enrollable.sort(key=lambda s: ((s["seats_available"] or 0) <= 0, s["section"]))
+    return {
+        "id": f"{course['course_id']}-{course['code']}",
+        "code": course["code"],
+        "title": course["title"],
+        "term": term_name,
+        "credits": course["credits_min"] if course["credits_min"] is not None else 1,
+        **({"tag": pick["tag"]} if pick.get("tag") else {}),
+        "curriculum": curriculum,
+        "summary": _summary(course["description"]),
+        "reason": pick["reason"].strip(),
+        "description": course["description"] or "No catalog description is listed.",
+        "prerequisites": prerequisites.get("enforced_text")
+        or prerequisites.get("catalog_prerequisite_text") or NO_PREREQUISITES,
+        "sections": [_section(s, labs) for s in enrollable],
+    }
+
+
+def build_course_cards(term, picks, *, db_path):
+    """Return cards for [{code, reason, tag?}] in a term, in the order given.
+
+    Codes with no listing, or no sections that term, are reported in `missing`
+    rather than shown, so the advisor can say so. A "Gen ed" tag on a course with
+    no curriculum tag is dropped and reported in `untagged`. Status is ok, no_cards, or
+    term_not_found. Invalid inputs raise ValueError; database errors raise sqlite3.Error.
+    """
+    if not picks or len(picks) > MAX_CARDS:
+        raise ValueError(f"Choose between 1 and {MAX_CARDS} courses")
+    if any(pick.get("tag") not in (None, *TAGS) for pick in picks):
+        raise ValueError(f"tag must be one of {', '.join(TAGS)}")
+    cards, missing, untagged, term_name = [], [], [], None
+    for pick in picks:
+        result = get_course_details(pick["code"], term, db_path=db_path)
+        if result["status"] == "term_not_found":
+            return {"status": "term_not_found", "term": term, "cards": [], "missing": [], "untagged": []}
+        # "Fall, 2026" reads as "Fall 2026" on a card.
+        term_name = " ".join(result["term"]["term_name"].replace(",", " ").split())
+        offered = [match for match in result["matches"] if match["sections"]]
+        if not offered:
+            missing.append(result["code"])
+        for match in offered:
+            course = match["course"]
+            curriculum = _curriculum(course["course_id"], course["code"], db_path)
+            if pick.get("tag") == "Gen ed" and not curriculum:
+                untagged.append(course["code"])
+                pick = {**pick, "tag": None}
+            cards.append(_card(match, term_name, pick, curriculum))
+    return {"status": "ok" if cards else "no_cards", "term": term, "cards": cards,
+            "missing": missing, "untagged": untagged}
