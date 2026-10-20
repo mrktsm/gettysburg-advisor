@@ -125,6 +125,10 @@ def build_course_cards(term, picks, *, db_path):
             missing.append(result["code"])
         for match in offered:
             course = match["course"]
+            # A code can name several listings (MATH 112 and its honors section), and
+            # the model may pick the same code twice; each listing gets one card.
+            if any(card["id"] == f"{course['course_id']}-{course['code']}" for card in cards):
+                continue
             curriculum = _curriculum(course["course_id"], course["code"], db_path)
             if pick.get("tag") == "Gen ed" and not curriculum:
                 untagged.append(course["code"])

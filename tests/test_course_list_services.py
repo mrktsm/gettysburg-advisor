@@ -102,6 +102,7 @@ class CourseCardTests(CourseListFixture, unittest.TestCase):
         self.assertEqual([c["code"] for c in result["cards"]], ["ECON 241", "CS 1"])
         self.assertEqual(result["cards"][0]["prerequisites"], "ECON 103 with a C- or better")
         self.assertEqual(result["missing"], ["CS 99"])
+        self.assertEqual(len(self.cards({"code": "ECON 241", "reason": "a"}, {"code": "econ 241", "reason": "b"})["cards"]), 1)
         # CS 1 has no curriculum tag, so a Gen ed label would be unsupported.
         self.assertEqual(result["untagged"], ["CS 1"])
         self.assertNotIn("tag", result["cards"][1])
