@@ -3,6 +3,7 @@ import { cn } from '../lib/utils';
 import type { Turn } from '../types';
 import { ActivityLine } from './ActivityLine';
 import { StreamedText } from './StreamedText';
+import { CourseRecommendations } from './CourseRecommendations';
 
 type ConversationTurnProps = {
   turn: Turn;
@@ -16,11 +17,13 @@ type ConversationTurnProps = {
    * scroll past the last message.
    */
   isLast: boolean;
+  /** Sends a follow-up question on the student's behalf, e.g. from a course row. */
+  onAsk: (text: string) => void;
   ref?: Ref<HTMLElement>;
 };
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
-export function ConversationTurn({ turn, activity, isLast, ref }: ConversationTurnProps) {
+export function ConversationTurn({ turn, activity, isLast, onAsk, ref }: ConversationTurnProps) {
   const waiting = Boolean(activity) && !turn.assistant?.content;
 
   return (
@@ -42,6 +45,7 @@ export function ConversationTurn({ turn, activity, isLast, ref }: ConversationTu
           <StreamedText content={turn.assistant.content} />
         </div>
       )}
+      {turn.assistant?.courses && <CourseRecommendations courses={turn.assistant.courses} onAsk={onAsk} />}
     </section>
   );
 }

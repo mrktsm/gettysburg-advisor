@@ -37,7 +37,7 @@ export default function App() {
       <main className="relative h-full overflow-hidden bg-white">
         <AnimatePresence initial={false} mode="popLayout">
           {hasStarted ? (
-            <Conversation key="conversation" turns={turns} title={title} activity={activity} error={error} onRetry={retry} composer={composer} />
+            <Conversation key="conversation" turns={turns} title={title} activity={activity} error={error} onRetry={retry} onAsk={send} composer={composer} />
           ) : (
             <WelcomeScreen key="welcome" onSelectPrompt={setInput} composer={composer} />
           )}

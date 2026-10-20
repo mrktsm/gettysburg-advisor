@@ -1,9 +1,13 @@
+import type { CourseCardData } from './types/course';
+
 export type Role = 'user' | 'assistant';
 
 export type Message = {
   id: string;
   role: Role;
   content: string;
+  /** Courses the assistant chose to show as a course list under its reply. */
+  courses?: CourseCardData[];
 };
 
 /** A user message with the assistant reply to it, if there is one yet. */
@@ -19,12 +23,13 @@ export type ToolCall = {
 };
 
 /**
- * One piece of a streamed reply: either text to append, or notice that the
- * assistant has started a tool call and is waiting on it.
+ * One piece of a streamed reply: text to append, notice that the assistant has
+ * started a tool call and is waiting on it, or courses to show under the reply.
  */
 export type ChatEvent =
   | { type: 'text'; text: string }
-  | ({ type: 'tool' } & ToolCall);
+  | ({ type: 'tool' } & ToolCall)
+  | { type: 'courses'; courses: CourseCardData[] };
 
 /**
  * The seam between the UI and the backend.

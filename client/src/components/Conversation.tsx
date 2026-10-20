@@ -13,11 +13,13 @@ type ConversationProps = {
   activity?: string | null;
   error: string | null;
   onRetry: () => void;
+  /** Sends a follow-up question on the student's behalf, e.g. from a course row. */
+  onAsk: (text: string) => void;
   composer: ReactNode;
 };
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
-export function Conversation({ turns, title, activity, error, onRetry, composer }: ConversationProps) {
+export function Conversation({ turns, title, activity, error, onRetry, onAsk, composer }: ConversationProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastTurnRef = useRef<HTMLElement>(null);
   const followRef = useRef(false);
@@ -86,6 +88,7 @@ export function Conversation({ turns, title, activity, error, onRetry, composer 
               turn={turn}
               activity={index === turnCount - 1 ? activity : null}
               isLast={index === turnCount - 1}
+              onAsk={onAsk}
             />
           ))}
 

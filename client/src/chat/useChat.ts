@@ -42,6 +42,14 @@ export function useChat(client: ChatClient) {
             continue;
           }
 
+          if (event.type === 'courses') {
+            const { courses } = event;
+            setMessages((current) =>
+              current.map((message) => (message.id === reply.id ? { ...message, courses } : message)),
+            );
+            continue;
+          }
+
           // The first words mean the waiting is over, whatever it was waiting on.
           setTool(null);
           setMessages((current) =>
@@ -54,7 +62,9 @@ export function useChat(client: ChatClient) {
         if (!controller.signal.aborted) {
           setError(cause instanceof Error ? cause.message : 'Something went wrong.');
           // Drop the empty bubble so the conversation doesn't end on a blank reply.
-          setMessages((current) => current.filter((message) => message.id !== reply.id || message.content));
+          setMessages((current) =>
+            current.filter((message) => message.id !== reply.id || message.content || message.courses),
+          );
         }
       } finally {
         if (abortRef.current === controller) {

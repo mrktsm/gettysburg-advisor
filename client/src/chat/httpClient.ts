@@ -1,5 +1,6 @@
 import { API_URL } from '../config';
 import type { ChatClient, ChatEvent, Message } from '../types';
+import type { CourseCardData } from '../types/course';
 
 /**
  * Talks to the Python backend at `POST {VITE_API_URL}/chat`.
@@ -10,7 +11,8 @@ import type { ChatClient, ChatEvent, Message } from '../types';
  *   - newline-delimited JSON, one event per line:
  *     `{"type": "text", "text": "Hello"}` to append text, and
  *     `{"type": "tool", "name": "lookup_course", "arguments": {...}}` when the
- *     assistant starts a tool call and is waiting on it
+ *     assistant starts a tool call and is waiting on it, and
+ *     `{"type": "courses", "courses": [...]}` with a course list to show
  *   - plain text: whatever arrives is shown as-is
  *
  * A line with `{"type": "error", "message": "..."}` surfaces as an error in the UI.
@@ -59,7 +61,7 @@ function parseLine(line: string): ChatEvent | null {
 
   if (!trimmed.startsWith('{')) return { type: 'text', text: line }; // plain-text stream
 
-  let event: { type?: string; text?: string; message?: string; name?: string; arguments?: unknown };
+  let event: { type?: string; text?: string; message?: string; name?: string; arguments?: unknown; courses?: unknown };
   try {
     event = JSON.parse(trimmed);
   } catch {
@@ -76,6 +78,12 @@ function parseLine(line: string): ChatEvent | null {
       name: event.name,
       arguments: typeof args === 'object' && args !== null ? (args as Record<string, unknown>) : {},
     };
+  }
+  if (event.type === 'courses') {
+    // The server builds these from the database; anything else is dropped rather than half-rendered.
+    return Array.isArray(event.courses) && event.courses.length > 0
+      ? { type: 'courses', courses: event.courses as CourseCardData[] }
+      : null;
   }
   return event.text ? { type: 'text', text: event.text } : null;
 }
