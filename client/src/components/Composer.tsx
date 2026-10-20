@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useRef, type FormEvent } from 'react';
-import { ArrowRight, Square, X } from 'lucide-react';
+import { ArrowRight, CornerDownRight, Square, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
@@ -93,9 +93,11 @@ export function Composer({
     >
       <div className={cn('flex min-w-0 flex-1 flex-col self-center', isHero && 'max-md:self-stretch')}>
         {attachment && (
-          <span className="composer-chip">
+          <span className="course-chip composer-chip">
+            <CornerDownRight aria-hidden="true" />
             <span className="truncate">
-              About <strong>{attachment.code}</strong> · {attachment.title}
+              <span className="sr-only">About </span>
+              <strong>{attachment.code}</strong> · {attachment.title}
             </span>
             <button
               type="button"

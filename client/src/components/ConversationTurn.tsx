@@ -1,4 +1,5 @@
 import type { Ref } from 'react';
+import { CornerDownRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { Turn } from '../types';
 import { ActivityLine } from './ActivityLine';
@@ -27,9 +28,15 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, ref }: Convers
   return (
     <section ref={ref} className={cn('scroll-mt-20 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
       {turn.user.about && (
-        <p className="mb-1.5 mr-5 text-right font-ui text-[14px] text-[#747474]">
-          About {turn.user.about.code} · {turn.user.about.title}
-        </p>
+        <div className="flex justify-end">
+          <p className="course-chip message-chip animate-rise-in">
+            <CornerDownRight aria-hidden="true" />
+            <span className="truncate">
+              <span className="sr-only">About </span>
+              <strong>{turn.user.about.code}</strong> · {turn.user.about.title}
+            </span>
+          </p>
+        </div>
       )}
       <div className="flex justify-end">
         {/* DM Sans keeps student messages distinct from the serif advisor reply. */}
