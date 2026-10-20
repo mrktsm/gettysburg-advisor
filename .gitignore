@@ -27,3 +27,5 @@ _bmad/
 # Reproducible full-catalog knowledge exports; keep code reviews small.
 /knowledge/courses.jsonl
 /knowledge/course_extraction_report.json
+/knowledge/checksheet.jsonl
+/knowledge/snapshots/*.html

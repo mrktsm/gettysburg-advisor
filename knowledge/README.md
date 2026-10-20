@@ -93,3 +93,15 @@ unique course identities while `exported_passages` also counts separate topics.
 Evaluate title/topic retrieval before treating these weaker records as reliable
 recommendation evidence. When re-indexing, remove obsolete topic IDs per source;
 an upsert alone does not remove records for topics no longer exported.
+
+## Curriculum checksheet (Fall 2025 entrants onward)
+
+Run `python3 scripts/prepare_checksheet_knowledge.py` offline to generate five
+passages in ignored `checksheet.jsonl`. Use `--fetch` explicitly to refresh the
+official page. The tracked `snapshots/curriculum-checksheet.json` retains extracted
+headings/lists, URL, fetch time, and raw-response hash; raw HTML stays local.
+Each category includes all counting restrictions; a separate notes record ensures
+the capstone requirement is also discoverable. Cohort applicability is verified
+from the user's clarification, not inferred from the page or graduation year.
+This is not a complete degree audit. Changed headings fail for manual review.
+Run `python3 -m unittest discover -s tests -p test_checksheet_knowledge.py` to test.
