@@ -216,6 +216,11 @@
   color: #222;
   font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
   letter-spacing: -0.01em;
+  animation: course-list-in 0.25s ease-out both;
+}
+
+@keyframes course-list-in {
+  from { opacity: 0; }
 }
 
 .course-list-title { padding: 20px 24px 4px; color: #747474; font-size: 15px; font-weight: 500; line-height: 1.4; }
@@ -328,5 +333,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .course-list { animation: none; }
   .course-row-link, .course-row-link svg, .course-save { transition: none; }
 }
