@@ -1,4 +1,4 @@
-"""Turn prepared passages into local Nomic vectors. Chroma comes later."""
+"""Turn prepared passages into local Nomic vectors."""
 import json
 from pathlib import Path
 
