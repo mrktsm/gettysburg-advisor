@@ -39,11 +39,12 @@ src/
     mockClient.ts          canned replies, streamed word by word
     useChat.ts             conversation state: send, stop, retry, errors
     turns.ts               pairs user messages with replies
-    prompts.ts             the starter prompts (edit freely)
+    scenes.ts              carousel photos, their example questions, and the topics that bring each one up
   components/              presentational only; no network calls
     Composer.tsx           input box, send/stop button
-    WelcomeScreen.tsx      first screen
-    SuggestedPrompts.tsx   starter prompt cards
+    WelcomeScreen.tsx      first screen: greeting, photo carousel with the composer on top, playback controls
+    CampusPhotos.tsx       the sliding carousel frame (swipeable)
+    useCarousel.ts         carousel state: looping slide positions, step, jump
     Conversation.tsx       chat view, follow-the-stream scrolling, error banner
     ConversationTurn.tsx   one question (bubble, right) + reply (full width)
     StreamedText.tsx       fades in each word as it arrives
@@ -120,16 +121,21 @@ Nothing else needs to change.
 
 | Want to change | File |
 |---|---|
-| Starter prompts | `src/chat/prompts.ts` |
+| Example questions shown in the composer | `example` in `src/chat/scenes.ts` |
 | Heading and subtitle | `src/components/WelcomeScreen.tsx` |
 | Canned replies | `src/chat/mockClient.ts` |
-| Colors and fonts | `tailwind.config.js`, `index.html` (Google Fonts link) |
+| Colors and fonts | `tailwind.config.js` (Gettysburg brand palette), `src/index.css` (`@font-face`) |
+| Campus photos and topic matching | `src/chat/scenes.ts`, images in `public/campus/` |
+| Carousel speed | `ADVANCE_EVERY_MS` in `src/chat/scenes.ts` |
 | Typing speed of the mock | `WORD_INTERVAL_MS` in `src/chat/mockClient.ts` |
-| Fade-in of streamed words | `FADE_DURATION_S` in `src/components/StreamedText.tsx` |
+| Fade-in of streamed words | `.animate-word-in` in `src/index.css` |
 
 ## Notes
 
 - The composer is one component rendered in both screens. The shared `layoutId="chat-composer"` is what makes it glide into place when a chat starts, so keep that prop if you move it.
 - `useChat` holds all conversation state. It exposes `send`, `stop` (aborts the stream and keeps the partial reply), and `retry` (re-sends the last user message).
 - Sending a message scrolls its question to the top of the view, with the reply streaming below it. The newest turn carries a `min-h` that is exactly the room needed for that, so you can never scroll into empty space past the last message. Scrolling up through history still works.
+- Typography follows the current [Gettysburg website](https://www.gettysburg.edu/): Libre Baskerville for the welcome heading and advisor replies, and DM Sans for interface text and reply headings. Both fonts are served locally, with their SIL Open Font Licenses and sources in `public/fonts/`. Colors retain the Gettysburg blue/orange/sand palette. Photos are the college’s own from gettysburg.edu, except Glatfelter Hall (Wikimedia Commons, CC BY 4.0, by RococoLouise).
+- The welcome screen is a looping photo carousel with the composer floating on top, each photo bringing its own example question into the placeholder, on a plain light-gray panel (warm tints read as orange next to the brick photos). `PHOTO_BACKGROUND` in `WelcomeScreen.tsx` turns on a wash of the current photo behind the page instead. It advances every 8 seconds, pauses while something is typed or after the pause button, and jumps to the photo whose `topics` match the question. It doesn't auto-advance for users with reduced motion turned on.
+- Libre Baskerville has wider letterforms than the previous Mrs Eaves face, so advisor replies use normal tracking, 18px/20px type (matching student messages), and a 1.65 line height. Markdown emphasis uses real bold and italic styles.
 - There is no chat history or persistence yet; a refresh starts over.

@@ -25,15 +25,18 @@ export default function App() {
   const hasStarted = messages.length > 0;
   const title = messages.find((message) => message.role === 'user')?.content ?? '';
 
-  const handleSubmit = () => {
-    send(input);
+  const handleSubmit = (text: string) => {
+    send(text);
     setInput('');
   };
 
-  const composer = (
+  const renderComposer = (variant: 'hero' | 'docked', suggestion?: string) => (
     <Composer
       value={input}
       isStreaming={status === 'streaming'}
+      placeholder="Ask anything…"
+      suggestion={suggestion}
+      variant={variant}
       onChange={setInput}
       onSubmit={handleSubmit}
       onStop={stop}
@@ -41,13 +44,17 @@ export default function App() {
   );
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-white font-sans text-slate-900">
+    <div className="h-screen w-full overflow-hidden bg-white font-sans text-gburg-ink">
       <main className="relative h-full overflow-hidden bg-white">
         <AnimatePresence initial={false} mode="popLayout">
           {hasStarted ? (
-            <Conversation key="conversation" turns={turns} title={title} activity={activity} error={error} onRetry={retry} onAsk={send} composer={composer} />
+            <Conversation key="conversation" turns={turns} title={title} activity={activity} error={error} onRetry={retry} onAsk={send} composer={renderComposer('docked')} />
           ) : (
-            <WelcomeScreen key="welcome" onSelectPrompt={setInput} composer={composer} />
+            <WelcomeScreen
+              key="welcome"
+              input={input}
+              renderComposer={(example) => renderComposer('hero', example)}
+            />
           )}
         </AnimatePresence>
       </main>

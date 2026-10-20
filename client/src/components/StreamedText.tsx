@@ -69,7 +69,11 @@ function useRevealed(full: string) {
  *
  * The keys are what make it work: a word keeps its index as the reply grows, so
  * React reuses its DOM node and leaves its finished animation alone, and only
- * the words that just arrived mount and fade.
+ * the words that just arrived mount and fade. Without stable keys the whole
+ * reply remounts on every chunk and fades as one block.
+ *
+ * Only string children are touched, so markdown elements pass through untouched
+ * and each handles its own text.
  */
 function fadeWords(children: ReactNode): ReactNode {
   return Children.map(children, (child) => {
@@ -91,53 +95,64 @@ function fadeWords(children: ReactNode): ReactNode {
   });
 }
 
-/** Text inside code keeps its spacing, so it is left unsplit. */
+/**
+ * Libre Baskerville supplies real bold and italic emphasis. DM Sans gives reply
+ * headings and table labels a clear hierarchy without using the display face
+ * at small sizes.
+ *
+ * Text inside code keeps its spacing, so it is left unsplit.
+ */
 const components: Components = {
-  p: ({ children }) => <p className="mb-3 last:mb-0">{fadeWords(children)}</p>,
+  p: ({ children }) => <p className="mb-[0.7em] last:mb-0">{fadeWords(children)}</p>,
 
-  strong: ({ children }) => <strong className="font-semibold text-text">{fadeWords(children)}</strong>,
+  strong: ({ children }) => <strong className="font-bold">{fadeWords(children)}</strong>,
   em: ({ children }) => <em className="italic">{fadeWords(children)}</em>,
 
-  ul: ({ children }) => <ul className="mb-3 list-disc pl-5 last:mb-0">{children}</ul>,
-  ol: ({ children }) => <ol className="mb-3 list-decimal pl-5 last:mb-0">{children}</ol>,
+  ul: ({ children }) => <ul className="mb-[0.7em] list-disc pl-[1.1em] last:mb-0">{children}</ul>,
+  ol: ({ children }) => <ol className="mb-[0.7em] list-decimal pl-[1.2em] last:mb-0">{children}</ol>,
   li: ({ children }) => (
-    <li className="mb-1 last:mb-0 [&>ul]:mt-1 [&>ul]:mb-0">{fadeWords(children)}</li>
+    <li className="mb-[0.25em] last:mb-0 [&>ul]:mt-[0.25em] [&>ul]:mb-0">{fadeWords(children)}</li>
   ),
 
-  h1: ({ children }) => <h2 className="mb-1.5 mt-4 font-semibold text-text first:mt-0">{fadeWords(children)}</h2>,
-  h2: ({ children }) => <h3 className="mb-1.5 mt-4 font-semibold text-text first:mt-0">{fadeWords(children)}</h3>,
-  h3: ({ children }) => <h4 className="mb-1.5 mt-4 font-semibold text-text first:mt-0">{fadeWords(children)}</h4>,
-  h4: ({ children }) => <h5 className="mb-1.5 mt-4 font-semibold text-text first:mt-0">{fadeWords(children)}</h5>,
+  h1: ({ children }) => <h2 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.84em] first:mt-0">{fadeWords(children)}</h2>,
+  h2: ({ children }) => <h3 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.84em] first:mt-0">{fadeWords(children)}</h3>,
+  h3: ({ children }) => <h4 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{fadeWords(children)}</h4>,
+  h4: ({ children }) => <h5 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{fadeWords(children)}</h5>,
 
   a: ({ href, children }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline decoration-1 underline-offset-[3px]"
+    >
       {fadeWords(children)}
     </a>
   ),
 
   code: ({ children }) => (
-    <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.85em]">{children}</code>
+    <code className="rounded bg-current/[0.07] px-[0.3em] py-[0.1em] font-mono text-[0.78em]">{children}</code>
   ),
   pre: ({ children }) => (
-    <pre className="mb-3 overflow-x-auto rounded-lg bg-slate-50 p-3 last:mb-0">{children}</pre>
+    <pre className="mb-[0.7em] overflow-x-auto rounded-lg bg-current/[0.05] p-3 last:mb-0">{children}</pre>
   ),
 
   blockquote: ({ children }) => (
-    <blockquote className="mb-3 border-l-2 border-border pl-3 italic last:mb-0">{children}</blockquote>
+    <blockquote className="mb-[0.7em] border-l-2 border-current/20 pl-3 italic last:mb-0">{children}</blockquote>
   ),
-  hr: () => <hr className="my-4 border-t border-border" />,
+  hr: () => <hr className="my-[1em] border-t border-current/15" />,
 
   // Section times and seats arrive as tables; on a phone they scroll sideways
   // rather than forcing the whole page wider.
   table: ({ children }) => (
-    <div className="mb-3 max-w-full overflow-x-auto last:mb-0">
-      <table className="w-full border-collapse text-[13px]">{children}</table>
+    <div className="mb-[0.7em] max-w-full overflow-x-auto last:mb-0">
+      <table className="w-full border-collapse text-[0.74em]">{children}</table>
     </div>
   ),
   th: ({ children }) => (
-    <th className="border-b border-border px-2 py-1 text-left font-semibold text-text">{fadeWords(children)}</th>
+    <th className="border-b border-current/20 px-2 py-1 text-left font-sans font-semibold">{fadeWords(children)}</th>
   ),
-  td: ({ children }) => <td className="border-b border-border px-2 py-1 align-top">{fadeWords(children)}</td>,
+  td: ({ children }) => <td className="border-b border-current/10 px-2 py-1 align-top">{fadeWords(children)}</td>,
 };
 
 /** Plugins are module constants so the markdown processor isn't rebuilt each render. */
@@ -153,9 +168,9 @@ const remarkPlugins = [remarkGfm];
 const LINE_BREAK = '\u2028';
 
 /**
- * Closes emphasis a half-streamed reply hasn't closed yet, so `**Instructor`
- * reads as bold rather than flashing its asterisks until the rest arrives, and
- * turns the line breaks the model writes as HTML into something renderable.
+ * Closes emphasis a half-streamed reply hasn't closed yet, so `*Instructor`
+ * reads as emphasis rather than flashing its asterisks until the rest arrives,
+ * and turns the line breaks the model writes as HTML into something renderable.
  */
 function prepareMarkdown(text: string) {
   let out = text.replace(/<br\s*\/?>/gi, LINE_BREAK);
@@ -180,7 +195,7 @@ export function StreamedText({ content }: { content: string }) {
   const revealed = useRevealed(content);
 
   return (
-    <div className="w-full break-words text-[14px] leading-7 text-slate-700 [overflow-wrap:anywhere]">
+    <div className="w-full break-words font-serif text-[18px] leading-[1.65] tracking-normal text-gburg-ink [overflow-wrap:anywhere] md:text-[20px]">
       <Markdown remarkPlugins={remarkPlugins} components={components}>
         {prepareMarkdown(revealed)}
       </Markdown>
