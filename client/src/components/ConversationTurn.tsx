@@ -24,7 +24,8 @@ type ConversationTurnProps = {
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
 export function ConversationTurn({ turn, activity, isLast, onAsk, ref }: ConversationTurnProps) {
-  const waiting = Boolean(activity) && !turn.assistant?.content;
+  const streaming = Boolean(activity);
+  const waiting = streaming && !turn.assistant?.content;
 
   return (
     <section ref={ref} className={cn('scroll-mt-20 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
@@ -46,7 +47,9 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, ref }: Convers
           <StreamedText content={turn.assistant.content} />
         </div>
       )}
-      {turn.assistant?.courses && <CourseRecommendations courses={turn.assistant.courses} onAsk={onAsk} />}
+      {/* The cards arrive before the words, but the list always closes the reply: it waits
+          for the reply to finish so the text never streams in above it and pushes it down. */}
+      {turn.assistant?.courses && !streaming && <CourseRecommendations courses={turn.assistant.courses} onAsk={onAsk} />}
     </section>
   );
 }
