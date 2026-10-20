@@ -101,11 +101,25 @@ class CourseCardTests(CourseListFixture, unittest.TestCase):
                             {"code": "CS 1", "reason": "Gen ed?", "tag": "Gen ed"})
         self.assertEqual([c["code"] for c in result["cards"]], ["ECON 241", "CS 1"])
         self.assertEqual(result["cards"][0]["prerequisites"], "ECON 103 with a C- or better")
+        self.assertNotIn("restrictions", result["cards"][0])
         self.assertEqual(result["missing"], ["CS 99"])
         self.assertEqual(len(self.cards({"code": "ECON 241", "reason": "a"}, {"code": "econ 241", "reason": "b"})["cards"]), 1)
         # CS 1 has no curriculum tag, so a Gen ed label would be unsupported.
         self.assertEqual(result["untagged"], ["CS 1"])
         self.assertNotIn("tag", result["cards"][1])
+
+    def test_restrictions_are_not_prerequisites(self):
+        with sqlite3.connect(self.db) as con:
+            con.executescript("""
+                INSERT INTO course_prerequisites (course_id, code, enforced_text, enforced_type, catalog_prerequisite_text)
+                VALUES ('010', 'ECON 103', 'No credit after ECON 241.', 'credit_exclusion', 'none.');
+                UPDATE course_prerequisites SET enforced_text = 'Prerequisite: Prerequisites: ECON 103',
+                    enforced_type = 'prerequisite' WHERE code = 'ECON 241';
+            """)
+        econ103, econ241 = self.cards({"code": "ECON 103", "reason": "a"}, {"code": "ECON 241", "reason": "b"})["cards"]
+        self.assertEqual((econ103["prerequisites"], econ103["restrictions"]),
+                         ("None listed in the catalog.", "No credit after ECON 241."))
+        self.assertEqual(econ241["prerequisites"], "ECON 103")
 
     def test_failures(self):
         self.assertEqual(self.cards({"code": "CS 99", "reason": "x"})["status"], "no_cards")

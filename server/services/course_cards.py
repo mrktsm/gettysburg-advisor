@@ -5,6 +5,8 @@ Everything on a card comes from the database except the advisor's judgment:
 for this student. "Gen ed" is only accepted for courses with a Gettysburg
 Curriculum tag, so that label is always backed by the catalog.
 """
+import re
+
 from server.db import connect_readonly
 from server.services.course_lookup import get_course_details
 
@@ -33,6 +35,33 @@ def _schedule(meetings):
     timed.sort(key=lambda m: DAY_ORDER.index(m["days"][0]) if m["days"][0] in DAY_ORDER else len(DAY_ORDER))
     parts = [f"{' / '.join(m['days'])} · {_time_range(m['start_time'], m['end_time'])}" for m in timed]
     return "; ".join(parts) or "Time to be announced"
+
+
+def _clean_requirement(text):
+    """'Prerequisite: Prerequisites: Econ 103' -> 'Econ 103'; the card already labels it."""
+    return re.sub(r"^\s*((pre|co)requisites?\s*:\s*)+", "", text, flags=re.IGNORECASE).strip()
+
+
+def _requirements(prerequisites):
+    """Split enforced rules into what must come first and other enrollment limits.
+
+    PeopleSoft's enforced text is authoritative but can be a credit exclusion or
+    a restriction rather than a prerequisite, so it only stands in for the
+    prerequisite when its type says so; the catalog text is the fallback.
+    """
+    enforced, kind = prerequisites.get("enforced_text"), prerequisites.get("enforced_type")
+    catalog = prerequisites.get("catalog_prerequisite_text")
+    # Untyped enforced text never occurs in the scraped data; treat it as a prerequisite.
+    if enforced and kind in (None, "prerequisite"):
+        required = _clean_requirement(enforced)
+    elif catalog and catalog.strip().rstrip(".").lower() == "none":
+        required = "None listed in the catalog."
+    elif catalog:
+        required = _clean_requirement(catalog)
+    else:
+        required = NO_PREREQUISITES
+    restriction = _clean_requirement(enforced) if enforced and kind not in (None, "prerequisite") else None
+    return required, restriction
 
 
 def _summary(description):
@@ -77,7 +106,7 @@ def _section(section, labs):
 
 def _card(match, term_name, pick, curriculum):
     course = match["course"]
-    prerequisites = match["prerequisites"] or {}
+    required, restriction = _requirements(match["prerequisites"] or {})
     active = [s for s in match["sections"] if s.get("class_status") != "Cancelled"]
     # Students register for the enrollment section; a 0-credit lab rides along with it.
     enrollable = [s for s in active if s.get("enrollment_section") != 0]
@@ -95,8 +124,8 @@ def _card(match, term_name, pick, curriculum):
         "summary": _summary(course["description"]),
         "reason": pick["reason"].strip(),
         "description": course["description"] or "No catalog description is listed.",
-        "prerequisites": prerequisites.get("enforced_text")
-        or prerequisites.get("catalog_prerequisite_text") or NO_PREREQUISITES,
+        "prerequisites": required,
+        **({"restrictions": restriction} if restriction else {}),
         "sections": [_section(s, labs) for s in enrollable],
     }
 
