@@ -6,19 +6,23 @@ export default {
   ],
   theme: {
     extend: {
+      // Gettysburg College brand palette: https://www.gettysburg.edu/brand-guide/visual-style
       colors: {
-        background: '#f8fafc',
-        surface: '#ffffff',
-        primary: '#3b82f6',
-        'primary-hover': '#2563eb',
-        text: '#0f172a',
-        'text-muted': '#64748b',
-        border: '#e2e8f0',
+        gburg: {
+          blue: '#043371',
+          orange: '#CC4E00',
+          sky: '#8fdbff',
+          sand: '#f3ebe2',
+          ink: '#222222',
+          gray: '#747474',
+        },
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        // Georgia first: it ships with macOS/Windows, so no webfont to load.
-        serif: ['Georgia', 'ui-serif', 'Cambria', 'Times New Roman', 'Times', 'serif'],
+        // Current gettysburg.edu typography: DM Sans interface/body text
+        // and Libre Baskerville serif text, also used for our welcome heading.
+        sans: ['"DM Sans"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        serif: ['"Libre Baskerville"', 'Georgia', 'serif'],
+        ui: ['"DM Sans"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
       },
     },
   },

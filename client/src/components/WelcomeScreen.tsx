@@ -1,48 +1,145 @@
-import { motion } from 'framer-motion';
-import type { ReactNode } from 'react';
-import { SuggestedPrompts } from './SuggestedPrompts';
+import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ADVANCE_EVERY_MS, SCENES, sceneFor } from '../chat/scenes';
+import { CampusPhotos, SLIDE_TRANSITION } from './CampusPhotos';
+import { useCarousel } from './useCarousel';
 
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+/** Wait this long after the last keystroke before matching a photo to what's typed. */
+const TYPING_SETTLE_MS = 350;
+
+/**
+ * The term students are planning for: spring registration runs in the fall semester,
+ * fall registration in the spring, so August through December looks ahead to spring.
+ */
+function upcomingTerm(today = new Date()) {
+  return today.getMonth() >= 7 ? 'spring' : 'fall';
+}
+
+/**
+ * Wash the current photo across the page behind the carousel. Off: a
+ * plain light-gray panel, so the carousel is the only image.
+ */
+const PHOTO_BACKGROUND = false;
 
 type WelcomeScreenProps = {
-  onSelectPrompt: (prompt: string) => void;
-  /** The shared composer, passed in so it can animate into the conversation view. */
-  composer: ReactNode;
+  /** What's in the composer, so the carousel can follow the question being typed. */
+  input: string;
+  /**
+   * Renders the shared composer, passed in so it can animate into the conversation view.
+   * Called with the current photo's example question, which pressing send on an empty
+   * composer asks.
+   */
+  renderComposer: (example: string) => ReactNode;
 };
 
-/** First screen: heading, composer, and starter prompts. */
-export function WelcomeScreen({ onSelectPrompt, composer }: WelcomeScreenProps) {
+const controlClass =
+  'flex h-14 w-14 items-center justify-center rounded-full border border-black/[0.03] bg-[#f3f3f3] text-gburg-ink shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:bg-[#e9e9e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gburg-blue';
+
+/**
+ * First screen: a big greeting, then a photo carousel with
+ * the composer floating on top of it and playback controls underneath.
+ */
+export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
+  const reduceMotion = useReducedMotion();
+  const carousel = useCarousel(SCENES.length);
+  const { current, goTo, step } = carousel;
+  const [userPaused, setUserPaused] = useState(false);
+  const scene = SCENES[current];
+
+  // Once typing settles, bring up the photo that matches the question, if any.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const match = sceneFor(input);
+      if (match) goTo(SCENES.indexOf(match));
+    }, TYPING_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [input, goTo]);
+
+  // Hold still while the student is typing, or after they press pause.
+  const playing = !userPaused && !reduceMotion && !input.trim();
+  useEffect(() => {
+    if (!playing) return;
+    // Restarts on every change of photo, so a manual step gets a full turn too.
+    const timer = setTimeout(() => step(1), ADVANCE_EVERY_MS);
+    return () => clearTimeout(timer);
+  }, [playing, current, step]);
+
   return (
     <motion.section
       key="welcome"
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.985, filter: 'blur(7px)' }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute inset-0 flex flex-col items-center justify-center overflow-y-auto px-4 py-10 md:px-12 lg:px-24"
+      className="absolute inset-0 overflow-y-auto pt-2 md:p-8"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: EASE_OUT }}
-        className="mb-10 w-full text-center"
-      >
-        <h1 className="mb-3 font-serif text-4xl font-medium tracking-tight text-slate-800 lg:text-[40px]">
-          Plan your path forward.
-        </h1>
-        <p className="font-sans text-[15px] text-slate-600">
-          Ask about degree requirements, prerequisites, course options, or your next semester.
-        </p>
-      </motion.div>
+      <div className="relative isolate flex min-h-full flex-col rounded-[40px] bg-gradient-to-b from-[#f3f3f2] to-[#f8f8f7] pb-10 md:rounded-[48px] md:px-10">
+        {/* The current photo, blown up and washed out across the whole panel. It fades on the
+            slide's own timing, so it changes with the card instead of trailing behind. */}
+        {PHOTO_BACKGROUND && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit] bg-[#fbf9f6]">
+            <div className="absolute -left-[12%] -top-[16%] h-[132%] w-[124%] opacity-10">
+              {SCENES.map((candidate) => (
+                <img
+                  key={candidate.id}
+                  src={candidate.src}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={{
+                    opacity: candidate.id === scene.id ? 1 : 0,
+                    transition: reduceMotion ? 'none' : `opacity ${SLIDE_TRANSITION}`,
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
 
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
-        className="flex w-full max-w-3xl flex-col gap-4"
-      >
-        {composer}
-        <SuggestedPrompts onSelect={onSelectPrompt} />
-      </motion.div>
+        <div className="flex flex-1 flex-col items-center justify-center pt-24 md:pt-28">
+          {/* On phones the photo runs edge to edge; only the text keeps a 32px margin. */}
+          <div className="mb-[60px] flex w-full max-w-[688px] flex-col items-center gap-3 px-8 text-center md:mb-12 md:gap-4 md:px-0">
+            {/* Both lines stay unbroken on phones. The shorter mobile subtitle gives
+                Gettysburg room without shrinking the text excessively. */}
+            <h1 className="animate-hero-fade whitespace-nowrap font-serif text-[clamp(24px,8.4vw,40px)] font-normal leading-[1.15] tracking-[-0.035em] text-gburg-ink [animation-delay:60ms] md:text-[64px] lg:text-[72px]">
+              Ready for {upcomingTerm()}?
+            </h1>
+            <p className="animate-hero-fade max-w-[500px] whitespace-nowrap font-ui text-[clamp(14px,4vw,18px)] leading-[1.5] text-gburg-ink/65 [animation-delay:220ms] md:text-[20px]">
+              <span className="sm:hidden">Plan your Gettysburg semester.</span>
+              <span className="hidden sm:inline">Find courses. Plan your semester at Gettysburg.</span>
+            </p>
+          </div>
+
+          <div className="relative w-full max-w-[688px]">
+            <div className="animate-hero-fade absolute inset-x-3 top-3 z-20 [animation-delay:400ms]">
+              {renderComposer(scene.example)}
+            </div>
+
+            <div className="animate-hero-fade [animation-delay:560ms]">
+              <CampusPhotos {...carousel} onSwipe={step} />
+            </div>
+
+            {/* Own layer above the photo: the photo's long shadow reaches down here,
+                and without z-index it painted over the buttons once their fade-in ended, turning them
+                grey. Fading in with the photo also keeps the panel around them from darkening late. */}
+            <div className="animate-hero-fade relative z-20 mt-10 flex items-center justify-center gap-2.5 [animation-delay:560ms]">
+              <button type="button" aria-label="Previous photo" onClick={() => step(-1)} className={controlClass}>
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
+                onClick={() => setUserPaused((paused) => !paused)}
+                className={controlClass}
+              >
+                {userPaused ? <Play className="h-5 w-5 fill-current" /> : <Pause className="h-5 w-5 fill-current" />}
+              </button>
+              <button type="button" aria-label="Next photo" onClick={() => step(1)} className={controlClass}>
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </motion.section>
   );
 }

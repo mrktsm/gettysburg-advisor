@@ -2,6 +2,68 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Open-source faces used by Gettysburg’s current website, served locally.
+   Sources and SIL Open Font Licenses are in public/fonts/README.md. */
+/* latin-ext */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/dm-sans-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* latin */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/dm-sans-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* latin-ext */
+@font-face {
+  font-family: 'Libre Baskerville';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/libre-baskerville-italic-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* latin */
+@font-face {
+  font-family: 'Libre Baskerville';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/libre-baskerville-italic-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* latin-ext */
+@font-face {
+  font-family: 'Libre Baskerville';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/libre-baskerville-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* latin */
+@font-face {
+  font-family: 'Libre Baskerville';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/libre-baskerville-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @layer utilities {
   /* Entrance for message bubbles. Plain CSS so it always runs on mount, without
      depending on Framer Motion's presence context. */
@@ -20,7 +82,30 @@
     animation: rise-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  /* Each word of a streamed reply. */
+  /* Welcome screen pieces fade in one after another. */
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .animate-hero-fade {
+    animation: hero-fade 0.85s backwards;
+  }
+
+  /* A carousel photo jumped to from further than one slide away. */
+  @keyframes photo-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .animate-photo-in {
+    animation: photo-in 0.6s ease-out both;
+  }
+
+  /* Each word of a streamed reply or a new placeholder example. No blur: animating a
+     filter on many words made Firefox leave some of them invisible. */
   @keyframes word-in {
     from {
       opacity: 0;
@@ -29,18 +114,22 @@
   }
 
   .animate-word-in {
-    animation: word-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: word-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  /* A band of darker text sweeping through the line, for the wait between a
-     question and the first words of the reply. ::before repeats the text via
-     content: attr(data-text) and clips the moving gradient to those glyphs, so
-     both layers must carry the same string. */
+  /* A band of ink sweeping through grey text, for the wait between a question and
+     the first words of the reply. Inverted from the usual dark-background shimmer:
+     on white the highlight has to be darker than the base, not lighter.
+
+     ::before repeats the text via content: attr(data-text) and clips the moving
+     gradient to those glyphs, so both layers must carry the same string. */
   .shimmer {
     position: relative;
     display: inline-block;
-    --shimmer-base: theme('colors.text-muted');
-    --shimmer-highlight: theme('colors.text');
+    /* Variables so a caller can retune the sweep, but the defaults come from the
+       theme, so the palette stays defined in one place. */
+    --shimmer-base: theme('colors.gburg.gray');
+    --shimmer-highlight: theme('colors.gburg.ink');
     color: var(--shimmer-base);
   }
 
@@ -76,11 +165,13 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .animate-rise-in,
-    .animate-word-in {
+    .animate-hero-fade,
+    .animate-word-in,
+    .animate-rise-in {
       animation: none;
     }
 
+    /* Leave the text legible in its base colour rather than frozen mid-sweep. */
     .shimmer::before {
       animation: none;
       display: none;
@@ -90,7 +181,7 @@
 
 @layer base {
   body {
-    @apply bg-background text-text antialiased;
+    @apply bg-white font-ui text-gburg-ink;
   }
 }
 

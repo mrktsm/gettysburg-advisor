@@ -13,7 +13,22 @@ function replyTo(prompt: string) {
     return 'Let’s build a balanced semester. Tell me which courses you’ve already completed, how many credits you want to take, and any time or workload preferences. I can suggest compatible courses, flag prerequisite conflicts, and lay the options out as a possible weekly schedule.';
   }
   if (/course|class|prereq|cart/.test(text)) {
-    return 'I can help you explore the best next courses. Share the course or subject you’re considering and any classes you’ve already completed. I’ll check the prerequisite path, explain how each option fits your academic plan, and help you build a planning cart for the semester.';
+    // Markdown, as a real reply comes back, so the renderer can be worked on
+    // without a server: emphasis, a nested list, a heading, and a table.
+    return `I can help you explore the best next courses.
+
+**What I need from you:**
+* The course or subject you’re considering
+* Classes you’ve already completed
+  * Including anything in progress this term
+
+### What I’ll check
+The prerequisite path, how each option fits your plan, and whether there are seats.
+
+| Course | Seats | Meets |
+|---|---|---|
+| CS 216 | 2 | Mon / Wed 2:35 PM |
+| CS 221 | 9 | Tue / Thu 10:00 AM |`;
   }
   return 'I can help with degree requirements, prerequisites, course recommendations, semester planning, and building a possible schedule or planning cart. Tell me what you’re trying to decide, and I’ll help you compare the next steps.';
 }
@@ -48,10 +63,11 @@ export const mockClient: ChatClient = {
       await wait(1400, signal);
     }
 
-    const words = replyTo(question).split(' ');
-    for (const [index, word] of words.entries()) {
-      await wait(WORD_INTERVAL_MS, signal);
-      yield { type: 'text', text: index === 0 ? word : ` ${word}` };
+    // Whitespace is kept exactly as it is, since markdown depends on it: joining
+    // words with single spaces would flatten the indentation of a nested list.
+    for (const piece of replyTo(question).split(/(\s+)/).filter(Boolean)) {
+      if (!/^\s+$/.test(piece)) await wait(WORD_INTERVAL_MS, signal);
+      yield { type: 'text', text: piece };
     }
   },
 };
