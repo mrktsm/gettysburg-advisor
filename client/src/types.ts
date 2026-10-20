@@ -1,4 +1,4 @@
-import type { CourseCardData } from './types/course';
+import type { CourseCardData, CourseRef } from './types/course';
 
 export type Role = 'user' | 'assistant';
 
@@ -12,6 +12,8 @@ export type Message = {
   content: string;
   /** An assistant reply as it streamed, so a course list sits between the text around it. */
   parts?: ReplyPart[];
+  /** A student message asked with a course from the list attached. */
+  about?: CourseRef;
 };
 
 /** A user message with the assistant reply to it, if there is one yet. */

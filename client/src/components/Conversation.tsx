@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import type { Turn } from '../types';
+import type { CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
 import { ConversationTurn } from './ConversationTurn';
 import { CoursePanelProvider } from './CourseDetailsPanel';
@@ -17,11 +18,14 @@ type ConversationProps = {
   onRetry: () => void;
   /** Sends a follow-up question on the student's behalf, e.g. from a course row. */
   onAsk: (text: string) => void;
+  /** Attaches a course to the composer's next message, or clears it. */
+  onAttach: (course: CourseRef | null) => void;
+  onFocusComposer: () => void;
   composer: ReactNode;
 };
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
-export function Conversation({ turns, title, activity, error, onRetry, onAsk, composer }: ConversationProps) {
+export function Conversation({ turns, title, activity, error, onRetry, onAsk, onAttach, onFocusComposer, composer }: ConversationProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastTurnRef = useRef<HTMLElement>(null);
   const followRef = useRef(false);
@@ -68,7 +72,7 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, co
       {/* Named for screen readers only; a visible title read as too much. */}
       <h1 className="sr-only">{title}</h1>
 
-      <CoursePanelProvider onAsk={onAsk} closeKey={turnCount}>
+      <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount}>
         {(panel) => (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
           // Its width changes in one step, so the text rewraps once rather than every frame, and then

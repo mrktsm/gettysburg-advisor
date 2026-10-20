@@ -5,7 +5,7 @@ import type { CourseCardData } from '../types/course';
 /**
  * Talks to the Python backend at `POST {VITE_API_URL}/chat`.
  *
- * Request body: `{ "messages": [{ "role": "user", "content": "..." }] }`
+ * Request body: `{ "messages": [{ "role": "user", "content": "...", "about"?: {code, title, term} }] }`
  *
  * The response is read as a stream. Two shapes work:
  *   - newline-delimited JSON, one event per line:
@@ -23,7 +23,7 @@ export const httpClient: ChatClient = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        messages: messages.map(({ role, content }) => ({ role, content })),
+        messages: messages.map(({ role, content, about }) => ({ role, content, ...(about && { about }) })),
       }),
       signal,
     });
