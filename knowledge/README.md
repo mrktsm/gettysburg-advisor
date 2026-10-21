@@ -3,6 +3,9 @@
 Prepared text for future Nomic/Chroma indexing. These scripts generate passages,
 not embeddings, and do not modify SQLite.
 
+See the [planned RAG chat pipeline](rag-pipeline.md) for query embedding,
+retrieval, tool calls, and answer generation.
+
 ## Generate
 
 Run from the repository root with Python 3 (standard library only):
