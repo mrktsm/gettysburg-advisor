@@ -1,0 +1,72 @@
+import { ArrowUpRight, Check, ChevronRight, Plus } from 'lucide-react';
+import type { CourseCardData } from '../types/course';
+import { parseSchedule, shortSchedule } from '../chat/schedule';
+import { availability } from '../chat/seats';
+import { cn } from '../lib/utils';
+import { GettysburgLogo } from './GettysburgLogo';
+
+type CourseCardProps = {
+  course: CourseCardData;
+  saved: boolean;
+  open: boolean;
+  onToggleSave: () => void;
+  onToggleOpen: () => void;
+  onAsk: (text: string) => void;
+};
+
+/** One course as a row in the recommendations list, with explicit controls for details and the plan.
+ *  Details open in the course panel beside the chat (see CourseDetailsPanel), so the row never grows. */
+export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, onAsk }: CourseCardProps) {
+  const section = course.sections[0];
+  const meetings = section ? parseSchedule(section.schedule) : [];
+  const status = section && availability(section);
+  const full = course.sections.length > 0 && course.sections.every((item) => item.seats === 0);
+
+  return (
+    <li className={cn('course-row', open && 'course-row-open')}>
+      <div className="course-row-main">
+        <div className="course-row-body">
+          <GettysburgLogo />
+          <span className="course-row-head">
+            <h3 className="course-row-title">
+              {/* The title opens the details too, since it's where people click first. */}
+              <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={onToggleOpen} className="course-row-name">
+                {course.title}
+              </button>
+              {course.tag && <span className={cn('course-tag', `course-tag-${course.tag.replace(' ', '').toLowerCase()}`)}>{course.tag}</span>}
+            </h3>
+            <span className="course-row-sub">
+              <span className="course-row-code">{course.code}</span>
+              <span className="course-row-when">{section ? (meetings.length > 0 ? shortSchedule(meetings) : section.schedule) : 'Sections not yet listed'}</span>
+              {status && <span className={cn('course-row-seats', `course-seats-${status.tone}`)}>{status.label}</span>}
+            </span>
+          </span>
+          {/* Phones give the schedule its own full-width line under the G. */}
+          {section && <p aria-hidden="true" className="course-row-when-full">{meetings.length > 0 ? shortSchedule(meetings) : section.schedule}</p>}
+          <p className="course-row-reason">{course.reason ?? course.summary}</p>
+          <div className="course-row-actions">
+            <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={onToggleOpen} className="course-row-link">
+              {open ? 'Hide details' : 'Details'}
+              <ChevronRight aria-hidden="true" />
+            </button>
+            {full && (
+              <button type="button" onClick={() => onAsk(`Are there other open sections of ${course.code}, or a similar course with seats?`)} className="course-row-link">
+                Find open sections
+                <ArrowUpRight aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          aria-label={`${saved ? 'Remove' : 'Add'} ${course.code} ${saved ? 'from' : 'to'} plan`}
+          aria-pressed={saved}
+          onClick={onToggleSave}
+          className={cn('course-save', saved && 'course-save-on')}
+        >
+          {saved ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+        </button>
+      </div>
+    </li>
+  );
+}

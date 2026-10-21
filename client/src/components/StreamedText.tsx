@@ -96,9 +96,8 @@ function fadeWords(children: ReactNode): ReactNode {
 }
 
 /**
- * Libre Baskerville supplies real bold and italic emphasis. DM Sans gives reply
- * headings and table labels a clear hierarchy without using the display face
- * at small sizes.
+ * Replies are set in Libre Baskerville, with its real italic for emphasis.
+ * Headings and table labels switch to DM Sans in a heavier weight for hierarchy.
  *
  * Text inside code keeps its spacing, so it is left unsplit.
  */
@@ -195,7 +194,7 @@ export function StreamedText({ content }: { content: string }) {
   const revealed = useRevealed(content);
 
   return (
-    <div className="w-full break-words font-serif text-[18px] leading-[1.65] tracking-normal text-gburg-ink [overflow-wrap:anywhere] md:text-[20px]">
+    <div className="w-full break-words font-serif text-[17px] leading-[1.7] tracking-normal text-gburg-ink [overflow-wrap:anywhere] md:text-[18px]">
       <Markdown remarkPlugins={remarkPlugins} components={components}>
         {prepareMarkdown(revealed)}
       </Markdown>

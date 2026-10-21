@@ -206,3 +206,309 @@
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
+
+/* Scrollbars that stay out of sight until you scroll, then fade back out (see lib/scrollbars.ts).
+   scrollbar-color covers Firefox and current Chrome; the -webkit- rules cover Safari. */
+.soft-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  transition: scrollbar-color 0.5s ease-out;
+}
+.soft-scroll[data-scrolling] { scrollbar-color: rgb(0 0 0 / 22%) transparent; transition-duration: 0.15s; }
+.soft-scroll::-webkit-scrollbar-thumb { background: transparent; }
+.soft-scroll[data-scrolling]::-webkit-scrollbar-thumb { background: rgb(0 0 0 / 22%); }
+
+/* A course attached to a message: the same chip in the composer and on the sent message
+   (where it loses its remove button), with a reply arrow to read as "about this". */
+.course-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: rgb(4 51 113 / 6%);
+  padding: 5px 12px 5px 10px;
+  color: #043371;
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.course-chip strong { font-weight: 600; }
+.course-chip > svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.7; }
+.composer-chip { align-self: flex-start; gap: 4px; margin: 2px 0 4px -10px; padding-right: 4px; }
+.composer-chip > svg { margin-right: 2px; }
+/* On the sent message it sits right on top of the bubble, so the two read as one. */
+.message-chip { max-width: 80%; margin-bottom: 6px; }
+.composer-chip button { display: flex; flex-shrink: 0; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 999px; color: rgb(4 51 113 / 70%); }
+.composer-chip button:hover { background: rgb(4 51 113 / 10%); color: #043371; }
+.composer-chip button:focus-visible { outline: 2px solid #043371; outline-offset: 1px; }
+.composer-chip button svg { width: 14px; height: 14px; }
+
+/* Course recommendations: one titled list set in DM Sans, like the composer and bubbles. */
+.course-list {
+  overflow: hidden;
+  border-radius: 32px;
+  background: #fff;
+  /* The composer's hairline and lift, so the two surfaces read as one material. */
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 4%), 0 16px 40px -12px rgb(0 0 0 / 14%);
+  color: #222;
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: -0.01em;
+  animation: course-list-in 0.25s ease-out both;
+}
+
+@keyframes course-list-in {
+  from { opacity: 0; }
+}
+
+.course-list-title { padding: 20px 24px 4px; color: #747474; font-size: 15px; font-weight: 500; line-height: 1.4; }
+
+.course-row { position: relative; /* Clear of the top fade and the composer floating over the bottom. */ scroll-margin: 96px 0 200px; }
+.course-row + .course-row::before { content: ''; position: absolute; top: 0; right: 24px; left: 24px; height: 1px; background: #ededeb; }
+.course-row-main { position: relative; padding: 8px 12px; }
+
+/* The G sits beside the title and facts; the reason and links run the full width beneath. */
+.course-row-body {
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr);
+  gap: 10px 16px;
+  padding: 10px 8px 6px 12px;
+}
+.course-row-body > * { grid-column: 1 / -1; }
+.course-row-body > .course-row-head { grid-column: 2; }
+/* The letter runs from the title's cap height to the baseline of the facts line (measured from the rendered ink). */
+.course-row-body > .course-college-g { grid-column: 1; grid-row: 1; align-self: start; margin-top: 5px; }
+.course-college-g { width: 29px; height: 36px; }
+/* Room for the add button, which sits in the top-right corner. */
+.course-row-head { min-width: 0; padding-right: 48px; }
+
+.course-row-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 18px; font-weight: 500; line-height: 1.35; }
+.course-tag {
+  display: inline-block;
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.course-tag-major, .course-tag-minor { background: #e9f0fb; color: #1f56a8; }
+.course-tag-gened { background: #f6f1ea; color: #8a4a12; }
+.course-tag-elective { background: #f0f0ef; color: #5c6066; }
+
+/* Code · schedule · seats, as one line of facts. */
+.course-row-sub { display: block; margin-top: 2px; color: #747474; font-size: 15px; line-height: 1.45; }
+.course-row-sub > * + *::before { content: '·'; margin: 0 7px; color: #b5b5b5; font-weight: 400; }
+.course-row-seats { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A second copy of the tag that phones show in the facts line instead of after the title. */
+.course-row-when-full { display: none; }
+.course-seats-open { color: #747474; }
+.course-seats-low { color: #b84500; font-weight: 500; }
+.course-seats-full { color: #9a9a9a; }
+
+.course-row-reason { color: #555; font-size: 16px; line-height: 1.55; }
+
+.course-row-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: -4px 0 2px -10px; }
+.course-row-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 5px 10px;
+  color: #043371;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 150ms;
+}
+.course-row-link svg { width: 16px; height: 16px; }
+.course-row-name { border-radius: 4px; text-align: left; text-decoration-color: rgb(34 34 34 / 35%); text-underline-offset: 3px; }
+.course-row-name:hover { text-decoration-line: underline; }
+.course-row-name:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
+.course-row-link:hover { background: rgb(4 51 113 / 5%); }
+.course-row-link:focus-visible { outline: 2px solid #043371; outline-offset: 1px; }
+
+.course-save {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px #dcdcd9;
+  color: #222;
+  transition: background-color 150ms, box-shadow 150ms, color 150ms, transform 120ms;
+}
+.course-save svg { width: 18px; height: 18px; stroke-width: 2; }
+.course-save:hover { background: rgb(4 51 113 / 5%); }
+.course-save:active { transform: scale(0.92); }
+.course-save:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
+.course-save-on, .course-save-on:hover { background: #043371; box-shadow: none; color: #fff; }
+
+
+/* Course details: a full-height pane beside the chat on wide screens, set off by a soft
+   shadow like the app's other surfaces; a bottom sheet over the chat on narrower ones. */
+/* About half the window, like a split view: details get room to read and the chat narrows to
+   make it, but keeps at least 640px so course rows don't break apart. */
+:root { --course-panel-width: clamp(400px, min(48vw, 100vw - 640px), 800px); }
+.course-panel {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #222;
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: -0.01em;
+  container: course-panel / inline-size;
+}
+.course-panel-side {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--course-panel-width);
+  /* No hard divider: the composer's faint hairline and soft lift, cast toward the chat. */
+  box-shadow: -1px 0 0 rgb(0 0 0 / 4%), -2px 0 6px rgb(0 0 0 / 3%), -16px 0 40px -12px rgb(0 0 0 / 12%);
+}
+.course-panel-sheet {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-height: 88dvh;
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -8px 40px rgb(0 0 0 / 12%);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.course-panel-modal {
+  /* Sits just above the composer, which stays usable below, and grows upward with its content. */
+  bottom: 124px;
+  max-height: calc(100dvh - 156px);
+  left: 50%;
+  width: min(680px, calc(100vw - 48px));
+  margin-left: calc(min(680px, calc(100vw - 48px)) / -2);
+  overflow: hidden;
+  border-radius: 32px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 4%), 0 24px 60px -12px rgb(0 0 0 / 22%);
+}
+.course-panel-modal .course-panel-head { padding: 32px 24px 20px 32px; }
+.course-panel-modal .course-panel-body { padding: 0 32px 28px; }
+.course-panel-modal .course-panel-actions { padding: 16px 32px 24px; }
+.course-panel-scrim { position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / 22%); }
+
+.course-panel-head { position: relative; display: flex; align-items: flex-start; gap: 16px; padding: 32px 20px 20px 28px; }
+.course-panel-head .course-college-g { flex-shrink: 0; margin-top: 5px; }
+.course-panel-sheet .course-panel-head { padding: 30px 14px 18px 22px; touch-action: none; cursor: grab; }
+/* A narrow panel (phones, smaller laptops) gives previous / next and close their own row,
+   so the title keeps the full width. */
+@container course-panel (max-width: 560px) {
+  .course-panel-head { flex-wrap: wrap; row-gap: 6px; }
+  .course-panel-tools { order: -1; flex-basis: 100%; margin: 0 0 0 -8px; }
+  .course-panel-head .course-panel-tools .course-panel-close:last-child { margin-left: auto; }
+}
+.course-panel-grabber { position: absolute; top: 10px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 999px; background: #dcdcd9; }
+.course-panel-title { font-size: 20px; font-weight: 600; line-height: 1.3; }
+.course-panel-sub { margin-top: 2px; color: #747474; font-size: 15px; line-height: 1.45; }
+.course-panel-sub > * { white-space: nowrap; }
+.course-panel-sub > * + *::before { content: '·'; margin: 0 7px; color: #b5b5b5; }
+.course-panel-close {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-top: -4px;
+  border-radius: 999px;
+  color: #747474;
+  transition: background-color 150ms, color 150ms;
+}
+.course-panel-close svg { width: 20px; height: 20px; }
+.course-panel-close:hover:not(:disabled) { background: #f2f2f1; color: #222; }
+.course-panel-close:disabled { color: #d0d0cd; cursor: default; }
+/* Previous / next through the list, then close. */
+.course-panel-tools { display: flex; flex-shrink: 0; align-items: center; gap: 2px; margin-top: -4px; }
+.course-panel-tools .course-panel-close { margin-top: 0; }
+.course-panel-tools .course-panel-close:last-child { margin-left: 6px; }
+.course-panel-count { min-width: 44px; color: #747474; font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
+.course-panel-close:focus-visible { outline: 2px solid #043371; outline-offset: 1px; }
+
+.course-panel-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 28px 28px; font-size: 15px; line-height: 1.55; }
+.course-panel-sheet .course-panel-body { padding: 0 22px 24px; }
+.course-panel-description { color: #444; font-size: 16px; line-height: 1.65; }
+
+.course-panel-rows { margin-top: 24px; }
+.course-panel-rows > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; padding: 14px 0; box-shadow: inset 0 1px 0 #ededeb; }
+.course-panel-rows dt { color: #747474; }
+.course-panel-rows dd { color: #222; }
+.course-panel-rows .course-tag { margin-right: 8px; vertical-align: 1px; }
+
+.course-panel-label { padding: 14px 0 2px; box-shadow: inset 0 1px 0 #ededeb; color: #747474; }
+.course-panel-sections li { padding: 12px 0; }
+.course-panel-sections li + li { box-shadow: inset 0 1px 0 #f2f2f1; }
+.course-panel-section-top { display: flex; justify-content: space-between; gap: 12px; color: #222; font-variant-numeric: tabular-nums; }
+.course-panel-section-top > :last-child { flex-shrink: 0; }
+.course-panel-muted { margin-top: 2px; color: #747474; }
+.course-panel-note { margin-top: 6px; color: #747474; font-size: 14px; }
+
+.course-panel-actions { display: flex; align-items: center; gap: 12px; padding: 16px 28px 24px; box-shadow: inset 0 1px 0 #ededeb; }
+.course-panel-sheet .course-panel-actions { padding: 14px 22px 18px; }
+.course-panel-primary {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: #043371;
+  padding: 0 20px 0 16px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 150ms, color 150ms;
+}
+.course-panel-primary svg { width: 18px; height: 18px; }
+.course-panel-primary:hover { background: #0a3f87; }
+.course-panel-primary-on, .course-panel-primary-on:hover { background: #e9f0fb; color: #043371; }
+.course-panel-primary:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
+
+.course-plan-notice { position: fixed; bottom: 132px; left: 0; z-index: 70; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
+.course-plan-notice p {
+  border-radius: 999px;
+  background: #222;
+  padding: 10px 16px;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 30%);
+  color: #fff;
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+}
+/* On phones it sits above the sheet's buttons. */
+@media (max-width: 1023px) { .course-plan-notice { bottom: 100px; } }
+
+@media (max-width: 520px) {
+  .course-panel-rows > div { grid-template-columns: 1fr; gap: 2px; }
+  .course-list { border-radius: 28px; }
+  .course-list-title { padding: 18px 18px 2px; }
+  .course-row + .course-row::before { right: 18px; left: 18px; }
+  .course-row-main { padding: 6px; }
+  /* Beside the G: the title with its tag, then code and seats. The schedule runs full width below. */
+  .course-row-body { grid-template-columns: 28px minmax(0, 1fr); gap: 8px 12px; padding: 10px 6px 6px 12px; }
+  /* Phones: cap height of the title's first line to the baseline of its second. */
+  .course-college-g { width: 28px; height: 35px; }
+  .course-row-head { padding-right: 44px; }
+  .course-row-title { font-size: 17px; }
+  .course-row-when { display: none; }
+  .course-row-sub { display: flex; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+  .course-row-when-full { display: block; color: #747474; font-size: 15px; line-height: 1.45; }
+  .course-save { top: 14px; right: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-list { animation: none; }
+  .course-row-link, .course-save { transition: none; }
+}

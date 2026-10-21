@@ -1,7 +1,7 @@
 import sqlite3
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
-from backend.services.course_lookup import get_course_details
+from server.services.course_lookup import get_course_details
 
 router = APIRouter(prefix="/courses", tags=["courses"])
 

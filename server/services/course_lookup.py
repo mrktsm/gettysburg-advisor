@@ -1,4 +1,4 @@
-"""Read-only course lookup. Run with python3 -m backend.course_lookup."""
+"""Read-only course lookup. Run with python3 -m server.course_lookup."""
 
 import argparse
 import json
@@ -6,8 +6,8 @@ from pathlib import Path
 import sqlite3
 
 
-from backend.config import database_path
-from backend.db import connect_readonly
+from server.config import database_path
+from server.db import connect_readonly
 
 DATABASE = database_path()
 
