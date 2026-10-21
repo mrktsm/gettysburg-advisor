@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, f
 from server.services.course_cards import MAX_CARDS, TAGS, build_course_cards
 from server.services.course_lookup import get_course_details
 from server.services.course_search import search_courses
+from server.services.program_requirements import search_program_requirements
 from server.services.term_lookup import get_term_matches
 
 logger = logging.getLogger(__name__)
@@ -79,8 +80,20 @@ SHOW_COURSES_DECLARATION = {
     },
 }
 
+SEARCH_PROGRAM_REQUIREMENTS_DECLARATION = {
+    "name": "search_program_requirements",
+    "description": "Semantic search over official CS major (BA/BS) and minor degree-requirement rules: required courses, electives, and math/science requirements. Not for individual course facts such as prerequisites, sections, or seats; use lookup_course or search_courses for those.",
+    "parameters_json_schema": {
+        "type": "object",
+        "properties": {"query": {"type": "string", "description": "What the student wants to know about CS major, BS, or minor requirements."}},
+        "required": ["query"],
+        "additionalProperties": False,
+    },
+}
+
 TOOL_DECLARATIONS = [LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION,
-                     SEARCH_COURSES_DECLARATION, SHOW_COURSES_DECLARATION]
+                     SEARCH_COURSES_DECLARATION, SHOW_COURSES_DECLARATION,
+                     SEARCH_PROGRAM_REQUIREMENTS_DECLARATION]
 
 
 class TermArguments(BaseModel):
@@ -148,6 +161,8 @@ TOOLS = {
     "show_courses": (ShowArguments, lambda a, db: build_course_cards(
         a.term, [pick.model_dump() for pick in a.courses], db_path=db),
         f"Supply a term ID and 1 to {MAX_CARDS} courses, each with a code and a reason."),
+    "search_program_requirements": (TermArguments, lambda a, db: search_program_requirements(a.query),
+        "Supply a nonblank query about CS major, BS, or minor requirements."),
 }
 
 
