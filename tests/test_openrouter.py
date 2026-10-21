@@ -61,7 +61,7 @@ def test_fragmented_parallel_tools_preserve_signatures(monkeypatch):
     assert [m["tool_call_id"] for m in requests[1]["messages"][3:]] == ["term-call", "course-call"]
     for request in requests:
         assert request["model"] == "test/model"
-        assert len(request["tools"]) == 2
+        assert len(request["tools"]) == 4
         assert request["messages"][0]["role"] == "system"
 
 

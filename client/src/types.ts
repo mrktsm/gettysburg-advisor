@@ -1,9 +1,19 @@
+import type { CourseCardData, CourseRef } from './types/course';
+
 export type Role = 'user' | 'assistant';
+
+/** A stretch of an assistant reply, in the order it streamed: text, or a course list. */
+export type ReplyPart = { type: 'text'; text: string } | { type: 'courses'; courses: CourseCardData[] };
 
 export type Message = {
   id: string;
   role: Role;
+  /** All of the message's text, which is what gets sent back as history. */
   content: string;
+  /** An assistant reply as it streamed, so a course list sits between the text around it. */
+  parts?: ReplyPart[];
+  /** A student message asked with a course from the list attached. */
+  about?: CourseRef;
 };
 
 /** A user message with the assistant reply to it, if there is one yet. */
@@ -19,12 +29,13 @@ export type ToolCall = {
 };
 
 /**
- * One piece of a streamed reply: either text to append, or notice that the
- * assistant has started a tool call and is waiting on it.
+ * One piece of a streamed reply: text to append, notice that the assistant has
+ * started a tool call and is waiting on it, or courses to show under the reply.
  */
 export type ChatEvent =
   | { type: 'text'; text: string }
-  | ({ type: 'tool' } & ToolCall);
+  | ({ type: 'tool' } & ToolCall)
+  | { type: 'courses'; courses: CourseCardData[] };
 
 /**
  * The seam between the UI and the backend.

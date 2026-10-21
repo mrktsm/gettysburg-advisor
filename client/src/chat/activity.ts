@@ -34,5 +34,12 @@ export function activityLabel(tool: ToolCall | null): string {
     return query ? `Checking ${query}` : 'Checking the semester';
   }
 
+  if (tool.name === 'search_courses') {
+    const topic = argument(tool, 'subject') ?? argument(tool, 'query') ?? argument(tool, 'curriculum');
+    return topic ? `Searching ${topic} courses` : 'Searching courses';
+  }
+
+  if (tool.name === 'show_courses') return 'Putting your course list together';
+
   return THINKING;
 }

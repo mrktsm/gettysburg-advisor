@@ -13,7 +13,7 @@ type ActivityLineProps = {
  */
 export function ActivityLine({ label }: ActivityLineProps) {
   return (
-    <p aria-live="polite" className="font-ui text-[18px] leading-[1.45] tracking-[-0.01em] md:text-[20px]">
+    <p aria-live="polite" className="font-ui text-[17px] leading-[1.45] tracking-[-0.01em] md:text-[18px]">
       <span className="shimmer" data-text={label}>
         {label}
       </span>
