@@ -4,6 +4,9 @@ Prepared text for local search. The prepare scripts do not modify SQLite.
 `embed_knowledge.py` turns the selected passages into local Nomic vectors.
 `chroma_knowledge.py` stores the CS program passages and searches them from the terminal.
 
+See the [planned RAG chat pipeline](rag-pipeline.md) for query embedding,
+retrieval, tool calls, and answer generation.
+
 ## Generate
 
 Run from the repository root with Python 3 (standard library only):
