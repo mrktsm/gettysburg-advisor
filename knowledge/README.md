@@ -1,7 +1,8 @@
 # Knowledge preparation
 
-Prepared text for Chroma later. The prepare scripts do not modify SQLite.
+Prepared text for local search. The prepare scripts do not modify SQLite.
 `embed_knowledge.py` turns the selected passages into local Nomic vectors.
+`chroma_knowledge.py` stores the CS program passages and searches them from the terminal.
 
 ## Generate
 
@@ -44,20 +45,27 @@ Replace overlapping course samples when loading the full export. Use current
 website program passages instead of older CS requirement samples. Remove stale
 source records during re-indexing; upsert alone does not remove obsolete IDs.
 
-## Embed
+## Embed and search
 
 ```sh
 .venv/bin/python -m pip install -r knowledge/requirements.txt
+python3 scripts/prepare_cs_program_knowledge.py
 python3 scripts/embed_knowledge.py
+python3 scripts/chroma_knowledge.py
+python3 scripts/chroma_knowledge.py "What does the CS minor leave out?"
 ```
 
-Writes `knowledge/embeddings.jsonl`, one `id` and vector per passage. For now
-that is only the generated CS BA, BS, and minor file,
+`embed_knowledge.py` writes `knowledge/embeddings.jsonl`, one `id` and vector
+per passage. For now that is only the generated CS BA, BS, and minor file,
 `programs/computer-science.jsonl`. Course descriptions, the older samples,
-the checksheet, and the full catalog export are left out. Run
-`prepare_cs_program_knowledge.py` first. Passages use Nomic's
-`search_document` task. A question uses `search_query`. No API key, and
-Chroma is not involved yet.
+the checksheet, and the full catalog export are left out. Passages use Nomic's
+`search_document` task. A question uses `search_query`. No API key.
+
+`chroma_knowledge.py` with no question stores those same passages in a local
+collection named `cs-programs`. It embeds them again with Nomic, rather than
+reading `embeddings.jsonl`, and drops any id that is no longer in the program
+file. A question on the command line searches that collection. The database
+lives in `knowledge/chroma/` and is gitignored. Chat and SQLite are unchanged.
 
 ## Test
 
