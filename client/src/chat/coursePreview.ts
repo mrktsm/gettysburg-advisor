@@ -1,5 +1,6 @@
 import type { Message } from '../types';
 import type { CourseCardData } from '../types/course';
+import type { PlanEntry } from './plan';
 
 /** Deliberately fictional section availability for the interactive design preview. */
 const courses: CourseCardData[] = [
@@ -30,6 +31,35 @@ const courses: CourseCardData[] = [
     prerequisites: 'No prerequisite information is listed. Confirm requirements with the department.',
     sections: [{ name: 'C', instructor: 'Daniel McCall', schedule: 'Mon / Wed · 1:10–2:25 PM', location: 'Science Center 200', seats: 0, capacity: 33 }],
   },
+  {
+    id: 'math211', code: 'MATH 211', title: 'Multivariable Calculus',
+    term: 'Fall 2026', credits: 1, tag: 'Major', curriculum: ['Quantitative Reasoning'],
+    summary: 'Calculus of functions of several variables, with vectors, partial derivatives, and multiple integrals.',
+    reason: 'Required for the CS BS, and you’ve finished Calculus II.',
+    description: 'Vectors and the geometry of space, partial derivatives, multiple integrals, and vector calculus, with applications across the sciences.',
+    prerequisites: 'MATH 112 or placement.',
+    sections: [
+      { name: 'A', instructor: 'Ruth Lindqvist', schedule: 'Mon / Wed / Fri · 10:00–10:50 AM', location: 'Glatfelter Hall 205', seats: 11, capacity: 28 },
+      { name: 'B', instructor: 'Ruth Lindqvist', schedule: 'Mon / Wed / Fri · 11:00–11:50 AM', location: 'Glatfelter Hall 205', seats: 6, capacity: 28 },
+    ],
+  },
+  {
+    id: 'es196', code: 'ES 196', title: 'Environmental Science',
+    term: 'Fall 2026', credits: 1, tag: 'Gen ed', curriculum: ['Natural Science'],
+    summary: 'How earth systems work and how people change them, with a weekly field lab.',
+    reason: 'Covers your lab science requirement, and it fits around your other classes.',
+    description: 'An introduction to earth systems, ecology, and human impacts on the environment, with weekly laboratory and field work around Adams County.',
+    prerequisites: 'No prerequisite information is listed. Confirm requirements with the department.',
+    sections: [{ name: 'A', instructor: 'Andrew Felch', schedule: 'Tue / Thu · 10:10–11:25 AM; Thu · 1:10–4:00 PM', location: 'Science Center 151', seats: 9, capacity: 24 }],
+  },
+];
+
+/** A sample plan for `?preview=plan`: a full term with one clash (MATH 211 A and ECON 103) and a long lab. */
+export const previewPlan: PlanEntry[] = [
+  { course: courses[0], section: 'A' },
+  { course: courses[1], section: 'A' },
+  { course: courses[3], section: 'A' },
+  { course: courses[4], section: 'A' },
 ];
 
 export const coursePreviewMessages: Message[] = [

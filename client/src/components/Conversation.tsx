@@ -5,6 +5,7 @@ import type { CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
 import { ConversationTurn } from './ConversationTurn';
 import { CoursePanelProvider } from './CourseDetailsPanel';
+import { PlanButton } from './PlanPanel';
 
 type ConversationProps = {
   turns: Turn[];
@@ -57,6 +58,7 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, on
           // Its width changes in one step, so the text rewraps once rather than every frame, and then
           // it slides from where it was to its new place alongside the panel (see useSlideOnResize).
           <ChatColumn side={panel === 'side'}>
+            <PlanButton />
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom. */}
             <div

@@ -5,7 +5,10 @@ import type { CourseCardData, CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
 import { availability } from '../chat/seats';
 import { CoursePanelContext, type CoursePanelLayout, type CoursePanelState } from '../chat/coursePanel';
+import { bestSection, conflictsFor, type PlanEntry } from '../chat/plan';
+import { previewPlan } from '../chat/coursePreview';
 import { GettysburgLogo } from './GettysburgLogo';
+import { PlanPanel } from './PlanPanel';
 
 /** Wide enough for the panel beside a full chat column. Narrower screens get a bottom sheet. */
 const WIDE_QUERY = '(min-width: 1024px)';
@@ -39,13 +42,22 @@ type ProviderProps = {
  * Course details open beside the chat rather than inside the list, so the list keeps
  * its size and the conversation stays usable. The plan is shared by every list in the chat.
  */
+/** `?preview=plan` starts with a sample plan open, for working on its design. */
+const isPlanPreview = new URLSearchParams(window.location.search).get('preview') === 'plan';
+
 export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
-  const [saved, setSaved] = useState<string[]>([]);
-  // Plans aren't stored anywhere yet, so each change says so for a moment.
+  // A mock for now: the plan lives in memory and is gone on reload.
+  const [plan, setPlan] = useState<PlanEntry[]>(isPlanPreview ? previewPlan : []);
+  const [planOpen, setPlanOpen] = useState(isPlanPreview);
+  // Each change to the plan says so for a moment, since the plan itself may be out of view.
   const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
-  const layout: CoursePanelLayout = useMediaQuery(WIDE_QUERY) ? WIDE_LAYOUT : 'sheet';
+  const wide = useMediaQuery(WIDE_QUERY);
+  const layout: CoursePanelLayout = wide ? WIDE_LAYOUT : 'sheet';
+  // The plan has room to be a panel whenever the screen is wide, even while details open as a modal.
+  const planLayout: CoursePanelLayout = wide ? 'side' : 'sheet';
+  const saved = plan.map((entry) => entry.course.id);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   // "Ask about it" closes the sheet or modal on purpose, and the chip should outlive it.
   const keepAttachmentRef = useRef(false);
@@ -64,8 +76,13 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
     return () => window.clearTimeout(timer);
   }, [notice]);
 
+  const closeKeyRef = useRef(closeKey);
   useEffect(() => {
+    // Only a new message closes things, not the first render.
+    if (closeKeyRef.current === closeKey) return;
+    closeKeyRef.current = closeKey;
     if (layout !== 'side') setCourse(null);
+    if (planLayout !== 'side') setPlanOpen(false);
     // Only a new message should close details, not a change of layout.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [closeKey]);
@@ -73,17 +90,33 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
   const state: CoursePanelState = {
     openId: course?.id ?? null,
     saved,
+    plan,
+    planOpen,
     open: (next, nextList) => {
       if (document.activeElement instanceof HTMLElement) returnFocusRef.current = document.activeElement;
       setList(nextList);
+      setPlanOpen(false);
       setCourse((current) => (current?.id === next.id ? null : next));
     },
     close: () => setCourse(null),
     toggleSave: (item) => {
-      const adding = !saved.includes(item.id);
-      setSaved((current) => (adding ? [...current, item.id] : current.filter((id) => id !== item.id)));
-      setNotice({ key: Date.now(), text: `${item.code} ${adding ? 'added' : 'removed'}. Saving your plan isn’t built yet.` });
+      if (saved.includes(item.id)) {
+        setPlan((current) => current.filter((entry) => entry.course.id !== item.id));
+        setNotice({ key: Date.now(), text: `${item.code} removed from your plan.` });
+        return;
+      }
+      const entry = { course: item, section: bestSection(item, plan) };
+      const clash = conflictsFor(entry, plan)[0];
+      setPlan((current) => [...current, entry]);
+      setNotice({ key: Date.now(), text: clash ? `${item.code} added. It overlaps ${clash.with.course.code}.` : `${item.code} added to your plan.` });
     },
+    togglePlan: () => {
+      if (!planOpen && document.activeElement instanceof HTMLElement) returnFocusRef.current = document.activeElement;
+      setCourse(null);
+      setPlanOpen((current) => !current);
+    },
+    removeFromPlan: (courseId) => setPlan((current) => current.filter((entry) => entry.course.id !== courseId)),
+    chooseSection: (courseId, section) => setPlan((current) => current.map((entry) => (entry.course.id === courseId ? { ...entry, section } : entry))),
   };
 
   const close = () => {
@@ -93,7 +126,19 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
 
   return (
     <CoursePanelContext.Provider value={state}>
-      {children(course ? layout : null)}
+      {children(course ? layout : planOpen ? planLayout : null)}
+      <AnimatePresence>
+        {planOpen && !course && (
+          <PlanPanel
+            key={`plan-${planLayout}`}
+            layout={planLayout}
+            onClose={() => {
+              setPlanOpen(false);
+              returnFocusRef.current?.focus();
+            }}
+          />
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {course && (
           <CourseDetails
@@ -124,7 +169,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
       <div
         role="status"
         className="course-plan-notice"
-        style={{ right: course && layout === 'side' ? 'var(--course-panel-width)' : 0 }}
+        style={{ right: (course && layout === 'side') || (planOpen && planLayout === 'side') ? 'var(--course-panel-width)' : 0 }}
       >
         <AnimatePresence>
           {notice && (

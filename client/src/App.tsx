@@ -11,8 +11,8 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import { mockClient } from './chat/mockClient';
 import { coursePreviewMessages } from './chat/coursePreview';
 
-/** `?preview=courses` opens a canned conversation with a course list, for working on its design. */
-const isCoursePreview = new URLSearchParams(window.location.search).get('preview') === 'courses';
+/** `?preview=courses` (or `plan`, with a sample plan open) opens a canned conversation with a course list, for working on its design. */
+const isCoursePreview = ['courses', 'plan'].includes(new URLSearchParams(window.location.search).get('preview') ?? '');
 
 export default function App() {
   const [input, setInput] = useState('');
