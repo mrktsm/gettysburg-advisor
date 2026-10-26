@@ -23,8 +23,15 @@ export function PrivacyGate({ enabled, children }: GateProps) {
   const [acknowledged, setAcknowledged] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const mountedRef = useRef(true);
-  useEffect(() => () => {
-    mountedRef.current = false;
+  useEffect(() => {
+    // Set true on every (re)run, not just at useRef's initial value: in dev,
+    // StrictMode mounts, cleans up, and remounts each effect once, which
+    // would otherwise leave this stuck at false after the first cleanup even
+    // though the component is genuinely still mounted.
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
 
   const start = useCallback(() => {
