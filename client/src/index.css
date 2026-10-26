@@ -520,127 +520,138 @@
   right: 16px;
   z-index: 40;
   display: inline-flex;
-  height: 40px;
+  height: 44px;
   align-items: center;
   gap: 8px;
   border-radius: 999px;
   background: #fff;
-  padding: 0 8px 0 14px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 8px -2px rgb(0 0 0 / 10%);
+  padding: 0 8px 0 16px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 4%);
   color: #222;
   font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
   font-size: 15px;
   font-weight: 500;
+  letter-spacing: -0.01em;
   transition: background-color 150ms, box-shadow 150ms;
 }
 .plan-button svg { width: 18px; height: 18px; color: #043371; }
-.plan-button:hover { background: #fafaf9; box-shadow: 0 0 0 1px rgb(0 0 0 / 9%), 0 4px 12px -2px rgb(0 0 0 / 12%); }
+.plan-button:hover { background: #fafaf9; }
 .plan-button:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 .plan-button-count {
   display: inline-flex;
-  min-width: 24px;
-  height: 24px;
+  min-width: 28px;
+  height: 28px;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
   background: #043371;
-  padding: 0 7px;
+  padding: 0 8px;
   color: #fff;
-  font-size: 13px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
-.plan-button-on { background: #e9f0fb; box-shadow: none; }
-.plan-button-on:hover { background: #e2eaf8; box-shadow: none; }
+.plan-button-on, .plan-button-on:hover { background: #e9f0fb; box-shadow: none; color: #043371; }
 
-.plan-head { padding-bottom: 16px; }
-.plan-terms { display: inline-flex; gap: 4px; }
-.plan-terms button { border-radius: 999px; padding: 1px 10px; color: #747474; }
+.plan-terms { display: inline-flex; gap: 2px; margin-left: -8px; }
+.plan-terms button { border-radius: 999px; padding: 0 8px; color: #747474; }
 .plan-terms button[aria-pressed='true'] { background: #e9f0fb; color: #043371; }
-.plan-body { padding-top: 4px; }
 
-/* The week is the panel's centerpiece: a soft card with the grid inside. */
-.plan-week { border-radius: 20px; background: #fafaf9; padding: 12px 12px 16px 4px; box-shadow: inset 0 0 0 1px #f0f0ee; }
+/* The week, straight on the panel like the SRS's sample schedule: hour labels down the side,
+   dashed hour lines, solid day dividers, and no frame around it. */
+.plan-week { margin: 4px 0 8px; }
 .plan-week-days,
-.plan-week-grid { display: grid; grid-template-columns: 44px repeat(5, minmax(0, 1fr)); }
-.plan-week-days { padding-bottom: 8px; color: #747474; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-align: center; text-transform: uppercase; }
-.plan-week-grid { position: relative; }
+.plan-week-grid { display: grid; grid-template-columns: 52px repeat(5, minmax(0, 1fr)); }
+.plan-week-days { padding-bottom: 10px; color: #747474; font-size: 15px; text-align: center; }
+.plan-week-grid { position: relative; margin-top: 8px; }
 .plan-week-times { position: relative; }
-.plan-week-times span { position: absolute; right: 8px; transform: translateY(-50%); color: #a3a3a0; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.plan-week-times span:first-child { transform: none; }
-.plan-week-day { --plan-gap: 2px; position: relative; box-shadow: inset 1px 0 0 #ececea; }
-.plan-week-line { position: absolute; right: 0; left: 0; height: 1px; background: #ececea; }
-.plan-week-line:first-child { display: none; }
-.plan-week-empty { position: absolute; inset: 0 0 0 44px; display: flex; align-items: center; justify-content: center; color: #a3a3a0; font-size: 15px; }
+.plan-week-times span { position: absolute; right: 12px; transform: translateY(-50%); color: #9a9a97; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-week-day { --plan-gap: 3px; position: relative; box-shadow: inset 1px 0 0 #ededeb; }
+.plan-week-day:last-child { box-shadow: inset 1px 0 0 #ededeb, inset -1px 0 0 #ededeb; }
+.plan-week-line { position: absolute; right: 0; left: 0; border-top: 1px dashed #e4e4e1; }
+.plan-week-empty { position: absolute; inset: 0 0 0 52px; display: flex; align-items: center; justify-content: center; color: #9a9a97; font-size: 15px; }
 
 .plan-block {
   position: absolute;
+  top: calc(var(--top) + 2px);
+  left: calc(100% * var(--column) / var(--columns) + var(--plan-gap));
+  width: calc(100% / var(--columns) - 2 * var(--plan-gap));
+  height: calc(var(--height) - 4px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border: 1px solid;
   border-radius: 8px;
-  padding: 5px 6px 4px 9px;
-  box-shadow: inset 3px 0 0 var(--plan-edge);
+  padding: 5px 8px 5px 11px;
+  color: #222;
   text-align: left;
-  transition: filter 150ms;
+  transition: box-shadow 150ms;
 }
-.plan-block:hover { filter: brightness(0.97); }
-.plan-block-code { overflow: hidden; font-size: 12.5px; font-weight: 600; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
-.plan-block-time { overflow: hidden; font-size: 11px; line-height: 1.3; opacity: 0.8; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.plan-block-short { padding-top: 3px; }
-.plan-block-short .plan-block-time { display: none; }
-/* Clashing blocks keep their colors but get a red outline and faint stripes, so the overlap is the
-   first thing you see. They share the column, so the code wraps onto two lines instead of truncating. */
-.plan-block-conflict {
-  padding: 4px 4px 3px 7px;
-  background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgb(185 28 28 / 6%) 7px 9px) !important;
-  box-shadow: inset 3px 0 0 var(--plan-edge), inset 0 0 0 1.5px #c42b2b;
-}
-.plan-block-conflict .plan-block-code { overflow: visible; white-space: normal; }
-.plan-block-conflict .plan-block-time { display: none; }
+/* The bar down the left edge, inside the rounded corners. */
+.plan-block::before { content: ''; position: absolute; top: -1px; bottom: -1px; left: -1px; width: 4px; border-radius: 8px 0 0 8px; background: var(--plan-bar); }
+.plan-block:hover { box-shadow: 0 4px 12px -4px rgb(0 0 0 / 12%); }
+.plan-block > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-block-code { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.plan-block-title { font-size: 13px; line-height: 1.3; }
+.plan-block-meta { margin-top: 2px; color: #6b6b68; font-size: 12px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.plan-block-room { display: none; margin-top: 0; }
+.plan-block-tall .plan-block-room { display: block; }
+/* Long classes, like labs, have room for the whole title on up to two lines. */
+.plan-block-long .plan-block-title { display: -webkit-box; flex-shrink: 0; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* Two classes in one slot each get half; just the code fits, wrapping if it must. */
+.plan-block-split { padding: 5px 4px 5px 9px; }
+.plan-block-split .plan-block-code { white-space: normal; }
+.plan-block-split .plan-block-title,
+.plan-block-split .plan-block-meta { display: none; }
 
-.plan-load { display: flex; align-items: center; gap: 12px; margin: 18px 0 4px; color: #747474; font-size: 14px; }
-.plan-load-bar { display: flex; gap: 4px; }
-.plan-load-bar span { width: 22px; height: 6px; border-radius: 999px; background: #e7e7e4; }
-.plan-load-bar span.on { background: #043371; }
-.plan-load-bar span.on.over { background: #cc4e00; }
+.plan-overlaps { margin-top: 20px; }
+.plan-overlaps dt { color: #9a3412; }
+.plan-fix { display: flex; margin: 4px 0 -4px -10px; }
 
-.plan-rows { margin-top: 8px; }
-.plan-row { display: flex; align-items: flex-start; gap: 12px; margin: 0 -8px; border-radius: 14px; padding: 12px 4px 12px 8px; scroll-margin: 16px; transition: background-color 300ms; }
-.plan-row + .plan-row { box-shadow: inset 0 1px 0 #f0f0ee; }
-.plan-row-highlight { background: #f3f6fb; }
-.plan-row-swatch { width: 4px; flex-shrink: 0; align-self: stretch; margin: 3px 0; border-radius: 999px; }
+.plan-label { margin-top: 20px; }
+.plan-rows li + li { box-shadow: inset 0 1px 0 #f2f2f1; }
+.plan-row { display: flex; align-items: flex-start; gap: 14px; margin: 0 -10px; border-radius: 14px; padding: 12px 6px 12px 10px; scroll-margin: 16px; transition: background-color 300ms; }
+.plan-row-highlight { background: #f4f7fc; }
+.plan-row-swatch { width: 14px; height: 14px; flex-shrink: 0; margin-top: 4px; border: 1px solid; border-left-width: 4px; border-radius: 4px; }
 .plan-row-title { color: #222; font-size: 16px; font-weight: 500; line-height: 1.4; }
-.plan-row-code { white-space: nowrap; }
-.plan-row-sub { display: flex; flex-wrap: wrap; align-items: center; margin-top: 2px; color: #747474; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
-.plan-row-sub > * + *::before { content: '·'; margin: 0 7px; color: #b5b5b5; }
-.plan-row-section select { margin: -2px 0; border-radius: 6px; background: transparent; padding: 0 2px; color: #043371; font-weight: 500; cursor: pointer; }
-.plan-row-section select:hover { background: rgb(4 51 113 / 5%); }
-.plan-row-section select:focus-visible { outline: 2px solid #043371; outline-offset: 1px; }
-.plan-row-conflict { margin-top: 6px; color: #b91c1c; font-size: 14px; font-weight: 500; }
-.plan-row-fix { margin: 2px 0 0 -10px; font-size: 14px; }
-.plan-row-note { margin-top: 4px; color: #747474; font-size: 13px; }
-.plan-row-remove { margin-top: -6px; }
+.plan-row-sub { display: flex; flex-wrap: wrap; align-items: center; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.plan-row-section { position: relative; display: inline-flex; align-items: center; margin: -2px 0; border-radius: 6px; color: #043371; font-weight: 500; }
+.plan-row-section select { appearance: none; background: transparent; padding: 0 18px 0 0; cursor: pointer; }
+.plan-row-section svg { position: absolute; right: 0; width: 14px; height: 14px; pointer-events: none; }
+.plan-row-section:hover { text-decoration: underline; text-underline-offset: 3px; }
+.plan-row-section select:focus-visible { outline: 2px solid #043371; outline-offset: 2px; border-radius: 4px; }
+.plan-row-when { margin-top: 2px; color: #222; font-size: 15px; font-variant-numeric: tabular-nums; }
+.plan-row-when-overlap span { color: #9a3412; font-weight: 500; }
+.plan-row-remove { margin-top: -2px; }
 .plan-row-remove svg { width: 18px; height: 18px; }
 
-.plan-empty { margin-top: 20px; color: #747474; font-size: 15px; text-align: center; }
-
-.plan-actions { flex-direction: column; align-items: flex-start; gap: 10px; }
-.plan-actions .course-panel-primary { padding: 0 20px; }
-.plan-actions .course-panel-primary:disabled { background: rgb(4 51 113 / 10%); color: #fff; cursor: default; }
-.plan-fine { color: #747474; font-size: 13px; }
+.plan-ask:disabled { background: rgb(4 51 113 / 10%); cursor: default; }
+.plan-ask { flex-shrink: 0; white-space: nowrap; }
+.plan-fine { color: #747474; font-size: 14px; }
 
 @media (max-width: 520px) {
   .plan-button { top: 12px; right: 12px; }
-  .plan-week { margin: 0 -10px; padding-right: 8px; }
+  .plan-week { margin-right: -8px; margin-left: -12px; }
   .plan-week-days,
-  .plan-week-grid { grid-template-columns: 36px repeat(5, minmax(0, 1fr)); }
-  .plan-week-empty { left: 36px; }
-  .plan-block { padding: 4px 3px 3px 6px; }
-  .plan-block-code { font-size: 11px; white-space: normal; }
-  .plan-block-time { display: none; }
-  .plan-week-day { --plan-gap: 1px; }
-  .plan-block-conflict { padding: 3px 1px 2px 5px; box-shadow: inset 2px 0 0 var(--plan-edge), inset 0 0 0 1.5px #c42b2b; }
-  .plan-block-conflict .plan-block-code { font-size: 9.5px; letter-spacing: -0.03em; }
+  .plan-week-grid { grid-template-columns: 40px repeat(5, minmax(0, 1fr)); }
+  .plan-week-days { font-size: 14px; }
+  .plan-week-times span { right: 8px; font-size: 11px; }
+  .plan-week-empty { left: 40px; }
+  .plan-week-day { --plan-gap: 2px; }
+  .plan-block { padding: 5px 3px 4px 8px; }
+  .plan-block > span { white-space: normal; }
+  .plan-block-code { font-size: 11.5px; }
+  .plan-block-title, .plan-block-meta, .plan-block-tall .plan-block-room { display: none; }
+  .plan-block-long .plan-block-title { display: none; }
+  /* Columns are too narrow to halve, so clashing classes stack top and bottom in their slot. */
+  .plan-block-split {
+    top: calc(var(--top) + var(--height) * var(--column) / var(--columns) + 2px);
+    left: var(--plan-gap);
+    width: calc(100% - 2 * var(--plan-gap));
+    height: calc(var(--height) / var(--columns) - 3px);
+    justify-content: center;
+    padding: 0 1px 0 7px;
+  }
+  .plan-block-split .plan-block-code { font-size: 10px; letter-spacing: -0.02em; text-overflow: clip; white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,18 +10,16 @@ type Section = CourseCardData['sections'][number];
 export type Conflict = { with: PlanEntry; days: number[] };
 
 /**
- * Per-course block colors, from the design's schedule accents: Gettysburg blue, orange, sky,
- * sand, and rose, each as a pastel fill with a darker edge and text of the same hue.
+ * Per-course block colors, after the SRS's sample schedule (Figure 6): a pale fill, a faint
+ * border, and a stronger bar down the left edge, in blue, orange, green, purple, and rose.
  */
 export const PLAN_COLORS = [
-  { fill: '#e8eef8', edge: '#043371', ink: '#043371' },
-  { fill: '#fbebe0', edge: '#cc4e00', ink: '#8a3400' },
-  { fill: '#e2f5fe', edge: '#3aa6da', ink: '#0b5a80' },
-  { fill: '#f5ede3', edge: '#b48a5a', ink: '#6b4c27' },
-  { fill: '#f7e6e3', edge: '#c0756b', ink: '#7a3830' },
+  { fill: '#eef4fd', border: 'rgb(59 130 246 / 22%)', bar: '#3b82f6' },
+  { fill: '#fff4ea', border: 'rgb(234 120 30 / 24%)', bar: '#f08c35' },
+  { fill: '#edf8f1', border: 'rgb(34 160 80 / 22%)', bar: '#41ad66' },
+  { fill: '#f4effd', border: 'rgb(139 92 246 / 22%)', bar: '#9466ee' },
+  { fill: '#fdf0f2', border: 'rgb(220 80 105 / 22%)', bar: '#e0657c' },
 ] as const;
-
-export const TYPICAL_LOAD = 4;
 
 export function sectionOf(entry: PlanEntry): Section | undefined {
   return entry.course.sections.find((section) => section.name === entry.section) ?? entry.course.sections[0];

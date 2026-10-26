@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { CalendarDays, X } from 'lucide-react';
+import { CalendarDays, ChevronDown, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
-import {
-  conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, TYPICAL_LOAD, weekBlocks,
-  type Block, type PlanEntry,
-} from '../chat/plan';
+import { conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, weekBlocks, type Block, type PlanEntry } from '../chat/plan';
 import { shortSchedule, weekdays } from '../chat/schedule';
 import { availability } from '../chat/seats';
 import { cn } from '../lib/utils';
+import { GettysburgLogo } from './GettysburgLogo';
 
 /** The course panel's easing, so the plan slides in the same way. */
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -32,7 +30,7 @@ export function PlanButton() {
           className={cn('plan-button', planOpen && 'plan-button-on')}
         >
           <CalendarDays aria-hidden="true" />
-          Plan
+          Your plan
           {/* Keyed by the count so each add or remove gives it a small bump. */}
           <motion.span
             key={count}
@@ -54,14 +52,18 @@ type PanelProps = {
   onClose: () => void;
 };
 
-/** The student's plan beside the chat: the week first, then the courses that make it up. */
+/**
+ * The student's plan in the course panel's place, laid out like course details: the same header,
+ * then the week as the main thing to look at, any overlap as a labeled row, and the courses.
+ */
 export function PlanPanel({ layout, onClose }: PanelProps) {
   const { plan, removeFromPlan, chooseSection } = useCoursePanel();
   const closeRef = useRef<HTMLButtonElement>(null);
   const dragControls = useDragControls();
   const sheet = layout === 'sheet';
+  const [highlight, setHighlight] = useState<string | null>(null);
 
-  // A plan can span terms; the calendar shows one at a time, newest added first.
+  // A plan can span terms; it shows one at a time, the newest added first.
   const terms = [...new Set(plan.map((entry) => entry.course.term))];
   const [chosenTerm, setChosenTerm] = useState<string | null>(null);
   const term = chosenTerm && terms.includes(chosenTerm) ? chosenTerm : terms[terms.length - 1];
@@ -69,7 +71,11 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
   // Colors follow plan order, so a course keeps its color as others come and go after it.
   const colorOf = (entry: PlanEntry) => PLAN_COLORS[plan.findIndex((item) => item.course.id === entry.course.id) % PLAN_COLORS.length];
   const credits = entries.reduce((sum, entry) => sum + entry.course.credits, 0);
-  const [highlight, setHighlight] = useState<string | null>(null);
+
+  // Each overlapping pair once, in plan order.
+  const overlaps = entries.flatMap((entry, index) => conflictsFor(entry, entries)
+    .filter((conflict) => entries.indexOf(conflict.with) > index)
+    .map((conflict) => ({ entry, ...conflict })));
 
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true });
@@ -92,8 +98,9 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
 
   const content = (
     <>
-      <header className="course-panel-head plan-head" onPointerDown={sheet ? (event) => dragControls.start(event) : undefined}>
+      <header className="course-panel-head" onPointerDown={sheet ? (event) => dragControls.start(event) : undefined}>
         {sheet && <span aria-hidden="true" className="course-panel-grabber" />}
+        <GettysburgLogo />
         <div className="min-w-0 flex-1">
           <h2 id="plan-panel-title" className="course-panel-title">Your plan</h2>
           <p className="course-panel-sub">
@@ -104,7 +111,7 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
                 ))}
               </span>
             ) : (
-              <span>{term}</span>
+              <span>{term ?? 'No term yet'}</span>
             )}
             <span>{entries.length} {entries.length === 1 ? 'course' : 'courses'}</span>
             <span>{credits} {credits === 1 ? 'credit' : 'credits'}</span>
@@ -117,37 +124,57 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
         </div>
       </header>
 
-      <div className="course-panel-body soft-scroll plan-body">
+      <div className="course-panel-body soft-scroll">
         <WeekCalendar entries={entries} colorOf={colorOf} onPick={setHighlight} />
 
+        {overlaps.length > 0 && (
+          <dl className="course-panel-rows plan-overlaps">
+            {overlaps.map((overlap) => {
+              const fix = freeSection(overlap.entry, entries) ?? freeSection(overlap.with, entries);
+              const fixing = fix && overlap.entry.course.sections.includes(fix) ? overlap.entry : overlap.with;
+              return (
+                <div key={`${overlap.entry.course.id}-${overlap.with.course.id}`}>
+                  <dt>Overlap</dt>
+                  <dd>
+                    {overlap.entry.course.code} and {overlap.with.course.code} both meet {dayNames(overlap.days)} at the same time.
+                    {fix && (
+                      <button type="button" onClick={() => chooseSection(fixing.course.id, fix.name)} className="course-row-link plan-fix">
+                        Move {fixing.course.code} to section {fix.name}, {shortSchedule(meetingsOf({ ...fixing, section: fix.name }))}
+                      </button>
+                    )}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        )}
+
+        <h3 className="course-panel-label plan-label">Courses</h3>
         {entries.length > 0 ? (
-          <>
-            <LoadMeter count={entries.length} />
-            <ul className="plan-rows">
-              {entries.map((entry) => (
-                <PlanRow
-                  key={entry.course.id}
-                  entry={entry}
-                  plan={plan}
-                  color={colorOf(entry)}
-                  highlighted={highlight === entry.course.id}
-                  onSection={(section) => chooseSection(entry.course.id, section)}
-                  onRemove={() => removeFromPlan(entry.course.id)}
-                />
-              ))}
-            </ul>
-          </>
+          <ul className="plan-rows">
+            {entries.map((entry) => (
+              <PlanRow
+                key={entry.course.id}
+                entry={entry}
+                color={colorOf(entry)}
+                overlapping={conflictsFor(entry, entries).length > 0}
+                highlighted={highlight === entry.course.id}
+                onSection={(section) => chooseSection(entry.course.id, section)}
+                onRemove={() => removeFromPlan(entry.course.id)}
+              />
+            ))}
+          </ul>
         ) : (
-          <p className="plan-empty">Your plan is empty. Add courses with the + on any course the advisor suggests.</p>
+          <p className="course-panel-muted">Nothing here yet. Add courses with the + beside any course the advisor suggests.</p>
         )}
       </div>
 
-      <footer className="course-panel-actions plan-actions">
+      <footer className="course-panel-actions">
         {/* Mock: will send the plan to the advisor once it can read it. */}
-        <button type="button" disabled={entries.length === 0} className="course-panel-primary">
-          Ask the advisor about this plan
+        <button type="button" disabled={entries.length === 0} className="course-panel-primary plan-ask">
+          Ask about this plan
         </button>
-        <p className="plan-fine">For planning only. Nothing here registers you for classes.</p>
+        <p className="plan-fine">For planning only. It doesn’t register you.</p>
       </footer>
     </>
   );
@@ -204,21 +231,22 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
   );
 }
 
-const HOUR_HEIGHT = 52;
+/** Tall enough that a 50-minute class shows its code, title, and time. */
+const HOUR_HEIGHT = 68;
 
 function clock(minutes: number) {
   const hour = Math.floor(minutes / 60);
   return `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
 }
 
-/** Mon–Fri with times down the side, one colored block per meeting. Clashing blocks sit side by side, outlined. */
+/** Mon–Fri with hours down the side, straight on the panel. Overlapping classes share their slot side by side. */
 function WeekCalendar({ entries, colorOf, onPick }: { entries: PlanEntry[]; colorOf: (entry: PlanEntry) => Block['color']; onPick: (courseId: string) => void }) {
   const days = weekBlocks(entries, colorOf);
   const all = days.flat();
   // A normal class day at least, stretched to fit early or late meetings.
   const first = Math.min(8, ...all.map((block) => Math.floor(block.start / 60)));
   const last = Math.max(17, ...all.map((block) => Math.ceil(block.end / 60)));
-  const hours = Array.from({ length: last - first }, (_, index) => (first + index) * 60);
+  const hours = Array.from({ length: last - first + 1 }, (_, index) => (first + index) * 60);
   const top = (minutes: number) => ((minutes - first * 60) / 60) * HOUR_HEIGHT;
 
   return (
@@ -227,7 +255,7 @@ function WeekCalendar({ entries, colorOf, onPick }: { entries: PlanEntry[]; colo
         <span />
         {weekdays.map((day) => <span key={day.key}>{day.key}</span>)}
       </div>
-      <div className="plan-week-grid" aria-hidden="true" style={{ height: hours.length * HOUR_HEIGHT }}>
+      <div className="plan-week-grid" aria-hidden="true" style={{ height: (hours.length - 1) * HOUR_HEIGHT }}>
         <div className="plan-week-times">
           {hours.map((minutes) => <span key={minutes} style={{ top: top(minutes) }}>{clock(minutes)}</span>)}
         </div>
@@ -236,34 +264,38 @@ function WeekCalendar({ entries, colorOf, onPick }: { entries: PlanEntry[]; colo
             {hours.map((minutes) => <span key={minutes} className="plan-week-line" style={{ top: top(minutes) }} />)}
             {blocks.map((block) => {
               const height = top(block.end) - top(block.start);
+              const section = sectionOf(block.entry);
               return (
                 <motion.button
                   key={`${block.entry.course.id}-${block.start}`}
                   type="button"
                   tabIndex={-1}
                   onClick={() => onPick(block.entry.course.id)}
-                  initial={{ opacity: 0, scale: 0.94 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.25, ease: EASE, delay: day * 0.03 }}
-                  className={cn('plan-block', block.conflict && 'plan-block-conflict', height < 44 && 'plan-block-short')}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, ease: EASE, delay: day * 0.04 }}
+                  className={cn('plan-block', block.columns > 1 && 'plan-block-split', height >= 80 && 'plan-block-tall', height >= 120 && 'plan-block-long')}
+                  // Position comes in as variables: side by side on wide screens, stacked on phones (see index.css).
                   style={{
-                    top: top(block.start) + 1,
-                    height: height - 2,
-                    left: `calc(${(block.column / block.columns) * 100}% + var(--plan-gap))`,
-                    width: `calc(${100 / block.columns}% - 2 * var(--plan-gap))`,
+                    ['--top' as string]: `${top(block.start)}px`,
+                    ['--height' as string]: `${height}px`,
+                    ['--column' as string]: block.column,
+                    ['--columns' as string]: block.columns,
                     background: block.color.fill,
-                    color: block.color.ink,
-                    ['--plan-edge' as string]: block.color.edge,
+                    borderColor: block.color.border,
+                    ['--plan-bar' as string]: block.color.bar,
                   }}
                 >
                   <span className="plan-block-code">{block.entry.course.code}</span>
-                  <span className="plan-block-time">{block.time}</span>
+                  <span className="plan-block-title">{block.entry.course.title}</span>
+                  <span className="plan-block-meta">{block.time}</span>
+                  {section && <span className="plan-block-meta plan-block-room">{section.location}</span>}
                 </motion.button>
               );
             })}
           </div>
         ))}
-        {entries.length === 0 && <p className="plan-week-empty">Your week will fill in here</p>}
+        {entries.length === 0 && <p className="plan-week-empty">Your week fills in as you add courses.</p>}
       </div>
       {/* The same week as a table, for screen readers. */}
       <table className="sr-only">
@@ -273,7 +305,7 @@ function WeekCalendar({ entries, colorOf, onPick }: { entries: PlanEntry[]; colo
           {days.map((blocks, day) => (
             <tr key={day}>
               <th scope="row">{weekdays[day].key}</th>
-              <td>{blocks.length > 0 ? blocks.map((block) => `${block.entry.course.code} ${block.entry.course.title}, ${block.time}${block.conflict ? ', overlaps another class' : ''}`).join('; ') : 'No classes'}</td>
+              <td>{blocks.length > 0 ? blocks.map((block) => `${block.entry.course.code} ${block.entry.course.title}, ${block.time}${block.columns > 1 ? ', overlaps another class' : ''}`).join('; ') : 'No classes'}</td>
             </tr>
           ))}
         </tbody>
@@ -282,67 +314,44 @@ function WeekCalendar({ entries, colorOf, onPick }: { entries: PlanEntry[]; colo
   );
 }
 
-/** How full the term is against a typical load, as segments. */
-function LoadMeter({ count }: { count: number }) {
-  const segments = Math.max(TYPICAL_LOAD, count);
-  const label = count < TYPICAL_LOAD
-    ? `${TYPICAL_LOAD - count} more for a typical ${TYPICAL_LOAD}-course term`
-    : count === TYPICAL_LOAD ? 'A typical full term' : `${count - TYPICAL_LOAD} over a typical ${TYPICAL_LOAD}-course term`;
-  return (
-    <div className="plan-load">
-      <span className="plan-load-bar" aria-hidden="true">
-        {Array.from({ length: segments }, (_, index) => <span key={index} className={cn(index < count && 'on', index >= TYPICAL_LOAD && 'over')} />)}
-      </span>
-      <span>{label}</span>
-    </div>
-  );
-}
-
 type RowProps = {
   entry: PlanEntry;
-  plan: PlanEntry[];
   color: Block['color'];
+  overlapping: boolean;
   highlighted: boolean;
   onSection: (section: string) => void;
   onRemove: () => void;
 };
 
-function PlanRow({ entry, plan, color, highlighted, onSection, onRemove }: RowProps) {
+/** One course in the plan, like a section row in course details, with its calendar color beside it. */
+function PlanRow({ entry, color, overlapping, highlighted, onSection, onRemove }: RowProps) {
   const { course } = entry;
   const section = sectionOf(entry);
   const meetings = meetingsOf(entry);
   const status = section && availability(section);
-  const conflicts = conflictsFor(entry, plan);
-  const fix = conflicts.length > 0 ? freeSection(entry, plan) : undefined;
 
   return (
     <li id={`plan-row-${course.id}`} className={cn('plan-row', highlighted && 'plan-row-highlight')}>
-      <span aria-hidden="true" className="plan-row-swatch" style={{ background: color.edge }} />
+      <span aria-hidden="true" className="plan-row-swatch" style={{ background: color.fill, borderColor: color.bar }} />
       <div className="min-w-0 flex-1">
-        <p className="plan-row-title"><span className="plan-row-code">{course.code}</span> {course.title}</p>
-        <p className="plan-row-sub">
+        <p className="plan-row-title">{course.title}</p>
+        <p className="course-panel-sub plan-row-sub">
+          <span>{course.code}</span>
           {course.sections.length > 1 ? (
             <label className="plan-row-section">
               <span className="sr-only">Section of {course.code}</span>
               <select value={section?.name} onChange={(event) => onSection(event.target.value)}>
                 {course.sections.map((item) => <option key={item.name} value={item.name}>Section {item.name}</option>)}
               </select>
+              <ChevronDown aria-hidden="true" />
             </label>
           ) : section && <span>Section {section.name}</span>}
-          <span>{section ? (meetings.length > 0 ? shortSchedule(meetings) : 'Time not listed') : 'Sections not yet listed'}</span>
           {status && <span className={`course-seats-${status.tone}`}>{status.label}</span>}
         </p>
-        {conflicts.map((conflict) => (
-          <p key={conflict.with.course.id} className="plan-row-conflict">
-            Overlaps {conflict.with.course.code} on {dayNames(conflict.days)}
-          </p>
-        ))}
-        {fix && (
-          <button type="button" onClick={() => onSection(fix.name)} className="course-row-link plan-row-fix">
-            Switch to section {fix.name}, {shortSchedule(meetingsOf({ ...entry, section: fix.name }))}
-          </button>
-        )}
-        {section && meetings.length === 0 && <p className="plan-row-note">Not on the calendar, since its meeting time isn’t listed.</p>}
+        <p className={cn('plan-row-when', overlapping && 'plan-row-when-overlap')}>
+          {section ? (meetings.length > 0 ? shortSchedule(meetings) : 'Meeting time not listed') : 'Sections not yet listed'}
+          {overlapping && <span> · Overlaps</span>}
+        </p>
       </div>
       <button type="button" aria-label={`Remove ${course.code} from plan`} onClick={onRemove} className="course-panel-close plan-row-remove">
         <X aria-hidden="true" />
