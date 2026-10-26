@@ -236,7 +236,7 @@ So that the advisor's answers fit me.
 
 **Given** an active session that has acknowledged the notice
 **When** the intake starts
-**Then** it asks for class year (First-year or Sophomore only, mandatory — FR-1), areas of interest (a dropdown of all College departments plus a free-text "Other" box), and declared or intended majors and minors with "undecided" selectable
+**Then** it asks for class year (First-year or Sophomore only, mandatory — FR-1), areas of interest (catalog-search-with-autocomplete over every College department, plus a free-typed custom entry — functionally a dropdown-of-every-department-plus-Other, just presented as search-and-pill per the UX pass's shared `catalog-search` component; see FR-1's amendment), and declared or intended majors and minors (also via `catalog-search`, multi-select) with "Undecided" as the no-selection default
 **And** it never asks for credits earned or schedule preferences
 
 **Given** any intake question other than class year

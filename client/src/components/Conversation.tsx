@@ -19,10 +19,13 @@ type ConversationProps = {
   onAttach: (course: CourseRef | null) => void;
   onFocusComposer: () => void;
   composer: ReactNode;
+  /** True whenever this session has no saved profile yet. */
+  profileIncomplete?: boolean;
+  onCompleteProfile?: () => void;
 };
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
-export function Conversation({ turns, title, activity, error, onRetry, onAsk, onAttach, onFocusComposer, composer }: ConversationProps) {
+export function Conversation({ turns, title, activity, error, onRetry, onAsk, onAttach, onFocusComposer, composer, profileIncomplete, onCompleteProfile }: ConversationProps) {
   const lastTurnRef = useRef<HTMLElement>(null);
   const turnCount = turns.length;
 
@@ -75,6 +78,8 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, on
                     activity={index === turnCount - 1 ? activity : null}
                     isLast={index === turnCount - 1}
                     onAsk={onAsk}
+                    profileIncomplete={profileIncomplete}
+                    onCompleteProfile={onCompleteProfile}
                   />
                 ))}
 

@@ -1,7 +1,8 @@
-"""Row-level access to user_data.db for anonymous sessions.
+"""Row-level access to user_data.db for anonymous sessions and intake profiles.
 
 The sole module that opens user_data.db (AD-1) — server/services/session.py
-is the only caller, and every other module goes through it instead.
+and server/services/intake.py are its only callers, and every other module
+goes through one of those two instead.
 """
 from server.db import connect_readwrite
 
@@ -40,6 +41,108 @@ def get_by_token(db_path, token):
             "SELECT * FROM chat_sessions WHERE token = ?", (token,)
         ).fetchone()
         return dict(row) if row else None
+    finally:
+        connection.close()
+
+
+def save_profile(db_path, token, class_year, interests, majors, minors, now):
+    """Create a new intake_profiles row (+ child rows) for the student behind
+    `token`, and point chat_sessions.profile_id at it — the newest row for a
+    student is always the current profile, older rows are history.
+
+    `majors`/`minors` are each a list of `{"program": str, "status": str}`
+    dicts, written into profile_majors/profile_minors verbatim.
+
+    Returns the saved profile as `get_profile_by_token` would, or None if
+    `token` doesn't match any session (caller's problem to surface, not this
+    module's — it never raises past here).
+    """
+    connection = connect_readwrite(db_path)
+    try:
+        connection.execute("BEGIN")
+        session_row = connection.execute(
+            "SELECT id, student_id FROM chat_sessions WHERE token = ?", (token,)
+        ).fetchone()
+        if session_row is None:
+            connection.rollback()
+            return None
+
+        profile_id = connection.execute(
+            "INSERT INTO intake_profiles (student_id, class_year, captured_at) VALUES (?, ?, ?)",
+            (session_row["student_id"], class_year, now),
+        ).lastrowid
+        for interest in interests:
+            connection.execute(
+                "INSERT INTO profile_interests (profile_id, interest) VALUES (?, ?)",
+                (profile_id, interest),
+            )
+        for major in majors:
+            connection.execute(
+                "INSERT INTO profile_majors (profile_id, program, status) VALUES (?, ?, ?)",
+                (profile_id, major["program"], major["status"]),
+            )
+        for minor in minors:
+            connection.execute(
+                "INSERT INTO profile_minors (profile_id, program, status) VALUES (?, ?, ?)",
+                (profile_id, minor["program"], minor["status"]),
+            )
+        connection.execute(
+            "UPDATE chat_sessions SET profile_id = ? WHERE id = ?",
+            (profile_id, session_row["id"]),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    return get_profile_by_token(db_path, token)
+
+
+def get_profile_by_token(db_path, token):
+    """Return the current intake profile for the session behind `token`, or
+    None if the token doesn't match a session or that session has no saved
+    profile yet.
+    """
+    connection = connect_readwrite(db_path)
+    try:
+        row = connection.execute(
+            "SELECT ip.* FROM chat_sessions cs "
+            "JOIN intake_profiles ip ON ip.id = cs.profile_id "
+            "WHERE cs.token = ?",
+            (token,),
+        ).fetchone()
+        if row is None:
+            return None
+
+        profile_id = row["id"]
+        interests = [
+            r["interest"]
+            for r in connection.execute(
+                "SELECT interest FROM profile_interests WHERE profile_id = ? ORDER BY interest",
+                (profile_id,),
+            ).fetchall()
+        ]
+        majors = [
+            {"program": r["program"], "status": r["status"]}
+            for r in connection.execute(
+                "SELECT program, status FROM profile_majors WHERE profile_id = ? ORDER BY id",
+                (profile_id,),
+            ).fetchall()
+        ]
+        minors = [
+            {"program": r["program"], "status": r["status"]}
+            for r in connection.execute(
+                "SELECT program, status FROM profile_minors WHERE profile_id = ? ORDER BY id",
+                (profile_id,),
+            ).fetchall()
+        ]
+        return {
+            "profile_id": profile_id,
+            "class_year": row["class_year"],
+            "captured_at": row["captured_at"],
+            "interests": interests,
+            "majors": majors,
+            "minors": minors,
+        }
     finally:
         connection.close()
 
