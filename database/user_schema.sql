@@ -49,6 +49,15 @@ CREATE TABLE profile_interests (
     PRIMARY KEY (profile_id, interest)
 );
 
+CREATE TABLE profile_courses (
+    id              INTEGER PRIMARY KEY,
+    profile_id      INTEGER NOT NULL REFERENCES intake_profiles(id) ON DELETE CASCADE,
+    course_id       TEXT NOT NULL,  -- soft ref: catalog courses.course_id
+    code            TEXT NOT NULL,  -- soft ref: catalog courses.code
+    status          TEXT NOT NULL CHECK (status IN ('completed', 'current')),
+    UNIQUE (profile_id, course_id, code)
+);
+
 CREATE TABLE requirement_progress (
     id                      INTEGER PRIMARY KEY,
     profile_id              INTEGER NOT NULL REFERENCES intake_profiles(id) ON DELETE CASCADE,

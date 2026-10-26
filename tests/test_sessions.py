@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends
 from fastapi.testclient import TestClient
 
-from database.init_user_db import _migrate_chat_sessions
+from database.init_user_db import _migrate, _migrate_chat_sessions
 from server.app import create_app
 from server.routes.sessions import require_session
 
@@ -26,8 +26,24 @@ class UserDatabaseFixture:
             con.executescript(
                 (Path(__file__).resolve().parents[1] / "database/user_schema.sql").read_text()
             )
-        # Never opened: the catalog isn't touched by anything in this story.
-        self.catalog_db = Path(self.directory.name) / "catalog_unused.db"
+        # A real temp catalog DB with sample courses — Story 1.3's intake
+        # routes validate submitted courses against it, mirroring
+        # test_course_lookup.CourseDatabaseFixture's own setup.
+        self.catalog_db = Path(self.directory.name) / "catalog_test.db"
+        with sqlite3.connect(self.catalog_db) as con:
+            con.executescript(
+                (Path(__file__).resolve().parents[1] / "database/schema.sql").read_text()
+            )
+            con.executescript("""
+                INSERT INTO subjects VALUES ('CS', 'Computer Science'), ('ARTH', 'Art History');
+                INSERT INTO courses (course_id, code, subject, catalog_number, title)
+                VALUES ('001', 'CS 1', 'CS', '1', 'Example'),
+                       ('002', 'CS 2', 'CS', '2', 'Other listing'),
+                       ('003', 'CS 9', 'CS', '9', 'Study Away'),
+                       ('004', 'ARTH 322', 'ARTH', '322', 'Methods in Art History'),
+                       ('005', 'ARTH 322', 'ARTH', '322', 'Methods in Art History');
+                UPDATE courses SET administrative = 1 WHERE code = 'CS 9';
+            """)
 
 
 class SessionRouteTests(UserDatabaseFixture, unittest.TestCase):
@@ -200,6 +216,69 @@ class MigrationTests(unittest.TestCase):
         row_after = connection.execute("SELECT * FROM chat_sessions WHERE id = 1").fetchone()
         self.assertIsNotNone(row_after["token"])
         self.assertIsNotNone(row_after["last_active_at"])
+
+
+class ProfileCoursesMigrationTests(unittest.TestCase):
+    """database.init_user_db._migrate against a pre-story-shaped database
+    (no profile_courses table at all), exercising the dispatch branch
+    `_migrate` adds for it — never run by any fixture that builds straight
+    from the current user_schema.sql, which already has the table.
+    """
+
+    PRE_STORY_SCHEMA = """
+        CREATE TABLE students (
+            id INTEGER PRIMARY KEY,
+            external_id TEXT UNIQUE,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        CREATE TABLE intake_profiles (
+            id INTEGER PRIMARY KEY,
+            student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+            class_year TEXT,
+            captured_at TEXT NOT NULL
+        );
+    """
+
+    def _seeded_connection(self):
+        connection = sqlite3.connect(":memory:")
+        connection.row_factory = sqlite3.Row
+        connection.executescript(self.PRE_STORY_SCHEMA)
+        connection.execute(
+            "INSERT INTO students (id, external_id, created_at, updated_at) VALUES (1, NULL, 't0', 't0')"
+        )
+        connection.execute(
+            "INSERT INTO intake_profiles (id, student_id, class_year, captured_at) VALUES (1, 1, 'First-year', 't0')"
+        )
+        connection.commit()
+        return connection
+
+    def test_table_is_created_and_second_run_is_noop(self):
+        connection = self._seeded_connection()
+
+        changed = _migrate(connection)
+        connection.commit()
+        self.assertTrue(changed)
+
+        tables = {row[0] for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        )}
+        self.assertIn("profile_courses", tables)
+
+        connection.execute(
+            "INSERT INTO profile_courses (profile_id, course_id, code, status) VALUES (1, '001', 'CS 1', 'completed')"
+        )
+        connection.commit()
+        with self.assertRaises(sqlite3.IntegrityError):
+            connection.execute(
+                "INSERT INTO profile_courses (profile_id, course_id, code, status) VALUES (1, '001', 'CS 1', 'current')"
+            )
+        connection.rollback()
+
+        # A second run is a no-op — the table already exists.
+        changed_again = _migrate(connection)
+        connection.commit()
+        self.assertFalse(changed_again)
 
 
 if __name__ == "__main__":

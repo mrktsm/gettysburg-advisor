@@ -90,6 +90,27 @@ def _migrate_chat_sessions(conn):
     return changed
 
 
+def _migrate_profile_courses(conn):
+    """Add the `profile_courses` table if an existing database predates it.
+
+    A brand-new table, never a column added to one with existing rows, so
+    `CREATE TABLE IF NOT EXISTS` is the whole migration — no backfill dance
+    like `_migrate_chat_sessions` needed.
+    """
+    print("  profile_courses: creating table...")
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS profile_courses (
+            id              INTEGER PRIMARY KEY,
+            profile_id      INTEGER NOT NULL REFERENCES intake_profiles(id) ON DELETE CASCADE,
+            course_id       TEXT NOT NULL,
+            code            TEXT NOT NULL,
+            status          TEXT NOT NULL CHECK (status IN ('completed', 'current')),
+            UNIQUE (profile_id, course_id, code)
+        )
+    """)
+    return True
+
+
 def _migrate(conn):
     """Bring an existing database up to date with schema changes made since
     it was created. Safe to call repeatedly; a no-op once caught up.
@@ -100,6 +121,8 @@ def _migrate(conn):
     changed = False
     if "chat_sessions" in tables:
         changed = _migrate_chat_sessions(conn) or changed
+    if "profile_courses" not in tables:
+        changed = _migrate_profile_courses(conn) or changed
     return changed
 
 

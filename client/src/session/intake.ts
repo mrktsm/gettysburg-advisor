@@ -6,6 +6,18 @@ export type ProgramStatus = 'declared' | 'intended';
 
 export type ProgramSelection = { program: string; status: ProgramStatus };
 
+/** Completed means already taken; current means in progress this term. */
+export type CourseStatus = 'completed' | 'current';
+
+/** A selected course, keyed by `(course_id, code)` — `code` alone isn't
+ * unique (e.g. MATH 112 regular vs. Honors are different `course_id`s
+ * sharing a code), so both travel together end to end. */
+export type CourseSelection = { course_id: string; code: string; status: CourseStatus };
+
+/** One catalog listing entry, as the client receives the full non-
+ * administrative catalog from `GET /intake/catalogs`. */
+export type CatalogCourse = { course_id: string; code: string; title: string; subject: string };
+
 export type Profile = {
   profile_id: number;
   class_year: string;
@@ -13,12 +25,14 @@ export type Profile = {
   interests: string[];
   majors: ProgramSelection[];
   minors: ProgramSelection[];
+  courses: CourseSelection[];
 };
 
 export type Catalogs = {
   interests: string[];
   majors: string[];
   minors: string[];
+  courses: CatalogCourse[];
 };
 
 type ProfileEnvelope = { status: 'ok'; profile: Profile | null } | { status: 'error'; message: string };
@@ -28,10 +42,11 @@ export type IntakeSubmission = {
   interests: string[];
   majors: ProgramSelection[];
   minors: ProgramSelection[];
+  courses: CourseSelection[];
 };
 
-/** The catalog-search option lists (interests/majors/minors), read straight
- * from the JSON catalogs server-side. */
+/** The catalog-search option lists (interests/majors/minors read from JSON,
+ * courses read from the course catalog database), server-side. */
 export async function fetchCatalogs(): Promise<Catalogs> {
   const response = await apiFetch('/intake/catalogs');
   if (!response.ok) throw new Error('Could not load the catalog.');
@@ -60,6 +75,7 @@ export async function submitProfile(submission: IntakeSubmission): Promise<Profi
       interests: submission.interests,
       majors: submission.majors,
       minors: submission.minors,
+      courses: submission.courses,
     }),
   });
   const body: ProfileEnvelope = await response.json();

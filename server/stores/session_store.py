@@ -45,18 +45,22 @@ def get_by_token(db_path, token):
         connection.close()
 
 
-def save_profile(db_path, token, class_year, interests, majors, minors, now):
+def save_profile(db_path, token, class_year, interests, majors, minors, now, courses=None):
     """Create a new intake_profiles row (+ child rows) for the student behind
     `token`, and point chat_sessions.profile_id at it — the newest row for a
     student is always the current profile, older rows are history.
 
     `majors`/`minors` are each a list of `{"program": str, "status": str}`
-    dicts, written into profile_majors/profile_minors verbatim.
+    dicts, written into profile_majors/profile_minors verbatim. `courses` is
+    a list of `{"course_id": str, "code": str, "status": str}` dicts, written
+    into profile_courses verbatim — the caller (`services/intake.py`) has
+    already validated each one against the catalog.
 
     Returns the saved profile as `get_profile_by_token` would, or None if
     `token` doesn't match any session (caller's problem to surface, not this
     module's — it never raises past here).
     """
+    courses = list(courses or [])
     connection = connect_readwrite(db_path)
     try:
         connection.execute("BEGIN")
@@ -85,6 +89,11 @@ def save_profile(db_path, token, class_year, interests, majors, minors, now):
             connection.execute(
                 "INSERT INTO profile_minors (profile_id, program, status) VALUES (?, ?, ?)",
                 (profile_id, minor["program"], minor["status"]),
+            )
+        for course in courses:
+            connection.execute(
+                "INSERT INTO profile_courses (profile_id, course_id, code, status) VALUES (?, ?, ?, ?)",
+                (profile_id, course["course_id"], course["code"], course["status"]),
             )
         connection.execute(
             "UPDATE chat_sessions SET profile_id = ? WHERE id = ?",
@@ -135,6 +144,13 @@ def get_profile_by_token(db_path, token):
                 (profile_id,),
             ).fetchall()
         ]
+        courses = [
+            {"course_id": r["course_id"], "code": r["code"], "status": r["status"]}
+            for r in connection.execute(
+                "SELECT course_id, code, status FROM profile_courses WHERE profile_id = ? ORDER BY id",
+                (profile_id,),
+            ).fetchall()
+        ]
         return {
             "profile_id": profile_id,
             "class_year": row["class_year"],
@@ -142,6 +158,7 @@ def get_profile_by_token(db_path, token):
             "interests": interests,
             "majors": majors,
             "minors": minors,
+            "courses": courses,
         }
     finally:
         connection.close()

@@ -49,7 +49,7 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(result["status"], "error")
 
     def test_invalid_status_is_a_plain_error(self):
-        catalogs = intake_service.get_catalogs()
+        catalogs = intake_service.get_catalogs(self.catalog_db)
         major_name = catalogs["majors"][0]
         result = intake_service.update_profile(
             self.user_db, self.token, class_year="First-year", now=_now(),
@@ -58,7 +58,7 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(result["status"], "error")
 
     def test_untouched_toggle_defaults_to_intended(self):
-        catalogs = intake_service.get_catalogs()
+        catalogs = intake_service.get_catalogs(self.catalog_db)
         major_name = catalogs["majors"][0]
         result = intake_service.update_profile(
             self.user_db, self.token, class_year="First-year", now=_now(),
@@ -68,7 +68,7 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(result["profile"]["majors"], [{"program": major_name, "status": "intended"}])
 
     def test_declared_status_round_trips(self):
-        catalogs = intake_service.get_catalogs()
+        catalogs = intake_service.get_catalogs(self.catalog_db)
         major_name = catalogs["majors"][0]
         minor_name = catalogs["minors"][0]
         result = intake_service.update_profile(
@@ -93,6 +93,109 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertEqual(result["reason"], "session_not_found")
 
+    def test_courses_without_a_catalog_db_path_is_a_plain_error_not_a_typeerror(self):
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="First-year", now=_now(),
+            courses=[{"course_id": "001", "code": "CS 1", "status": "completed"}],
+        )
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["reason"], "invalid")
+
+    def test_duplicate_course_within_one_submission_is_a_plain_error(self):
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="First-year", now=_now(),
+            courses=[
+                {"course_id": "001", "code": "CS 1", "status": "completed"},
+                {"course_id": "001", "code": "CS 1", "status": "current"},
+            ],
+            catalog_db_path=self.catalog_db,
+        )
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["reason"], "invalid")
+
+    def test_valid_courses_save_with_their_own_status(self):
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="Sophomore", now=_now(),
+            courses=[
+                {"course_id": "001", "code": "CS 1", "status": "completed"},
+                {"course_id": "002", "code": "CS 2", "status": "current"},
+            ],
+            catalog_db_path=self.catalog_db,
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["profile"]["courses"], [
+            {"course_id": "001", "code": "CS 1", "status": "completed"},
+            {"course_id": "002", "code": "CS 2", "status": "current"},
+        ])
+
+    def test_duplicate_code_different_course_id_both_save_as_distinct_rows(self):
+        # ARTH 322 regular vs. Honors-style duplicate: same code, identical
+        # title, different course_id — both must be independently selectable
+        # and save as distinct rows (uniqueness is per course_id, not code).
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="First-year", now=_now(),
+            courses=[
+                {"course_id": "004", "code": "ARTH 322", "status": "completed"},
+                {"course_id": "005", "code": "ARTH 322", "status": "current"},
+            ],
+            catalog_db_path=self.catalog_db,
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["profile"]["courses"], [
+            {"course_id": "004", "code": "ARTH 322", "status": "completed"},
+            {"course_id": "005", "code": "ARTH 322", "status": "current"},
+        ])
+
+    def test_administrative_course_is_rejected(self):
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="First-year", now=_now(),
+            courses=[{"course_id": "003", "code": "CS 9", "status": "completed"}],
+            catalog_db_path=self.catalog_db,
+        )
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["reason"], "invalid")
+
+    def test_course_not_in_catalog_is_a_plain_error_not_an_exception(self):
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="First-year", now=_now(),
+            courses=[{"course_id": "999", "code": "ZZ 999", "status": "completed"}],
+            catalog_db_path=self.catalog_db,
+        )
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["reason"], "invalid")
+
+    def test_invalid_course_status_is_a_plain_error(self):
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="First-year", now=_now(),
+            courses=[{"course_id": "001", "code": "CS 1", "status": "enrolled"}],
+            catalog_db_path=self.catalog_db,
+        )
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["reason"], "invalid")
+
+    def test_no_courses_selected_still_saves_and_reaches_chat(self):
+        result = intake_service.update_profile(self.user_db, self.token, class_year="First-year", now=_now())
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["profile"]["courses"], [])
+
+    def test_unique_constraint_backstops_a_double_insert_of_the_same_course(self):
+        # The same bug class Story 1.2's review caught for majors/minors: a
+        # double-click race on the client is deduped in onAdd, but the DB's
+        # UNIQUE(profile_id, course_id, code) is the backstop if it weren't.
+        result = intake_service.update_profile(self.user_db, self.token, class_year="First-year", now=_now())
+        profile_id = result["profile"]["profile_id"]
+        import sqlite3
+        with sqlite3.connect(self.user_db) as con:
+            con.execute(
+                "INSERT INTO profile_courses (profile_id, course_id, code, status) VALUES (?, ?, ?, ?)",
+                (profile_id, "001", "CS 1", "completed"),
+            )
+            with self.assertRaises(sqlite3.IntegrityError):
+                con.execute(
+                    "INSERT INTO profile_courses (profile_id, course_id, code, status) VALUES (?, ?, ?, ?)",
+                    (profile_id, "001", "CS 1", "current"),
+                )
+
 
 class GetProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
     def setUp(self):
@@ -114,6 +217,15 @@ class GetProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertEqual(result["reason"], "session_not_found")
 
+    def test_saved_courses_resume_on_refresh(self):
+        intake_service.update_profile(
+            self.user_db, self.token, class_year="Sophomore", now=_now(),
+            courses=[{"course_id": "001", "code": "CS 1", "status": "current"}],
+            catalog_db_path=self.catalog_db,
+        )
+        result = intake_service.get_profile(self.user_db, self.token)
+        self.assertEqual(result["profile"]["courses"], [{"course_id": "001", "code": "CS 1", "status": "current"}])
+
     def test_resave_creates_a_new_newest_profile_row(self):
         intake_service.update_profile(self.user_db, self.token, class_year="First-year", now=_now())
         first = intake_service.get_profile(self.user_db, self.token)["profile"]
@@ -123,15 +235,26 @@ class GetProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(second["class_year"], "Sophomore")
 
 
-class GetCatalogsServiceTests(unittest.TestCase):
+class GetCatalogsServiceTests(UserDatabaseFixture, unittest.TestCase):
     def test_catalogs_are_filtered_by_type_and_source(self):
-        catalogs = intake_service.get_catalogs()
+        catalogs = intake_service.get_catalogs(self.catalog_db)
         self.assertEqual(len(catalogs["majors"]), 46)
         self.assertEqual(len(catalogs["minors"]), 37)
         self.assertEqual(len(catalogs["interests"]), 65)
         # degree/concentration/none/prp entries must never leak into majors/minors.
         self.assertNotIn("Bachelor of Arts - BA", catalogs["majors"])
         self.assertNotIn("Bachelor of Arts - BA", catalogs["minors"])
+
+    def test_courses_list_excludes_administrative_rows_and_keeps_duplicate_codes_separate(self):
+        catalogs = intake_service.get_catalogs(self.catalog_db)
+        codes = [c["code"] for c in catalogs["courses"]]
+        self.assertIn("CS 1", codes)
+        self.assertNotIn("CS 9", codes)  # administrative placeholder, excluded
+        arth = [c for c in catalogs["courses"] if c["code"] == "ARTH 322"]
+        self.assertEqual(len(arth), 2)
+        self.assertEqual({c["course_id"] for c in arth}, {"004", "005"})
+        # Identical titles across the duplicate-code pair is an accepted quirk.
+        self.assertEqual(arth[0]["title"], arth[1]["title"])
 
 
 class IntakeRouteTests(UserDatabaseFixture, unittest.TestCase):
@@ -152,6 +275,57 @@ class IntakeRouteTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(len(body["majors"]), 46)
         self.assertEqual(len(body["minors"]), 37)
         self.assertEqual(len(body["interests"]), 65)
+        codes = [c["code"] for c in body["courses"]]
+        self.assertIn("CS 1", codes)
+        self.assertNotIn("CS 9", codes)
+        self.assertEqual(set(body["courses"][0].keys()), {"course_id", "code", "title", "subject"})
+
+    def test_post_profile_with_courses_saves_and_resumes(self):
+        response = self.client.post(
+            "/intake/profile",
+            json={
+                "class_year": "First-year",
+                "courses": [
+                    {"course_id": "001", "code": "CS 1", "status": "completed"},
+                    {"course_id": "002", "code": "CS 2", "status": "current"},
+                ],
+            },
+            headers=self._headers(),
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["profile"]["courses"], [
+            {"course_id": "001", "code": "CS 1", "status": "completed"},
+            {"course_id": "002", "code": "CS 2", "status": "current"},
+        ])
+        resumed = self.client.get("/intake/profile", headers=self._headers())
+        self.assertEqual(resumed.json()["profile"]["courses"], [
+            {"course_id": "001", "code": "CS 1", "status": "completed"},
+            {"course_id": "002", "code": "CS 2", "status": "current"},
+        ])
+
+    def test_post_profile_with_a_course_not_in_the_catalog_is_422(self):
+        response = self.client.post(
+            "/intake/profile",
+            json={"class_year": "First-year", "courses": [{"course_id": "999", "code": "ZZ 999", "status": "completed"}]},
+            headers=self._headers(),
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["status"], "error")
+
+    def test_post_profile_with_a_duplicate_course_in_payload_is_422_not_500(self):
+        response = self.client.post(
+            "/intake/profile",
+            json={
+                "class_year": "First-year",
+                "courses": [
+                    {"course_id": "001", "code": "CS 1", "status": "completed"},
+                    {"course_id": "001", "code": "CS 1", "status": "current"},
+                ],
+            },
+            headers=self._headers(),
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["status"], "error")
 
     def test_post_profile_blank_optionals_reaches_200(self):
         response = self.client.post(

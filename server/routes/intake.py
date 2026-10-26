@@ -16,11 +16,18 @@ class ProgramSelection(BaseModel):
     status: Literal["declared", "intended"] = "intended"
 
 
+class CourseSelection(BaseModel):
+    course_id: str = Field(min_length=1)
+    code: str = Field(min_length=1)
+    status: Literal["completed", "current"]
+
+
 class IntakeSubmission(BaseModel):
     class_year: str
     interests: list[str] = Field(default_factory=list)
     majors: list[ProgramSelection] = Field(default_factory=list)
     minors: list[ProgramSelection] = Field(default_factory=list)
+    courses: list[CourseSelection] = Field(default_factory=list)
 
 
 def _now():
@@ -36,19 +43,19 @@ def _status_code(result):
 
 
 @router.get("/catalogs")
-def catalogs():
-    """The browsable option lists (interests/majors/minors) the client's
-    catalog-search fields search and auto-complete against.
+def catalogs(request: Request):
+    """The browsable option lists (interests/majors/minors/courses) the
+    client's catalog-search fields search and auto-complete against.
     """
-    return intake_service.get_catalogs()
+    return intake_service.get_catalogs(request.app.state.database_path)
 
 
 @router.post("/profile")
 def submit_profile(payload: IntakeSubmission, request: Request, session=Depends(require_session)):
     """Saves one intake submission via `services/intake.py: update_profile`
     (AD-4's single mutation path). 200 on success, 422 on a validation error
-    (an out-of-range class year or an unrecognized program) — never an
-    unhandled exception.
+    (an out-of-range class year, an unrecognized program, or a course not in
+    the catalog) — never an unhandled exception.
     """
     result = intake_service.update_profile(
         db_path=request.app.state.user_database_path,
@@ -57,6 +64,8 @@ def submit_profile(payload: IntakeSubmission, request: Request, session=Depends(
         interests=payload.interests,
         majors=[selection.model_dump() for selection in payload.majors],
         minors=[selection.model_dump() for selection in payload.minors],
+        courses=[selection.model_dump() for selection in payload.courses],
+        catalog_db_path=request.app.state.database_path,
         now=_now(),
     )
     return JSONResponse(status_code=_status_code(result), content=result)

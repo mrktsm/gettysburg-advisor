@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { CatalogSearch } from './CatalogSearch';
+import { CatalogSearch, type CatalogOption } from './CatalogSearch';
 import { fetchCatalogs, submitProfile } from '../session/intake';
-import type { Catalogs, Profile, ProgramSelection, ProgramStatus } from '../session/intake';
+import type { Catalogs, CourseSelection, CourseStatus, Profile, ProgramSelection, ProgramStatus } from '../session/intake';
 
 const CLASS_YEARS: { label: string; selectable: boolean }[] = [
   { label: 'First-year', selectable: true },
@@ -11,6 +11,14 @@ const CLASS_YEARS: { label: string; selectable: boolean }[] = [
   { label: 'Junior', selectable: false },
   { label: 'Senior', selectable: false },
 ];
+
+/** Minimum typed characters before the course field shows suggestions when
+ * no department is selected — the course catalog (2260 rows) is 25x any
+ * other catalog this component has handled, so it never browses-all on an
+ * empty-query focus the way majors/minors/interests do. */
+const COURSE_SEARCH_MIN_CHARS = 3;
+
+const courseOptionId = (courseId: string, code: string) => `${courseId}::${code}`;
 
 type IntakeBoardProps = {
   /** The saved profile to resume from, or null for a never-saved one. */
@@ -29,6 +37,8 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
   const [interests, setInterests] = useState<string[]>(initialProfile?.interests ?? []);
   const [majors, setMajors] = useState<ProgramSelection[]>(initialProfile?.majors ?? []);
   const [minors, setMinors] = useState<ProgramSelection[]>(initialProfile?.minors ?? []);
+  const [courses, setCourses] = useState<CourseSelection[]>(initialProfile?.courses ?? []);
+  const [department, setDepartment] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // `saving` state isn't visible until the next render, so a second rapid
@@ -50,6 +60,26 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
     };
   }, []);
 
+  const coursesById = useMemo(() => {
+    const map = new Map<string, { course_id: string; code: string; title: string; subject: string }>();
+    for (const course of catalogs?.courses ?? []) map.set(courseOptionId(course.course_id, course.code), course);
+    return map;
+  }, [catalogs]);
+
+  const departments = useMemo(() => {
+    const codes = new Set((catalogs?.courses ?? []).map((course) => course.subject));
+    return Array.from(codes).sort();
+  }, [catalogs]);
+
+  const courseOptions: CatalogOption[] = useMemo(() => {
+    const all = catalogs?.courses ?? [];
+    const narrowed = department ? all.filter((course) => course.subject === department) : all;
+    return narrowed.map((course) => ({
+      id: courseOptionId(course.course_id, course.code),
+      label: `${course.code} — ${course.title}`,
+    }));
+  }, [catalogs, department]);
+
   type ListSetter = Dispatch<SetStateAction<ProgramSelection[]>>;
 
   const setStatus = (setList: ListSetter, program: string, status: ProgramStatus) => {
@@ -68,13 +98,31 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
     </select>
   );
 
+  const setCourseStatus = (courseId: string, code: string, status: CourseStatus) => {
+    setCourses((current) =>
+      current.map((entry) => (entry.course_id === courseId && entry.code === code ? { ...entry, status } : entry)),
+    );
+  };
+
+  const renderCourseStatusDropdown = (item: CourseSelection) => (
+    <select
+      value={item.status}
+      onChange={(event) => setCourseStatus(item.course_id, item.code, event.target.value as CourseStatus)}
+      aria-label={`${item.code} status`}
+      className="rounded-full border-none bg-white/15 py-0.5 pl-2 pr-5 font-ui text-[11px] font-medium uppercase tracking-wide text-white outline-none hover:bg-white/25"
+    >
+      <option value="completed" className="text-gburg-ink">Completed</option>
+      <option value="current" className="text-gburg-ink">Current</option>
+    </select>
+  );
+
   const handleContinue = async () => {
     if (!classYear || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
     setError(null);
     try {
-      const profile = await submitProfile({ classYear, interests, majors, minors });
+      const profile = await submitProfile({ classYear, interests, majors, minors, courses });
       onSaved(profile);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not save your answers.');
@@ -145,12 +193,13 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
             <CatalogSearch
               label="Search majors"
               placeholder="Search majors…"
-              options={catalogs?.majors ?? []}
+              options={(catalogs?.majors ?? []).map((name) => ({ id: name, label: name }))}
               loading={catalogs === null}
               items={majors}
+              getId={(item) => item.program}
               getName={(item) => item.program}
-              onAdd={(program) =>
-                setMajors((current) => (current.some((entry) => entry.program === program) ? current : [...current, { program, status: 'intended' }]))
+              onAdd={(option) =>
+                setMajors((current) => (current.some((entry) => entry.program === option.id) ? current : [...current, { program: option.id, status: 'intended' }]))
               }
               onRemove={(item) => setMajors((current) => current.filter((entry) => entry.program !== item.program))}
               renderPillExtra={renderStatusDropdown(setMajors)}
@@ -162,12 +211,13 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
             <CatalogSearch
               label="Search minors"
               placeholder="Search minors…"
-              options={catalogs?.minors ?? []}
+              options={(catalogs?.minors ?? []).map((name) => ({ id: name, label: name }))}
               loading={catalogs === null}
               items={minors}
+              getId={(item) => item.program}
               getName={(item) => item.program}
-              onAdd={(program) =>
-                setMinors((current) => (current.some((entry) => entry.program === program) ? current : [...current, { program, status: 'intended' }]))
+              onAdd={(option) =>
+                setMinors((current) => (current.some((entry) => entry.program === option.id) ? current : [...current, { program: option.id, status: 'intended' }]))
               }
               onRemove={(item) => setMinors((current) => current.filter((entry) => entry.program !== item.program))}
               renderPillExtra={renderStatusDropdown(setMinors)}
@@ -176,7 +226,7 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
           </div>
         </div>
 
-        <div className="mb-10">
+        <div className="mb-9">
           <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
             What area(s) are you interested in?
           </h2>
@@ -184,14 +234,62 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
           <CatalogSearch
             label="Search interests"
             placeholder="Search interests…"
-            options={catalogs?.interests ?? []}
+            options={(catalogs?.interests ?? []).map((name) => ({ id: name, label: name }))}
             loading={catalogs === null}
             items={interests}
+            getId={(name) => name}
             getName={(name) => name}
-            onAdd={(name) => setInterests((current) => (current.includes(name) ? current : [...current, name]))}
+            onAdd={(option) => setInterests((current) => (current.includes(option.id) ? current : [...current, option.id]))}
             onRemove={(name) => setInterests((current) => current.filter((entry) => entry !== name))}
             allowCustom
             emptyPlaceholder="No interests added yet"
+          />
+        </div>
+
+        <div className="mb-10">
+          <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
+            Which courses have you completed or are you currently taking?
+          </h2>
+          <p className="mb-4 font-ui text-[13px] text-gburg-gray">
+            Pick a department to browse, or search by code or title — mark each as “completed” or “current”.
+          </p>
+          <div className="mb-3">
+            <select
+              value={department}
+              onChange={(event) => setDepartment(event.target.value)}
+              aria-label="Department"
+              disabled={catalogs === null}
+              className="rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2 font-ui text-[15px] text-gburg-ink outline-none disabled:opacity-50"
+            >
+              <option value="">All departments…</option>
+              {departments.map((code) => (
+                <option key={code} value={code}>{code}</option>
+              ))}
+            </select>
+          </div>
+          <CatalogSearch
+            label="Search courses"
+            placeholder="Search by code or title…"
+            options={courseOptions}
+            loading={catalogs === null}
+            items={courses}
+            getId={(item) => courseOptionId(item.course_id, item.code)}
+            getName={(item) => item.code}
+            onAdd={(option) => {
+              const match = coursesById.get(option.id);
+              if (!match) return;
+              setCourses((current) =>
+                current.some((entry) => entry.course_id === match.course_id && entry.code === match.code)
+                  ? current
+                  : [...current, { course_id: match.course_id, code: match.code, status: 'completed' }],
+              );
+            }}
+            onRemove={(item) => setCourses((current) => current.filter((entry) => !(entry.course_id === item.course_id && entry.code === item.code)))}
+            renderPillExtra={renderCourseStatusDropdown}
+            alwaysBrowsable={Boolean(department)}
+            minChars={COURSE_SEARCH_MIN_CHARS}
+            lockedMessage={`Type ${COURSE_SEARCH_MIN_CHARS}+ characters or pick a department to browse.`}
+            emptyPlaceholder="No courses added yet"
           />
         </div>
 
