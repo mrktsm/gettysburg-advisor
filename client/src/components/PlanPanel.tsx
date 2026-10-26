@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { CalendarDays, ChevronDown, X } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
 import { conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, weekBlocks, type Block, type PlanEntry } from '../chat/plan';
 import { shortSchedule, weekdays } from '../chat/schedule';
@@ -52,9 +52,13 @@ type PanelProps = {
   onClose: () => void;
 };
 
+/** How much of the course sheet shows while it's down: its label, the overlap line, and the start of the list. */
+const SHEET_PEEK = 150;
+
 /**
- * The student's plan in the course panel's place, laid out like course details: the same header,
- * then the week as the main thing to look at, any overlap as a labeled row, and the courses.
+ * The student's plan in the course panel's place, with course details' header and footer. The week
+ * fills the space between them, and the courses sit on a sheet over its lower edge that peeks by
+ * default and drags or taps up to cover most of the week.
  */
 export function PlanPanel({ layout, onClose }: PanelProps) {
   const { plan, removeFromPlan, chooseSection } = useCoursePanel();
@@ -62,6 +66,12 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
   const dragControls = useDragControls();
   const sheet = layout === 'sheet';
   const [highlight, setHighlight] = useState<string | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const stageHeight = usePaneHeight(stageRef);
+  const [sheetUp, setSheetUp] = useState(false);
+  const sheetDrag = useDragControls();
+  const sheetHeight = Math.round(stageHeight * 0.82);
+  const sheetDown = Math.max(0, sheetHeight - SHEET_PEEK);
 
   // A plan can span terms; it shows one at a time, the newest added first.
   const terms = [...new Set(plan.map((entry) => entry.course.term))];
@@ -124,32 +134,65 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
         </div>
       </header>
 
-      <div className="course-panel-body soft-scroll">
-        <WeekCalendar entries={entries} colorOf={colorOf} onPick={setHighlight} />
+      <div ref={stageRef} className="plan-stage">
+      <div className="plan-week-pane soft-scroll" style={{ paddingBottom: SHEET_PEEK + 16 }}>
+        <WeekCalendar
+          entries={entries}
+          colorOf={colorOf}
+          onPick={(courseId) => {
+            setSheetUp(true);
+            setHighlight(courseId);
+          }}
+          fitHeight={stageHeight - SHEET_PEEK - 32}
+        />
+      </div>
 
-        {overlaps.length > 0 && (
-          <dl className="course-panel-rows plan-overlaps">
-            {overlaps.map((overlap) => {
-              const fix = freeSection(overlap.entry, entries) ?? freeSection(overlap.with, entries);
-              const fixing = fix && overlap.entry.course.sections.includes(fix) ? overlap.entry : overlap.with;
-              return (
-                <div key={`${overlap.entry.course.id}-${overlap.with.course.id}`}>
-                  <dt>Overlap</dt>
-                  <dd>
-                    {overlap.entry.course.code} and {overlap.with.course.code} both meet {dayNames(overlap.days)} at the same time.
-                    {fix && (
-                      <button type="button" onClick={() => chooseSection(fixing.course.id, fix.name)} className="course-row-link plan-fix">
-                        Move {fixing.course.code} to section {fix.name}, {shortSchedule(meetingsOf({ ...fixing, section: fix.name }))}
-                      </button>
-                    )}
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-        )}
+      {stageHeight > 0 && (
+      <motion.section
+        aria-label="Courses in your plan"
+        className="plan-courses-sheet"
+        style={{ height: sheetHeight }}
+        initial={false}
+        animate={{ y: sheetUp ? 0 : sheetDown }}
+        transition={{ type: 'spring', stiffness: 420, damping: 40 }}
+        drag="y"
+        dragListener={false}
+        dragControls={sheetDrag}
+        dragConstraints={{ top: 0, bottom: sheetDown }}
+        dragElastic={0.08}
+        onDragEnd={(_, info) => {
+          if (info.velocity.y < -300 || info.offset.y < -60) setSheetUp(true);
+          else if (info.velocity.y > 300 || info.offset.y > 60) setSheetUp(false);
+        }}
+      >
+        <div className="plan-sheet-head" onPointerDown={(event) => sheetDrag.start(event)}>
+          <span aria-hidden="true" className="plan-sheet-grabber" />
+          <h3 className="plan-pane-label">
+            Courses
+            <span>{entries.length}</span>
+          </h3>
+          <button type="button" aria-expanded={sheetUp} onClick={() => setSheetUp((up) => !up)} className="course-panel-close plan-sheet-toggle">
+            {sheetUp ? <ChevronDown aria-hidden="true" /> : <ChevronUp aria-hidden="true" />}
+            <span className="sr-only">{sheetUp ? 'Show the week' : 'Show all courses'}</span>
+          </button>
+        </div>
+        <div className={cn('plan-sheet-body soft-scroll', !sheetUp && 'plan-sheet-body-down')}>
 
-        <h3 className="course-panel-label plan-label">Courses</h3>
+        {overlaps.map((overlap) => {
+          const fix = freeSection(overlap.entry, entries) ?? freeSection(overlap.with, entries);
+          const fixing = fix && overlap.entry.course.sections.includes(fix) ? overlap.entry : overlap.with;
+          return (
+            <p key={`${overlap.entry.course.id}-${overlap.with.course.id}`} className="plan-overlap">
+              <strong>Overlap</strong> {overlap.entry.course.code} and {overlap.with.course.code} both meet {dayNames(overlap.days)}.{' '}
+              {fix && (
+                <button type="button" onClick={() => chooseSection(fixing.course.id, fix.name)} className="plan-fix">
+                  Move {fixing.course.code} to section {fix.name}
+                </button>
+              )}
+            </p>
+          );
+        })}
+
         {entries.length > 0 ? (
           <ul className="plan-rows">
             {entries.map((entry) => (
@@ -167,6 +210,9 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
         ) : (
           <p className="course-panel-muted">Nothing here yet. Add courses with the + beside any course the advisor suggests.</p>
         )}
+        </div>
+      </motion.section>
+      )}
       </div>
 
       <footer className="course-panel-actions">
@@ -223,7 +269,7 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
         onDragEnd={(_, info) => {
           if (info.offset.y > 120 || info.velocity.y > 600) onClose();
         }}
-        className="course-panel course-panel-sheet"
+        className="course-panel course-panel-sheet plan-sheet"
       >
         {content}
       </motion.div>
@@ -231,8 +277,24 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
   );
 }
 
-/** Tall enough that a 50-minute class shows its code, title, and time. */
-const HOUR_HEIGHT = 68;
+/** Hour heights between which the week stretches to fill its pane. At the top, a 50-minute class shows its code, title, and time. */
+const MIN_HOUR = 44;
+const MAX_HOUR = 72;
+/** The day names above the grid, and the room left under its last line. */
+const DAYS_HEIGHT = 44;
+
+/** The inner height of a pane, kept current as the window or sheet changes size. */
+function usePaneHeight(ref: React.RefObject<HTMLElement | null>) {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => setHeight(entry.contentRect.height));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
+  return height;
+}
 
 function clock(minutes: number) {
   const hour = Math.floor(minutes / 60);
@@ -240,14 +302,20 @@ function clock(minutes: number) {
 }
 
 /** Mon–Fri with hours down the side, straight on the panel. Overlapping classes share their slot side by side. */
-function WeekCalendar({ entries, colorOf, onPick }: { entries: PlanEntry[]; colorOf: (entry: PlanEntry) => Block['color']; onPick: (courseId: string) => void }) {
+function WeekCalendar({ entries, colorOf, onPick, fitHeight }: { entries: PlanEntry[]; colorOf: (entry: PlanEntry) => Block['color']; onPick: (courseId: string) => void; fitHeight: number }) {
   const days = weekBlocks(entries, colorOf);
   const all = days.flat();
-  // A normal class day at least, stretched to fit early or late meetings.
-  const first = Math.min(8, ...all.map((block) => Math.floor(block.start / 60)));
-  const last = Math.max(17, ...all.map((block) => Math.ceil(block.end / 60)));
+  // Just the hours the classes use, so the week fits its pane without shrinking them: at least
+  // six, widened evenly around the classes, and the usual 8 to 5 before there are any.
+  let first = all.length > 0 ? Math.min(...all.map((block) => Math.floor(block.start / 60))) : 8;
+  let last = all.length > 0 ? Math.max(...all.map((block) => Math.ceil(block.end / 60))) : 17;
+  while (last - first < 6) {
+    if (first > 7 && (last - first) % 2 === 0) first -= 1;
+    else last += 1;
+  }
   const hours = Array.from({ length: last - first + 1 }, (_, index) => (first + index) * 60);
-  const top = (minutes: number) => ((minutes - first * 60) / 60) * HOUR_HEIGHT;
+  const hourHeight = Math.max(MIN_HOUR, Math.min(MAX_HOUR, Math.floor((fitHeight - DAYS_HEIGHT) / (last - first)) || MAX_HOUR));
+  const top = (minutes: number) => ((minutes - first * 60) / 60) * hourHeight;
 
   return (
     <figure className="plan-week" aria-label="Weekly schedule">
@@ -255,7 +323,7 @@ function WeekCalendar({ entries, colorOf, onPick }: { entries: PlanEntry[]; colo
         <span />
         {weekdays.map((day) => <span key={day.key}>{day.key}</span>)}
       </div>
-      <div className="plan-week-grid" aria-hidden="true" style={{ height: (hours.length - 1) * HOUR_HEIGHT }}>
+      <div className="plan-week-grid" aria-hidden="true" style={{ height: (hours.length - 1) * hourHeight }}>
         <div className="plan-week-times">
           {hours.map((minutes) => <span key={minutes} style={{ top: top(minutes) }}>{clock(minutes)}</span>)}
         </div>
@@ -274,7 +342,7 @@ function WeekCalendar({ entries, colorOf, onPick }: { entries: PlanEntry[]; colo
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, ease: EASE, delay: day * 0.04 }}
-                  className={cn('plan-block', block.columns > 1 && 'plan-block-split', height >= 80 && 'plan-block-tall', height >= 120 && 'plan-block-long')}
+                  className={cn('plan-block', block.columns > 1 && 'plan-block-split', height < 56 && 'plan-block-short', height >= 80 && 'plan-block-tall', height >= 120 && 'plan-block-long')}
                   // Position comes in as variables: side by side on wide screens, stacked on phones (see index.css).
                   style={{
                     ['--top' as string]: `${top(block.start)}px`,
@@ -283,7 +351,6 @@ function WeekCalendar({ entries, colorOf, onPick }: { entries: PlanEntry[]; colo
                     ['--columns' as string]: block.columns,
                     background: block.color.fill,
                     borderColor: block.color.border,
-                    ['--plan-bar' as string]: block.color.bar,
                   }}
                 >
                   <span className="plan-block-code">{block.entry.course.code}</span>
@@ -332,7 +399,7 @@ function PlanRow({ entry, color, overlapping, highlighted, onSection, onRemove }
 
   return (
     <li id={`plan-row-${course.id}`} className={cn('plan-row', highlighted && 'plan-row-highlight')}>
-      <span aria-hidden="true" className="plan-row-swatch" style={{ background: color.fill, borderColor: color.bar }} />
+      <span aria-hidden="true" className="plan-row-swatch" style={{ background: color.bar }} />
       <div className="min-w-0 flex-1">
         <p className="plan-row-title">{course.title}</p>
         <p className="course-panel-sub plan-row-sub">

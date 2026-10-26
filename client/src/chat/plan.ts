@@ -10,15 +10,15 @@ type Section = CourseCardData['sections'][number];
 export type Conflict = { with: PlanEntry; days: number[] };
 
 /**
- * Per-course block colors, after the SRS's sample schedule (Figure 6): a pale fill, a faint
- * border, and a stronger bar down the left edge, in blue, orange, green, purple, and rose.
+ * Per-course block colors, after the SRS's sample schedule (Figure 6): a pale fill and a faint
+ * border on the calendar, and the stronger color as the course's dot in the list.
  */
 export const PLAN_COLORS = [
-  { fill: '#eef4fd', border: 'rgb(59 130 246 / 22%)', bar: '#3b82f6' },
-  { fill: '#fff4ea', border: 'rgb(234 120 30 / 24%)', bar: '#f08c35' },
-  { fill: '#edf8f1', border: 'rgb(34 160 80 / 22%)', bar: '#41ad66' },
-  { fill: '#f4effd', border: 'rgb(139 92 246 / 22%)', bar: '#9466ee' },
-  { fill: '#fdf0f2', border: 'rgb(220 80 105 / 22%)', bar: '#e0657c' },
+  { fill: '#e7effc', border: 'rgb(59 130 246 / 26%)', bar: '#3b82f6' },
+  { fill: '#fdeedf', border: 'rgb(234 120 30 / 28%)', bar: '#f08c35' },
+  { fill: '#e5f4ea', border: 'rgb(34 160 80 / 26%)', bar: '#41ad66' },
+  { fill: '#efe8fc', border: 'rgb(139 92 246 / 26%)', bar: '#9466ee' },
+  { fill: '#fbe7eb', border: 'rgb(220 80 105 / 26%)', bar: '#e0657c' },
 ] as const;
 
 export function sectionOf(entry: PlanEntry): Section | undefined {
