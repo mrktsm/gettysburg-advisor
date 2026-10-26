@@ -74,7 +74,9 @@ CREATE TABLE chat_sessions (
     primary_intent  TEXT CHECK (primary_intent IS NULL OR primary_intent IN
                         ('find_courses', 'check_course', 'see_requirements',
                          'build_schedule', 'general_questions')),
+    token           TEXT UNIQUE NOT NULL,  -- unguessable client-facing session id (secrets.token_urlsafe)
     started_at      TEXT NOT NULL,
+    last_active_at  TEXT NOT NULL,         -- bumped on every request that validates the token
     ended_at        TEXT,
     status          TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'ended'))
 );

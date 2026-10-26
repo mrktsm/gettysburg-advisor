@@ -399,6 +399,40 @@
 .course-panel-modal .course-panel-actions { padding: 16px 32px 24px; }
 .course-panel-scrim { position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / 22%); }
 
+/* Privacy notice: blocks the app until acknowledged, once per fresh session.
+   Its own component and classes, following the same fixed-overlay-plus-scrim
+   convention as course details (course-panel-modal / course-panel-scrim). */
+.privacy-notice-scrim { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / 35%); }
+.privacy-notice-dialog {
+  /* Colors come from Tailwind utility classes on the element (bg-white,
+     text-gburg-ink, etc.), matching the app's existing color convention. */
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 60;
+  width: min(480px, calc(100vw - 48px));
+  transform: translate(-50%, -50%);
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: -0.01em;
+  border-radius: 24px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 4%), 0 24px 60px -12px rgb(0 0 0 / 22%);
+  padding: 28px 28px 24px;
+}
+.privacy-notice-title { font-size: 19px; font-weight: 600; margin-bottom: 10px; }
+.privacy-notice-body { font-size: 15px; line-height: 1.55; }
+.privacy-notice-body p + p { margin-top: 10px; }
+.privacy-notice-actions { margin-top: 20px; display: flex; justify-content: flex-end; }
+.privacy-notice-continue {
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 14.5px;
+  transition: background-color 150ms, transform 120ms;
+}
+.privacy-notice-continue:active { transform: scale(0.97); }
+/* Focus-visible styling comes from Tailwind utility classes on the element
+   (focus-visible:outline-gburg-blue, etc.), matching the app's convention. */
+
 .course-panel-head { position: relative; display: flex; align-items: flex-start; gap: 16px; padding: 32px 20px 20px 28px; }
 .course-panel-head .course-college-g { flex-shrink: 0; margin-top: 5px; }
 .course-panel-sheet .course-panel-head { padding: 30px 14px 18px 22px; touch-action: none; cursor: grab; }

@@ -8,11 +8,15 @@ import { useChat } from './chat/useChat';
 import { Composer } from './components/Composer';
 import { Conversation } from './components/Conversation';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { PrivacyGate } from './components/PrivacyNotice';
 import { mockClient } from './chat/mockClient';
 import { coursePreviewMessages } from './chat/coursePreview';
+import { USING_MOCK_BACKEND } from './config';
 
 /** `?preview=courses` opens a canned conversation with a course list, for working on its design. */
 const isCoursePreview = new URLSearchParams(window.location.search).get('preview') === 'courses';
+// Neither a real backend to open a session against, so the privacy-notice gate is skipped.
+const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview;
 
 export default function App() {
   const [input, setInput] = useState('');
@@ -55,20 +59,22 @@ export default function App() {
   );
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-white font-sans text-gburg-ink">
-      <main className="relative h-full overflow-hidden bg-white">
-        <AnimatePresence initial={false} mode="popLayout">
-          {hasStarted ? (
-            <Conversation key="conversation" turns={turns} title={title} activity={activity} error={error} onRetry={retry} onAsk={send} onAttach={setAttachment} onFocusComposer={() => setComposerFocus((n) => n + 1)} composer={renderComposer('docked')} />
-          ) : (
-            <WelcomeScreen
-              key="welcome"
-              input={input}
-              renderComposer={(example) => renderComposer('hero', example)}
-            />
-          )}
-        </AnimatePresence>
-      </main>
-    </div>
+    <PrivacyGate enabled={privacyGateEnabled}>
+      <div className="h-screen w-full overflow-hidden bg-white font-sans text-gburg-ink">
+        <main className="relative h-full overflow-hidden bg-white">
+          <AnimatePresence initial={false} mode="popLayout">
+            {hasStarted ? (
+              <Conversation key="conversation" turns={turns} title={title} activity={activity} error={error} onRetry={retry} onAsk={send} onAttach={setAttachment} onFocusComposer={() => setComposerFocus((n) => n + 1)} composer={renderComposer('docked')} />
+            ) : (
+              <WelcomeScreen
+                key="welcome"
+                input={input}
+                renderComposer={(example) => renderComposer('hero', example)}
+              />
+            )}
+          </AnimatePresence>
+        </main>
+      </div>
+    </PrivacyGate>
   );
 }
