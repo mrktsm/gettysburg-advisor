@@ -66,7 +66,7 @@ This document provides the complete epic and story breakdown for CS440 Course Ad
 - **FR-37: Report contents.** Degree progress (incl. in-progress courses' term) + finalized course set; no separate raw completed/current-course list.
 - **FR-38: Post-export continuation.** Asks for remaining questions; offers explicit "end chat" if none. Triggers immediate session deletion (architecture AD-7), not just idle-timeout deletion.
 - **FR-39: Vector database of official requirement pages.** All majors/minors/Gettysburg Curriculum/graduation requirement pages scraped and embedded from day one (no staged rollout); each record retains its source page/URL.
-- **FR-40: Confidence threshold for "not found".** A similarity-score cutoff below which a vector query is "no match" (feeds FR-8a), defined once in `requirement_store.py` (architecture AD-10).
+- **FR-40: Confidence threshold for "not found".** A similarity-score cutoff below which a vector query is "no match" (feeds FR-8a), defined once alongside `scripts/chroma_knowledge.py` — **not yet implemented in the shipped code** (architecture AD-10).
 - **FR-41: Traceability.** Vector-sourced answers traceable back to their source page.
 
 ### NonFunctional Requirements
@@ -86,21 +86,23 @@ This document provides the complete epic and story breakdown for CS440 Course Ad
 
 From `ARCHITECTURE-SPINE.md` (AD-1 through AD-14). Brownfield: no starter template (existing repo is the base; Design Paradigm = plain layered backend, ratified not invented).
 
-- **AD-1:** `backend/stores/` is the only layer touching persistence (SQL or vector). **Migration, not already-true**: raw SQL currently lives directly in `services/course_lookup.py`/`services/term_lookup.py` — moving it behind a new `catalog_store.py` is itself required work, not a formality. `session_store.py` and `requirement_store.py` are both net-new.
+**POST-FINAL AMENDMENT (brownfield re-sync):** the backend directory was renamed from its original name to `server/` by the team since this document was first drafted — every path below uses the current name. Several ADs were also substantively revised to ratify real, shipped teammate work rather than the originally-invented design (AD-5, AD-9, AD-10, AD-11, AD-13 below) — see `ARCHITECTURE-SPINE.md`'s memlog for the full investigation.
+
+- **AD-1:** `server/stores/` is the only layer touching SQL persistence (`course_advising.db`, `user_data.db` only — narrowed at this Update). **Migration, not already-true**: raw SQL currently lives directly in `server/services/course_lookup.py`/`server/services/term_lookup.py` — moving it behind a new `catalog_store.py` is itself required work, not a formality. `session_store.py` is net-new. The requirement-knowledge/vector pipeline (Feature 9) is explicitly *excluded* from this AD — it has its own already-adequate boundary, see AD-10/AD-13.
 - **AD-2:** Display tools pass IDs only; backend hydrates every rendered field from stores — no LLM-authored display facts.
-- **AD-3:** `/chat` NDJSON = `text | component | error`. One display tool + one backend pydantic model + one client TS type per component, registered in exactly two files: `backend/components/registry.py` and `client/src/chat/components/registry.ts`.
+- **AD-3:** `/chat` NDJSON = `text | component | error`. **Not yet true** — confirmed the stream still only emits `text`/`error`; no component event type exists yet. One display tool + one backend pydantic model + one client TS type per component, registered in exactly two files: `server/components/registry.py` and `client/src/chat/components/registry.ts` (neither exists yet either).
 - **AD-4:** One `services/<feature>.py` function per mutating action; every entry point (chat tool or REST route) calls that same function.
-- **AD-5:** Only `backend/llm/` imports `google-genai` (chat, tool loop, and now embeddings).
+- **AD-5:** Only `server/llm/` imports a chat-provider SDK/client. **Revised at this Update**: a second real provider shipped — `server/llm/provider.py` switches between `gemini_client.py` and a new `openrouter_client.py` via the `LLM_PROVIDER` env var (default `gemini`; new dependency `httpx`, new env vars `OPENROUTER_API_KEY`/`OPENROUTER_MODEL`). Both clients must import `TOOL_DECLARATIONS`/`execute_tool`/`split_display` from the one shared `server/llm/tools.py` — confirmed both already do. Embeddings are no longer part of this AD at all — see AD-11.
 - **AD-6:** Session created via `POST /sessions`; client sends the token back via header `X-Session-Id` (exact name) on every request; unrecognized/expired token → `410`.
 - **AD-7:** Token = `secrets.token_urlsafe(32)`. Deletion via periodic sweep (`SESSION_IDLE_MINUTES`, default 120) AND per-request staleness check AND immediate deletion on FR-38's explicit end-chat action.
-- **AD-8:** `backend/rules/` narrowed to schedule-conflict detection + course-set construction only (FR-31/33) — pure functions, no SQL/LLM/FastAPI, testable from synthetic profiles with no DB/API key.
-- **AD-9:** Double-counting (FR-5b) enforced via structured attribution tuples `{course: {course_id, code}, program: str, requirement_line: str}` + a deterministic dedupe function in `rules/attribution.py` — never prompt-only enforcement.
-- **AD-10:** Vector DB = ChromaDB (`pip install chromadb`, `1.5.9` pinned, PersistentClient/embedded, no server mode — never `chroma run`/`HttpClient`, never `trust_remote_code=True`, per CVE-2026-45829). Single uvicorn worker process (ChromaDB's PersistentClient isn't safe for concurrent multi-process access); one fixed collection name constant; explicit cosine distance metric; `requirement_line` as the record's `id` field. FR-40's confidence threshold lives here as one constant. **[Corrected post-final: this reverses an earlier sqlite-vec choice — see ARCHITECTURE-SPINE.md AD-10.]**
-- **AD-11:** Embeddings via Gemini's embedding API (existing `google-genai` client), not a separate provider.
+- **AD-8:** `server/rules/` narrowed to schedule-conflict detection + course-set construction only (FR-31/33) — pure functions, no SQL/LLM/FastAPI, testable from synthetic profiles with no DB/API key. Not yet built.
+- **AD-9:** Double-counting (FR-5b) enforced via structured attribution tuples `{course: {course_id, code}, program: str, requirement_line: str}` + a deterministic dedupe function in `rules/attribution.py` — never prompt-only enforcement. **Real gap confirmed at this Update, flagged for whoever builds Feature 2:** indexed requirement passages are whole-section prose per program (one passage spans an entire major/minor's full requirement list, naming several courses in unstructured text, not one passage per requirement line with per-course metadata) — producing this tuple shape needs a real course-identity-extraction-and-validation step against `course_advising.db`, not just "the LLM coerces its response." Also, the current read path (`search_program_requirements()` in `server/services/program_requirements.py`) strips ChromaDB's `id` and never returns a stable `program_id` — both must be added before this AD is buildable.
+- **AD-10:** Vector DB = ChromaDB (`pip install chromadb`, PersistentClient/embedded at `knowledge/chroma/`, no server mode — never `chroma run`/`HttpClient`, never `trust_remote_code=True`, per CVE-2026-45829). Collection owner is `scripts/chroma_knowledge.py` (`COLLECTION = "cs-programs"` constant, explicit cosine metric, a `SuppliedVectors` embedding-function that raises rather than letting Chroma embed internally); read via `server/services/program_requirements.py`, a thin read-only wrapper — **not** a `stores/` module (AD-1's narrowed scope). **`chromadb`/`nomic[local]` are currently unpinned in `knowledge/requirements.txt`** — pin both. **This retrieval path is already wired into the live chat tool loop** (`server/llm/tools.py`/`prompt.py` both call it) — so two real bugs are live today, not future risks: (1) a fresh `PersistentClient` opens on every call with no caching (fix: one module-level handle), and (2) FR-40's confidence threshold doesn't exist at all yet (fix: one constant, applied to `distance` before returning a match).
+- **AD-11:** Embeddings via **Nomic** (`nomic-embed-text-v1.5`, PyPI `nomic[local]`, genuinely local inference, no API key) — **reversed at this Update**, this previously specified Gemini's embedding API. Not behind AD-5's seam at all (no chat-completion role); invoked directly from `scripts/embed_knowledge.py`. Passages use `task_type="search_document"`, a live query must use `task_type="search_query"` — preserve this asymmetry.
 - **AD-12:** PDF export (FR-36) is entirely client-side — no backend route/dependency.
-- **AD-13:** ChromaDB content lives in its own persistent-client directory, `database/chroma_store/`, alongside (not inside) the two SQLite files, read-only to the backend via `requirement_store.py`, refreshed by its own scrape-and-embed pipeline (not `build_db.py`) — run only while the backend is stopped, since the store isn't safe for concurrent multi-process access.
+- **AD-13:** The requirement-knowledge pipeline lives in its own top-level `knowledge/` (source snapshots, prepared passages, the Chroma store at `knowledge/chroma/`) + `scripts/` (offline prep/embed/index tooling) tree — **not** `database/chroma_store/` as originally specified. **Correction:** `scripts/chroma_knowledge.py` is not safely "offline-only" in practice — `program_requirements.py` has a hard runtime import into it, executed on every live chat turn that uses the tool, so its `search()` signature is a de facto live API, not an internal implementation detail. **Known coverage gap:** only the CS department's BA/BS/minor passages are prepared/indexed so far (FR-39 requires all majors/minors from day one — this is the PRD's already-logged `[RISK]` under §4.9 materializing in practice).
 - **AD-14:** The advisor reads session state only through read tools (`get_profile`, `get_shortlist`, etc.) — the full profile is never attached to the base `/chat` context.
-- **Also:** system prompt in `llm/gemini_client.py` needs rewriting — "General conversation is welcome" contradicts FR-18's advising-only scope.
+- **Also:** system prompt in `server/llm/gemini_client.py` (and now `openrouter_client.py`'s equivalent) needs rewriting — "General conversation is welcome" contradicts FR-18's advising-only scope.
 
 ### UX Design Requirements
 
@@ -222,7 +224,7 @@ So that I can trust it with my academic details.
 
 **Given** the backend code
 **When** it is reviewed
-**Then** only `backend/stores/session_store.py` opens `user_data.db` (AD-1), and the session row carries the token and a `last_active_at` timestamp every authenticated request updates
+**Then** only `server/stores/session_store.py` opens `user_data.db` (AD-1), and the session row carries the token and a `last_active_at` timestamp every authenticated request updates
 
 ### Story 1.2: Tell the advisor my class year, interests, and programs
 
@@ -234,7 +236,7 @@ So that the advisor's answers fit me.
 
 **Given** an active session that has acknowledged the notice
 **When** the intake starts
-**Then** it asks for class year (First-year or Sophomore only, mandatory — FR-1), areas of interest (a dropdown of all College departments plus a free-text "Other" box), and declared or intended majors and minors with "undecided" selectable
+**Then** it asks for class year (First-year or Sophomore only, mandatory — FR-1), areas of interest (catalog-search-with-autocomplete over every College department, plus a free-typed custom entry — functionally a dropdown-of-every-department-plus-Other, just presented as search-and-pill per the UX pass's shared `catalog-search` component; see FR-1's amendment), and declared or intended majors and minors (also via `catalog-search`, multi-select) with "Undecided" as the no-selection default
 **And** it never asks for credits earned or schedule preferences
 
 **Given** any intake question other than class year
@@ -267,7 +269,7 @@ So that my record is exact and every later answer can rely on it.
 
 **Given** the course step of the intake
 **When** the student types part of a code or title (e.g. "cs 11" or "intro comp")
-**Then** autocomplete suggests matching catalog courses, read through `backend/stores/catalog_store.py` (AD-1)
+**Then** autocomplete suggests matching catalog courses, read through `server/stores/catalog_store.py` (AD-1)
 **And** the student can instead pick a department and then a course from that department (FR-2)
 
 **Given** a code shared by more than one course (MATH 112, regular and Honors)
@@ -344,6 +346,10 @@ So that I can trust it's doing its one job instead of chatting about anything.
 **When** the student asks it
 **Then** the advisor declines in one sentence and redirects — to the student's advisor, the Registrar, or back to what it can help with — never answering it
 
+**Given** an open question the professor has raised, still needing real experimentation rather than an invented value (architecture Deferred, AD-5)
+**When** this story is planned
+**Then** model inference parameters (temperature, top-p, top-k) are tuned and pinned once for both `gemini_client.py` and `openrouter_client.py` — currently neither sets them, so each silently falls through to provider defaults, which could differ between the two providers in ways that matter
+
 ### Story 2.2: Look up a course or a term
 
 As a student,
@@ -399,7 +405,7 @@ So that I can scan the information instead of parsing prose.
 
 **Given** the `/chat` stream
 **When** this story ships
-**Then** it carries exactly three event types — `text`, `component`, `error` (AD-3) — and the backend component registry (`backend/components/registry.py`) and client registry (`client/src/chat/components/registry.ts`) are created as the single source of truth for every component type, present and future (FR-20)
+**Then** it carries exactly three event types — `text`, `component`, `error` (AD-3) — and the backend component registry (`server/components/registry.py`) and client registry (`client/src/chat/components/registry.ts`) are created as the single source of truth for every component type, present and future (FR-20)
 
 **Given** a course-lookup or eligibility answer (Stories 2.2/2.3)
 **When** the advisor responds
@@ -439,11 +445,14 @@ As a student,
 I want my degree progress to be based on real, official requirement pages rather than guesses,
 So that I can actually trust what the advisor tells me about where I stand.
 
+**POST-FINAL AMENDMENT (brownfield re-sync):** this story is partially already built, outside this epic's own sequencing — teammates shipped the CS department's slice ahead of Epic 1/2 being built out, and already wired it into the live chat tool loop. The ACs below describe the real current shape (not a from-scratch build) plus what's left to finish it.
+
 **Acceptance Criteria:**
 
 **Given** the official Gettysburg College website
-**When** the ingestion pipeline runs
-**Then** it scrapes requirement pages for every major, minor, the Gettysburg Curriculum, and graduation requirements — all of them, not a staged subset (FR-39) — and embeds them via Gemini's embedding API (AD-11) into `database/chroma_store/` via ChromaDB (`pip install chromadb`, PersistentClient, AD-10), run only while the backend process is stopped
+**When** the ingestion pipeline runs (`scripts/prepare_<department>_knowledge.py` → `scripts/embed_knowledge.py` → `scripts/chroma_knowledge.py`)
+**Then** it scrapes requirement pages, embeds them via **Nomic** (`nomic-embed-text-v1.5`, local inference — not Gemini's embedding API, AD-11), and indexes them into `knowledge/chroma/` via ChromaDB (AD-10)
+**And** **only the CS department (BA/BS/minor) is done so far** — `scripts/prepare_cs_program_knowledge.py` is the only per-department script that exists; FR-39 requires all majors/minors from day one, so the remaining departments are this story's actual remaining scope, not a new story (matches the PRD's already-logged `[RISK]` under §4.9)
 
 **Given** an embedded record
 **When** it is stored
@@ -451,17 +460,29 @@ So that I can actually trust what the advisor tells me about where I stand.
 
 **Given** this pipeline
 **When** it is reviewed
-**Then** it is its own script, separate from `build_db.py`, and all runtime access goes through the new `backend/stores/requirement_store.py` (AD-1, AD-13) — no other module queries this database directly
+**Then** `scripts/` is its own tree, separate from `build_db.py`; the one live read path is `server/services/program_requirements.py` (AD-1, AD-13) — **already wired into the live chat tool loop** (`server/llm/tools.py`/`prompt.py`), not a future integration step
 
-**Given** the ChromaDB collection this pipeline writes to and `requirement_store.py` reads from
-**When** either is implemented
-**Then** both import one shared collection-name constant from `requirement_store.py` rather than each hardcoding a literal — a name mismatch makes `get_or_create_collection` silently return an empty collection, not an error, so there's no other way to catch the drift (AD-10)
-**And** the collection is created with an explicit cosine distance metric (`metadata={"hnsw:space": "cosine"}`), never left at ChromaDB's default — FR-40's threshold constant only means the same thing run to run if the distance space never silently changes
-**And** the pipeline never starts ChromaDB's server mode (`chroma run`/`HttpClient`) and never sets `trust_remote_code=True` on any embedding-function config — PersistentClient only (AD-10, CVE-2026-45829)
+**Given** the ChromaDB collection this pipeline writes to
+**When** it is reviewed
+**Then** it already uses one shared collection-name constant (`COLLECTION = "cs-programs"` in `scripts/chroma_knowledge.py`) and an explicit cosine distance metric (`metadata={"hnsw:space": "cosine"}`) — both confirmed already correct, not remaining work
+**And** it already blocks ChromaDB's own embedding via a `SuppliedVectors` embedding-function that raises if invoked, forcing Nomic vectors to always be passed in explicitly — confirmed already correct
+**And** it never starts ChromaDB's server mode (`chroma run`/`HttpClient`) and never sets `trust_remote_code=True` on any embedding-function config — PersistentClient only (AD-10, CVE-2026-45829)
 
-**Given** a vector query
-**When** it scores below a defined similarity threshold
-**Then** it's treated as "no match," not the nearest neighbor returned as fact — the threshold is one constant defined in `requirement_store.py` (FR-40, AD-10)
+**Given** two real, live gaps confirmed in the shipped code (not yet fixed)
+**When** this story is finished
+**Then** `scripts/chroma_knowledge.py`'s `search()`/`open_collection()` are changed to use one cached, module-level collection handle instead of opening a fresh `PersistentClient` on every call — today every live chat turn that triggers this tool reopens one
+**And** FR-40's confidence threshold is implemented as one constant applied to each match's `distance` before it's returned — today `search()` returns the nearest passages regardless of how irrelevant they are, with no cutoff at all
+**And** `chromadb`/`nomic[local]` are pinned to exact versions in `knowledge/requirements.txt` — currently unpinned
+
+**Given** structured `{course, program, requirement_line}` attribution tuples will be needed later in this epic (AD-9)
+**When** `search_program_requirements()` is widened to support that
+**Then** it returns ChromaDB's `id` (currently stripped) and a stable `program_id` (currently absent — only `title`/`degree`/`program_type` are returned) alongside the passage text, since the double-counting dedupe and the progress panel can't be built without them
+**And** a course-identity-extraction step is added to turn a whole-section passage (which names several courses in prose, not one passage per requirement line) into per-course attributions validated against `course_advising.db` — this is real parsing/validation work, not something "the LLM coerces" for free
+
+**Given** two open questions the professor has raised, still needing real experimentation rather than an invented value (architecture Deferred)
+**When** this story's remaining work (additional departments, the AD-9 widening above) is planned
+**Then** chunking strategy is revisited — passages are currently whole-section; sliding-window chunking with overlap has been suggested as likely to also ease the course-identity-extraction problem above, but chunk size/overlap aren't chosen yet
+**And** the retrieval volume/no-match policy is revisited — `MAX_RESULTS = 3` is currently hardcoded in `server/services/program_requirements.py` with no stated rationale, separate from FR-40's (also still-unimplemented) relevance threshold
 
 ### Story 3.2: See my degree progress
 
@@ -629,7 +650,7 @@ So that I don't end up with two classes I can't actually both attend.
 
 **Given** this logic
 **When** it is implemented
-**Then** it lives in `backend/rules/conflicts.py` — a second module in the `rules/` package Epic 3 (Story 3.3) started, still pure functions, no SQL/LLM/FastAPI, testable from synthetic profiles with no DB or API key (AD-8)
+**Then** it lives in `server/rules/conflicts.py` — a second module in the `rules/` package Epic 3 (Story 3.3) started, still pure functions, no SQL/LLM/FastAPI, testable from synthetic profiles with no DB or API key (AD-8)
 
 **Given** two sections
 **When** conflict is evaluated

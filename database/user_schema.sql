@@ -49,6 +49,15 @@ CREATE TABLE profile_interests (
     PRIMARY KEY (profile_id, interest)
 );
 
+CREATE TABLE profile_courses (
+    id              INTEGER PRIMARY KEY,
+    profile_id      INTEGER NOT NULL REFERENCES intake_profiles(id) ON DELETE CASCADE,
+    course_id       TEXT NOT NULL,  -- soft ref: catalog courses.course_id
+    code            TEXT NOT NULL,  -- soft ref: catalog courses.code
+    status          TEXT NOT NULL CHECK (status IN ('completed', 'current')),
+    UNIQUE (profile_id, course_id, code)
+);
+
 CREATE TABLE requirement_progress (
     id                      INTEGER PRIMARY KEY,
     profile_id              INTEGER NOT NULL REFERENCES intake_profiles(id) ON DELETE CASCADE,
@@ -74,7 +83,9 @@ CREATE TABLE chat_sessions (
     primary_intent  TEXT CHECK (primary_intent IS NULL OR primary_intent IN
                         ('find_courses', 'check_course', 'see_requirements',
                          'build_schedule', 'general_questions')),
+    token           TEXT UNIQUE NOT NULL,  -- unguessable client-facing session id (secrets.token_urlsafe)
     started_at      TEXT NOT NULL,
+    last_active_at  TEXT NOT NULL,         -- bumped on every request that validates the token
     ended_at        TEXT,
     status          TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'ended'))
 );
