@@ -53,16 +53,29 @@ source records during re-indexing; upsert alone does not remove obsolete IDs.
 ```sh
 .venv/bin/python -m pip install -r knowledge/requirements.txt
 python3 scripts/prepare_cs_program_knowledge.py
-python3 scripts/embed_knowledge.py
+python3 scripts/prepare_checksheet_knowledge.py
 python3 scripts/chroma_knowledge.py
 python3 scripts/chroma_knowledge.py "What does the CS minor leave out?"
 ```
 
-`embed_knowledge.py` writes `knowledge/embeddings.jsonl`, one `id` and vector
-per passage. For now that is only the generated CS BA, BS, and minor file,
-`programs/computer-science.jsonl`. Course descriptions, the older samples,
-the checksheet, and the full catalog export are left out. Passages use Nomic's
-`search_document` task. A question uses `search_query`. No API key.
+`chroma_knowledge.py` computes embeddings itself (via `embed_knowledge.py`'s
+`embed_passages`/`passages`) and indexes in one step; there is no separate
+embed step to run first. `embed_knowledge.py`'s own `main()` is a standalone
+helper that instead writes `knowledge/embeddings.jsonl` for inspection --
+nothing downstream reads that file.
+
+`passages()` combines `programs/*.jsonl` with top-level `knowledge/*.jsonl`
+files whose every record carries a non-empty `id`, `text`, and
+`metadata.source_id` (not a bare glob: `embeddings.jsonl`, this script's own
+prior output, fails that check and is never re-ingested). That currently
+picks up the CS BA/BS/minor file (`programs/computer-science.jsonl`) and the
+Gettysburg Curriculum checksheet (`checksheet.jsonl`), which is the v1
+intent -- but it also happens to pick up `samples.jsonl` today, since its
+older program/course records carry a real `source_id` too and the check
+doesn't otherwise distinguish them; see Spec Change Log /
+Review Triage Log in `spec-3-1-knowledge-pipeline-fixes.md` for this known
+gap. Passages use Nomic's `search_document` task. A question uses
+`search_query`. No API key.
 
 `chroma_knowledge.py` with no question stores those same passages in a local
 collection named `cs-programs`. It embeds them again with Nomic, rather than

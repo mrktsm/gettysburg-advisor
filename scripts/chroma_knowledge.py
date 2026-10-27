@@ -1,4 +1,4 @@
-"""Store the CS program passages in local Chroma and search them."""
+"""Store the CS program and Gettysburg Curriculum passages in local Chroma and search them."""
 import sys
 from pathlib import Path
 
@@ -13,6 +13,23 @@ from scripts.embed_knowledge import KNOWLEDGE, embed_passages, embed_query, pass
 
 CHROMA_PATH = KNOWLEDGE / "chroma"
 COLLECTION = "cs-programs"
+
+# Placeholder cutoff, not yet empirically validated -- tuning the real number
+# is the architecture spine's own already-logged Deferred item ("retrieval
+# top-k and nothing-relevant policy... needs experimentation, not an invented
+# number"). This only fixes the structural bug that no gate existed at all.
+# Chroma's cosine `distance` here is 1 - cosine_similarity, ranging 0
+# (identical) to 2 (opposite), with 1 at orthogonal -- NOT the more common
+# 0-1 similarity scale. A hit is dropped when its distance is above this.
+DISTANCE_THRESHOLD = 1.0
+
+# Cached collection handle, populated lazily on first real call -- but only
+# for the true default call signature (path=CHROMA_PATH, client_factory=
+# None), the only shape search()'s own default `collection=None` path ever
+# uses in production. A call with an explicit path and/or client_factory
+# (only tests do this today) always builds fresh and never reads or
+# populates this cache.
+_default_collection = None
 
 
 @register_embedding_function
@@ -43,17 +60,31 @@ class SuppliedVectors(EmbeddingFunction[Documents]):
 
 
 def open_collection(path=CHROMA_PATH, client_factory=None):
-    """Local collection. Cosine space, and no Chroma embedder."""
+    """Local collection. Cosine space, and no Chroma embedder.
+
+    Caches the handle at module scope, but only when called with the true
+    default signature (path=CHROMA_PATH, client_factory=None). An explicit
+    path and/or client_factory always builds fresh and bypasses the cache --
+    required so a caller supplying its own client_factory (as tests do)
+    always sees it actually run.
+    """
+    global _default_collection
+    use_cache = path == CHROMA_PATH and client_factory is None
+    if use_cache and _default_collection is not None:
+        return _default_collection
     if client_factory is None:
         def client_factory(folder):
             import chromadb
             return chromadb.PersistentClient(path=str(folder))
     client = client_factory(path)
-    return client.get_or_create_collection(
+    collection = client.get_or_create_collection(
         name=COLLECTION,
         metadata={"hnsw:space": "cosine"},
         embedding_function=SuppliedVectors(),
     )
+    if use_cache:
+        _default_collection = collection
+    return collection
 
 
 def _metadata(record):
@@ -91,7 +122,9 @@ def index_passages(records, embed_text=None, collection=None):
 
 
 def search(question, embed_text=None, collection=None, n_results=3):
-    """Embed the question with search_query and return the nearest passages."""
+    """Embed the question with search_query and return the nearest passages
+    within the confidence-threshold cutoff. Hits beyond DISTANCE_THRESHOLD
+    are dropped entirely, not flagged-but-included."""
     if collection is None:
         collection = open_collection()
     stored = collection.get(include=[])["ids"]
@@ -110,6 +143,8 @@ def search(question, embed_text=None, collection=None, n_results=3):
         found["metadatas"][0],
         found["distances"][0],
     ):
+        if distance > DISTANCE_THRESHOLD:
+            continue
         hits.append({
             "id": item_id,
             "text": document,

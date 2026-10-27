@@ -25,7 +25,10 @@ class ProgramRequirementsTests(unittest.TestCase):
         collection = FakeCollection({
             "ids": [["program:cs-web:bs:requirements"]],
             "documents": [["Fifteen courses are required for the BS."]],
-            "metadatas": [[{"title": "Computer Science BS", "degree": "BS", "program_type": "major"}]],
+            "metadatas": [[{
+                "title": "Computer Science BS", "degree": "BS", "program_type": "major",
+                "program_id": "computer-science-bs",
+            }]],
             "distances": [[0.1]],
         })
         result = search_program_requirements(
@@ -33,7 +36,26 @@ class ProgramRequirementsTests(unittest.TestCase):
         self.assertEqual(result, {"status": "ok", "matches": [{
             "text": "Fifteen courses are required for the BS.",
             "title": "Computer Science BS", "degree": "BS", "program_type": "major",
+            "id": "program:cs-web:bs:requirements", "program_id": "computer-science-bs",
         }]})
+
+    def test_checksheet_match_has_no_program_id_not_a_crash_or_empty_string(self):
+        # A Gettysburg Curriculum checksheet passage genuinely has no
+        # program_id/program_type in its stored metadata -- confirm this
+        # comes back as None, not an exception and not coerced to "".
+        collection = FakeCollection({
+            "ids": [["curriculum:entry-fall-2025:checksheet:2"]],
+            "documents": [["Gettysburg Seminars: two courses, one per semester."]],
+            "metadatas": [[{"title": "Curriculum Checksheet"}]],
+            "distances": [[0.2]],
+        })
+        result = search_program_requirements(
+            "What are the Gettysburg Seminars requirements?",
+            embed_text=fake_embed, collection=collection)
+        self.assertEqual(result["status"], "ok")
+        match = result["matches"][0]
+        self.assertEqual(match["id"], "curriculum:entry-fall-2025:checksheet:2")
+        self.assertIsNone(match["program_id"])
 
     def test_no_stored_passages_is_no_matches(self):
         class EmptyCollection:
