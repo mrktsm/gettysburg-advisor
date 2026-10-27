@@ -115,7 +115,7 @@ function NoticeDialog({ onContinue }: { onContinue: () => void }) {
           Before you start
         </h2>
         <div className="privacy-notice-body text-gburg-gray">
-          <p>Anything you share here is self-reported — we don’t check it against any school record.</p>
+          <p>Anything you share here is self-reported; we don’t check it against any school record.</p>
           <p>It’s used only for this session and deleted once the session ends.</p>
           <p>When you ask a question, only what that question needs is sent to the AI model that answers it.</p>
         </div>

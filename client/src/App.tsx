@@ -37,6 +37,9 @@ export default function App() {
   const [composerFocus, setComposerFocus] = useState(0);
   const [screen, setScreen] = useState<Screen>('welcome');
   const [profile, setProfile] = useState<Profile | null>(null);
+  // The non-blocking "My Profile" panel (spec-1-4) — independent of `screen`,
+  // since it overlays the conversation rather than replacing it.
+  const [profilePanelOpen, setProfilePanelOpen] = useState(false);
   // True once the mount-time profile fetch has settled (success or failure) —
   // handleSubmit's intake-skip check must not run before this, or a
   // submission landing mid-fetch could be misrouted.
@@ -91,6 +94,9 @@ export default function App() {
       setProfileLoaded(true);
       setScreen('welcome');
       setPendingSubmission(null);
+      // Otherwise it can silently reappear next time the conversation
+      // screen remounts, without the student having clicked the trigger.
+      setProfilePanelOpen(false);
     });
   }, []);
 
@@ -186,7 +192,11 @@ export default function App() {
                 onFocusComposer={() => setComposerFocus((n) => n + 1)}
                 composer={renderComposer('docked')}
                 profileIncomplete={profileLoaded && profile === null}
-                onCompleteProfile={() => setScreen('intake')}
+                onCompleteProfile={() => setProfilePanelOpen(true)}
+                profilePanelOpen={profilePanelOpen}
+                onOpenProfilePanel={() => setProfilePanelOpen(true)}
+                onCloseProfilePanel={() => setProfilePanelOpen(false)}
+                onProfileSaved={setProfile}
               />
             ) : screen === 'intake' ? (
               <IntakeBoard

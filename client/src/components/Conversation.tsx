@@ -1,10 +1,13 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
+import { UserRound } from 'lucide-react';
 import type { Turn } from '../types';
 import type { CourseRef } from '../types/course';
+import type { Profile } from '../session/intake';
 import { cn } from '../lib/utils';
 import { ConversationTurn } from './ConversationTurn';
 import { CoursePanelProvider } from './CourseDetailsPanel';
+import { ProfilePanel } from './ProfilePanel';
 
 type ConversationProps = {
   turns: Turn[];
@@ -22,12 +25,43 @@ type ConversationProps = {
   /** True whenever this session has no saved profile yet. */
   profileIncomplete?: boolean;
   onCompleteProfile?: () => void;
+  /** The "My Profile" panel (spec-1-4) — an independent overlay hosted here
+   * alongside the course panel, not nested inside it. */
+  profilePanelOpen: boolean;
+  onOpenProfilePanel: () => void;
+  onCloseProfilePanel: () => void;
+  onProfileSaved: (profile: Profile) => void;
 };
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
-export function Conversation({ turns, title, activity, error, onRetry, onAsk, onAttach, onFocusComposer, composer, profileIncomplete, onCompleteProfile }: ConversationProps) {
+export function Conversation({
+  turns,
+  title,
+  activity,
+  error,
+  onRetry,
+  onAsk,
+  onAttach,
+  onFocusComposer,
+  composer,
+  profileIncomplete,
+  onCompleteProfile,
+  profilePanelOpen,
+  onOpenProfilePanel,
+  onCloseProfilePanel,
+  onProfileSaved,
+}: ConversationProps) {
   const lastTurnRef = useRef<HTMLElement>(null);
+  const profileTriggerRef = useRef<HTMLButtonElement>(null);
   const turnCount = turns.length;
+
+  // However the panel closes (Escape, scrim click, or its own X button —
+  // all three route through `ProfilePanel`'s single `onClose` prop), focus
+  // returns to the trigger that opened it rather than being dropped.
+  const closeProfilePanel = () => {
+    onCloseProfilePanel();
+    profileTriggerRef.current?.focus({ preventScroll: true });
+  };
 
   // Put each new question at the top of the view, with room below it for the reply. The view
   // then stays put while the reply streams in, so it reads from the top like a page; once it
@@ -53,6 +87,20 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, on
       />
       {/* Named for screen readers only; a visible title read as too much. */}
       <h1 className="sr-only">{title}</h1>
+
+      {/* Always visible whenever the conversation is on screen, regardless of
+          whether a profile exists yet — the one persistent entry point into
+          the profile panel. */}
+      <button
+        ref={profileTriggerRef}
+        type="button"
+        onClick={onOpenProfilePanel}
+        aria-expanded={profilePanelOpen}
+        className="profile-trigger"
+      >
+        <UserRound aria-hidden="true" />
+        My Profile
+      </button>
 
       <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount}>
         {(panel) => (
@@ -108,6 +156,11 @@ export function Conversation({ turns, title, activity, error, onRetry, onAsk, on
           </ChatColumn>
         )}
       </CoursePanelProvider>
+
+      {/* A second, independent overlay — never nested inside the course
+          panel's provider, so the two coexist without either depending on
+          the other's state. */}
+      <ProfilePanel open={profilePanelOpen} onClose={closeProfilePanel} onProfileSaved={onProfileSaved} />
     </motion.section>
   );
 }
