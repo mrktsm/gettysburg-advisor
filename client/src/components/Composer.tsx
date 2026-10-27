@@ -1,6 +1,7 @@
-import { useEffect, useRef, type FormEvent } from 'react';
-import { ArrowUp, Square } from 'lucide-react';
+import { Fragment, useEffect, useId, useRef, type FormEvent } from 'react';
+import { ArrowRight, CornerDownRight, Square, X } from 'lucide-react';
 import { motion } from 'framer-motion';
+import type { CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
 
 const MAX_HEIGHT_PX = 200;
@@ -8,18 +9,47 @@ const MAX_HEIGHT_PX = 200;
 type ComposerProps = {
   value: string;
   isStreaming: boolean;
+  placeholder?: string;
+  /**
+   * An example question, shown as "Try '…'" and sent as-is if the student presses send
+   * without typing anything. Replaces `placeholder`.
+   */
+  suggestion?: string;
+  /** `hero` is the tall outlined pill on the welcome photo; `docked` sits under the conversation. */
+  variant?: 'hero' | 'docked';
+  /** A course attached to the next message, shown as a chip above the text. */
+  attachment?: CourseRef | null;
+  onRemoveAttachment?: () => void;
+  /** Changing this puts the cursor in the composer, e.g. after "Ask about it". */
+  focusKey?: number;
   onChange: (value: string) => void;
-  onSubmit: () => void;
+  onSubmit: (text: string) => void;
   onStop: () => void;
 };
 
 /**
- * The input box. It is the same element on the welcome screen and in the conversation:
+ * The input pill. It is the same element on the welcome screen and in the conversation:
  * the shared `layoutId` is what makes it glide into place when the chat starts.
  */
-export function Composer({ value, isStreaming, onChange, onSubmit, onStop }: ComposerProps) {
+export function Composer({
+  value,
+  isStreaming,
+  placeholder: plainPlaceholder = 'Ask a question…',
+  suggestion,
+  variant = 'docked',
+  attachment,
+  onRemoveAttachment,
+  focusKey,
+  onChange,
+  onSubmit,
+  onStop,
+}: ComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const canSubmit = value.trim().length > 0 && !isStreaming;
+  const exampleId = useId();
+  const placeholder = suggestion ? `Try ‘${suggestion}’` : plainPlaceholder;
+  const text = value.trim() ? value : (suggestion ?? '');
+  const canSubmit = text.trim().length > 0 && !isStreaming;
+  const isHero = variant === 'hero';
 
   // Grow with the text, up to MAX_HEIGHT_PX.
   useEffect(() => {
@@ -30,62 +60,141 @@ export function Composer({ value, isStreaming, onChange, onSubmit, onStop }: Com
     textarea.style.height = `${Math.min(textarea.scrollHeight, MAX_HEIGHT_PX)}px`;
   }, [value]);
 
+  useEffect(() => {
+    if (focusKey) textareaRef.current?.focus();
+  }, [focusKey]);
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (canSubmit) onSubmit();
+    if (canSubmit) onSubmit(text);
   };
 
   return (
     <motion.form
       layoutId="chat-composer"
+      // Only the move from the welcome screen to the chat animates its size; a chip appearing
+      // or the course panel opening would otherwise squash it mid-animation.
+      layoutDependency={variant}
       onSubmit={handleSubmit}
+      onClick={() => textareaRef.current?.focus()}
       transition={{ layout: { type: 'spring', stiffness: 230, damping: 26, mass: 0.9 } }}
-      className="w-full max-w-3xl rounded-[1.5rem] border border-slate-200/80 bg-white shadow-sm transition-[border-color,box-shadow] duration-300 focus-within:border-slate-300 focus-within:shadow-md"
+      className={cn(
+        // A hairline and soft lift instead of an outline, the same as the course list; the caret alone shows focus.
+        'flex w-full cursor-text items-end gap-2 rounded-[40px] bg-white transition-shadow',
+        'shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_rgb(0_0_0/0.04),0_16px_40px_-12px_rgb(0_0_0/0.14)]',
+        isHero
+          ? // On the welcome photo the ring is a little firmer, so the pill keeps a defined edge.
+            // On phones the text gets its own row and the button drops below it.
+            // Phone sizes: 32px corners, 14px padding, 40px button.
+            'shadow-[0_0_0_1.5px_rgb(34_34_34/0.18),0_2px_6px_rgb(0_0_0/0.04),0_16px_40px_-12px_rgb(0_0_0/0.14)] rounded-[32px] p-[14px] pl-[22px] max-md:flex-col max-md:items-stretch max-md:gap-1 md:rounded-[48px] md:p-[24px] md:pl-[42px]'
+          : // Shorter when docked. pl-[30px] is the inset message text lines up with (see Conversation).
+            'p-[18px] pl-[30px]',
+      )}
     >
-      <div className="px-5 pb-2 pt-4">
-        <textarea
-          ref={textareaRef}
-          aria-label="Message"
-          placeholder="Message..."
-          rows={1}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
-            }
-          }}
-          className="min-h-[50px] w-full resize-none border-none bg-transparent text-[15px] leading-relaxed text-slate-700 outline-none placeholder:text-slate-400"
-        />
+      <div className={cn('flex min-w-0 flex-1 flex-col self-center', isHero && 'max-md:self-stretch')}>
+        {attachment && (
+          <span className="course-chip composer-chip">
+            <CornerDownRight aria-hidden="true" />
+            <span className="truncate">
+              <span className="sr-only">About </span>
+              <strong>{attachment.code}</strong> · {attachment.title}
+            </span>
+            <button
+              type="button"
+              aria-label={`Don't ask about ${attachment.code}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onRemoveAttachment?.();
+                textareaRef.current?.focus();
+              }}
+            >
+              <X aria-hidden="true" />
+            </button>
+          </span>
+        )}
+        <div className="relative flex min-w-0">
+          <textarea
+            ref={textareaRef}
+            aria-label="Message"
+            aria-describedby={exampleId}
+            rows={1}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            className={cn(
+              'min-h-12 w-full resize-none border-none bg-transparent py-[9px] font-ui text-[17px] leading-[30px] tracking-[-0.01em] text-gburg-ink outline-none',
+              // Docked, it matches the conversation text; the welcome pill stays a size up.
+              isHero ? 'max-md:min-h-9 max-md:py-[3px] md:text-[20px]' : 'md:text-[18px]',
+            )}
+          />
+
+          <span id={exampleId} className="sr-only">
+            {placeholder}
+          </span>
+
+          {/* Drawn over the empty textarea instead of a native placeholder, so each new example
+              can fade in word by word as the photo changes, and never wraps the pill. */}
+          {!value && (
+            <span
+              key={placeholder}
+              aria-hidden="true"
+              className={cn(
+                // Block, not flex, so the spaces between the word spans survive. Padding matches the textarea's.
+                'pointer-events-none absolute inset-0 overflow-hidden whitespace-nowrap py-[9px] font-ui text-[17px] leading-[30px] tracking-[-0.01em] text-[#666] [mask-image:linear-gradient(to_right,black_85%,transparent)]',
+                isHero ? 'max-md:py-[3px] md:text-[20px]' : 'md:text-[18px]',
+              )}
+            >
+              {placeholder.split(' ').map((word, index) => (
+                <Fragment key={index}>
+                  {index > 0 && ' '}
+                  <span
+                    className={cn('inline-block', isHero && 'animate-word-in')}
+                    style={isHero ? { animationDelay: `${index * 35}ms` } : undefined}
+                  >
+                    {word}
+                  </span>
+                </Fragment>
+              ))}
+            </span>
+          )}
+        </div>
       </div>
 
-      <div className="flex items-center justify-end px-3 pb-2 pt-1">
-        {isStreaming ? (
-          <button
-            type="button"
-            aria-label="Stop generating"
-            onClick={onStop}
-            className="mr-1 flex h-[38px] w-[38px] items-center justify-center rounded-full bg-slate-900 text-white shadow-md transition-colors hover:bg-slate-800"
-          >
-            <Square className="h-3.5 w-3.5 fill-current" />
-          </button>
-        ) : (
-          <button
-            type="submit"
-            aria-label="Send message"
-            disabled={!canSubmit}
-            className={cn(
-              'mr-1 flex h-[38px] w-[38px] items-center justify-center rounded-full transition-all duration-300',
-              canSubmit
-                ? 'bg-slate-900 text-white shadow-md hover:-translate-y-0.5 hover:bg-slate-800'
-                : 'cursor-default bg-slate-200 text-slate-400',
-            )}
-          >
-            <ArrowUp className="h-5 w-5" />
-          </button>
-        )}
-      </div>
+      {isStreaming ? (
+        <button
+          type="button"
+          aria-label="Stop generating"
+          onClick={onStop}
+          className={cn(
+            'flex shrink-0 items-center justify-center rounded-full bg-gburg-blue text-white transition-colors hover:bg-[#0a3f87]',
+            'h-12 w-12',
+            isHero && 'max-md:h-10 max-md:w-10 max-md:self-end',
+          )}
+        >
+          <Square className="h-4 w-4 fill-current" />
+        </button>
+      ) : (
+        <button
+          type="submit"
+          aria-label="Send message"
+          disabled={!canSubmit}
+          className={cn(
+            'flex shrink-0 items-center justify-center rounded-full bg-gburg-blue text-white transition-all duration-300',
+            'h-12 w-12',
+            isHero && 'max-md:h-10 max-md:w-10 max-md:self-end',
+            canSubmit ? 'shadow-md hover:bg-[#0a3f87]' : 'cursor-default',
+            // On the welcome pill the button stays solid; docked, it dims until there's text.
+            !canSubmit && !isHero && 'bg-gburg-blue/10 text-gburg-blue/40',
+          )}
+        >
+          <ArrowRight className="h-5 w-5" strokeWidth={2.25} />
+        </button>
+      )}
     </motion.form>
   );
 }

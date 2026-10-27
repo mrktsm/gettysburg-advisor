@@ -4,13 +4,16 @@ type ActivityLineProps = {
 
 /**
  * What the assistant is doing while there are no words yet: thinking, or waiting
- * on a tool.
+ * on a tool. DM Sans rather than the reply's Libre Baskerville, so it reads as status
+ * about the answer and not as part of it.
  *
  * `data-text` must match the visible text for the shimmer to clip to the glyphs.
+ *
+ * The 18/20px sizes match the question bubble.
  */
 export function ActivityLine({ label }: ActivityLineProps) {
   return (
-    <p aria-live="polite" className="text-[14px] leading-7">
+    <p aria-live="polite" className="font-ui text-[17px] leading-[1.45] tracking-[-0.01em] md:text-[18px]">
       <span className="shimmer" data-text={label}>
         {label}
       </span>

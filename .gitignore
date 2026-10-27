@@ -24,6 +24,11 @@ database/user_data.db-journal
 .claude/
 _bmad/
 
+# BMAD project-knowledge grounding (personal copy of the team SRS) — not shared.
+personal-docs/
+
+# BMAD workflow output (PRD, architecture, epics/stories) — personal planning artifacts, not shared.
+_bmad-output/
 # Reproducible full-catalog knowledge exports; keep code reviews small.
 /knowledge/courses.jsonl
 /knowledge/course_extraction_report.json
@@ -31,6 +36,8 @@ _bmad/
 /knowledge/snapshots/*.html
 /knowledge/programs/*.jsonl
 /knowledge/programs/experiments/
+/knowledge/embeddings.jsonl
 # Local vector index and raw public-page cache; readable extracted sources are retained.
 /knowledge/chroma/
 /knowledge/snapshots/all-programs/
+main

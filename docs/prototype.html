@@ -1,0 +1,2091 @@
+<!doctype html>
+<!--
+  FULL INTERACTIVE PROTOTYPE — CS440 Course Advisor
+  ===================================================
+  This is a ONE-OFF interactive demo, not a standard BMAD key-screens artifact (those are the
+  5 static mocks next to this file). It is a single self-contained HTML/CSS/vanilla-JS file that
+  implements the whole UJ-1 ("Mia") click-through end to end: Welcome -> Intake board ->
+  Conversation (progress panel, course cards, ranking, course-set/calendar, finalize, PDF export,
+  end chat). No build step, no network calls, no frameworks — open directly via file://.
+
+  Built from, and traceable to:
+    - DESIGN.md (visual spine: colors, typography, radii, spacing, component tokens)
+    - EXPERIENCE.md (behavioral spine: Information Architecture, Component Patterns, State
+      Patterns, Interaction Primitives, Accessibility Floor, Key Flows / UJ-1)
+    - .memlog.md (24 decisions — status-color finalization, ECON-201-duplicate fix, intake
+      adjustments, feedback-marks/Add-to-plan deviation, etc.)
+    - mockups/key-intake-board.html, key-progress-panel.html, key-course-cards.html,
+      key-course-set-calendar.html, key-export-endchat.html (exact layout/content reused)
+    - client/src/{App,WelcomeScreen,Composer,Conversation,ConversationTurn,StreamedText,
+      ActivityLine,CampusPhotos,useCarousel}.tsx + index.css (real visual/behavioral source for
+      the Welcome + Conversation screens, ported to vanilla JS/CSS)
+    - client/src/chat/mockClient.ts (canned advisor reply copy + WORD_INTERVAL_MS=38, the 900ms
+      "thinking" delay, the 1400ms tool-call delay, activity labels) — ported verbatim for the
+      always-available free-text composer during the conversation
+    - client/tailwind.config.js (brand color hexes, font stacks)
+
+  CONSERVATIVE / SIMPLIFICATION NOTES (nothing in the memlog/spines resolves these; documented
+  rather than silently invented — see also the full-report summary returned alongside this file):
+    1. Campus carousel: colored gradient placeholder blocks in the real aspect ratio/radius,
+       NOT real campus photography (no asset files exist for this standalone prototype).
+    2. No real @font-face files are loaded (no network/CDN calls permitted) — the exact
+       fallback stacks from DESIGN.md/tailwind.config.js are used as-is (Georgia serif,
+       Helvetica Neue/Arial sans), which is what renders on any machine without the licensed
+       woff2 files installed.
+    3. The welcome heading's "{term}" is computed live from today's date exactly like
+       WelcomeScreen.tsx's upcomingTerm(); the course-set/calendar content below reuses the
+       mocks' fixed "Fall 2026" sample data verbatim rather than re-deriving it — these two
+       are allowed to disagree, same as the source mocks do.
+    4. The course-set/calendar candidates always resolve to the exact, already-verified-
+       consistent 4-course baseline from the mocks (MATH 107 / CS 216 / ECON 201 / PSYCH 101)
+       plus two newly-invented alternates (ENGL 101, then also SOC 101 — Sociology is a real
+       Gettysburg department already named in client/src/chat/scenes.ts), per the task's
+       explicit instruction to invent 2 plausible swaps without reintroducing the ECON-201
+       duplicate bug. The ranking step itself is fully real (drag-free, click up/down reorder)
+       over whatever the tester actually marked on the cards; it feeds the advisor's framing
+       line but not the literal candidate course list, to avoid ever presenting an inconsistent
+       or empty grid.
+    5. Choosing "5 courses" shows one honest advisor line noting the demo continues on the
+       4-course path, rather than fabricating a 5th invented course's full data.
+    6. Free-text replies during the conversation reuse mockClient.ts's replyTo() branches and
+       timing verbatim; the courses-branch markdown table is rendered with a tiny purpose-built
+       markdown subset (bold, headings, bullets, pipe tables) rather than a full parser.
+    7. If the student declares an actual major/minor (instead of Undecided) on the intake board,
+       the progress panel renders a generic placeholder major section (3 representative rows:
+       core/introductory-sequence/elective) rather than real per-major requirement data, since
+       no requirement dataset exists outside the Undecided case the mock fully specifies.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CS440 Course Advisor — Full Prototype</title>
+<style>
+:root{
+  --gburg-blue:#043371;
+  --gburg-orange:#CC4E00;
+  --gburg-sky:#8fdbff;
+  --gburg-sand:#f3ebe2;
+  --gburg-ink:#222222;
+  --gburg-gray:#747474;
+  --surface-base:#FFFFFF;
+  --surface-welcome-start:#F3F3F2;
+  --surface-welcome-end:#F8F8F7;
+  --surface-control:#F3F3F3;
+  --surface-control-hover:#E9E9E9;
+  --surface-photo-placeholder:#E9E9E7;
+  --text-placeholder:#666666;
+  --border-hairline:rgba(0,0,0,0.08);
+  --user-bubble-fill:rgba(4,51,113,0.05);
+  --send-disabled-fill:rgba(4,51,113,0.10);
+  --error-bg:#FEF2F2;
+  --error-border:#FECACA;
+  --error-text:#991B1B;
+  --status-met-bg:#DCFCE7; --status-met-fg:#166534;
+  --status-ip-bg:#FFEDD5; --status-ip-fg:#9A3412;
+  --status-nm-bg:#F5F5F4; --status-nm-fg:#57534E;
+  --card-taking-border:var(--gburg-orange);
+  --card-taking-bg:rgba(204,78,0,0.05);
+  --card-taking-fg:#9A3412;
+  --accent-5:#E8C7C2;
+  --font-serif:"Libre Baskerville", Georgia, serif;
+  --font-ui:"DM Sans","Helvetica Neue",Arial,sans-serif;
+  --r-xs:4px; --r-sm:8px; --r-md:16px; --r-lg:32px; --r-xl:40px; --r-2xl:48px; --r-3xl:64px; --r-full:9999px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:var(--font-ui);
+  color:var(--gburg-ink);
+  background:#fff;
+  height:100vh;
+  overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;}
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+}
+#app{position:relative; height:100vh; width:100%; overflow:hidden; background:#fff;}
+.screen{
+  position:absolute; inset:0; overflow-y:auto;
+  transition:opacity .42s cubic-bezier(.22,1,.36,1), transform .42s cubic-bezier(.22,1,.36,1), filter .42s cubic-bezier(.22,1,.36,1);
+}
+.screen.hidden-screen{
+  opacity:0; transform:scale(.985); filter:blur(4px); pointer-events:none;
+}
+/* Several components (progress-toggle-btn, panel, convo-composer-inner) set
+   their own pointer-events:auto so they stay clickable while genuinely on
+   screen — but that same override also re-enables them, invisibly, whenever
+   their ancestor screen is the hidden one sitting on top of the NEXT screen in
+   DOM order (hidden-screen only fades/blurs a screen out, it never removes it
+   from layout or hit-testing). The `*` + !important blanket is what actually
+   closes that hole, rather than chasing each pointer-events:auto override. */
+.screen.hidden-screen, .screen.hidden-screen *{
+  pointer-events:none !important;
+}
+@media (prefers-reduced-motion: reduce){
+  .screen{transition:opacity .15s linear;}
+  .screen.hidden-screen{transform:none; filter:none;}
+}
+
+/* ---------- shared control styles ---------- */
+.control-btn{
+  display:flex; align-items:center; justify-content:center;
+  width:56px; height:56px; border-radius:var(--r-full);
+  border:1px solid var(--border-hairline);
+  background:var(--surface-control); color:var(--gburg-ink);
+  font-size:20px;
+}
+.control-btn:hover{background:var(--surface-control-hover);}
+.control-btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
+  outline:2px solid var(--gburg-blue); outline-offset:2px;
+}
+.pill{
+  font-family:var(--font-ui); font-size:17px; padding:10px 22px;
+  border-radius:var(--r-full); border:1.5px solid var(--gburg-blue);
+  background:var(--surface-base); color:var(--gburg-blue); line-height:1.3;
+  user-select:none;
+}
+.pill.selected{background:var(--gburg-blue); color:#fff; font-weight:500;}
+.pill.disabled{color:var(--gburg-gray); border-color:var(--gburg-gray); opacity:.4; cursor:not-allowed;}
+.quick-reply-action{
+  display:inline-flex; align-items:center; font-family:var(--font-ui); font-size:16px;
+  color:var(--gburg-blue); background:#fff; border:1.5px solid var(--gburg-blue);
+  border-radius:var(--r-full); padding:11px 24px; margin-right:12px; margin-bottom:8px;
+  transition:background .15s, color .15s;
+}
+.quick-reply-action:hover{background:var(--gburg-blue); color:#fff;}
+.quick-reply-row{display:flex; flex-wrap:wrap; margin:10px 0 4px;}
+
+/* ================= WELCOME ================= */
+#screen-welcome{background:linear-gradient(to bottom, var(--surface-welcome-start), var(--surface-welcome-end));}
+.welcome-wrap{
+  min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:96px 24px 64px;
+}
+.welcome-head{
+  max-width:688px; display:flex; flex-direction:column; align-items:center; gap:16px;
+  text-align:center; margin-bottom:48px;
+}
+.welcome-head h1{
+  font-family:var(--font-serif); font-weight:400; margin:0;
+  font-size:clamp(24px,8.4vw,40px); line-height:1.15; letter-spacing:-0.035em; color:var(--gburg-ink);
+  animation:hero-fade .85s backwards; animation-delay:60ms;
+}
+@media (min-width:768px){ .welcome-head h1{font-size:64px;} }
+.welcome-head p{
+  font-family:var(--font-ui); margin:0; max-width:500px; color:rgba(34,34,34,.65);
+  font-size:clamp(14px,4vw,18px); line-height:1.5;
+  animation:hero-fade .85s backwards; animation-delay:220ms;
+}
+@media (min-width:768px){ .welcome-head p{font-size:20px;} }
+.welcome-stage{position:relative; width:100%; max-width:688px;}
+.welcome-composer-wrap{position:absolute; inset:12px 12px auto 12px; z-index:20; animation:hero-fade .85s backwards; animation-delay:400ms;}
+.composer{
+  display:flex; width:100%; align-items:flex-end; gap:8px; cursor:text;
+  border-radius:var(--r-xl); border:2px solid var(--gburg-ink); background:#fff;
+  box-shadow:0 10px 20px rgba(1,14,36,.08);
+}
+.composer.hero{border-radius:var(--r-2xl); padding:22px 22px 22px 40px;}
+.composer.docked{border-radius:var(--r-xl); padding:16px 16px 16px 28px;}
+.composer-input-wrap{position:relative; flex:1; min-width:0; display:flex; align-self:center;}
+.composer textarea{
+  width:100%; min-height:48px; resize:none; border:none; background:transparent; outline:none;
+  font-family:var(--font-ui); font-size:17px; line-height:30px; letter-spacing:-0.01em; color:var(--gburg-ink);
+  padding:9px 0;
+}
+@media (min-width:768px){ .composer textarea{font-size:20px;} }
+.composer-placeholder{
+  position:absolute; inset:0; pointer-events:none; overflow:hidden; white-space:nowrap;
+  font-family:var(--font-ui); font-size:17px; line-height:30px; letter-spacing:-0.01em; color:var(--text-placeholder);
+  padding:9px 0;
+  -webkit-mask-image:linear-gradient(to right, black 85%, transparent);
+  mask-image:linear-gradient(to right, black 85%, transparent);
+}
+/* The hero placeholder is also a direct click target for "select this preprompt"
+   (while visible, i.e. before the student types anything) — the docked
+   placeholder stays pointer-events:none, unaffected. */
+#hero-placeholder{pointer-events:auto; cursor:pointer;}
+.composer-send, .composer-stop{
+  flex-shrink:0; width:48px; height:48px; border-radius:var(--r-full); border:none; color:#fff;
+  display:flex; align-items:center; justify-content:center; background:var(--gburg-blue); font-size:18px;
+}
+.composer-send[disabled]{background:var(--send-disabled-fill); color:rgba(4,51,113,.4); cursor:default;}
+.welcome-shortcut-btn{
+  display:block; width:fit-content; margin:18px auto 0; font-family:var(--font-ui); font-size:17px; font-weight:600;
+  color:#fff; background:var(--gburg-blue); border:none;
+  border-radius:var(--r-full); padding:15px 32px;
+  box-shadow:0 8px 18px rgba(1,14,36,.14); transition:background .15s, transform .15s;
+  animation:hero-fade .85s backwards; animation-delay:480ms;
+}
+@media (min-width:768px){ .welcome-shortcut-btn{font-size:18px; padding:17px 36px;} }
+.welcome-shortcut-btn:hover{background:#0a3f87;}
+.welcome-photo-stage{animation:hero-fade .85s backwards; animation-delay:560ms;}
+.carousel-frame{
+  position:relative; width:100%; aspect-ratio:400/493; border-radius:var(--r-xl); overflow:hidden;
+  background:var(--surface-photo-placeholder);
+  box-shadow:0 19px 21px rgba(0,0,0,.05),0 76px 38px rgba(0,0,0,.04),0 170px 51px rgba(0,0,0,.03);
+}
+@media (min-width:600px){ .carousel-frame{aspect-ratio:3/2;} }
+@media (min-width:768px){ .carousel-frame{border-radius:var(--r-3xl);} }
+.carousel-slide{
+  position:absolute; inset:0; opacity:0; transition:opacity .7s cubic-bezier(.22,1,.36,1);
+  display:flex; align-items:flex-end; padding:20px; color:#fff; font-family:var(--font-ui);
+}
+.carousel-slide.active{opacity:1;}
+.carousel-slide .cap{
+  background:rgba(0,0,0,.28); padding:6px 14px; border-radius:var(--r-full); font-size:13px; font-weight:500;
+}
+.welcome-controls{display:flex; justify-content:center; gap:10px; margin-top:40px; position:relative; z-index:20;}
+@keyframes hero-fade{from{opacity:0;}}
+@keyframes word-in{from{opacity:0; transform:translateY(4px);}}
+.word-in{display:inline-block; animation:word-in .35s cubic-bezier(.22,1,.36,1) both;}
+@keyframes rise-in{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+.rise-in{animation:rise-in .35s cubic-bezier(.22,1,.36,1) both;}
+@media (prefers-reduced-motion: reduce){
+  .welcome-head h1,.welcome-head p,.welcome-composer-wrap,.welcome-photo-stage,.word-in,.rise-in{animation:none !important;}
+  .carousel-slide{transition:none;}
+}
+
+/* ================= INTAKE ================= */
+#screen-intake{background:linear-gradient(to bottom, var(--surface-welcome-start), var(--surface-welcome-end)); padding:40px 24px 80px;}
+.board{
+  max-width:860px; margin:0 auto; background:var(--surface-base); border-radius:40px;
+  padding:48px 56px 56px; box-shadow:0 10px 30px rgba(1,14,36,.06);
+}
+.board .header{display:flex; align-items:baseline; gap:14px; padding-bottom:20px; border-bottom:1px solid var(--border-hairline); margin-bottom:28px;}
+.board .wordmark{font-family:var(--font-serif); font-size:30px; color:var(--gburg-blue); letter-spacing:-0.01em;}
+.board .divider-tick{width:1px; height:22px; background:var(--border-hairline);}
+.board .product-label{font-size:17px; color:var(--gburg-gray);}
+.board .caption{font-size:14px; font-weight:500; color:var(--gburg-gray); margin-bottom:36px;}
+.board .section{margin-bottom:40px;}
+.board .section:last-of-type{margin-bottom:0;}
+.board .q{font-family:var(--font-serif); font-size:21px; color:var(--gburg-blue); margin:0 0 4px; letter-spacing:-0.01em;}
+.board .required-note{font-size:13px; color:var(--gburg-gray); margin:0 0 16px;}
+.board .field-label{font-size:13px; font-weight:500; color:var(--gburg-gray); margin:0 0 8px;}
+.pill-row{display:flex; flex-wrap:wrap; gap:10px;}
+.field-error{color:var(--error-text); background:var(--error-bg); border:1px solid var(--error-border); border-radius:12px; padding:8px 14px; font-size:13px; margin-top:10px; display:inline-block;}
+.search-box{display:flex; align-items:center; gap:10px; border:1.5px solid var(--gburg-blue); border-radius:16px; padding:12px 18px; font-size:16px;}
+.search-box .glass{color:var(--gburg-gray);}
+.search-box input{flex:1; border:none; outline:none; font:inherit; font-size:16px; color:var(--gburg-ink);}
+.added-chips{display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 0;}
+.added-chip{display:inline-flex; align-items:center; gap:8px; background:var(--gburg-blue); color:#fff; font-size:15px; padding:6px 8px 6px 16px; border-radius:var(--r-full); border:none;}
+.added-chip button{all:unset; font-size:14px; line-height:1; cursor:pointer; color:#fff;}
+.autocomplete{margin-top:10px; border:1px solid var(--border-hairline); border-radius:16px; background:var(--surface-base); box-shadow:0 8px 24px rgba(1,14,36,.08); overflow-y:auto; max-height:260px;}
+.ac-row{display:flex; flex-direction:column; width:100%; text-align:left; padding:11px 18px; border:none; border-bottom:1px solid var(--border-hairline); background:none;}
+.ac-row:last-child{border-bottom:none;}
+.ac-row:hover{background:var(--gburg-sand);}
+.ac-row.ac-custom{color:var(--gburg-gray); font-style:italic;}
+.ac-code{font-size:16px; color:var(--gburg-ink); font-weight:500;}
+.ac-title{font-size:13px; color:var(--gburg-gray);}
+.footer-row{display:flex; justify-content:flex-end; align-items:center; gap:14px; margin-top:48px;}
+.continue-btn{font-size:17px; font-weight:500; color:#fff; background:var(--gburg-blue); border:none; border-radius:var(--r-full); padding:14px 28px;}
+.continue-btn:hover{background:#0a3f87;}
+
+/* ================= CONVERSATION ================= */
+#screen-conversation{display:flex; flex-direction:column; background:#fff; overflow:hidden;}
+.convo-topbar{
+  position:absolute; top:0; left:0; right:0; z-index:30; height:64px; pointer-events:none;
+  background:linear-gradient(to bottom, white 60%, rgba(255,255,255,.6) 80%, transparent);
+  transition:right .4s cubic-bezier(.22,1,.36,1);
+}
+.progress-toggle-btn{
+  position:absolute; top:16px; right:24px; z-index:40; pointer-events:auto;
+  background:var(--surface-control); border:1px solid var(--border-hairline); border-radius:var(--r-full);
+  padding:10px 18px; font-size:14px; font-weight:500; color:var(--gburg-ink); display:flex; align-items:center; gap:6px;
+}
+.progress-toggle-btn:hover{background:var(--surface-control-hover);}
+.convo-scroll{position:absolute; top:0; left:0; right:0; bottom:0; overflow-y:auto; padding:72px 24px 170px; transition:right .4s cubic-bezier(.22,1,.36,1);}
+@media (min-width:768px){ .convo-scroll{padding:72px 48px 170px;} }
+/* Panel-open state: the conversation column makes room for the panel rather than
+   being covered by it — the chat stays fully visible and usable while the panel
+   is open, per the "shouldn't block the chat" decision. */
+.convo-topbar.panel-shifted, .convo-scroll.panel-shifted, .convo-composer-dock.panel-shifted{ right:420px; }
+@media (max-width:1100px){
+  .convo-topbar.panel-shifted, .convo-scroll.panel-shifted, .convo-composer-dock.panel-shifted{ right:0; }
+}
+@media (prefers-reduced-motion: reduce){ .convo-topbar, .convo-scroll, .convo-composer-dock{ transition:none; } }
+.convo-col{max-width:768px; margin:0 auto; display:flex; flex-direction:column;}
+.turn-user-row{display:flex; justify-content:flex-end; margin:18px 0;}
+.user-bubble{
+  max-width:80%; background:var(--user-bubble-fill); color:var(--gburg-ink); border-radius:32px;
+  padding:14px 20px; font-family:var(--font-ui); font-size:18px; line-height:1.45; letter-spacing:-0.01em;
+  overflow-wrap:anywhere;
+}
+@media (min-width:768px){ .user-bubble{font-size:20px;} }
+.advisor-block{margin:6px 0 28px;}
+.advisor-reply{
+  font-family:var(--font-serif); font-size:18px; line-height:1.65; color:var(--gburg-ink); margin:0 0 10px;
+  overflow-wrap:anywhere;
+}
+@media (min-width:768px){ .advisor-reply{font-size:20px;} }
+.advisor-reply h3,.advisor-reply h4{font-family:var(--font-ui); font-weight:600; font-size:.84em; margin:.9em 0 .3em;}
+.advisor-reply ul{margin:0 0 .7em; padding-left:1.1em;}
+.advisor-reply table{border-collapse:collapse; font-size:.8em; margin:.5em 0;}
+.advisor-reply th,.advisor-reply td{border-bottom:1px solid rgba(0,0,0,.15); padding:4px 10px; text-align:left;}
+.activity-line{font-family:var(--font-ui); font-size:18px; line-height:1.45; letter-spacing:-0.01em;}
+@media (min-width:768px){ .activity-line{font-size:20px;} }
+.shimmer{position:relative; display:inline-block; color:var(--gburg-gray);}
+.shimmer::before{
+  content:attr(data-text); position:absolute; inset:0; pointer-events:none;
+  background-image:linear-gradient(90deg, transparent 0%, transparent 40%, var(--gburg-ink) 50%, transparent 60%, transparent 100%);
+  background-size:400% 100%; background-repeat:no-repeat; -webkit-background-clip:text; background-clip:text;
+  color:transparent; -webkit-text-fill-color:transparent; animation:shimmer 2s linear infinite;
+}
+@keyframes shimmer{from{background-position:100% 0;} to{background-position:0% 0;}}
+@media (prefers-reduced-motion: reduce){ .shimmer::before{animation:none; display:none;} }
+.error-alert{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; border-radius:16px;
+  border:1px solid var(--error-border); background:var(--error-bg); color:var(--error-text); padding:12px 16px;
+  font-size:16px; margin:12px 0;
+}
+.error-alert button{border-radius:var(--r-full); border:1px solid var(--error-border); background:#fff; padding:5px 12px; font-size:13px;}
+.missing-info-note{
+  font-family:var(--font-ui); font-size:15px; color:var(--gburg-gray); line-height:1.5;
+  background:var(--gburg-sand); border-radius:16px; padding:14px 18px; margin:6px 0 10px;
+}
+
+.convo-composer-dock{position:absolute; left:0; right:0; bottom:0; z-index:30; pointer-events:none; padding:16px; background:linear-gradient(to top, white, rgba(255,255,255,.95) 60%, transparent); transition:right .4s cubic-bezier(.22,1,.36,1);}
+.convo-composer-inner{pointer-events:auto; max-width:768px; margin:0 auto;}
+.composer-shortcut-btn{
+  display:block; width:fit-content; margin:0 auto 10px; font-family:var(--font-ui); font-size:14px; font-weight:500;
+  color:var(--gburg-blue); background:#fff; border:1.5px solid var(--gburg-blue);
+  border-radius:var(--r-full); padding:9px 20px;
+  box-shadow:0 4px 10px rgba(1,14,36,.08); transition:background .15s, color .15s;
+}
+.composer-shortcut-btn:hover{background:var(--gburg-blue); color:#fff;}
+
+/* progress panel */
+.panel-overlay{
+  position:absolute; inset:0; z-index:50; pointer-events:none;
+}
+.panel{
+  position:absolute; top:0; right:0; height:100%; width:420px; max-width:92vw;
+  background:var(--surface-base); border-top-left-radius:16px; border-bottom-left-radius:16px;
+  box-shadow:-18px 0 40px rgba(1,14,36,.12); padding:28px 0 36px; display:flex; flex-direction:column;
+  overflow-y:auto; transform:translateX(100%); transition:transform .4s cubic-bezier(.22,1,.36,1);
+  pointer-events:auto;
+}
+.panel.open{transform:translateX(0);}
+@media (prefers-reduced-motion: reduce){ .panel{transition:none;} }
+.panel-head{padding:0 28px 18px; border-bottom:1px solid var(--border-hairline); margin-bottom:8px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px;}
+.panel-title{font-size:20px; font-weight:700; margin:0 0 8px;}
+.panel-close{
+  background:none; border:none; font-size:18px; color:var(--gburg-gray); padding:4px;
+  width:28px; height:28px; border-radius:var(--r-full); flex-shrink:0; transition:background .12s;
+}
+.panel-close:hover{background:var(--surface-control-hover); color:var(--gburg-ink);}
+.disclaimer{font-size:13px; color:var(--gburg-gray); line-height:1.5; margin:0;}
+.group-title{
+  font-size:12.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--gburg-gray); padding:22px 28px 8px;
+}
+.group-title:not(:first-child){ margin-top:4px; border-top:1px solid var(--border-hairline); }
+.p-row{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 28px;
+  border-bottom:1px solid var(--border-hairline); transition:background .12s;
+}
+.p-row:last-child{border-bottom:none;}
+.p-row[data-expandable="1"]{cursor:pointer;}
+.p-row[data-expandable="1"]:hover{background:var(--gburg-sand);}
+.p-row-left{display:flex; align-items:center; gap:10px; min-width:0;}
+.chev-btn{
+  background:none; border:none; color:var(--gburg-gray); font-size:13px; flex-shrink:0;
+  width:22px; height:22px; display:flex; align-items:center; justify-content:center;
+  border-radius:var(--r-full); transition:background .12s;
+}
+.p-row[data-expandable="1"]:hover .chev-btn{background:rgba(4,51,113,.08); color:var(--gburg-blue);}
+.p-row-label{font-size:15px; font-weight:500; color:var(--gburg-ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.p-badge{
+  font-size:12.5px; font-weight:600; padding:4px 13px; border-radius:var(--r-full);
+  white-space:nowrap; flex-shrink:0; min-width:78px; text-align:center;
+}
+.p-badge.met{background:var(--status-met-bg); color:var(--status-met-fg);}
+.p-badge.ip{background:var(--status-ip-bg); color:var(--status-ip-fg);}
+.p-badge.nm{background:var(--status-nm-bg); color:var(--status-nm-fg);}
+.p-expanded{
+  padding:2px 28px 16px 54px; margin-top:-14px; font-size:13.5px; color:var(--gburg-gray); line-height:1.5;
+  background:var(--gburg-sand); border-bottom:1px solid var(--border-hairline);
+}
+.na-row{padding:14px 28px; font-size:15px; color:var(--gburg-gray); font-style:italic;}
+.panel-shimmer-row{padding:16px 28px; display:flex; flex-direction:column; gap:10px;}
+.panel-shimmer-bar{height:14px; border-radius:7px; background:linear-gradient(90deg,#eee,#f5f5f5,#eee); background-size:200% 100%; animation:shimmerbar 1.3s linear infinite;}
+@keyframes shimmerbar{from{background-position:200% 0;} to{background-position:0 0;}}
+@media (prefers-reduced-motion: reduce){ .panel-shimmer-bar{animation:none;} }
+
+/* course cards */
+.card-list-head h2{font-size:20px; font-weight:700; margin:0 0 6px; font-family:var(--font-ui);}
+.card-list-head p{font-size:15px; color:var(--gburg-gray); margin:0 0 16px; line-height:1.5;}
+.scroll-list{
+  display:flex; flex-direction:column; gap:20px; margin-bottom:8px;
+  max-height:62vh; overflow-y:auto; padding-right:6px; scrollbar-gutter:stable;
+}
+.card-more-row{display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin:4px 0 16px;}
+.card-more-note{font-size:14px; color:var(--gburg-gray); margin:0;}
+.card-search-row{width:100%;}
+.card-search-input{
+  width:100%; font-family:var(--font-ui); font-size:15px; color:var(--gburg-ink);
+  background:var(--surface-control); border:1px solid var(--border-hairline); border-radius:var(--r-full);
+  padding:11px 20px;
+}
+.card-search-input:focus{outline:2px solid var(--gburg-blue); outline-offset:1px;}
+.card{background:var(--surface-base); border:1px solid var(--border-hairline); border-radius:32px; box-shadow:0 2px 10px rgba(1,14,36,.05); padding:26px 24px 22px;}
+.card .meta-line{font-size:14px; color:var(--gburg-gray); margin:0 0 4px;}
+.card .title-row{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+.card h3{font-size:19px; font-weight:700; margin:0 0 8px; font-family:var(--font-ui);}
+.card .desc{font-size:15px; color:#444; line-height:1.5; margin:0 0 14px;}
+.card .section-meta{display:flex; flex-direction:column; gap:4px; font-size:13.5px; color:var(--gburg-gray); min-width:170px; text-align:right;}
+.badge-row{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;}
+.requirement-tag{font-size:13px; padding:5px 14px; border-radius:var(--r-full); border:1px solid rgba(4,51,113,.35); background:rgba(4,51,113,.08); color:var(--gburg-blue);}
+.term-tag{font-size:13px; padding:5px 14px; border-radius:var(--r-full); border:1px solid var(--border-hairline); background:#fff; color:var(--gburg-gray);}
+.card-footer{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-top:16px; border-top:1px solid var(--border-hairline); margin-top:4px;}
+.status-badge{font-size:13px; font-weight:500; padding:5px 14px; border-radius:var(--r-full); white-space:nowrap;}
+.status-badge.met{background:var(--status-met-bg); color:var(--status-met-fg);}
+.status-badge.nm{background:var(--status-nm-bg); color:var(--status-nm-fg);}
+.card.ineligible{opacity:.82;}
+.feedback-marks{display:inline-flex; border-radius:var(--r-full); border:1px solid var(--border-hairline); overflow:hidden;}
+.fm-seg{font-size:14px; padding:9px 16px; color:var(--gburg-ink); background:transparent; border:none; border-right:1px solid var(--border-hairline);}
+.fm-seg:last-child{border-right:none;}
+.fm-seg.selected{background:var(--gburg-blue); color:#fff; font-weight:700;}
+.view-details{font-size:13px; color:var(--gburg-blue); background:none; border:none; padding:0; font-weight:500; margin-left:auto;}
+.view-details:hover{text-decoration:underline;}
+.row-flex{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+.card-details{font-size:13.5px; color:var(--gburg-gray); border-top:1px dashed var(--border-hairline); margin-top:14px; padding-top:12px; line-height:1.5;}
+
+/* ranking */
+.rank-list{display:flex; flex-direction:column; gap:10px; margin:14px 0;}
+.rank-row{
+  display:flex; align-items:center; gap:14px; background:#fff; border:1px solid var(--border-hairline);
+  border-radius:16px; padding:12px 16px; transition:opacity .15s, border-color .15s, background .15s;
+}
+.rank-row.dragging{opacity:.4;}
+.rank-row.drag-over{border-color:var(--gburg-blue); background:var(--gburg-sand);}
+.rank-row.taking{border-color:var(--card-taking-border); background:var(--card-taking-bg);}
+.rank-taking-tag{display:inline-block; font-size:11px; font-weight:700; letter-spacing:.02em; text-transform:uppercase; color:var(--card-taking-fg); margin-right:8px; vertical-align:middle;}
+.rank-grip{color:var(--gburg-gray); font-size:14px; letter-spacing:-3px; cursor:grab; flex-shrink:0;}
+.rank-row:active .rank-grip{cursor:grabbing;}
+.rank-num{font-weight:700; color:var(--gburg-blue); width:20px;}
+.rank-label{flex:1; font-size:16px;}
+.rank-btns{display:flex; gap:6px;}
+.rank-btns button{width:30px; height:30px; border-radius:var(--r-full); border:1px solid var(--border-hairline); background:var(--surface-control); font-size:14px;}
+.rank-btns button:hover{background:var(--surface-control-hover);}
+.rank-btns button[disabled]{opacity:.35; cursor:default;}
+
+/* course-set calendar */
+.cal-card{max-width:860px; background:var(--surface-base); border-radius:32px; box-shadow:0 2px 14px rgba(1,14,36,.06); padding:28px 28px 32px; margin-top:8px;}
+.cal-top-row{display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:6px; flex-wrap:wrap;}
+.cal-header h3{font-size:20px; margin:0 0 4px; font-weight:700; font-family:var(--font-ui);}
+.cal-header .sub{font-size:14px; color:var(--gburg-gray); margin:0;}
+.cal-nav{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+.cal-nav-btn{width:40px; height:40px; border-radius:var(--r-full); background:var(--surface-control); border:1px solid var(--border-hairline); color:var(--gburg-ink); display:flex; align-items:center; justify-content:center; font-size:16px;}
+.cal-nav-btn:hover{background:var(--surface-control-hover);}
+.cal-nav-label{font-size:13.5px; font-weight:500; color:var(--gburg-ink); background:var(--surface-control); border-radius:var(--r-full); padding:9px 16px; white-space:nowrap;}
+.diff-caption{font-size:13.5px; font-weight:500; color:var(--gburg-orange); margin:10px 0 18px; min-height:18px;}
+table.cal{width:100%; border-collapse:collapse; table-layout:fixed;}
+table.cal th{font-size:11.5px; color:var(--gburg-gray); font-weight:600; text-transform:uppercase; letter-spacing:.03em; padding:5px 4px; border-bottom:1px solid var(--border-hairline); text-align:left;}
+table.cal th.time-col{width:66px;}
+table.cal td{border-bottom:1px solid var(--border-hairline); border-right:1px solid var(--border-hairline); vertical-align:top; height:46px; padding:0; position:relative;}
+table.cal td.time-cell{font-size:11px; color:var(--gburg-gray); padding:4px 6px 0 0; text-align:right; border-right:1px solid var(--border-hairline); vertical-align:top;}
+.block{margin:3px 3px; border-radius:8px; padding:5px 7px; font-size:11px; line-height:1.3; height:calc(100% - 6px); overflow:hidden;}
+.block .code{display:block; font-weight:700; color:var(--gburg-ink);}
+.block .meta{display:block; color:rgba(0,0,0,.6);}
+.skip-note{font-size:14px; color:var(--gburg-gray); background:#F8F8F7; border-radius:12px; padding:10px 14px; margin:10px 0;}
+
+/* toast */
+#toast{
+  position:fixed; left:50%; bottom:28px; transform:translate(-50%, 20px); z-index:100;
+  background:var(--gburg-ink); color:#fff; padding:12px 22px; border-radius:var(--r-full);
+  font-size:14px; opacity:0; transition:opacity .25s, transform .25s; pointer-events:none;
+}
+#toast.show{opacity:1; transform:translate(-50%, 0);}
+
+/* session ended */
+#screen-ended{display:flex; align-items:center; justify-content:center; background:#fff;}
+.ended-card{max-width:440px; text-align:center; padding:40px;}
+.ended-card h2{font-family:var(--font-serif); font-size:28px; margin:0 0 14px; color:var(--gburg-ink);}
+.ended-card p{font-size:16px; color:var(--gburg-gray); line-height:1.55;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== WELCOME ===================== -->
+  <section id="screen-welcome" class="screen" aria-label="Welcome">
+    <div class="welcome-wrap">
+      <div class="welcome-head">
+        <h1 id="welcome-heading"></h1>
+        <p><span id="welcome-sub"></span></p>
+      </div>
+      <div class="welcome-stage">
+        <div class="welcome-composer-wrap">
+          <form class="composer hero" id="hero-composer-form">
+            <div class="composer-input-wrap">
+              <textarea id="hero-input" rows="1" aria-label="Message"></textarea>
+              <span class="composer-placeholder" id="hero-placeholder">Try &lsquo;What do I need before CS 216?&rsquo;</span>
+            </div>
+            <button type="submit" class="composer-send" id="hero-send" aria-label="Send message">&#8594;</button>
+          </form>
+          <button type="button" class="welcome-shortcut-btn" id="welcome-shortcut-btn">Start getting course recommendations</button>
+        </div>
+        <div class="welcome-photo-stage">
+          <div class="carousel-frame" id="carousel-frame" role="group" aria-label="Campus photo carousel (placeholder imagery — see top-of-file note)"></div>
+        </div>
+        <div class="welcome-controls">
+          <button type="button" class="control-btn" id="carousel-prev" aria-label="Previous photo">&#8249;</button>
+          <button type="button" class="control-btn" id="carousel-pause" aria-label="Pause slideshow">&#10073;&#10073;</button>
+          <button type="button" class="control-btn" id="carousel-next" aria-label="Next photo">&#8250;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== INTAKE BOARD ===================== -->
+  <section id="screen-intake" class="screen hidden-screen" aria-label="Intake board">
+    <div class="board">
+      <div class="header">
+        <span class="wordmark">Gettysburg College</span>
+        <span class="divider-tick"></span>
+        <span class="product-label">Course Advising</span>
+      </div>
+      <p class="caption">A few quick questions</p>
+
+      <div class="section">
+        <p class="q">What is your class year?</p>
+        <p class="required-note">Required — every other field below can be left blank.</p>
+        <div class="pill-row" id="classyear-row" role="radiogroup" aria-label="Class year"></div>
+        <div id="classyear-error"></div>
+      </div>
+
+      <div class="section">
+        <p class="q">What is your intended or declared major/minor?</p>
+        <p class="field-label">Search and select — &ldquo;Undecided&rdquo; until you pick one</p>
+        <div class="added-chips" id="major-chips"></div>
+        <div class="search-box" style="margin-top:14px;">
+          <span class="glass">&#8981;</span>
+          <input type="text" id="major-search" placeholder="Search majors &amp; minors&hellip;" autocomplete="off" />
+        </div>
+        <div class="autocomplete" id="major-autocomplete" style="display:none;"></div>
+      </div>
+
+      <div class="section">
+        <p class="q">What area(s) are you interested in?</p>
+        <p class="field-label">Catalog search with autocomplete — optional, add your own if not listed</p>
+        <div class="added-chips" id="interests-chips"></div>
+        <div class="search-box" style="margin-top:14px;">
+          <span class="glass">&#8981;</span>
+          <input type="text" id="interests-search" placeholder="Search departments&hellip; (or type your own)" autocomplete="off" />
+        </div>
+        <div class="autocomplete" id="interests-autocomplete" style="display:none;"></div>
+      </div>
+
+      <div class="section">
+        <p class="q">Which courses have you taken or are you currently taking?</p>
+        <p class="field-label">Catalog search with autocomplete — optional, duplicate codes shown as separate results</p>
+        <div class="added-chips" id="courses-chips"></div>
+        <div class="search-box" style="margin-top:14px;">
+          <span class="glass">&#8981;</span>
+          <input type="text" id="course-search" placeholder="Search the catalog&hellip; (try &ldquo;math 112&rdquo;)" autocomplete="off" />
+        </div>
+        <div class="autocomplete" id="course-autocomplete" style="display:none;"></div>
+      </div>
+
+      <div class="footer-row">
+        <button type="button" class="continue-btn" id="intake-continue">Continue &#8594;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONVERSATION ===================== -->
+  <section id="screen-conversation" class="screen hidden-screen" aria-label="Conversation">
+    <div class="convo-topbar"></div>
+    <button type="button" class="progress-toggle-btn" id="progress-toggle" aria-expanded="false" aria-controls="progress-panel">
+      Degree progress
+    </button>
+    <div class="convo-scroll" id="convo-scroll">
+      <div class="convo-col" id="convo-col">
+        <h2 class="sr-only" id="convo-title">Conversation with your advisor</h2>
+      </div>
+    </div>
+    <div class="convo-composer-dock">
+      <div class="convo-composer-inner">
+        <button type="button" class="composer-shortcut-btn" id="composer-get-recs-btn">Get course recommendations</button>
+        <form class="composer docked" id="docked-composer-form">
+          <div class="composer-input-wrap">
+            <textarea id="docked-input" rows="1" aria-label="Message"></textarea>
+            <span class="composer-placeholder" id="docked-placeholder">Ask anything&hellip;</span>
+          </div>
+          <button type="submit" class="composer-send" id="docked-send" aria-label="Send message" disabled>&#8594;</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- progress panel -->
+    <div class="panel-overlay">
+      <div class="panel" id="progress-panel" role="complementary" aria-label="Degree progress panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-title">Degree Progress</p>
+            <p class="disclaimer">Estimated from your profile and self-reported courses &mdash; not your official Gettysburg record.</p>
+          </div>
+          <button type="button" class="panel-close" id="panel-close-btn" aria-label="Close degree progress panel">&times;</button>
+        </div>
+        <div id="panel-body" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SESSION ENDED ===================== -->
+  <section id="screen-ended" class="screen hidden-screen" aria-label="Session ended">
+    <div class="ended-card">
+      <h2>Session ended</h2>
+      <p>Your data has been deleted &mdash; nothing outlives this tab except the PDF already on your device, if you downloaded one. Reload this page to start a new session.</p>
+    </div>
+  </section>
+
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="sr-announcer" class="sr-only" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===================== shared helpers ===================== */
+var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function el(html){
+  var t = document.createElement('template');
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+function wordSpans(text){
+  // Matches animate-word-in: each word gets a staggered fade/translateY, ported
+  // from client/src/index.css's .animate-word-in + StreamedText's fadeWords().
+  var words = text.split(/(\s+)/).filter(Boolean);
+  var html = '';
+  var wi = 0;
+  words.forEach(function(part){
+    if (/^\s+$/.test(part)) { html += part; return; }
+    var delay = reducedMotion ? 0 : (wi * 28);
+    html += '<span class="' + (reducedMotion ? '' : 'word-in') + '" style="animation-delay:' + delay + 'ms">' + escapeHtml(part) + '</span>';
+    wi++;
+  });
+  return html;
+}
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function announce(msg){
+  var a = document.getElementById('sr-announcer');
+  a.textContent = '';
+  window.setTimeout(function(){ a.textContent = msg; }, 30);
+}
+function showToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  window.clearTimeout(showToast._timer);
+  showToast._timer = window.setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+
+/* ===================== screen router ===================== */
+var screens = ['screen-welcome','screen-intake','screen-conversation','screen-ended'];
+function showScreen(id){
+  screens.forEach(function(s){
+    var node = document.getElementById(s);
+    if (!node) return;
+    if (s === id) node.classList.remove('hidden-screen');
+    else node.classList.add('hidden-screen');
+  });
+}
+
+/* ===================== WELCOME SCREEN ===================== */
+/** Ported from WelcomeScreen.tsx's upcomingTerm(): Aug-Dec looks ahead to spring. */
+function upcomingTerm(today){
+  today = today || new Date();
+  return today.getMonth() >= 7 ? 'spring' : 'fall';
+}
+document.getElementById('welcome-heading').textContent = 'Ready for ' + upcomingTerm() + '?';
+document.getElementById('welcome-sub').textContent = 'Find courses. Plan your semester at Gettysburg.';
+
+/* Campus photo carousel — SIMPLIFICATION: colored gradient placeholder blocks in the
+   real aspect ratio/radius stand in for real campus photography (no photo assets exist
+   for this standalone prototype). Captions are the real per-scene example questions
+   from client/src/chat/scenes.ts. */
+var SCENES = [
+  { id:'glatfelter', grad:'linear-gradient(135deg,#043371,#1b5aa8)', example:'What do I need before CS 216?' },
+  { id:'advising', grad:'linear-gradient(135deg,#8fdbff,#043371)', example:'What requirements do I have left?' },
+  { id:'pennsylvania-hall', grad:'linear-gradient(135deg,#CC4E00,#f3ebe2)', example:'Help me plan my spring schedule.' },
+  { id:'masters-hall', grad:'linear-gradient(135deg,#747474,#222222)', example:'Which physics courses are open?' },
+  { id:'library', grad:'linear-gradient(135deg,#f3ebe2,#CC4E00)', example:'Which history classes have seats?' },
+  { id:'science-lab', grad:'linear-gradient(135deg,#222222,#043371)', example:'Which biology courses have labs?' },
+  { id:'computer-science', grad:'linear-gradient(135deg,#043371,#8fdbff)', example:'Which CS electives can I take?' }
+];
+var ADVANCE_EVERY_MS = 8000;
+var carouselCurrent = 0, carouselPaused = false, carouselTimer = null;
+
+var frame = document.getElementById('carousel-frame');
+SCENES.forEach(function(scene, i){
+  var slide = el('<div class="carousel-slide" style="background:' + scene.grad + '"><span class="cap"></span></div>');
+  slide.querySelector('.cap').textContent = 'Placeholder photo — ' + scene.id.replace(/-/g,' ');
+  frame.appendChild(slide);
+});
+function renderCarousel(){
+  var slides = frame.querySelectorAll('.carousel-slide');
+  slides.forEach(function(s, i){ s.classList.toggle('active', i === carouselCurrent); });
+  document.getElementById('hero-placeholder').textContent = '‘' + SCENES[carouselCurrent].example + '’';
+}
+function stepCarousel(dir){
+  carouselCurrent = (carouselCurrent + dir + SCENES.length) % SCENES.length;
+  renderCarousel();
+}
+function restartCarouselTimer(){
+  window.clearTimeout(carouselTimer);
+  if (carouselPaused || reducedMotion) return;
+  carouselTimer = window.setTimeout(function(){ stepCarousel(1); restartCarouselTimer(); }, ADVANCE_EVERY_MS);
+}
+document.getElementById('carousel-prev').addEventListener('click', function(){ stepCarousel(-1); restartCarouselTimer(); });
+document.getElementById('carousel-next').addEventListener('click', function(){ stepCarousel(1); restartCarouselTimer(); });
+document.getElementById('carousel-pause').addEventListener('click', function(e){
+  carouselPaused = !carouselPaused;
+  e.currentTarget.setAttribute('aria-label', carouselPaused ? 'Play slideshow' : 'Pause slideshow');
+  e.currentTarget.innerHTML = carouselPaused ? '&#9654;' : '&#10073;&#10073;';
+  restartCarouselTimer();
+});
+renderCarousel();
+restartCarouselTimer();
+
+/* hero composer textarea placeholder visibility + autosize */
+function wireComposerTextarea(textarea, placeholderSpan, sendBtn){
+  function sync(){
+    placeholderSpan.style.display = textarea.value ? 'none' : '';
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+    if (sendBtn) sendBtn.disabled = textarea.value.trim().length === 0;
+  }
+  textarea.addEventListener('input', sync);
+  textarea.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      textarea.form.requestSubmit ? textarea.form.requestSubmit() : textarea.form.dispatchEvent(new Event('submit', {cancelable:true}));
+    }
+  });
+  sync();
+}
+var heroInput = document.getElementById('hero-input');
+wireComposerTextarea(heroInput, document.getElementById('hero-placeholder'), null);
+
+document.getElementById('hero-composer-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  var typed = heroInput.value.trim();
+  if (typed) {
+    // The student wrote their own question — still goes through the mandatory
+    // intake gate (FR-1) like every other free-text entry.
+    startIntakeFlow(typed, 'message');
+  } else {
+    // Sent with an empty composer — this IS "selecting the preprompt" (the
+    // ghost text is the suggestion being sent as-is, same mechanic the real
+    // WelcomeScreen.tsx already uses). Per explicit user correction, this path
+    // skips intake entirely and jumps straight to the conversation.
+    startPreprompt(SCENES[carouselCurrent].example);
+  }
+});
+// The ghost suggestion text itself is also a direct, explicit "select this
+// preprompt" target, not just an implicit result of sending empty input
+// (see #hero-placeholder's pointer-events:auto override in CSS).
+document.getElementById('hero-placeholder').addEventListener('click', function(){
+  startPreprompt(SCENES[carouselCurrent].example);
+});
+
+/**
+ * "Start getting course recommendations" — a welcome-screen shortcut, added per
+ * user request. Recommendations (FR-22) need the student's interests/major/
+ * progress to be "fitted," so this still goes through the mandatory intake gate
+ * (FR-1) like every other entry point — it just skips typing a question first
+ * and auto-fires the recommendation request once the conversation opens,
+ * confirmed with the user rather than silently bypassing intake.
+ */
+document.getElementById('welcome-shortcut-btn').addEventListener('click', function(){
+  startIntakeFlow('', 'recommendations');
+});
+
+/**
+ * Hooks into the exact point App.tsx does: the first send flips `hasStarted` and
+ * leaves the Welcome screen. Here that trigger opens the Intake board first
+ * (EXPERIENCE.md: intake happens "automatically, before the chat opens, on a
+ * first visit") rather than jumping straight to the Conversation surface.
+ *
+ * entryIntent: 'message' (the student typed their own question — goes through
+ * intake, then beginConversation() actually answers it rather than papering
+ * over it with a canned welcome line) · 'recommendations' (the shortcut button
+ * — goes through intake, then auto-fires the recommendation request) ·
+ * 'preprompt' (an explicitly SELECTED example question, per user correction —
+ * SKIPS intake entirely; beginConversation() answers it and does not auto-open
+ * the progress panel, since there's no profile yet to show progress against).
+ * This is a deliberate, scoped exception to FR-1's "intake before chat opens"
+ * framing for this one entry path — flagged in EXPERIENCE.md, not silently
+ * diverged from the spec.
+ */
+var firstUserMessage = '';
+var entryIntent = 'message';
+function startIntakeFlow(text, intent){
+  firstUserMessage = text;
+  entryIntent = intent || 'message';
+  showScreen('screen-intake');
+}
+function startPreprompt(text){
+  firstUserMessage = text;
+  entryIntent = 'preprompt';
+  beginConversation();
+}
+
+/* ===================== INTAKE BOARD ===================== */
+var intake = {
+  classYear: null,
+  interests: [],
+  majors: [], // empty = Undecided; a student can declare more than one major/minor
+  courses: [] // {code, title}
+};
+
+var DEPARTMENTS = ['Computer Science','Economics','Psychology','Mathematics','Data Science'];
+var MAJORS = ['Computer Science Major','Economics Minor','Psychology Major','Mathematics Minor'];
+var CATALOG = [
+  { code:'CS 112', title:'Introduction to Computer Science' },
+  { code:'CS 216', title:'Data Structures' },
+  { code:'CS 221', title:'Algorithms' },
+  { code:'MATH 107', title:'Calculus I' },
+  { code:'MATH 111', title:'Precalculus' },
+  { code:'MATH 112', title:'Calculus II' },
+  { code:'MATH 112 (Honors)', title:'Calculus II, Honors section — listed separately from the regular section' },
+  { code:'ECON 201', title:'Microeconomics' },
+  { code:'PSYCH 101', title:'Introduction to Psychology' },
+  { code:'ENGL 101', title:'Introduction to Literature' }
+];
+
+/* class year pills */
+var CLASS_YEARS = [
+  { label:'First-year', disabled:false },
+  { label:'Sophomore', disabled:false },
+  { label:'Junior', disabled:true },
+  { label:'Senior', disabled:true }
+];
+var classYearRow = document.getElementById('classyear-row');
+CLASS_YEARS.forEach(function(cy){
+  var btn = el('<button type="button" class="pill' + (cy.disabled ? ' disabled' : '') + '" role="radio" aria-checked="false"' + (cy.disabled ? ' aria-disabled="true" tabindex="-1"' : '') + '>' + cy.label + '</button>');
+  if (!cy.disabled){
+    btn.addEventListener('click', function(){
+      intake.classYear = cy.label;
+      classYearRow.querySelectorAll('.pill').forEach(function(p){
+        p.classList.remove('selected');
+        p.setAttribute('aria-checked','false');
+      });
+      btn.classList.add('selected');
+      btn.setAttribute('aria-checked','true');
+      document.getElementById('classyear-error').innerHTML = '';
+    });
+  }
+  classYearRow.appendChild(btn);
+});
+
+/* major/minor: catalog-search autocomplete + pills, same pattern as courses
+   below — multi-select (a student can declare more than one major/minor,
+   user request), closed-vocabulary. Empty selection is the "Undecided" state,
+   shown as placeholder text rather than a pill. */
+var majorSearchInput = document.getElementById('major-search');
+var majorAutocomplete = document.getElementById('major-autocomplete');
+function renderMajorChips(){
+  var html = '';
+  intake.majors.forEach(function(name, i){
+    html += '<span class="added-chip" data-idx="' + i + '">' + escapeHtml(name) + ' <button type="button" aria-label="Remove ' + escapeHtml(name) + '">&times;</button></span>';
+  });
+  document.getElementById('major-chips').innerHTML = html || '<span style="color:var(--text-placeholder);font-size:16px;">Undecided &mdash; search to add a major or minor</span>';
+  document.getElementById('major-chips').querySelectorAll('.added-chip button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var idx = Number(btn.closest('.added-chip').getAttribute('data-idx'));
+      intake.majors.splice(idx,1);
+      renderMajorChips();
+    });
+  });
+}
+function addMajor(value){
+  if (intake.majors.indexOf(value) === -1) intake.majors.push(value);
+  renderMajorChips();
+  majorSearchInput.value = '';
+  majorAutocomplete.style.display = 'none';
+  majorSearchInput.focus();
+}
+function renderMajorAutocomplete(){
+  // Empty query browses every not-yet-added option instead of showing
+  // nothing until the student types (user request).
+  var q = majorSearchInput.value.trim().toLowerCase();
+  var matches = MAJORS.filter(function(m){
+    return intake.majors.indexOf(m) === -1 && (!q || m.toLowerCase().indexOf(q) !== -1);
+  });
+  majorAutocomplete.innerHTML = matches.length
+    ? matches.map(function(m){
+        return '<button type="button" class="ac-row" data-major="' + escapeHtml(m) + '"><span class="ac-code">' + escapeHtml(m) + '</span></button>';
+      }).join('')
+    : '<div class="ac-row" style="color:var(--gburg-gray);">No matching major or minor found</div>';
+  majorAutocomplete.querySelectorAll('.ac-row[data-major]').forEach(function(row){
+    row.addEventListener('click', function(){ addMajor(row.getAttribute('data-major')); });
+  });
+  majorAutocomplete.style.display = '';
+}
+majorSearchInput.addEventListener('input', renderMajorAutocomplete);
+majorSearchInput.addEventListener('focus', renderMajorAutocomplete);
+document.addEventListener('click', function(e){
+  if (!majorSearchInput.contains(e.target) && !majorAutocomplete.contains(e.target)) {
+    majorAutocomplete.style.display = 'none';
+  }
+});
+renderMajorChips();
+
+/* interests: catalog-search autocomplete + pills, same pattern as courses
+   below (user request) — still allows a free-typed department not in the
+   catalog (FR-1's "Other" box), now via a dedicated suggestion row / Enter
+   rather than a separate toggle. */
+var interestsSearchInput = document.getElementById('interests-search');
+var interestsAutocomplete = document.getElementById('interests-autocomplete');
+function renderInterestsChips(){
+  var html = '';
+  intake.interests.forEach(function(name, i){
+    html += '<span class="added-chip" data-idx="' + i + '">' + escapeHtml(name) + ' <button type="button" aria-label="Remove ' + escapeHtml(name) + '">&times;</button></span>';
+  });
+  document.getElementById('interests-chips').innerHTML = html;
+  document.getElementById('interests-chips').querySelectorAll('.added-chip button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var idx = Number(btn.closest('.added-chip').getAttribute('data-idx'));
+      intake.interests.splice(idx,1);
+      renderInterestsChips();
+    });
+  });
+}
+function addInterest(name){
+  if (intake.interests.indexOf(name) === -1) intake.interests.push(name);
+  renderInterestsChips();
+  interestsSearchInput.value = '';
+  interestsAutocomplete.style.display = 'none';
+  interestsSearchInput.focus();
+}
+function renderInterestsAutocomplete(){
+  var q = interestsSearchInput.value.trim().toLowerCase();
+  var matches = DEPARTMENTS.filter(function(dep){
+    return intake.interests.indexOf(dep) === -1 && (!q || dep.toLowerCase().indexOf(q) !== -1);
+  });
+  var exactMatch = DEPARTMENTS.some(function(dep){ return dep.toLowerCase() === q; });
+  var html = matches.map(function(dep){
+    return '<button type="button" class="ac-row" data-dep="' + escapeHtml(dep) + '"><span class="ac-code">' + escapeHtml(dep) + '</span></button>';
+  }).join('');
+  if (q && !exactMatch) {
+    html += '<button type="button" class="ac-row ac-custom" data-custom="1">Add &ldquo;' + escapeHtml(interestsSearchInput.value.trim()) + '&rdquo; as a custom interest</button>';
+  }
+  interestsAutocomplete.innerHTML = html || '<div class="ac-row" style="color:var(--gburg-gray);">No matching department found</div>';
+  interestsAutocomplete.querySelectorAll('.ac-row[data-dep]').forEach(function(row){
+    row.addEventListener('click', function(){ addInterest(row.getAttribute('data-dep')); });
+  });
+  var customRow = interestsAutocomplete.querySelector('.ac-row[data-custom]');
+  if (customRow) customRow.addEventListener('click', function(){ addInterest(interestsSearchInput.value.trim()); });
+  interestsAutocomplete.style.display = '';
+}
+interestsSearchInput.addEventListener('input', renderInterestsAutocomplete);
+interestsSearchInput.addEventListener('focus', renderInterestsAutocomplete);
+interestsSearchInput.addEventListener('keydown', function(e){
+  if (e.key === 'Enter' && interestsSearchInput.value.trim()) {
+    e.preventDefault();
+    var q = interestsSearchInput.value.trim().toLowerCase();
+    var exact = DEPARTMENTS.filter(function(dep){ return dep.toLowerCase() === q && intake.interests.indexOf(dep) === -1; })[0];
+    addInterest(exact || interestsSearchInput.value.trim());
+  }
+});
+document.addEventListener('click', function(e){
+  if (!interestsSearchInput.contains(e.target) && !interestsAutocomplete.contains(e.target)) {
+    interestsAutocomplete.style.display = 'none';
+  }
+});
+renderInterestsChips();
+
+/* courses autocomplete */
+var courseSearchInput = document.getElementById('course-search');
+var courseAutocomplete = document.getElementById('course-autocomplete');
+function renderCoursesChips(){
+  var html = '';
+  intake.courses.forEach(function(c, i){
+    html += '<span class="added-chip" data-idx="' + i + '">' + escapeHtml(c.code) + ' <button type="button" aria-label="Remove ' + escapeHtml(c.code) + '">&times;</button></span>';
+  });
+  document.getElementById('courses-chips').innerHTML = html;
+  document.getElementById('courses-chips').querySelectorAll('.added-chip button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var idx = Number(btn.closest('.added-chip').getAttribute('data-idx'));
+      intake.courses.splice(idx,1);
+      renderCoursesChips();
+    });
+  });
+}
+function renderAutocomplete(){
+  // Focusing with no query browses the full catalog instead of showing
+  // nothing until the student types (user request: "browse" should surface
+  // every option, not just filtered matches).
+  var q = courseSearchInput.value.trim().toLowerCase();
+  var matches = CATALOG.filter(function(c){
+    return (!q || c.code.toLowerCase().indexOf(q) !== -1 || c.title.toLowerCase().indexOf(q) !== -1) &&
+      !intake.courses.some(function(added){ return added.code === c.code; });
+  });
+  if (!matches.length) {
+    courseAutocomplete.style.display = '';
+    courseAutocomplete.innerHTML = '<div class="ac-row" style="color:var(--gburg-gray);">No matching course found</div>';
+    return;
+  }
+  courseAutocomplete.style.display = '';
+  courseAutocomplete.innerHTML = matches.map(function(c){
+    return '<button type="button" class="ac-row" data-code="' + escapeHtml(c.code) + '"><span class="ac-code">' + escapeHtml(c.code) + '</span><span class="ac-title">' + escapeHtml(c.title) + '</span></button>';
+  }).join('');
+  courseAutocomplete.querySelectorAll('.ac-row[data-code]').forEach(function(row){
+    row.addEventListener('click', function(){
+      var code = row.getAttribute('data-code');
+      var course = CATALOG.find(function(c){ return c.code === code; });
+      intake.courses.push(course);
+      renderCoursesChips();
+      courseSearchInput.value = '';
+      courseAutocomplete.style.display = 'none';
+      courseSearchInput.focus();
+    });
+  });
+}
+courseSearchInput.addEventListener('input', renderAutocomplete);
+courseSearchInput.addEventListener('focus', renderAutocomplete);
+document.addEventListener('click', function(e){
+  if (!courseSearchInput.contains(e.target) && !courseAutocomplete.contains(e.target)) {
+    courseAutocomplete.style.display = 'none';
+  }
+});
+
+/* continue button: class year is the sole mandatory field */
+var intakeCompleted = false;
+// True when the student reached the intake board FROM mid-conversation (the
+// preprompt "Complete your profile" button, or a mid-conversation "Get course
+// recommendations" click with no profile yet) rather than as the normal
+// first-time entry — Continue must return to the existing conversation
+// instead of re-running beginConversation()'s fresh-start logic.
+var midConversationIntake = false;
+document.getElementById('intake-continue').addEventListener('click', function(){
+  if (!intake.classYear) {
+    document.getElementById('classyear-error').innerHTML = '<span class="field-error">Class year is required</span>';
+    return;
+  }
+  intakeCompleted = true;
+  if (midConversationIntake) {
+    midConversationIntake = false;
+    returnToConversationAfterIntake();
+  } else {
+    beginConversation();
+  }
+});
+
+/* ===================== CONVERSATION ===================== */
+var convoCol = document.getElementById('convo-col');
+var convoScroll = document.getElementById('convo-scroll');
+
+function scrollToBottom(){
+  requestAnimationFrame(function(){ convoScroll.scrollTop = convoScroll.scrollHeight; });
+}
+
+function addUserBubble(text){
+  var row = el('<div class="turn-user-row"><div class="user-bubble ' + (reducedMotion ? '' : 'rise-in') + '"></div></div>');
+  row.querySelector('.user-bubble').textContent = text;
+  convoCol.appendChild(row);
+  scrollToBottom();
+}
+
+/**
+ * Advisor message with an ActivityLine shimmer-then-reply pattern, matching
+ * ConversationTurn.tsx: `activity` shows until the first words arrive.
+ * opts: { activityLabel, delayMs, quickReplies: [{label, onClick, ariaLabel}],
+ *         componentFn: function(container){...}, markdown: bool }
+ */
+function addAdvisorMessage(text, opts){
+  opts = opts || {};
+  var block = el('<div class="advisor-block"></div>');
+  convoCol.appendChild(block);
+  var delay = opts.delayMs !== undefined ? opts.delayMs : 700;
+  var activityLabel = opts.activityLabel || 'Planning next moves';
+
+  var activityNode = el('<p class="activity-line"><span class="shimmer" data-text="' + escapeHtml(activityLabel) + '">' + escapeHtml(activityLabel) + '</span></p>');
+  block.appendChild(activityNode);
+  scrollToBottom();
+
+  window.setTimeout(function(){
+    activityNode.remove();
+    var replyNode = el('<div class="advisor-reply"></div>');
+    if (opts.markdown) {
+      replyNode.innerHTML = renderMiniMarkdown(text);
+    } else if (text) {
+      replyNode.innerHTML = wordSpans(text);
+    }
+    if (text) block.appendChild(replyNode);
+
+    if (opts.componentFn) {
+      var compWrap = document.createElement('div');
+      block.appendChild(compWrap);
+      opts.componentFn(compWrap);
+    }
+    if (opts.quickReplies && opts.quickReplies.length) {
+      var qrRow = el('<div class="quick-reply-row"></div>');
+      opts.quickReplies.forEach(function(qr){
+        var btn = el('<button type="button" class="quick-reply-action"' + (qr.ariaLabel ? ' aria-label="' + escapeHtml(qr.ariaLabel) + '"' : '') + '>' + escapeHtml(qr.label) + '</button>');
+        btn.addEventListener('click', qr.onClick);
+        qrRow.appendChild(btn);
+      });
+      block.appendChild(qrRow);
+    }
+    scrollToBottom();
+    if (opts.onShown) opts.onShown();
+  }, delay);
+}
+
+/** Minimal markdown subset for mockClient.ts's canned courses-branch reply: bold, ### headings, * bullets, pipe tables. */
+function renderMiniMarkdown(src){
+  var lines = src.split('\n');
+  var html = '';
+  var inList = false, inTable = false, tableRows = [];
+  function closeList(){ if (inList) { html += '</ul>'; inList = false; } }
+  function flushTable(){
+    if (!tableRows.length) return;
+    html += '<table>';
+    tableRows.forEach(function(row, i){
+      if (i === 1 && /^[-\s|]+$/.test(row.join(''))) return; // separator row
+      var tag = i === 0 ? 'th' : 'td';
+      html += '<tr>' + row.map(function(cell){ return '<' + tag + '>' + inlineMd(cell.trim()) + '</' + tag + '>'; }).join('') + '</tr>';
+    });
+    html += '</table>';
+    tableRows = [];
+    inTable = false;
+  }
+  function inlineMd(s){
+    return escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+  lines.forEach(function(line){
+    var trimmed = line.trim();
+    if (!trimmed) { closeList(); flushTable(); return; }
+    if (/^###\s+/.test(trimmed)) { closeList(); flushTable(); html += '<h4>' + inlineMd(trimmed.replace(/^###\s+/,'')) + '</h4>'; return; }
+    if (/^\*\*(.+)\*\*:?$/.test(trimmed) && !/^\*\s/.test(trimmed)) { closeList(); flushTable(); html += '<p>' + inlineMd(trimmed) + '</p>'; return; }
+    if (/^\|/.test(trimmed)) {
+      inTable = true;
+      tableRows.push(trimmed.replace(/^\||\|$/g,'').split('|'));
+      return;
+    }
+    flushTable();
+    if (/^\*\s+/.test(line) || /^\s{2}\*\s+/.test(line)) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += '<li' + (/^\s{2}\*/.test(line) ? ' style="margin-left:1em;"' : '') + '>' + inlineMd(trimmed.replace(/^\*\s+/,'')) + '</li>';
+      return;
+    }
+    closeList();
+    html += '<p>' + inlineMd(trimmed) + '</p>';
+  });
+  closeList();
+  flushTable();
+  return html;
+}
+
+/* --------- free-text replies, ported verbatim from client/src/chat/mockClient.ts --------- */
+var WORD_INTERVAL_MS = 38;
+function replyTo(prompt){
+  var text = prompt.toLowerCase();
+  if (/requirement|degree|major|graduat/.test(text)) {
+    return { markdown:false, text:'I can help you map that out. Share your major, catalog year, and the courses you’ve completed or are currently taking. I’ll organize your completed, in-progress, and remaining requirements, then point out the courses that would keep you on track.' };
+  }
+  if (/schedule|semester|workload|credit/.test(text)) {
+    return { markdown:false, text:'Let’s build a balanced semester. Tell me which courses you’ve already completed, how many credits you want to take, and any time or workload preferences. I can suggest compatible courses, flag prerequisite conflicts, and lay the options out as a possible weekly schedule.' };
+  }
+  if (/course|class|prereq|cart/.test(text)) {
+    return { markdown:true, text:'**What I need from you:**\n* The course or subject you’re considering\n* Classes you’ve already completed\n  * Including anything in progress this term\n\n### What I’ll check\nThe prerequisite path, how each option fits your plan, and whether there are seats.\n\n|Course|Seats|Meets|\n|---|---|---|\n|CS 216|2|Mon / Wed 2:35 PM|\n|CS 221|9|Tue / Thu 10:00 AM|' };
+  }
+  return { markdown:false, text:'I can help with degree requirements, prerequisites, course recommendations, semester planning, and building a possible schedule or planning cart. Tell me what you’re trying to decide, and I’ll help you compare the next steps.' };
+}
+function codeIn(text){
+  var m = text.match(/\b([A-Za-z]{2,5})\s?-?\s?(\d{3})\b/);
+  return m;
+}
+function handleFreeText(question, opts){
+  opts = opts || {};
+  addUserBubble(question);
+  var code = codeIn(question);
+
+  // Built directly (not via addAdvisorMessage) because this needs the two-stage
+  // "thinking" -> "tool call" -> "reply" timing from mockClient.ts's stream(),
+  // not the single activity-then-reply shape addAdvisorMessage provides.
+  var block = el('<div class="advisor-block"></div>');
+  convoCol.appendChild(block);
+  var activityNode = el('<p class="activity-line"><span class="shimmer" data-text="Planning next moves">Planning next moves</span></p>');
+  block.appendChild(activityNode);
+  scrollToBottom();
+
+  window.setTimeout(function(){
+    if (!code) { renderFinalReply(); return; }
+    activityNode.querySelector('.shimmer').textContent = 'Looking up ' + code[1].toUpperCase() + ' ' + code[2];
+    activityNode.querySelector('.shimmer').setAttribute('data-text', 'Looking up ' + code[1].toUpperCase() + ' ' + code[2]);
+    window.setTimeout(renderFinalReply, 1400);
+  }, 900);
+
+  function renderFinalReply(){
+    activityNode.remove();
+    var reply = replyTo(question);
+    var replyNode = el('<div class="advisor-reply"></div>');
+    if (reply.markdown) replyNode.innerHTML = renderMiniMarkdown(reply.text);
+    else replyNode.innerHTML = wordSpans(reply.text);
+    block.appendChild(replyNode);
+    scrollToBottom();
+    if (opts.onDone) opts.onDone();
+  }
+}
+
+var docked = document.getElementById('docked-input');
+var dockedSend = document.getElementById('docked-send');
+wireComposerTextarea(docked, document.getElementById('docked-placeholder'), dockedSend);
+document.getElementById('docked-composer-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  var text = docked.value.trim();
+  if (!text) return;
+  docked.value = '';
+  docked.dispatchEvent(new Event('input'));
+  handleFreeText(text);
+});
+
+/* ---------- progress panel ---------- */
+var panelOpen = false;
+var panel = document.getElementById('progress-panel');
+function setPanelOpen(open){
+  panelOpen = open;
+  panel.classList.toggle('open', open);
+  document.getElementById('progress-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+  // Push, don't cover: the chat column makes room for the panel instead of the
+  // panel floating on top of it, so the conversation stays visible and usable
+  // the whole time the panel is open.
+  document.querySelector('.convo-topbar').classList.toggle('panel-shifted', open);
+  document.getElementById('convo-scroll').classList.toggle('panel-shifted', open);
+  document.querySelector('.convo-composer-dock').classList.toggle('panel-shifted', open);
+}
+document.getElementById('progress-toggle').addEventListener('click', function(){ setPanelOpen(!panelOpen); });
+document.getElementById('panel-close-btn').addEventListener('click', function(){ setPanelOpen(false); });
+/* Second place to reach "get recommendations" besides the advisor's own
+ * quick-reply offers — moved from the progress panel to sit right above the
+ * composer per user request, so it's reachable regardless of whether the
+ * panel happens to be open. */
+document.getElementById('composer-get-recs-btn').addEventListener('click', function(){ onGetRecommendations(); });
+
+function renderPanelShimmer(){
+  var body = document.getElementById('panel-body');
+  body.innerHTML =
+    '<div class="panel-shimmer-row">' +
+      '<div class="panel-shimmer-bar" style="width:70%"></div>' +
+      '<div class="panel-shimmer-bar" style="width:55%"></div>' +
+      '<div class="panel-shimmer-bar" style="width:62%"></div>' +
+      '<div class="panel-shimmer-bar" style="width:40%"></div>' +
+    '</div>';
+}
+function renderPanelContent(){
+  var body = document.getElementById('panel-body');
+  var majorSection;
+  if (!intake.majors.length) {
+    majorSection = '<p class="group-title">Major</p><div class="na-row">Major: Not applicable (undecided)</div>';
+  } else {
+    // One placeholder section per declared major/minor (a student can have
+    // more than one, user request) — same 3 representative rows each. Row
+    // labels are prefixed with the major/minor name so the chevron-expand
+    // lookup (keyed by label text, see wirePanelChevrons) stays unique across
+    // sections instead of two same-named rows fighting over one expanded state.
+    majorSection = intake.majors.map(function(m){
+      return '<p class="group-title">' + escapeHtml(m) + '</p>' +
+        panelRow(m + ' — Core requirement', 'nm', false) +
+        panelRow(m + ' — Introductory sequence', 'ip', true, 'Currently satisfied by: ' + (intake.courses[0] ? intake.courses[0].code : 'CS 216') + ' (in progress, Fall 2026)') +
+        panelRow(m + ' — Elective requirement', 'nm', false);
+    }).join('');
+  }
+  body.innerHTML =
+    '<p class="group-title">Graduation Requirements</p>' +
+    panelRow('Bachelor of Science', 'nm', false) +
+    '<p class="group-title">Gettysburg Curriculum</p>' +
+    panelRow('GBC Multiple Inquiries', 'ip', true, 'Currently satisfied by: CS 216 — Data Structures (in progress, Fall 2026)') +
+    panelRow('GBC Integrative Thinking', 'met', false) +
+    panelRow('GBC First Year Writing', 'met', false) +
+    panelRow('Second Language', 'met', false) +
+    panelRow('First Year Seminar (2659)', 'met', false) +
+    majorSection;
+  wirePanelChevrons();
+}
+function panelRow(label, status, expandable, detail){
+  var statusText = status === 'met' ? 'Met' : status === 'ip' ? 'In progress' : 'Not met';
+  var chevHtml = expandable
+    ? '<button type="button" class="chev-btn" aria-expanded="false" aria-label="Expand ' + escapeHtml(label) + '">&#8250;</button>'
+    : '<span class="chev-btn" aria-hidden="true" style="visibility:hidden;">&#8250;</span>';
+  var row = '<div class="p-row" data-expandable="' + (expandable?'1':'0') + '" data-detail="' + (detail ? escapeHtml(detail) : '') + '" data-label="' + escapeHtml(label) + '">' +
+    '<div class="p-row-left">' + chevHtml + '<span class="p-row-label">' + escapeHtml(label) + '</span></div>' +
+    '<span class="p-badge ' + status + '">' + statusText + '</span></div>';
+  return row;
+}
+function wirePanelChevrons(){
+  document.querySelectorAll('#panel-body .p-row[data-expandable="1"]').forEach(function(row){
+    var btn = row.querySelector('.chev-btn');
+    btn.addEventListener('click', function(){
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      var next = document.getElementById('panel-body').querySelectorAll('.p-expanded[data-for="' + row.getAttribute('data-label').replace(/"/g,'') + '"]');
+      if (expanded) {
+        btn.setAttribute('aria-expanded','false');
+        btn.innerHTML = '&#8250;';
+        btn.setAttribute('aria-label', 'Expand ' + row.getAttribute('data-label'));
+        next.forEach(function(n){ n.remove(); });
+      } else {
+        btn.setAttribute('aria-expanded','true');
+        btn.innerHTML = '&#8963;';
+        btn.setAttribute('aria-label', 'Collapse ' + row.getAttribute('data-label'));
+        var detailNode = el('<div class="p-expanded" data-for="' + row.getAttribute('data-label') + '">' + row.getAttribute('data-detail') + '</div>');
+        row.insertAdjacentElement('afterend', detailNode);
+      }
+    });
+  });
+}
+
+/* ===================== begin conversation (entry point after intake) ===================== */
+function openProgressPanelWithProfile(){
+  // Progress panel auto-opens the instant intake is submitted (FR-5), with a
+  // brief shimmer loading moment first, announced via aria-live without a
+  // focus steal (EXPERIENCE.md Accessibility Floor).
+  renderPanelShimmer();
+  setPanelOpen(true);
+  announce('Degree progress panel opened with your latest profile.');
+  window.setTimeout(function(){
+    renderPanelContent();
+    announce('Degree progress updated.');
+  }, 900);
+}
+
+function beginConversation(){
+  showScreen('screen-conversation');
+
+  if (entryIntent === 'preprompt') {
+    // Preprompt entry skips intake entirely (explicit user correction) — there
+    // is no profile yet, so the panel does not auto-open; it stays reachable
+    // via the manual toggle (FR-5a), which will show an empty/no-profile state
+    // if the student opens it before ever completing intake.
+    announce('Starting without a profile — the degree progress panel will be empty until you complete intake.');
+  } else {
+    openProgressPanelWithProfile();
+  }
+
+  if (entryIntent === 'recommendations') {
+    // Shortcut-button entry: skip straight to recommendations rather than
+    // waiting for a free-text ask — that was already the stated intent.
+    addAdvisorMessage(
+      'Thanks — I’ve got your profile. Let’s find some courses that fit.',
+      { activityLabel: 'Planning next moves', delayMs: 700, onShown: function(){ onGetRecommendations(); } }
+    );
+    return;
+  }
+
+  // Message entry (typed question or a preprompt): actually answer what Mia
+  // asked, via the same contextual reply logic as any other chat question —
+  // not a generic welcome line that ignores her question's content.
+  handleFreeText(firstUserMessage || 'Hi, I’d like some help planning my schedule.', {
+    onDone: function(){
+      var row = el('<div class="quick-reply-row"></div>');
+      if (entryIntent === 'preprompt') {
+        // No profile exists for this entry path (per the FR-1 exception) — say
+        // so plainly and offer a direct way back to intake, per user request.
+        var note = el('<p class="missing-info-note">I don’t have your profile yet, so that’s a general answer. Share your class year, major, interests, and courses for anything specific to you — like whether you meet a prerequisite, or a tailored recommendation.</p>');
+        convoCol.appendChild(note);
+        var infoBtn = el('<button type="button" class="quick-reply-action">Complete your profile</button>');
+        infoBtn.addEventListener('click', function(){
+          row.remove();
+          midConversationIntake = true;
+          showScreen('screen-intake');
+        });
+        row.appendChild(infoBtn);
+      } else {
+        var btn = el('<button type="button" class="quick-reply-action">Get course recommendations</button>');
+        btn.addEventListener('click', function(){ row.remove(); onGetRecommendations(); });
+        row.appendChild(btn);
+      }
+      convoCol.appendChild(row);
+      scrollToBottom();
+    }
+  });
+}
+
+/**
+ * Returning to the conversation after a MID-conversation intake completion
+ * (triggered by the preprompt path's "Complete your profile" button, or a "Get course
+ * recommendations" click before intake was ever done). Opens the panel fresh
+ * now that a real profile exists, but does NOT re-run beginConversation()'s
+ * entry logic — that would re-answer the opening message a second time.
+ */
+function returnToConversationAfterIntake(){
+  showScreen('screen-conversation');
+  openProgressPanelWithProfile();
+  addAdvisorMessage(
+    'Thanks — I’ve got your profile now, so I can give you more specific answers from here.',
+    { activityLabel: 'Updating your profile', delayMs: 700 }
+  );
+}
+
+/* ===================== course cards / recommendation list ===================== */
+/**
+ * At least 20 cards per user request, so the list is genuinely scrollable rather
+ * than a token handful. Includes a few eligible:false entries so FR-23's "flagged
+ * and sorted after eligible ones, never hidden" rule has something real to show —
+ * card.eligible drives both the status-badge color (DESIGN.md status-met/status-nm
+ * tokens) and sort order in renderCourseCardList, not just the status text.
+ */
+var CARDS = [
+  {
+    code:'CS 216', section:'Section A', credits:4, title:'Data Structures',
+    meets:'Tu / Th 10:10 – 11:25 AM', room:'Glatfelter 104', instructor:'Prof. A. Rivera · 24 / 30 enrolled',
+    desc:'Core data structures and algorithms, with emphasis on analysis and implementation. Covers lists, trees, hashing, and graph algorithms with weekly programming assignments.',
+    tags:['Fulfills: CS major core','Fulfills: Quantitative reasoning'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'Prerequisite: CS 112 with a C or better.',
+    mark:null
+  },
+  {
+    code:'ECON 201', section:'Section B', credits:4, title:'Microeconomics',
+    meets:'Mo / We 11:10 – 12:25 PM', room:'Stevenson 101', instructor:'32 / 35 enrolled',
+    desc:'Study of individual and firm behavior, markets, and the role of government in the economy.',
+    tags:['Fulfills: General education'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites.',
+    mark:null
+  },
+  {
+    code:'PSYCH 101', section:'Section A', credits:4, title:'Introduction to Psychology',
+    meets:'Mo / We 1:10 – 2:25 PM', room:'Science Center 200', instructor:'28 / 40 enrolled',
+    desc:'Explores the scientific study of behavior and mental processes.',
+    tags:['Fulfills: General education'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites.',
+    mark:null
+  },
+  {
+    code:'MATH 107', section:'Section A', credits:4, title:'Calculus I',
+    meets:'Mo / We / Fr 9:10 – 10:00 AM', room:'Masters 201', instructor:'Prof. L. Kwan · 29 / 32 enrolled',
+    desc:'Limits, derivatives, and an introduction to integrals, with applications to the natural and social sciences.',
+    tags:['Fulfills: Quantitative reasoning'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'Prerequisite: satisfactory placement score, or MATH 104.',
+    mark:null
+  },
+  {
+    code:'ENGL 101', section:'Section A', credits:4, title:'Introduction to Literature',
+    meets:'Tu / Th 11:10 AM – 12:25 PM', room:'Breidenbaugh 102', instructor:'Prof. D. Ferraro · 18 / 20 enrolled',
+    desc:'Close reading and critical writing across poetry, fiction, and drama from several traditions.',
+    tags:['Fulfills: First-Year Writing'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites.',
+    mark:null
+  },
+  {
+    code:'HIST 110', section:'Section B', credits:4, title:'The Modern World',
+    meets:'Mo / We 2:35 – 3:50 PM', room:'Weidensall 115', instructor:'Prof. R. Okafor · 22 / 35 enrolled',
+    desc:'Global history from 1750 to the present, tracing the forces that produced the contemporary world.',
+    tags:['Fulfills: General education'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites.',
+    mark:null
+  },
+  {
+    code:'BIO 111', section:'Section A', credits:4, title:'Introductory Biology I',
+    meets:'Tu / Th 8:00 – 9:15 AM, Lab We 1:10 – 4:00 PM', room:'Science Center 150', instructor:'Prof. S. Vance · 24 / 24 enrolled',
+    desc:'Cell structure, genetics, and evolution, with a required weekly laboratory.',
+    tags:['Fulfills: Natural science','Fulfills: Lab science'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites. Lab fee applies.',
+    mark:null
+  },
+  {
+    code:'PHYS 111', section:'Section A', credits:4, title:'General Physics I',
+    meets:'Mo / We / Fr 10:10 – 11:00 AM, Lab Th 1:10 – 4:00 PM', room:'Masters Hall 104', instructor:'Prof. J. Byun · 16 / 24 enrolled',
+    desc:'Mechanics and thermodynamics, calculus-based, with a weekly laboratory section.',
+    tags:['Fulfills: Natural science','Fulfills: Lab science'], term:'Fall 2026', status:'Prerequisites not met', eligible:false,
+    details:'Prerequisite: MATH 107 or placement into MATH 111. Not yet satisfied based on your profile.',
+    mark:null
+  },
+  {
+    code:'DS 101', section:'Section A', credits:4, title:'Introduction to Data Science',
+    meets:'Tu / Th 1:10 – 2:25 PM', room:'Glatfelter 208', instructor:'Prof. A. Rivera · 20 / 20 enrolled',
+    desc:'Data wrangling, visualization, and basic statistical modeling using Python.',
+    tags:['Fulfills: Quantitative reasoning','Fulfills: CS elective'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'Prerequisite: CS 112 or permission of instructor.',
+    mark:null
+  },
+  {
+    code:'PHIL 101', section:'Section A', credits:4, title:'Introduction to Philosophy',
+    meets:'Mo / We 10:10 – 11:25 AM', room:'Breidenbaugh 201', instructor:'Prof. T. Nolan · 25 / 30 enrolled',
+    desc:'Core questions of knowledge, reality, and ethics through major historical and contemporary texts.',
+    tags:['Fulfills: General education'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites.',
+    mark:null
+  },
+  {
+    code:'SOC 101', section:'Section A', credits:4, title:'Introduction to Sociology',
+    meets:'Tu / Th 9:40 – 10:55 AM', room:'Breidenbaugh 115', instructor:'Prof. M. Aguilar · 27 / 35 enrolled',
+    desc:'How social institutions, inequality, and culture shape individual lives and collective behavior.',
+    tags:['Fulfills: General education'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites.',
+    mark:null
+  },
+  {
+    code:'ARTS 100', section:'Section A', credits:4, title:'Foundations of Studio Art',
+    meets:'Mo / We 1:10 – 3:50 PM', room:'Schmucker Art Building', instructor:'Prof. E. Haas · 14 / 16 enrolled',
+    desc:'Drawing and design fundamentals: line, value, composition, and visual problem-solving.',
+    tags:['Fulfills: Fine arts'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites. Studio fee applies.',
+    mark:null
+  },
+  {
+    code:'MUSC 105', section:'Section A', credits:3, title:'Music Theory I',
+    meets:'Mo / We / Fr 11:10 AM – 12:00 PM', room:'Schmucker Music Hall', instructor:'Prof. K. Lindqvist · 19 / 24 enrolled',
+    desc:'Notation, scales, intervals, and part-writing fundamentals for Western tonal music.',
+    tags:['Fulfills: Fine arts'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites.',
+    mark:null
+  },
+  {
+    code:'POL 101', section:'Section A', credits:4, title:'Introduction to American Politics',
+    meets:'Tu / Th 2:50 – 4:05 PM', room:'Weidensall 110', instructor:'Prof. N. Castellano · 30 / 35 enrolled',
+    desc:'Institutions, elections, and political behavior in the United States.',
+    tags:['Fulfills: General education'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites.',
+    mark:null
+  },
+  {
+    code:'CHEM 107', section:'Section A', credits:4, title:'General Chemistry I',
+    meets:'Mo / We / Fr 9:10 – 10:00 AM, Lab Tu 1:10 – 4:00 PM', room:'Science Center 220', instructor:'Prof. H. Dunmore · 22 / 24 enrolled',
+    desc:'Atomic structure, bonding, and stoichiometry, with a required weekly laboratory.',
+    tags:['Fulfills: Natural science','Fulfills: Lab science'], term:'Fall 2026', status:'Prerequisites not met', eligible:false,
+    details:'Prerequisite: MATH 104 or concurrent enrollment in MATH 107. Not yet satisfied based on your profile.',
+    mark:null
+  },
+  {
+    code:'SPAN 102', section:'Section B', credits:4, title:'Elementary Spanish II',
+    meets:'Mo / Tu / We / Th 12:20 – 1:10 PM', room:'Breidenbaugh 305', instructor:'Prof. C. Reyes · 16 / 18 enrolled',
+    desc:'Continued development of speaking, listening, reading, and writing in Spanish.',
+    tags:['Fulfills: Language requirement'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'Prerequisite: SPAN 101 or placement.',
+    mark:null
+  },
+  {
+    code:'CS 330', section:'Section A', credits:4, title:'Algorithms',
+    meets:'Tu / Th 1:10 – 2:25 PM', room:'Glatfelter 104', instructor:'Prof. A. Rivera · 12 / 20 enrolled',
+    desc:'Design and analysis of algorithms: divide-and-conquer, greedy methods, dynamic programming, and graph algorithms.',
+    tags:['Fulfills: CS major core'], term:'Fall 2026', status:'Prerequisites not met', eligible:false,
+    details:'Prerequisite: CS 216 with a C or better. Not yet satisfied based on your profile.',
+    mark:null
+  },
+  {
+    code:'ECON 243', section:'Section A', credits:4, title:'Statistics for Economics',
+    meets:'Tu 10:30 AM – 12:00 PM', room:'Stevenson 103', instructor:'Prof. W. Osei · 21 / 30 enrolled',
+    desc:'Probability and statistical inference with applications to economic data.',
+    tags:['Fulfills: Quantitative reasoning','Fulfills: Econ major core'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'Prerequisite: ECON 101 or concurrent enrollment.',
+    mark:null
+  },
+  {
+    code:'ES 101', section:'Section A', credits:4, title:'Introduction to Environmental Studies',
+    meets:'Mo / We 10:10 – 11:25 AM', room:'Science Center 102', instructor:'Prof. F. Linden · 26 / 30 enrolled',
+    desc:'Interdisciplinary survey of environmental systems, policy, and sustainability.',
+    tags:['Fulfills: General education'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites.',
+    mark:null
+  },
+  {
+    code:'ANTH 101', section:'Section A', credits:4, title:'Introduction to Anthropology',
+    meets:'Tu / Th 11:10 AM – 12:25 PM', room:'Breidenbaugh 108', instructor:'Prof. Y. Petrov · 23 / 35 enrolled',
+    desc:'Human culture, society, and biological diversity across time and place.',
+    tags:['Fulfills: General education'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites.',
+    mark:null
+  },
+  {
+    code:'CS 112', section:'Section C', credits:4, title:'Introduction to Computer Science',
+    meets:'Mo / We / Fr 1:10 – 2:00 PM, Lab Th 2:35 – 4:25 PM', room:'Glatfelter 208', instructor:'Prof. A. Rivera · 28 / 28 enrolled',
+    desc:'Programming fundamentals in Python: control flow, functions, basic data structures, and problem decomposition.',
+    tags:['Fulfills: CS major core','Fulfills: Quantitative reasoning'], term:'Fall 2026', status:'Prerequisites met', eligible:true,
+    details:'No prerequisites.',
+    mark:null
+  }
+];
+var MARKS = ['Not interested','Interested','★ Definitely taking'];
+
+function onGetRecommendations(){
+  // FR-22 recommendations are "fitted" to the student's profile — if intake
+  // hasn't happened yet (the preprompt entry path, or any other route that
+  // reaches this with no profile), route to the questionnaire board instead
+  // of generating recommendations from nothing, per user request. Covers
+  // every trigger (the composer shortcut, the advisor's own quick-reply)
+  // since they all call this one function rather than duplicating the check.
+  if (!intakeCompleted) {
+    midConversationIntake = true;
+    showScreen('screen-intake');
+    return;
+  }
+  addUserBubble('Yes, let’s see some recommendations.');
+  addAdvisorMessage(
+    'Based on your completed prerequisites and interests, here are a few courses worth a look. Mark each one so I can build your shortlist — once you’ve marked a few, I can check them for conflicts or lay out a possible schedule.',
+    {
+      activityLabel: 'Planning next moves',
+      delayMs: 900,
+      componentFn: renderCourseCardList
+    }
+  );
+}
+
+var CARD_BATCH_SIZE = 8;
+
+function buildCardNode(card, qrSlot){
+  var cardNode = el(
+    '<div class="card' + (card.eligible === false ? ' ineligible' : '') + '">' +
+      '<div class="title-row"><div><p class="meta-line">' + escapeHtml(card.code + ' · ' + card.section + ' · ' + card.credits + ' credits') + '</p>' +
+      '<h3>' + escapeHtml(card.title) + '</h3></div>' +
+      '<div class="section-meta"><span>' + escapeHtml(card.meets) + '</span><span>' + escapeHtml(card.room) + '</span><span>' + escapeHtml(card.instructor) + '</span></div></div>' +
+      '<p class="desc">' + escapeHtml(card.desc) + '</p>' +
+      '<div class="badge-row">' +
+        card.tags.map(function(t){ return '<span class="requirement-tag">' + escapeHtml(t) + '</span>'; }).join('') +
+        '<span class="term-tag">' + escapeHtml(card.term) + '</span>' +
+      '</div>' +
+      '<div class="card-footer"><div class="row-flex">' +
+        '<span class="status-badge ' + (card.eligible === false ? 'nm' : 'met') + '">' + escapeHtml(card.status) + '</span>' +
+        '<div class="feedback-marks" role="radiogroup" aria-label="Feedback for ' + escapeHtml(card.title) + '"></div>' +
+      '</div><button type="button" class="view-details">View details</button></div>' +
+      '<div class="card-details" style="display:none;"></div>' +
+    '</div>'
+  );
+  var fm = cardNode.querySelector('.feedback-marks');
+  MARKS.forEach(function(markLabel){
+    var seg = el('<button type="button" class="fm-seg" role="radio" aria-checked="' + (card.mark === markLabel ? 'true' : 'false') + '">' + escapeHtml(markLabel) + '</button>');
+    if (card.mark === markLabel) seg.classList.add('selected');
+    seg.addEventListener('click', function(){
+      card.mark = markLabel;
+      fm.querySelectorAll('.fm-seg').forEach(function(s){ s.classList.remove('selected'); s.setAttribute('aria-checked','false'); });
+      seg.classList.add('selected');
+      seg.setAttribute('aria-checked','true');
+      afterCardMarked(qrSlot);
+    });
+    fm.appendChild(seg);
+  });
+  cardNode.querySelector('.view-details').addEventListener('click', function(){
+    var d = cardNode.querySelector('.card-details');
+    var open = d.style.display !== 'none';
+    d.style.display = open ? 'none' : '';
+    if (!open) d.textContent = card.details;
+  });
+  return cardNode;
+}
+
+/**
+ * Defaults to showing CARD_BATCH_SIZE (8) cards per user request, rather than
+ * dumping the full >=12-course batch (FR-22) at once. A "Show more courses"
+ * control reveals the rest in the same 8-at-a-time increments. Below the list,
+ * a lookup box browses by autofill (same pattern as the intake board's course
+ * search) and ADDS the chosen course into the scrollable list — it does not
+ * filter the list down, and "Show more courses" keeps working on the original
+ * batch independently of anything added this way.
+ */
+function renderCourseCardList(container){
+  var head = el('<div class="card-list-head"></div>');
+  container.appendChild(head);
+  var list = el('<div class="scroll-list"></div>');
+  container.appendChild(list);
+  var moreRow = el('<div class="card-more-row"></div>');
+  container.appendChild(moreRow);
+  var qrSlot = el('<div></div>');
+  container.appendChild(qrSlot);
+
+  var visibleCount = CARD_BATCH_SIZE;
+  var addedCodes = []; // codes revealed via search, shown regardless of visibleCount
+  var searchNote = '';
+
+  // FR-23: flagged and sorted after eligible ones, never hidden. A stable sort
+  // (Array#sort is stable per spec in all current engines) so otherwise-equal
+  // cards keep their original relative order within each eligibility group.
+  function orderedCards(){
+    return CARDS.slice().sort(function(a, b){
+      return (a.eligible === false ? 1 : 0) - (b.eligible === false ? 1 : 0);
+    });
+  }
+
+  // Suggestion pool for the autofill box: every current recommendation plus
+  // any wider-catalog course not already among them, deduped by code.
+  function searchPool(){
+    var pool = CARDS.map(function(c){ return { code: c.code, title: c.title }; });
+    CATALOG.forEach(function(c){
+      if (!pool.some(function(p){ return p.code === c.code; })) pool.push({ code: c.code, title: c.title });
+    });
+    return pool;
+  }
+
+  function addCourseByCode(code){
+    var existing = CARDS.filter(function(c){ return c.code === code; })[0];
+    if (existing) {
+      if (addedCodes.indexOf(existing.code) === -1) addedCodes.push(existing.code);
+      searchNote = existing.code + ' added to your list above.';
+    } else {
+      var catalogHit = CATALOG.filter(function(c){ return c.code === code; })[0];
+      if (!catalogHit) return;
+      var newCard = {
+        code: catalogHit.code, section: 'Section TBA', credits: 4, title: catalogHit.title,
+        meets: 'Schedule details available from the advisor', room: 'TBA', instructor: 'TBA',
+        desc: 'Added from your search — ask the advisor for full section details, prerequisites, and eligibility for ' + catalogHit.code + '.',
+        tags: ['Added by search'], term: 'Fall 2026', status: 'Not yet checked', eligible: true,
+        details: 'Prerequisite details not yet checked — ask the advisor directly about ' + catalogHit.code + '.',
+        mark: null
+      };
+      CARDS.push(newCard);
+      addedCodes.push(newCard.code);
+      searchNote = 'Added ' + newCard.code + ' — ' + newCard.title + '.';
+    }
+    redraw();
+  }
+
+  function redraw(){
+    var hadFocus = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('card-search-input');
+    list.innerHTML = '';
+    var full = orderedCards();
+    var shown = full.filter(function(c, idx){ return idx < visibleCount || addedCodes.indexOf(c.code) !== -1; });
+    shown.forEach(function(card){ list.appendChild(buildCardNode(card, qrSlot)); });
+
+    moreRow.innerHTML = '';
+    if (searchNote) {
+      var note = el('<p class="card-more-note">' + escapeHtml(searchNote) + '</p>');
+      moreRow.appendChild(note);
+    }
+    if (visibleCount < full.length) {
+      var remaining = full.length - shown.length;
+      if (remaining > 0) {
+        var moreBtn = el('<button type="button" class="quick-reply-action">Show ' + Math.min(CARD_BATCH_SIZE, remaining) + ' more courses</button>');
+        moreBtn.addEventListener('click', function(){ visibleCount += CARD_BATCH_SIZE; redraw(); scrollToBottom(); });
+        moreRow.appendChild(moreBtn);
+      }
+    }
+    var searchWrap = el('<div class="card-search-row"></div>');
+    var searchInput = el('<input type="text" class="card-search-input" placeholder="Interested in something else? Type a course code or title…" aria-label="Look up a course to add" />');
+    var suggestBox = el('<div class="autocomplete" style="display:none;"></div>');
+    searchWrap.appendChild(searchInput);
+    searchWrap.appendChild(suggestBox);
+
+    function renderSuggestions(){
+      var q = searchInput.value.trim().toLowerCase();
+      if (!q) { suggestBox.style.display = 'none'; suggestBox.innerHTML = ''; return; }
+      var matches = searchPool().filter(function(c){
+        return c.code.toLowerCase().indexOf(q) !== -1 || c.title.toLowerCase().indexOf(q) !== -1;
+      });
+      if (!matches.length) {
+        suggestBox.style.display = '';
+        suggestBox.innerHTML = '<div class="ac-row" style="color:var(--gburg-gray);">No matching course found</div>';
+        return;
+      }
+      suggestBox.style.display = '';
+      suggestBox.innerHTML = matches.map(function(c){
+        return '<button type="button" class="ac-row" data-code="' + escapeHtml(c.code) + '"><span class="ac-code">' + escapeHtml(c.code) + '</span><span class="ac-title">' + escapeHtml(c.title) + '</span></button>';
+      }).join('');
+      suggestBox.querySelectorAll('.ac-row[data-code]').forEach(function(row){
+        row.addEventListener('click', function(){ addCourseByCode(row.getAttribute('data-code')); });
+      });
+    }
+    searchInput.addEventListener('input', renderSuggestions);
+    searchInput.addEventListener('focus', renderSuggestions);
+    searchInput.addEventListener('blur', function(){
+      // Delay so a click on a suggestion registers before the dropdown hides.
+      window.setTimeout(function(){ suggestBox.style.display = 'none'; }, 150);
+    });
+    moreRow.appendChild(searchWrap);
+    if (hadFocus) searchInput.focus();
+  }
+  redraw();
+
+  scrollToBottom();
+}
+
+var anyCardMarked = false;
+function afterCardMarked(qrSlot){
+  if (anyCardMarked) return;
+  anyCardMarked = true;
+  var btn = el('<button type="button" class="quick-reply-action" style="margin-top:14px;">Rank your preferences</button>');
+  btn.addEventListener('click', onBuildSchedule);
+  var row = el('<div class="quick-reply-row"></div>');
+  row.appendChild(btn);
+  qrSlot.appendChild(row);
+}
+
+/* ===================== ranking + 4/5 choice ===================== */
+function shortlist(){
+  // Definitely-taking courses lead the initial ranked order (user request) —
+  // a stable sort keeps "interested" courses in their prior relative order.
+  return CARDS.filter(function(c){ return c.mark === 'Interested' || c.mark === '★ Definitely taking'; })
+    .sort(function(a, b){
+      return (a.mark === '★ Definitely taking' ? 0 : 1) - (b.mark === '★ Definitely taking' ? 0 : 1);
+    });
+}
+function onBuildSchedule(){
+  addUserBubble('Let’s rank my preferences.');
+  var list = shortlist();
+  if (!list.length) {
+    addAdvisorMessage(
+      'You haven’t marked any courses as interested or definitely taking yet — take a look through the list again and mark a few you’d like in your schedule.',
+      { activityLabel:'Planning next moves', delayMs:700 }
+    );
+    return;
+  }
+  addAdvisorMessage(
+    'Great — let’s rank your shortlist from most to least important, then decide how many courses to plan for.',
+    { activityLabel:'Planning next moves', delayMs:800, componentFn: function(container){ renderRankingList(container, list); } }
+  );
+}
+
+function renderRankingList(container, list){
+  var ranked = list.slice();
+  var listNode = el('<div class="rank-list"></div>');
+  container.appendChild(listNode);
+  var dragFromIndex = null;
+  function draw(){
+    listNode.innerHTML = '';
+    ranked.forEach(function(c, i){
+      var isTaking = c.mark === '★ Definitely taking';
+      var row = el(
+        '<div class="rank-row' + (isTaking ? ' taking' : '') + '" draggable="true" tabindex="0">' +
+        '<span class="rank-grip" aria-hidden="true">&#8942;&#8942;</span>' +
+        '<span class="rank-num">' + (i+1) + '.</span>' +
+        '<span class="rank-label">' + (isTaking ? '<span class="rank-taking-tag">★ Definitely taking</span> ' : '') + escapeHtml(c.code + ' — ' + c.title) + '</span>' +
+        '<div class="rank-btns"><button type="button" aria-label="Move ' + escapeHtml(c.code) + ' up"' + (i===0?' disabled':'') + '>&#8593;</button>' +
+        '<button type="button" aria-label="Move ' + escapeHtml(c.code) + ' down"' + (i===ranked.length-1?' disabled':'') + '>&#8595;</button></div></div>'
+      );
+      var ups = row.querySelectorAll('button');
+      ups[0].addEventListener('click', function(){ if (i>0){ var tmp=ranked[i-1]; ranked[i-1]=ranked[i]; ranked[i]=tmp; draw(); } });
+      ups[1].addEventListener('click', function(){ if (i<ranked.length-1){ var tmp=ranked[i+1]; ranked[i+1]=ranked[i]; ranked[i]=tmp; draw(); } });
+
+      // Drag-and-drop reordering — supplements the up/down buttons rather than
+      // replacing them, since drag-and-drop alone isn't keyboard-accessible.
+      row.addEventListener('dragstart', function(e){
+        dragFromIndex = i;
+        row.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(i));
+      });
+      row.addEventListener('dragend', function(){
+        row.classList.remove('dragging');
+        listNode.querySelectorAll('.rank-row').forEach(function(r){ r.classList.remove('drag-over'); });
+      });
+      row.addEventListener('dragover', function(e){
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        row.classList.add('drag-over');
+      });
+      row.addEventListener('dragleave', function(){ row.classList.remove('drag-over'); });
+      row.addEventListener('drop', function(e){
+        e.preventDefault();
+        row.classList.remove('drag-over');
+        if (dragFromIndex === null || dragFromIndex === i) return;
+        var moved = ranked.splice(dragFromIndex, 1)[0];
+        ranked.splice(i, 0, moved);
+        dragFromIndex = null;
+        draw();
+      });
+
+      listNode.appendChild(row);
+    });
+  }
+  draw();
+
+  var qrRow = el('<div class="quick-reply-row" style="margin-top:10px;"></div>');
+  container.appendChild(qrRow);
+  var askCountDone = false;
+  // After a short settle, ask the 4-or-5 question.
+  window.setTimeout(function(){
+    if (askCountDone) return;
+    askCountDone = true;
+    addAdvisorMessage(
+      'Do you want to plan for a 4- or 5-course semester?',
+      {
+        activityLabel:'Planning next moves', delayMs:500,
+        quickReplies:[
+          { label:'4 courses', onClick: function(){ onCourseCountChosen(4); } },
+          { label:'5 courses', onClick: function(){ onCourseCountChosen(5); } }
+        ]
+      }
+    );
+  }, 400);
+}
+
+/* ===================== course-set candidates / calendar ===================== */
+/* Canonical 4-course baseline, verified consistent with the mocks (no ECON-201
+   duplicate bug). Two invented alternates per the task's explicit instruction. */
+var BASE_COURSES = {
+  MATH107: { code:'MATH 107', title:'Calculus I', days:['Mon','Wed','Fri'], time:'9:10–10:00 AM', room:'Masters 201', accent:'var(--gburg-blue)', slot:'9:00 AM' },
+  CS216:   { code:'CS 216', title:'Data Structures', days:['Tue','Thu'], time:'10:10–11:25 AM', room:'Glatfelter 104', accent:'var(--gburg-orange)', slot:'10:00 AM', rowspan:2 },
+  ECON201: { code:'ECON 201', title:'Microeconomics', days:['Mon','Wed','Fri'], time:'11:10 AM–12:25 PM', room:'Stevenson 101', accent:'var(--gburg-sky)', slot:'11:00 AM', rowspan:2 },
+  PSYCH101:{ code:'PSYCH 101', title:'Intro to Psychology', days:['Mon','Wed','Fri'], time:'1:10–2:25 PM', room:'Science Center 200', accent:'var(--accent-5)', slot:'1:00 PM', rowspan:2 },
+  ENGL101: { code:'ENGL 101', title:'Introduction to Literature', days:['Mon','Wed','Fri'], time:'11:10 AM–12:25 PM', room:'Breidenbaugh 102', accent:'var(--gburg-sky)', slot:'11:00 AM', rowspan:2 },
+  SOC101:  { code:'SOC 101', title:'Introduction to Sociology', days:['Mon','Wed','Fri'], time:'1:10–2:25 PM', room:'Glatfelter 208', accent:'#f3ebe2', slot:'1:00 PM', rowspan:2 }
+};
+var CANDIDATES = [
+  { label:'Your top set', courses:['MATH107','CS216','ECON201','PSYCH101'], diff:null },
+  { label:'Alternative 1', courses:['MATH107','CS216','ENGL101','PSYCH101'], diff:'Swapped: ECON 201 → ENGL 101' },
+  { label:'Alternative 2', courses:['MATH107','CS216','ENGL101','SOC101'], diff:'Swapped: ECON 201 → ENGL 101, PSYCH 101 → SOC 101' }
+];
+var candidateIndex = 0;
+var finalizedCandidate = null;
+
+function onCourseCountChosen(n){
+  addUserBubble(n + ' courses, please.');
+  if (n === 5) {
+    addAdvisorMessage(
+      'Got it. A 5-course semester follows the same process — for this walkthrough I’ll continue building out your 4-course set so the calendar below stays fully worked out.',
+      { activityLabel:'Planning next moves', delayMs:700, onShown: presentCourseSet }
+    );
+    return;
+  }
+  presentCourseSet();
+}
+
+function presentCourseSet(){
+  addAdvisorMessage(
+    'Here’s how your Fall 2026 semester could look. Along the way, MATH 211 was skipped — it conflicts with CS 216, Tu/Th 10:10–11:25 AM. I’ve laid out your top-preferred set plus two alternatives — use the arrows to compare them.',
+    {
+      activityLabel:'Checking the semester', delayMs:1200,
+      componentFn: function(container){ renderCandidateBrowser(container); }
+    }
+  );
+}
+
+function buildCalendarGrid(courseKeys){
+  var DAY_COLS = ['Mon','Tue','Wed','Thu','Fri'];
+  var SLOTS = ['8:00 AM','9:00 AM','10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM'];
+  var grid = {}; // slot -> day -> block html (with rowspan handled by skipping next slot)
+  var skipCell = {}; // "slot|day" -> true when covered by a rowspan above
+
+  courseKeys.forEach(function(key){
+    var c = BASE_COURSES[key];
+    var slotIdx = SLOTS.indexOf(c.slot);
+    c.days.forEach(function(day){
+      grid[c.slot + '|' + day] = c;
+      if (c.rowspan === 2 && slotIdx + 1 < SLOTS.length) {
+        skipCell[SLOTS[slotIdx+1] + '|' + day] = true;
+      }
+    });
+  });
+
+  var html = '<table class="cal"><thead><tr><th class="time-col"></th>' +
+    DAY_COLS.map(function(d){ return '<th scope="col">' + d + '</th>'; }).join('') + '</tr></thead><tbody>';
+  SLOTS.forEach(function(slot){
+    html += '<tr><th scope="row" class="time-cell">' + slot + '</th>';
+    DAY_COLS.forEach(function(day){
+      var key = slot + '|' + day;
+      if (skipCell[key]) { return; } // cell covered by rowspan above; omit entirely like the mock
+      var c = grid[key];
+      if (!c) { html += '<td></td>'; return; }
+      var rowspanAttr = c.rowspan === 2 ? ' rowspan="2"' : '';
+      html += '<td' + rowspanAttr + '><div class="block" style="background-color:' + colorTint(c.accent) + ';">' +
+        '<span class="code">' + escapeHtml(c.code) + '</span>' +
+        '<span class="meta">' + escapeHtml(c.title) + '</span>' +
+        '<span class="meta">' + escapeHtml(c.time) + '</span>' +
+        '<span class="meta">' + escapeHtml(c.room) + '</span>' +
+        '</div></td>';
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  return html;
+}
+function colorTint(accentVar){
+  // Light pastel tint per distinct course accent, done in plain CSS colors (color-mix
+  // isn't universally available offline, so pastel hexes are precomputed instead).
+  var map = {
+    'var(--gburg-blue)':'#dce6f2',
+    'var(--gburg-orange)':'#fbe3d4',
+    'var(--gburg-sky)':'#e3f6ff',
+    'var(--accent-5)':'#f6e4e1',
+    '#f3ebe2':'#f3ebe2'
+  };
+  return map[accentVar] || '#eee';
+}
+
+function renderCandidateBrowser(container){
+  var card = el('<div class="cal-card" role="region" aria-label="Course set calendar"></div>');
+  container.appendChild(card);
+  var top = el(
+    '<div class="cal-top-row"><div class="cal-header"><h3></h3><p class="sub"></p></div>' +
+    '<div class="cal-nav" aria-live="polite">' +
+    '<button type="button" class="cal-nav-btn" aria-label="Previous candidate">&#8249;</button>' +
+    '<span class="cal-nav-label"></span>' +
+    '<button type="button" class="cal-nav-btn" aria-label="Next candidate">&#8250;</button></div></div>'
+  );
+  card.appendChild(top);
+  var diffCaption = el('<p class="diff-caption" aria-live="polite"></p>');
+  card.appendChild(diffCaption);
+  var gridWrap = document.createElement('div');
+  card.appendChild(gridWrap);
+  var finalizeRow = el('<div class="quick-reply-row" style="margin-top:16px;"></div>');
+  card.appendChild(finalizeRow);
+  var finalizeBtn = el('<button type="button" class="quick-reply-action">This looks good — finalize it</button>');
+  finalizeRow.appendChild(finalizeBtn);
+  finalizeBtn.addEventListener('click', function(){ onFinalize(candidateIndex); });
+
+  function draw(){
+    var cand = CANDIDATES[candidateIndex];
+    top.querySelector('h3').textContent = cand.label;
+    top.querySelector('.sub').textContent = 'Fall 2026 · 4 courses (12 credits)';
+    top.querySelector('.cal-nav-label').textContent = 'Option ' + (candidateIndex+1) + ' of 3';
+    diffCaption.textContent = cand.diff || 'Your top-preferred set — no changes from this option.';
+    gridWrap.innerHTML = buildCalendarGrid(cand.courses);
+  }
+  top.querySelectorAll('.cal-nav-btn')[0].addEventListener('click', function(){
+    candidateIndex = (candidateIndex + 2) % 3; draw();
+  });
+  top.querySelectorAll('.cal-nav-btn')[1].addEventListener('click', function(){
+    candidateIndex = (candidateIndex + 1) % 3; draw();
+  });
+  candidateIndex = 0;
+  draw();
+  scrollToBottom();
+}
+
+/* ===================== finalize / PDF export / end chat ===================== */
+function onFinalize(idx){
+  finalizedCandidate = CANDIDATES[idx];
+  var courseList = finalizedCandidate.courses.map(function(k){ return BASE_COURSES[k].code; });
+  var listText = courseList.slice(0,-1).join(', ') + ', and ' + courseList[courseList.length-1];
+  addUserBubble((finalizedCandidate.label === 'Your top set' ? 'Option 1' : finalizedCandidate.label) + ' looks great — let’s go with that one.');
+  addAdvisorMessage(
+    'Great, your Fall 2026 set is finalized: ' + listText + '. This is for planning only — it doesn’t register you, and sections or seats may change before registration. I can put together a PDF of your progress and this course set to bring to your advisor.',
+    {
+      activityLabel:'Planning next moves', delayMs:800,
+      quickReplies:[ { label:'Download PDF summary', onClick: onDownloadPdf } ]
+    }
+  );
+}
+
+function onDownloadPdf(){
+  showToast('PDF downloaded');
+  addUserBubble('Thanks, got it!');
+  addAdvisorMessage(
+    'Before we wrap up — is there anything else you’d like help with, like degree requirements, prerequisites, or another semester to plan?',
+    {
+      activityLabel:'Planning next moves', delayMs:700,
+      quickReplies:[ { label:'No, that’s everything', onClick: onNothingElse } ]
+    }
+  );
+}
+
+function onNothingElse(){
+  addUserBubble('No, that’s everything.');
+  addAdvisorMessage(
+    'Glad I could help you plan out Fall 2026. Your session data isn’t saved anywhere — once you end the chat, it’s gone for good, so make sure you’ve kept the PDF.',
+    {
+      activityLabel:'Planning next moves', delayMs:700,
+      quickReplies:[ { label:'End chat', onClick: onEndChat, ariaLabel:'End chat — this ends the session and deletes your data immediately' } ]
+    }
+  );
+}
+
+function onEndChat(){
+  addUserBubble('End chat');
+  window.setTimeout(function(){ showScreen('screen-ended'); }, 500);
+}
+
+/* kick things off */
+showScreen('screen-welcome');
+})();
+</script>
+</body>
+</html>
