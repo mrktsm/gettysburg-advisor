@@ -1,0 +1,38 @@
+{
+  "url": "https://www.gettysburg.edu/academics/all-programs/economics",
+  "fetched_at": "2026-10-25T20:43:48+00:00",
+  "response_sha256": "0802b2cb0e802d45dcf3889b4122b200cf84693b8dff433972254d223625424e",
+  "requested_url": "https://www.gettysburg.edu/academics/all-programs/economics",
+  "title": "Economics",
+  "text": "If you’re looking for an engaging, rigorous, and contemporary field of study that explains how the world around you works, you may be a fit for Economics.\nAs a major or minor, you'll study the exchange of and competition for goods and services that influences everything from small-scale community decisions to global geopolitics. Both of the majors offered in our department—the BA in Economics and the BS in Mathematical Economics—are classified as STEM degree programs by the Department of Homeland Security, providing additional employment opportunities for students on F-1 visas after graduation.\n\nEconomics Major\nTwelve courses are required for the Economics major, Bachelor of Arts.\nIntroduction to Economics\nECON 103 Principles of Microeconomics\nECON 104 Principles of Macroeconomics\nMath Preparation\nMATH 111 Calculus I\nFive Core Courses\nECON 241 Introductory Economic & Business Statistics.\nStudents should not take if they have taken MGT 235, MATH 207 (107 prior to Fall, 2026), PSYCH 205, or BIO 260.\nECON 243 Intermediate Macroeconomic Theory,\nECON 245 Intermediate Microeconomic Theory,\nECON 249 History of Economic Thought,\nECON 350 Econometrics.\nThree Economics Electives\nThree courses from ECON 250-399\nAt least two of the three must be from 300-399\nOne Capstone Experience\nECON 401 Advanced Topics: History of Economic Thought\nECON 402 Advanced Topics in Theocratical and Applied Macro and Monetary Economics\nECON 403 Advanced Topics in Theoretical and Applied Microeconomics\n\nMathematical Economics Major, BS\nSeventeen courses are required for the Mathematical Economics major, Bachelor of Science.\nIntroduction to Economics\nECON 103 Principles of Microeconomics\nECON 104 Principles of Macroeconomics\nSix Economics Core Courses\nECON 241 Introductory Economic & Business Statistics. Students should not take if they have taken MGT 235, MATH 207 (107 prior to Fall, 2026), PSYCH 205, or BIO 260.\nECON 243 Intermediate Macroeconomic Theory,\nECON 245 Intermediate Microeconomic Theory,\nECON 249 History of Economic Thought,\nECON 350 Econometrics.\nECON 352 Advanced Econometrics.\nTwo Economics Electives\nTwo courses from ECON 250-399\nAt least one of the two must be from 300-399\nFour Math Core Courses\nMATH 111 Calculus I\nMATH 112 Calculus II\nMATH 211 Multivariable Calculus\nMATH 212 Linear Algebra\nTwo Math or Computer Science Electives\nMATH 225 Differential Equations\nMATH 321 Real Analysis\nMATH 353 Probability and Statistics\nAny other 300-level Math course\nCS 216 Data Structures and Algorithms\nOne from CS 107 Intro to Scientific Computation, CS 111 Computer Science, or DS 256 Data Science.\nCapstone Experience\nECON 404 Capstone Seminar in Mathematical Economics\n\nEconomics Minor\nSix courses are required for the minor.\nIntroduction to Economics\nECON 103 Principles of Microeconomics\nECON 104 Principles of Macroeconomics\nTwo Core Courses\nECON 241 Introductory Economic & Business Statistics. Students should not take ECON 241 if they have taken MGT 235, MATH 207 (107 prior to Fall, 2026), PSYCH 205, or BIO 260.\nECON 243 Intermediate Macroeconomic Theory\nECON 245 Intermediate Microeconomic Theory\nECON 249 History of Economic Thought\nECON 350 Econometrics.\nTwo Economics Electives\nTwo courses from ECON 250 and above.\nNotes\nCourses taken under the S/U grading option do not count toward the minor.\n\nFirst Year Advising and Registration recommendations\nThe Economics department offers a BA in Economics and a BS in Mathematical Economics. Students planning graduate study in Economics are strongly encouraged to pursue the BS degree.\nBefore you register\nAP/transfer credit in Microeconomics counts as ECON 103: start with ECON 104\nAP/transfer credit in Macroeconomics counts as ECON 104: start with ECON 103. (AP Macroeconomics does not satisfy the First-Year Data and Society requirement.)\nStudents receive credit for ECON 103 cannot also receive credit for ECON 105\nCommon first-year courses\nRequired: prospective majors (take both, in any order)\nECON 103 Principles of Microeconomics\nECON 104 Principles of Macroeconomics\nBoth courses meet the Social Sciences Multiple Inquiries requirement and are prerequisites for 200-level regional economics courses.\nAlso recommended—take as early as possible\nECON 241 Introductory Economics and Business Statistics\nMATH 111 Calculus I (required for the major; prerequisite for some sophomore courses)",
+  "labels": [
+    [
+      0,
+      92,
+      "Curriculum context"
+    ],
+    [
+      92,
+      225,
+      "Economics Major"
+    ],
+    [
+      225,
+      404,
+      "Mathematical Economics Major, BS"
+    ],
+    [
+      404,
+      503,
+      "Economics Minor"
+    ],
+    [
+      503,
+      652,
+      "Curriculum context"
+    ]
+  ],
+  "text_sha256": "37491025c9bcef72c4ad207893cc2fa8ae8e68c685eaaa5d2f789321a04234f1",
+  "related_program_pages": [],
+  "extraction_version": "curriculum-window-v1"
+}

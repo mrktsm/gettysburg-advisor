@@ -17,22 +17,30 @@ Run from the repository root with Python 3 (standard library only):
 | `prepare_course_knowledge.py` | `courses.jsonl`, `course_extraction_report.json` |
 | `prepare_checksheet_knowledge.py` | `checksheet.jsonl` |
 | `prepare_cs_program_knowledge.py` | `programs/computer-science.jsonl` |
+| `prepare_all_programs_site_knowledge.py` | `programs/all-programs-site.jsonl`, complete parents, coverage report |
 
 Website scripts use saved `snapshots/*.json` offline. Add `--fetch` to download
 and replace a snapshot. Snapshots retain text, URL, timestamp, and response hash.
 Raw HTML and full generated JSONL exports are ignored by Git.
+The all-programs pipeline uses readable sources in `snapshots/program-curricula/`
+offline and a separate ignored raw-page cache. See [program preparation](programs/README.md)
+for coverage, overlapping windows, and indexing guidance.
 
 ## Records and applicability
 
 Each JSONL record has `id`, `text`, and flat `metadata` for identity, source,
 section, content hash, and applicability. Course identity is `(course_id, code)`.
-Programs use one file per department, distinguishing degrees and minors in metadata.
+The all-programs export defaults to requirement sections, with overlapping windows
+inside long sections. It retains degree/minor/cohort headings and complete parent
+sections for retrieval expansion. The whole-document strategy remains available
+for comparison; named experiments keep exports separate.
 
 - Checksheet: Fall 2025 entrants onward, based on user confirmation.
 - CS BA/BS/minor: all entry years, based on user confirmation, not an explicit
   statement on the page. Other programs do not inherit this scope.
 - Program passages use website text only. `needs_review` means applicability
   is unresolved. `sources.json` inventories the initial samples only.
+  The new all-programs export does not inherit the CS-only applicability confirmation.
 
 ## Course coverage and indexing
 
