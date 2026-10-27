@@ -1,0 +1,231 @@
+{
+  "source_url": "https://www.gettysburg.edu/academics/all-programs",
+  "fetched_at": "2026-10-25T20:43:41+00:00",
+  "response_sha256": "78e6acf0ccb4055832051bb6b34cdd26e4f27d996f0823acbeb1139cd256d85a",
+  "programs": [
+    {
+      "name": "Africana Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/africana-studies"
+    },
+    {
+      "name": "American History",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/american-history"
+    },
+    {
+      "name": "Ancient Greek and Roman Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/ancient-greek-and-roman-studies"
+    },
+    {
+      "name": "Anthropology",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/anthropology"
+    },
+    {
+      "name": "Art and Art History",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/art-and-art-history"
+    },
+    {
+      "name": "Biochemistry and Molecular Biology",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/biochemistry-and-molecular-biology"
+    },
+    {
+      "name": "Biology",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/biology"
+    },
+    {
+      "name": "Business, Organizations, and Management",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/business-organizations-and-management"
+    },
+    {
+      "name": "Chemistry",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/chemistry"
+    },
+    {
+      "name": "Chinese Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/chinese-studies"
+    },
+    {
+      "name": "Cinema and Media Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/cinema-and-media-studies"
+    },
+    {
+      "name": "Civil War Era Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/civil-war-era-studies"
+    },
+    {
+      "name": "Communication Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/communication-studies"
+    },
+    {
+      "name": "Computer Science",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/computer-science"
+    },
+    {
+      "name": "Data Science",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/data-science"
+    },
+    {
+      "name": "Economics",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/economics"
+    },
+    {
+      "name": "Educational Design and Inquiry",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/educational-design-and-inquiry"
+    },
+    {
+      "name": "Engineering Dual Degree",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/engineering-dual-degree"
+    },
+    {
+      "name": "English",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/english"
+    },
+    {
+      "name": "Environmental Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/environmental-studies"
+    },
+    {
+      "name": "Finance",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/finance"
+    },
+    {
+      "name": "French",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/french"
+    },
+    {
+      "name": "German Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/german-studies"
+    },
+    {
+      "name": "Greek",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/greek"
+    },
+    {
+      "name": "Health Professions Advising",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/health-professions-advising"
+    },
+    {
+      "name": "Health Sciences",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/health-sciences"
+    },
+    {
+      "name": "History",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/history"
+    },
+    {
+      "name": "Individualized Major",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/individualized-major"
+    },
+    {
+      "name": "Interdisciplinary Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/interdisciplinary-studies"
+    },
+    {
+      "name": "International and Global Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/international-and-global-studies"
+    },
+    {
+      "name": "Italian Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/italian-studies"
+    },
+    {
+      "name": "Japanese Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/japanese-studies"
+    },
+    {
+      "name": "Jewish Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/jewish-studies"
+    },
+    {
+      "name": "Latin",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/latin"
+    },
+    {
+      "name": "Latin American, Caribbean, and Latino Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/latin-american-caribbean-and-latino-studies"
+    },
+    {
+      "name": "Mathematical Economics",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/mathematical-economics"
+    },
+    {
+      "name": "Mathematics",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/mathematics"
+    },
+    {
+      "name": "Middle East and Islamic Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/middle-east-and-islamic-studies"
+    },
+    {
+      "name": "Music",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/music"
+    },
+    {
+      "name": "Neuroscience",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/neuroscience"
+    },
+    {
+      "name": "Peace and Justice Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/peace-and-justice-studies"
+    },
+    {
+      "name": "Philosophy",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/philosophy"
+    },
+    {
+      "name": "Physics",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/physics"
+    },
+    {
+      "name": "Political Science",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/political-science"
+    },
+    {
+      "name": "Pre-law Advising",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/pre-law-advising"
+    },
+    {
+      "name": "Psychology",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/psychology"
+    },
+    {
+      "name": "Public Health Policy",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/public-health-policy"
+    },
+    {
+      "name": "Public History",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/public-history"
+    },
+    {
+      "name": "Public Policy",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/public-policy"
+    },
+    {
+      "name": "Religious Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/religious-studies"
+    },
+    {
+      "name": "Reserve Officers Training Corps (ROTC)",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/reserve-officers-training-corps-rotc"
+    },
+    {
+      "name": "Sociology",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/sociology"
+    },
+    {
+      "name": "Spanish",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/spanish"
+    },
+    {
+      "name": "Teacher Certification",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/teacher-certification"
+    },
+    {
+      "name": "Theatre Arts",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/theatre-arts"
+    },
+    {
+      "name": "Women, Gender, and Sexuality Studies",
+      "program_url": "https://www.gettysburg.edu/academics/all-programs/women-gender-and-sexuality-studies"
+    }
+  ]
+}

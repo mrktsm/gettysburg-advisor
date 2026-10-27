@@ -30,3 +30,7 @@ _bmad/
 /knowledge/checksheet.jsonl
 /knowledge/snapshots/*.html
 /knowledge/programs/*.jsonl
+/knowledge/programs/experiments/
+# Local vector index and raw public-page cache; readable extracted sources are retained.
+/knowledge/chroma/
+/knowledge/snapshots/all-programs/

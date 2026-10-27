@@ -1,0 +1,73 @@
+{
+  "url": "https://www.gettysburg.edu/academics/all-programs/health-professions-advising",
+  "fetched_at": "2026-10-25T20:43:52+00:00",
+  "response_sha256": "93d21994757897aa8683e0b2cbd4200dee0c3226b67a14f4599d0653b621d851",
+  "requested_url": "https://www.gettysburg.edu/academics/all-programs/health-professions-advising",
+  "title": "Health Professions Advising",
+  "text": "Below are links to professional association websites which provide common requirements for health professions schools as well as comprehensive information on applications, requirements by school and information about centralized application services, among other things.\nUse this as a guide in early exploration to ensure you have enough information to prepare for the right path for you! As you narrow down and confirm your career choices, make sure to develop a list of potential schools to identify any requirements unique to their programs.\n\nDentistry\nPre-requisites\nAdmissions Process\nExperiential Requirements\n\nMedicine\nAllopathic\nPre-requisites†\nPre-requisites by school\nAdmissions Process\nExperiential Requirements\n† Minimum requirements for most schools include a year of Biology, Chemistry, Organic Chemistry, Physics and many now require at least a semester of Biochemistry.\nOsteopathic\nPre-requisites\nAdmissions Process\nExperiential Requirements\nGettysburg College offers committee letters for these professions. The committee process begins in the late fall with interviews in the spring.\nGettysburg College courses needed prior to taking the MCAT\nBiology 111 and 112, Chemistry 107 and 108, Physics 107 and 108, Cell Biology (or two semesters of Biochemistry) and Genetics, Psychology and Sociology\n\nNursing\nPre-requisites\nSome common courses are: English, Biology and/or Chemistry, Microbiology, Human Anatomy and Physiology I & II, Human Growth and Development\nFind an Entry Level BSN or MSN\nAdmissions Process\nExperiential Requirements\n\nOccupational Therapy\nPre-requisites\nCommon pre-requisites: Anatomy and Physiology, Lifespan Psychology, Statistics and Sociology and Anthropology\nEntry Level Masters and OTD\nAdmissions Process\nExperiential Requirements\n\nOptometry\nPre-requisites\nAdmissions Process\nExperiential Requirements\n\nPodiatric Medicine\nPre-requisites\nAdmissions Process\nExperiential Requirements\n\nPhysical Therapy\nAdmissions Process and Experiential Requirements\n\nPhysician Assistant\nPrerequisites and Experiential Requirements\n\nPublic Health\nPrerequisites and Admissions Process\n\nVeterinary Medicine\nAdmissions Process and Experiential Requirements\n\nApplying for Medical or Dental School\nLearn more about applying for Medical or Dental School\nOutcomes\nMedicine/Health Professions Graduate School Outcomes\nPartnership Opportunities\nGettysburg College offers a variety of academic pathways tailored for students looking to expand their education and career opportunities. These opportunities provide a unique combination of rigorous coursework and practical experience, helping students gain valuable skills and credentials while saving time and tuition costs. Each partnership program is designed to enhance academic development and career readiness, preparing students for leadership roles in their chosen fields.\nMedical / Science\nMeritus School of Osteopathic Medicine\nPenn State College of Medicine\nTowson University\nVillanova University",
+  "labels": [
+    [
+      0,
+      82,
+      "Curriculum context"
+    ],
+    [
+      82,
+      88,
+      "Dentistry"
+    ],
+    [
+      88,
+      183,
+      "Medicine"
+    ],
+    [
+      183,
+      216,
+      "Nursing"
+    ],
+    [
+      216,
+      240,
+      "Occupational Therapy"
+    ],
+    [
+      240,
+      246,
+      "Optometry"
+    ],
+    [
+      246,
+      253,
+      "Podiatric Medicine"
+    ],
+    [
+      253,
+      260,
+      "Physical Therapy"
+    ],
+    [
+      260,
+      266,
+      "Physician Assistant"
+    ],
+    [
+      266,
+      272,
+      "Public Health"
+    ],
+    [
+      272,
+      279,
+      "Veterinary Medicine"
+    ],
+    [
+      279,
+      384,
+      "Curriculum context"
+    ]
+  ],
+  "text_sha256": "5cf895c1b0f511e9b85d94a9e2f47ab3c2b4a78c339b12bdb8f50b558c7f8f1a",
+  "related_program_pages": [],
+  "extraction_version": "curriculum-window-v1"
+}
