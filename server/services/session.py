@@ -3,10 +3,14 @@
 The one place routes call for anonymous-session work (AD-6/AD-7) — never
 server/stores/session_store directly.
 """
+import logging
 import secrets
 from datetime import datetime, timezone
 
+from server import config
 from server.stores import session_store
+
+logger = logging.getLogger(__name__)
 
 
 def _now():
@@ -28,8 +32,40 @@ def touch_and_validate(db_path, token):
 
     Returns the live chat_sessions row, or None if the token is missing,
     unknown, or belongs to an ended session — the three cases a caller
-    should treat identically (410 Gone).
+    should treat identically (410 Gone). A token whose session is already
+    stale (idle longer than config.session_idle_minutes()) is deleted on the
+    spot via the shared delete_session path instead of being revived.
     """
     if not token:
         return None
-    return session_store.touch_last_active(db_path, token, _now())
+    row = session_store.get_by_token(db_path, token)
+    if row is None:
+        return None
+
+    now = _now()
+    cutoff = session_store.session_cutoff(now, config.session_idle_minutes())
+    if row["last_active_at"] < cutoff:
+        session_store.delete_session(db_path, row["id"], row["student_id"], cutoff)
+        return None
+
+    return session_store.touch_last_active(db_path, token, now)
+
+
+def sweep_idle_sessions(db_path, now=None, idle_minutes=None):
+    """Delete every active session idle longer than idle_minutes as of now.
+
+    Directly callable and testable without any background-task machinery —
+    pass explicit now/idle_minutes for a controllable-clock test. Defaults
+    to the real clock and config.session_idle_minutes() for the real
+    background sweep loop.
+    """
+    if now is None:
+        now = _now()
+    if idle_minutes is None:
+        idle_minutes = config.session_idle_minutes()
+
+    cutoff = session_store.session_cutoff(now, idle_minutes)
+    idle = session_store.list_idle_sessions(db_path, now, idle_minutes)
+    for session in idle:
+        session_store.delete_session(db_path, session["id"], session["student_id"], cutoff)
+    logger.info("Session sweep deleted %d idle session(s)", len(idle))

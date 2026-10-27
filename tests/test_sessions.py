@@ -2,16 +2,22 @@
 import re
 import sqlite3
 import tempfile
+import time
 import unittest
 import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi import APIRouter, Depends
 from fastapi.testclient import TestClient
 
+import server.app as app_module
 from database.init_user_db import _migrate, _migrate_chat_sessions
 from server.app import create_app
 from server.routes.sessions import require_session
+from server.services import session as session_service
+from server.stores import session_store
 
 
 class UserDatabaseFixture:
@@ -135,6 +141,237 @@ class SessionRouteTests(UserDatabaseFixture, unittest.TestCase):
 
         second_last_active = self.row_for_token(token)["last_active_at"]
         self.assertGreater(second_last_active, first_last_active)
+
+    def test_stale_token_is_deleted_on_request_and_returns_410(self):
+        token = self.create_session()["token"]
+        student_id = self.row_for_token(token)["student_id"]
+        stale = (datetime.now(timezone.utc) - timedelta(minutes=121)).isoformat()
+        with sqlite3.connect(self.user_db) as con:
+            con.execute(
+                "UPDATE chat_sessions SET last_active_at = ? WHERE token = ?", (stale, token)
+            )
+            con.commit()
+
+        response = self.client.get("/protected", headers={"X-Session-Id": token})
+        self.assertEqual(response.status_code, 410)
+
+        self.assertIsNone(self.row_for_token(token))
+        with sqlite3.connect(self.user_db) as con:
+            remaining = con.execute(
+                "SELECT COUNT(*) FROM students WHERE id = ?", (student_id,)
+            ).fetchone()[0]
+        self.assertEqual(remaining, 0)
+
+    def test_fresh_token_within_threshold_is_not_deleted(self):
+        token = self.create_session()["token"]
+        fresh = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()
+        with sqlite3.connect(self.user_db) as con:
+            con.execute(
+                "UPDATE chat_sessions SET last_active_at = ? WHERE token = ?", (fresh, token)
+            )
+            con.commit()
+
+        response = self.client.get("/protected", headers={"X-Session-Id": token})
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNotNone(self.row_for_token(token))
+
+
+class SessionSweepTests(UserDatabaseFixture, unittest.TestCase):
+    """delete_session / list_idle_sessions / sweep_idle_sessions, exercised
+    directly with an explicit, controllable clock — no real waiting, no
+    clock-mocking library needed.
+    """
+
+    def _seed_session(self, token, last_active_at, status="active"):
+        now = "2026-01-01T00:00:00+00:00"
+        with sqlite3.connect(self.user_db) as con:
+            con.execute("PRAGMA foreign_keys = ON")
+            student_id = con.execute(
+                "INSERT INTO students (external_id, created_at, updated_at) VALUES (NULL, ?, ?)",
+                (now, now),
+            ).lastrowid
+            profile_id = con.execute(
+                "INSERT INTO intake_profiles (student_id, class_year, captured_at) VALUES (?, 'Sophomore', ?)",
+                (student_id, now),
+            ).lastrowid
+            con.execute(
+                "INSERT INTO profile_interests (profile_id, interest) VALUES (?, 'AI')",
+                (profile_id,),
+            )
+            con.execute(
+                "INSERT INTO profile_majors (profile_id, program, status) VALUES (?, 'CS', 'declared')",
+                (profile_id,),
+            )
+            session_id = con.execute(
+                "INSERT INTO chat_sessions "
+                "(student_id, profile_id, token, started_at, last_active_at, status) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (student_id, profile_id, token, now, last_active_at, status),
+            ).lastrowid
+            con.commit()
+        return {"session_id": session_id, "student_id": student_id, "profile_id": profile_id}
+
+    def _exists(self, seed):
+        with sqlite3.connect(self.user_db) as con:
+            return {
+                "student": con.execute(
+                    "SELECT COUNT(*) FROM students WHERE id = ?", (seed["student_id"],)
+                ).fetchone()[0],
+                "session": con.execute(
+                    "SELECT COUNT(*) FROM chat_sessions WHERE id = ?", (seed["session_id"],)
+                ).fetchone()[0],
+                "profile": con.execute(
+                    "SELECT COUNT(*) FROM intake_profiles WHERE id = ?", (seed["profile_id"],)
+                ).fetchone()[0],
+                "major": con.execute(
+                    "SELECT COUNT(*) FROM profile_majors WHERE profile_id = ?", (seed["profile_id"],)
+                ).fetchone()[0],
+                "interest": con.execute(
+                    "SELECT COUNT(*) FROM profile_interests WHERE profile_id = ?", (seed["profile_id"],)
+                ).fetchone()[0],
+            }
+
+    def test_sweep_deletes_idle_session_every_table_and_keeps_active_one(self):
+        idle = self._seed_session("idle-token", "2026-01-02T09:00:00+00:00")  # 180 min idle
+        active = self._seed_session("active-token", "2026-01-02T11:30:00+00:00")  # 30 min idle
+
+        session_service.sweep_idle_sessions(
+            self.user_db, now="2026-01-02T12:00:00+00:00", idle_minutes=120
+        )
+
+        self.assertEqual(
+            self._exists(idle),
+            {"student": 0, "session": 0, "profile": 0, "major": 0, "interest": 0},
+        )
+        self.assertEqual(
+            self._exists(active),
+            {"student": 1, "session": 1, "profile": 1, "major": 1, "interest": 1},
+        )
+
+    def test_sweep_is_a_noop_with_zero_idle_sessions(self):
+        active = self._seed_session("only-token", "2026-01-02T11:30:00+00:00")
+
+        session_service.sweep_idle_sessions(
+            self.user_db, now="2026-01-02T12:00:00+00:00", idle_minutes=120
+        )
+
+        self.assertEqual(self._exists(active)["session"], 1)
+
+    def test_idle_exactly_at_threshold_is_not_swept(self):
+        # Strictly greater-than (epics.md's wording): exactly idle_minutes
+        # old survives the sweep.
+        seed = self._seed_session("boundary-token", "2026-01-02T10:00:00+00:00")
+
+        session_service.sweep_idle_sessions(
+            self.user_db, now="2026-01-02T12:00:00+00:00", idle_minutes=120
+        )
+
+        self.assertEqual(self._exists(seed)["session"], 1)
+
+    def test_delete_session_is_a_noop_when_row_was_touched_after_the_cutoff(self):
+        # The sweep's TOCTOU gap: a concurrent request refreshed
+        # last_active_at between list_idle_sessions' read and this call.
+        seed = self._seed_session("raced-token", "2026-01-02T09:00:00+00:00")
+        cutoff = "2026-01-02T10:00:00+00:00"
+        with sqlite3.connect(self.user_db) as con:
+            con.execute(
+                "UPDATE chat_sessions SET last_active_at = ? WHERE id = ?",
+                ("2026-01-02T11:59:00+00:00", seed["session_id"]),
+            )
+            con.commit()
+
+        session_store.delete_session(self.user_db, seed["session_id"], seed["student_id"], cutoff)
+
+        self.assertEqual(self._exists(seed)["session"], 1)
+
+    def test_list_idle_sessions_returns_only_active_rows_past_cutoff(self):
+        idle = self._seed_session("idle-token", "2026-01-02T09:00:00+00:00")
+        self._seed_session("active-token", "2026-01-02T11:30:00+00:00")
+        self._seed_session("ended-token", "2026-01-02T09:00:00+00:00", status="ended")
+
+        rows = session_store.list_idle_sessions(
+            self.user_db, now="2026-01-02T12:00:00+00:00", idle_minutes=120
+        )
+
+        self.assertEqual([row["id"] for row in rows], [idle["session_id"]])
+
+
+class SweepLifespanTests(UserDatabaseFixture, unittest.TestCase):
+    """Exercises the actual background-task wiring in server/app.py — the
+    `lifespan` context manager, `start_sweep` gate, and `_sweep_loop` — not
+    just the pure `sweep_idle_sessions` function. A stale session seeded
+    before the app starts must be gone after the real loop ticks, and
+    shutdown must cancel the task without raising.
+    """
+
+    def test_background_sweep_deletes_stale_session_and_shuts_down_cleanly(self):
+        app = create_app(db_path=self.catalog_db, user_db_path=self.user_db, start_sweep=True)
+
+        now = datetime.now(timezone.utc).isoformat()
+        stale = (datetime.now(timezone.utc) - timedelta(minutes=121)).isoformat()
+        with sqlite3.connect(self.user_db) as con:
+            con.execute("PRAGMA foreign_keys = ON")
+            student_id = con.execute(
+                "INSERT INTO students (external_id, created_at, updated_at) VALUES (NULL, ?, ?)",
+                (now, now),
+            ).lastrowid
+            con.execute(
+                "INSERT INTO chat_sessions (student_id, token, started_at, last_active_at, status) "
+                "VALUES (?, 'lifespan-stale-token', ?, ?, 'active')",
+                (student_id, now, stale),
+            )
+            con.commit()
+
+        remaining = None
+        with patch.object(app_module, "SWEEP_INTERVAL_SECONDS", 0.05):
+            with TestClient(app) as client:
+                deadline = time.time() + 2
+                while time.time() < deadline:
+                    with sqlite3.connect(self.user_db) as con:
+                        remaining = con.execute(
+                            "SELECT COUNT(*) FROM chat_sessions WHERE token = 'lifespan-stale-token'"
+                        ).fetchone()[0]
+                    if remaining == 0:
+                        break
+                    time.sleep(0.05)
+                self.assertIsNotNone(client.get("/health"))
+        # The `with` block exiting without raising confirms shutdown
+        # cancelled the loop task cleanly.
+
+        self.assertEqual(remaining, 0)
+        with sqlite3.connect(self.user_db) as con:
+            students_left = con.execute(
+                "SELECT COUNT(*) FROM students WHERE id = ?", (student_id,)
+            ).fetchone()[0]
+        self.assertEqual(students_left, 0)
+
+    def test_start_sweep_false_leaves_a_stale_session_untouched(self):
+        app = create_app(db_path=self.catalog_db, user_db_path=self.user_db, start_sweep=False)
+
+        now = datetime.now(timezone.utc).isoformat()
+        stale = (datetime.now(timezone.utc) - timedelta(minutes=121)).isoformat()
+        with sqlite3.connect(self.user_db) as con:
+            con.execute("PRAGMA foreign_keys = ON")
+            student_id = con.execute(
+                "INSERT INTO students (external_id, created_at, updated_at) VALUES (NULL, ?, ?)",
+                (now, now),
+            ).lastrowid
+            con.execute(
+                "INSERT INTO chat_sessions (student_id, token, started_at, last_active_at, status) "
+                "VALUES (?, 'gated-off-token', ?, ?, 'active')",
+                (student_id, now, stale),
+            )
+            con.commit()
+
+        with patch.object(app_module, "SWEEP_INTERVAL_SECONDS", 0.05):
+            with TestClient(app) as client:
+                time.sleep(0.3)
+
+        with sqlite3.connect(self.user_db) as con:
+            remaining = con.execute(
+                "SELECT COUNT(*) FROM chat_sessions WHERE token = 'gated-off-token'"
+            ).fetchone()[0]
+        self.assertEqual(remaining, 1)
 
 
 class MigrationTests(unittest.TestCase):

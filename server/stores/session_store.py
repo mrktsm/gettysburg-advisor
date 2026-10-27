@@ -4,6 +4,8 @@ The sole module that opens user_data.db (AD-1) — server/services/session.py
 and server/services/intake.py are its only callers, and every other module
 goes through one of those two instead.
 """
+from datetime import datetime, timedelta
+
 from server.db import connect_readwrite
 
 
@@ -160,6 +162,63 @@ def get_profile_by_token(db_path, token):
             "minors": minors,
             "courses": courses,
         }
+    finally:
+        connection.close()
+
+
+def delete_session(db_path, session_id, student_id, last_active_before):
+    """Delete a session's chat_sessions row and its student row (cascading
+    to every profile/child row via existing FKs), but only if the row is
+    still stale as of `last_active_before` at delete time.
+
+    The `chat_sessions` delete is conditional on `last_active_at <
+    last_active_before` — the same cutoff the caller already used to decide
+    the row was stale. If that conditional delete affects 0 rows (the
+    session was touched active in the gap between the caller reading it and
+    this call), the whole thing rolls back as a no-op, so a session that's
+    genuinely active by now is never wiped out from under the student using
+    it. Only when it does delete 1 row does `students` get deleted too —
+    `chat_sessions` before `students`, since `chat_sessions.student_id` is a
+    plain REFERENCES with no ON DELETE CASCADE.
+    """
+    connection = connect_readwrite(db_path)
+    try:
+        connection.execute("BEGIN")
+        cursor = connection.execute(
+            "DELETE FROM chat_sessions WHERE id = ? AND last_active_at < ?",
+            (session_id, last_active_before),
+        )
+        if cursor.rowcount == 0:
+            connection.rollback()
+            return
+        connection.execute("DELETE FROM students WHERE id = ?", (student_id,))
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def session_cutoff(now, idle_minutes):
+    """The timestamp before which a session counts as idle: `now` minus
+    `idle_minutes`. The one place this formula is written — every caller
+    that needs a staleness cutoff (list_idle_sessions, sweep_idle_sessions,
+    touch_and_validate) goes through this instead of recomputing it.
+    """
+    return (datetime.fromisoformat(now) - timedelta(minutes=idle_minutes)).isoformat()
+
+
+def list_idle_sessions(db_path, now, idle_minutes):
+    """Return `{id, student_id}` for every active session idle longer than
+    `idle_minutes` as of `now` — strictly greater-than, matching epics.md.
+    """
+    cutoff = session_cutoff(now, idle_minutes)
+    connection = connect_readwrite(db_path)
+    try:
+        rows = connection.execute(
+            "SELECT id, student_id FROM chat_sessions "
+            "WHERE status = 'active' AND last_active_at < ?",
+            (cutoff,),
+        ).fetchall()
+        return [{"id": row["id"], "student_id": row["student_id"]} for row in rows]
     finally:
         connection.close()
 
