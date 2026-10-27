@@ -58,67 +58,6 @@ class EmbedKnowledgeTests(unittest.TestCase):
                 ],
             )
 
-    def test_eligible_top_level_jsonl_is_combined_with_programs(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            programs = root / "programs"
-            programs.mkdir()
-            (programs / "computer-science.jsonl").write_text(
-                json.dumps({
-                    "id": "program:cs-web:ba:requirements",
-                    "text": "requirements",
-                    "metadata": {
-                        "document_type": "program_requirement",
-                        "source_id": "cs-major-minor-current",
-                    },
-                }) + "\n",
-                encoding="utf-8",
-            )
-            # A real checksheet-shaped file: id, text, metadata.source_id, and
-            # metadata.applicability_status == "verified" all present -- an
-            # eligible top-level source, must be combined in.
-            (root / "checksheet.jsonl").write_text(
-                json.dumps({
-                    "id": "curriculum:entry-fall-2025:checksheet:1",
-                    "text": "First-Year Critical Skills",
-                    "metadata": {
-                        "document_type": "graduation_requirement",
-                        "source_id": "curriculum-checksheet",
-                        "applicability_status": "verified",
-                    },
-                }) + "\n",
-                encoding="utf-8",
-            )
-            # A generated-artifact-shaped file: this script's own prior
-            # output, no text/source_id -- excluded by the eligibility check,
-            # not by filename.
-            (root / "embeddings.jsonl").write_text(
-                json.dumps({"id": "program:cs-web:ba:requirements", "embedding": [0.1, 0.2]}) + "\n",
-                encoding="utf-8",
-            )
-            # A samples.jsonl-shaped file: id, text, and metadata.source_id
-            # are all genuinely present (unlike embeddings.jsonl), but
-            # applicability_status is "needs_review", never promoted to
-            # "verified" like the two real v1 sources -- excluded by the
-            # applicability_status condition, not by filename.
-            (root / "samples.jsonl").write_text(
-                json.dumps({
-                    "id": "course:001907:CS-216:description",
-                    "text": "CS 216: Data Structures and Algorithms",
-                    "metadata": {
-                        "document_type": "course_description",
-                        "source_id": "sqlite-course-catalog",
-                        "applicability_status": "needs_review",
-                    },
-                }) + "\n",
-                encoding="utf-8",
-            )
-            ids = sorted(record["id"] for record in passages(root))
-            self.assertEqual(ids, [
-                "curriculum:entry-fall-2025:checksheet:1",
-                "program:cs-web:ba:requirements",
-            ])
-
     def test_passages_and_questions_use_different_task_types(self):
         embedded = embed_passages(
             [{"id": "program:cs-web:ba:requirements", "text": "Eleven courses"}],

@@ -165,8 +165,4 @@ Run the backend tests:
 
 Tests create temporary databases from database/schema.sql and need no scraped
 database or API credentials. For the full repository suite, also install the
-root requirements.txt and requirements-dev.txt before running pytest. The
-knowledge pipeline's own dependencies (`chromadb`, `nomic[local]`) are
-separate again and not covered by any of the above -- install
-`knowledge/requirements.txt` too if you need `search_program_requirements`
-to find anything (see `knowledge/README.md`).
+root requirements.txt and requirements-dev.txt before running pytest.

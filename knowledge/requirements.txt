@@ -1,3 +1,2 @@
-chromadb==1.5.9
-nomic[local]==3.9.0
-gpt4all==2.8.2
+nomic[local]
+chromadb

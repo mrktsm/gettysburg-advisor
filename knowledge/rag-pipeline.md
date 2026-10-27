@@ -1,8 +1,7 @@
 # RAG chat pipeline
 
-Runtime flow, separate from offline knowledge preparation. The chatbot's tool
-loop already calls `search_program_requirements` (Nomic/Chroma retrieval),
-alongside its SQLite tools.
+Planned runtime flow, separate from offline knowledge preparation. The existing
+chatbot supports SQLite tools; Nomic/Chroma retrieval still needs integration.
 
 ```mermaid
 flowchart TD

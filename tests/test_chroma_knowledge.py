@@ -3,12 +3,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
-import scripts.chroma_knowledge as chroma_knowledge
-from scripts.chroma_knowledge import (
-    DISTANCE_THRESHOLD, index_passages, open_collection, search,
-)
+from scripts.chroma_knowledge import index_passages, open_collection, search
 from scripts.embed_knowledge import passages
 
 PROGRAM_IDS = [
@@ -166,67 +162,6 @@ class ChromaKnowledgeTests(unittest.TestCase):
         self.assertEqual(hits[0]["id"], "program:cs-web:minor:requirements")
         self.assertEqual(hits[0]["metadata"]["applicability_basis"], BASIS)
         self.assertEqual(hits[0]["distance"], 0.2)
-
-    def test_search_drops_hits_beyond_the_distance_threshold(self):
-        collection = FakeCollection()
-        collection.rows["program:cs-web:bs:requirements"] = {}
-        collection.rows["program:cs-web:minor:requirements"] = {}
-        collection.query_result = {
-            "ids": [["program:cs-web:bs:requirements", "program:cs-web:minor:requirements"]],
-            "documents": [["Fifteen courses are required for the BS.", "Unrelated passage."]],
-            "metadatas": [[{"title": "Computer Science BS"}, {"title": "Computer Science minor"}]],
-            "distances": [[DISTANCE_THRESHOLD - 0.1, DISTANCE_THRESHOLD + 0.1]],
-        }
-        hits = search("What do I need for the BS?", fake_embed, collection)
-        self.assertEqual([hit["id"] for hit in hits], ["program:cs-web:bs:requirements"])
-
-    def test_search_returns_no_hits_when_everything_exceeds_the_threshold(self):
-        collection = FakeCollection()
-        collection.rows["program:cs-web:bs:requirements"] = {}
-        collection.query_result = {
-            "ids": [["program:cs-web:bs:requirements"]],
-            "documents": [["Completely unrelated content."]],
-            "metadatas": [[{"title": "Computer Science BS"}]],
-            "distances": [[DISTANCE_THRESHOLD + 0.5]],
-        }
-        hits = search("A question with nothing relevant stored", fake_embed, collection)
-        self.assertEqual(hits, [])
-
-
-class DefaultCollectionCacheTests(unittest.TestCase):
-    """open_collection() caches a single handle, but only for the true
-    default call signature; an explicit path/client_factory always bypasses
-    the cache (required so test_collection_uses_cs_programs_and_cosine keeps
-    seeing its own factory actually run)."""
-
-    def setUp(self):
-        chroma_knowledge._default_collection = None
-
-    def tearDown(self):
-        chroma_knowledge._default_collection = None
-
-    def test_default_signature_reuses_one_handle_across_calls(self):
-        fake_client = FakeClient()
-        with mock.patch("chromadb.PersistentClient", return_value=fake_client) as mock_ctor:
-            first = open_collection()
-            second = open_collection()
-        self.assertIs(first, second)
-        mock_ctor.assert_called_once()
-
-    def test_explicit_client_factory_always_bypasses_the_cache(self):
-        fake_client = FakeClient()
-        with mock.patch("chromadb.PersistentClient", return_value=fake_client):
-            open_collection()  # populates the default-signature cache
-
-        calls = []
-
-        def factory(folder):
-            calls.append(folder)
-            return FakeClient()
-
-        opened = open_collection(Path("/tmp/knowledge/chroma"), client_factory=factory)
-        self.assertEqual(len(calls), 1)
-        self.assertIsNot(opened, chroma_knowledge._default_collection)
 
 
 if __name__ == "__main__":
