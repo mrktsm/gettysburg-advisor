@@ -37,5 +37,5 @@ Use the same embedding model as indexing (`nomic-embed-text-v1.5`), with
 `search_query` for questions and `search_document` for stored passages.
 Domains stay separate on disk for independent indexing; the model only sees
 `search_knowledge`. Retrieval still embeds child chunks; for programs, matched
-children are expanded to unique parent sections (token-capped) so the model
-gets complete requirement text.
+children are expanded to unique parent sections so the model gets complete
+requirement text.

@@ -193,8 +193,6 @@ def search(
 
 N_PER_DOMAIN = 3
 MAX_RESULTS = 6
-MAX_PARENT_CHARS = 6000
-MAX_TOTAL_CHARS = 12000
 PROGRAM_PARENTS = "passages/programs/programs-parents.jsonl"
 
 _parents_by_knowledge = {}
@@ -219,13 +217,7 @@ def load_program_parents(knowledge=KNOWLEDGE):
     return by_id
 
 
-def expand_hits(
-    hits,
-    knowledge=KNOWLEDGE,
-    max_results=MAX_RESULTS,
-    max_parent_chars=MAX_PARENT_CHARS,
-    max_total_chars=MAX_TOTAL_CHARS,
-):
+def expand_hits(hits, knowledge=KNOWLEDGE, max_results=MAX_RESULTS):
     """Expand program children to unique parent sections; leave other domains as-is."""
     parents = load_program_parents(knowledge)
     expanded = []
@@ -243,10 +235,7 @@ def expand_hits(
             seen.add(key)
             parent = parents.get(parent_id) if parent_id else None
             if parent is not None:
-                text = parent.get("text") or ""
-                if len(text) > max_parent_chars:
-                    text = text[:max_parent_chars]
-                row["text"] = text
+                row["text"] = parent.get("text") or ""
                 row["id"] = parent_id
                 parent_meta = parent.get("metadata") or {}
                 for field in ("title", "degree", "program_type", "document_type"):
@@ -260,11 +249,6 @@ def expand_hits(
             seen.add(row["id"])
         expanded.append(row)
 
-    while (
-        len(expanded) > 1
-        and sum(len(item.get("text") or "") for item in expanded) > max_total_chars
-    ):
-        expanded.pop()
     return expanded[:max_results]
 
 
