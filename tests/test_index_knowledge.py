@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.embed_knowledge import passages
+from scripts.embed_knowledge import DOMAINS as EMBED_DOMAINS, passages
 from scripts.index_knowledge import DOMAINS, index_passages, open_collection, search
 
 PROGRAM_IDS = [
@@ -157,14 +157,54 @@ class IndexKnowledgeTests(unittest.TestCase):
             root = Path(folder)
             write_knowledge(root)
             collection = FakeCollection()
-            indexed = index_passages(passages(root), fake_embed, collection)
+            indexed, source, _dump = index_passages(
+                passages(root), fake_embed, collection, knowledge=root,
+            )
             self.assertEqual(indexed, PROGRAM_IDS)
+            self.assertEqual(source, "nomic")
             self.assertEqual(list(collection.rows), PROGRAM_IDS)
             self.assertEqual(fake_embed.calls, ["search_document"])
             stored = collection.rows[PROGRAM_IDS[0]]
             self.assertEqual(stored["embedding"], [0.1, 0.2])
             self.assertEqual(stored["metadata"]["applicability_basis"], BASIS)
             self.assertNotIn("skipped", stored["metadata"])
+
+    def test_reuses_complete_embedding_dump(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_knowledge(root)
+            write_jsonl(
+                root / EMBED_DOMAINS["programs"]["embeddings"],
+                [
+                    {"id": passage_id, "embedding": [float(i), 0.9]}
+                    for i, passage_id in enumerate(PROGRAM_IDS)
+                ],
+            )
+            collection = FakeCollection()
+            indexed, source, dump = index_passages(
+                passages(root), fake_embed, collection, knowledge=root,
+            )
+            self.assertEqual(indexed, PROGRAM_IDS)
+            self.assertEqual(source, "dump")
+            self.assertEqual(dump, root / EMBED_DOMAINS["programs"]["embeddings"])
+            self.assertEqual(fake_embed.calls, [])
+            self.assertEqual(
+                collection.rows[PROGRAM_IDS[0]]["embedding"], [0.0, 0.9],
+            )
+
+    def test_incomplete_dump_fails_clearly(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_knowledge(root)
+            write_jsonl(
+                root / EMBED_DOMAINS["programs"]["embeddings"],
+                [{"id": PROGRAM_IDS[0], "embedding": [9.0, 9.0]}],
+            )
+            with self.assertRaisesRegex(ValueError, "re-run embed_knowledge"):
+                index_passages(
+                    passages(root), fake_embed, FakeCollection(), knowledge=root,
+                )
+            self.assertEqual(fake_embed.calls, [])
 
     def test_each_domain_indexes_only_its_passages(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -178,13 +218,15 @@ class IndexKnowledgeTests(unittest.TestCase):
             for domain, ids in expected.items():
                 with self.subTest(domain=domain):
                     collection = FakeCollection()
-                    indexed = index_passages(
+                    indexed, source, _dump = index_passages(
                         passages(root, domain=domain),
                         fake_embed,
                         collection,
                         domain=domain,
+                        knowledge=root,
                     )
                     self.assertEqual(indexed, ids)
+                    self.assertEqual(source, "nomic")
                     self.assertEqual(list(collection.rows), ids)
 
     def test_old_program_ids_are_removed(self):
@@ -197,7 +239,9 @@ class IndexKnowledgeTests(unittest.TestCase):
                 "embedding": [0.0, 0.0],
                 "metadata": {},
             }
-            index_passages(passages(root), fake_embed, collection)
+            index_passages(
+                passages(root), fake_embed, collection, knowledge=root,
+            )
             self.assertEqual(collection.deleted, ["program:cs-web:old"])
             self.assertEqual(list(collection.rows), PROGRAM_IDS)
 

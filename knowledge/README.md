@@ -126,11 +126,14 @@ use Nomic's `search_document` task. A question uses `search_query`. No API key.
 
 `index_knowledge.py` indexes each domain into `vector-database/<domain>/chroma/`
 with a collection named after the domain (`programs`, `courses`,
-`general-curriculum`). It embeds again with Nomic at index time, rather than
-reading `embeddings.jsonl`, and drops any id that is no longer in that domain's
-passage file. A question on the command line searches a collection; prefix with
-a domain name to pick the store (`programs` is the default). Chat still uses
-the programs collection only. SQLite is unchanged.
+`general-curriculum`). If `embeddings/<domain>/embeddings.jsonl` exists, those
+vectors are reused and Nomic is skipped; if the file is missing, it embeds with
+Nomic at index time. If the dump exists but is missing passage ids, indexing
+fails and asks you to re-run `embed_knowledge`. After passage text changes,
+re-run embed (or delete the dump) before indexing for fresh vectors. Stale ids
+are dropped from the collection. A question on the command line searches a
+collection; prefix with a domain name to pick the store (`programs` is the
+default). Chat still uses the programs collection only. SQLite is unchanged.
 
 ## Test
 

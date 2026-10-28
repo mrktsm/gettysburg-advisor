@@ -9,7 +9,14 @@ if str(ROOT) not in sys.path:
 from chromadb.api.types import Documents, EmbeddingFunction
 from chromadb.utils.embedding_functions import register_embedding_function
 
-from scripts.embed_knowledge import KNOWLEDGE, embed_passages, embed_query, passages
+from scripts.embed_knowledge import (
+    DOMAINS as EMBED_DOMAINS,
+    KNOWLEDGE,
+    embed_passages,
+    embed_query,
+    load_jsonl,
+    passages,
+)
 
 DOMAINS = {
     "programs": {
@@ -85,14 +92,47 @@ def _metadata(record):
     return clean
 
 
-def index_passages(records, embed_text=None, collection=None, domain="programs"):
+def vectors_for_records(
+    records, domain="programs", knowledge=KNOWLEDGE, embed_text=None,
+):
+    """Reuse embeddings.jsonl when present; otherwise embed with Nomic."""
+    try:
+        relative = EMBED_DOMAINS[domain]["embeddings"]
+    except KeyError:
+        known = ", ".join(sorted(EMBED_DOMAINS))
+        raise ValueError(f"Unknown domain {domain!r}; choose one of: {known}") from None
+    dump = knowledge / relative
+    ids = [record["id"] for record in records]
+    if not dump.is_file():
+        embedded = {
+            item["id"]: item["embedding"]
+            for item in embed_passages(records, embed_text)
+        }
+        return embedded, "nomic", dump
+    by_id = {item["id"]: item["embedding"] for item in load_jsonl(dump)}
+    missing = [item_id for item_id in ids if item_id not in by_id]
+    if missing:
+        raise ValueError(
+            f"Embedding dump for {domain!r} is missing {len(missing)} "
+            f"passage id(s); re-run embed_knowledge for this domain "
+            f"({relative})"
+        )
+    return {item_id: by_id[item_id] for item_id in ids}, "dump", dump
+
+
+def index_passages(
+    records,
+    embed_text=None,
+    collection=None,
+    domain="programs",
+    knowledge=KNOWLEDGE,
+):
     """Upsert the current passages, then drop ids that are no longer in the file."""
     if collection is None:
         collection = open_collection(domain=domain)
-    embedded = {
-        item["id"]: item["embedding"]
-        for item in embed_passages(records, embed_text)
-    }
+    embedded, source, dump = vectors_for_records(
+        records, domain=domain, knowledge=knowledge, embed_text=embed_text,
+    )
     ids = [record["id"] for record in records]
     collection.upsert(
         ids=ids,
@@ -106,7 +146,7 @@ def index_passages(records, embed_text=None, collection=None, domain="programs")
     ]
     if stale:
         collection.delete(ids=stale)
-    return ids
+    return ids, source, dump
 
 
 def search(question, embed_text=None, collection=None, n_results=3, domain="programs"):
@@ -163,7 +203,13 @@ def main(argv=None):
     if args:
         print_hits(search(" ".join(args), domain=domain))
         return
-    indexed = index_passages(passages(domain=domain), domain=domain)
+    indexed, source, dump = index_passages(
+        passages(domain=domain), domain=domain,
+    )
+    if source == "dump":
+        print(f"Reused {len(indexed)} embeddings from {dump.relative_to(ROOT)}")
+    else:
+        print(f"Embedded {len(indexed)} passages with Nomic")
     print(
         f"Indexed {len(indexed)} {domain} passages → "
         f"{DOMAINS[domain]['chroma']}"
