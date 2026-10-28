@@ -6,7 +6,13 @@ from pathlib import Path
 
 from scripts.embed_knowledge import DOMAINS as EMBED_DOMAINS, passages
 from scripts.index_knowledge import (
-    DOMAINS, index_passages, open_collection, search, search_all,
+    DOMAINS,
+    clear_program_parents_cache,
+    expand_hits,
+    index_passages,
+    open_collection,
+    search,
+    search_all,
 )
 
 PROGRAM_IDS = [
@@ -114,6 +120,7 @@ class FakeClient:
 class IndexKnowledgeTests(unittest.TestCase):
     def setUp(self):
         fake_embed.calls = []
+        clear_program_parents_cache()
 
     def test_collection_uses_domain_name_and_cosine(self):
         seen = {}
@@ -309,6 +316,67 @@ class IndexKnowledgeTests(unittest.TestCase):
         self.assertEqual(fake_embed.calls, ["search_query"])
         self.assertEqual([hit["id"] for hit in hits], ["course:b", "program:a"])
         self.assertEqual(hits[0]["domain"], "courses")
+
+    def test_expand_dedupes_parents_and_leaves_courses(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_jsonl(
+                root / "passages/programs/programs-parents.jsonl",
+                [{
+                    "id": "parent:math-minor",
+                    "text": "Full mathematics minor section with all rules.",
+                    "metadata": {"title": "Mathematics Minor", "document_type": "program_requirement"},
+                }],
+            )
+            hits = [
+                {
+                    "id": "parent:math-minor:chunk:1",
+                    "text": "child one",
+                    "distance": 0.1,
+                    "domain": "programs",
+                    "metadata": {"parent_id": "parent:math-minor", "title": "chunk"},
+                },
+                {
+                    "id": "parent:math-minor:chunk:2",
+                    "text": "child two",
+                    "distance": 0.2,
+                    "domain": "programs",
+                    "metadata": {"parent_id": "parent:math-minor"},
+                },
+                {
+                    "id": "course:cs-216",
+                    "text": "trees and graphs",
+                    "distance": 0.15,
+                    "domain": "courses",
+                    "metadata": {"title": "Data Structures"},
+                },
+            ]
+            expanded = expand_hits(hits, knowledge=root)
+            self.assertEqual(len(expanded), 2)
+            self.assertEqual(expanded[0]["id"], "parent:math-minor")
+            self.assertEqual(
+                expanded[0]["text"],
+                "Full mathematics minor section with all rules.",
+            )
+            self.assertTrue(expanded[0]["expanded_from_parent"])
+            self.assertEqual(expanded[1]["id"], "course:cs-216")
+            self.assertEqual(expanded[1]["text"], "trees and graphs")
+            self.assertFalse(expanded[1]["expanded_from_parent"])
+
+    def test_expand_keeps_child_when_parent_missing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            hits = [{
+                "id": "parent:gone:chunk:1",
+                "text": "child only",
+                "distance": 0.1,
+                "domain": "programs",
+                "metadata": {"parent_id": "parent:gone"},
+            }]
+            expanded = expand_hits(hits, knowledge=root)
+            self.assertEqual(len(expanded), 1)
+            self.assertEqual(expanded[0]["text"], "child only")
+            self.assertFalse(expanded[0]["expanded_from_parent"])
 
     def test_unknown_domain_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unknown domain"):

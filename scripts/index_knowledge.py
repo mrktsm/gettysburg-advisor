@@ -193,6 +193,79 @@ def search(
 
 N_PER_DOMAIN = 3
 MAX_RESULTS = 6
+MAX_PARENT_CHARS = 6000
+MAX_TOTAL_CHARS = 12000
+PROGRAM_PARENTS = "passages/programs/programs-parents.jsonl"
+
+_parents_by_knowledge = {}
+
+
+def clear_program_parents_cache():
+    _parents_by_knowledge.clear()
+
+
+def load_program_parents(knowledge=KNOWLEDGE):
+    """Map parent passage id → record. Cached per knowledge root."""
+    key = str(knowledge.resolve() if hasattr(knowledge, "resolve") else knowledge)
+    cached = _parents_by_knowledge.get(key)
+    if cached is not None:
+        return cached
+    path = Path(knowledge) / PROGRAM_PARENTS
+    by_id = {}
+    if path.is_file():
+        for record in load_jsonl(path):
+            by_id[record["id"]] = record
+    _parents_by_knowledge[key] = by_id
+    return by_id
+
+
+def expand_hits(
+    hits,
+    knowledge=KNOWLEDGE,
+    max_results=MAX_RESULTS,
+    max_parent_chars=MAX_PARENT_CHARS,
+    max_total_chars=MAX_TOTAL_CHARS,
+):
+    """Expand program children to unique parent sections; leave other domains as-is."""
+    parents = load_program_parents(knowledge)
+    expanded = []
+    seen = set()
+    for hit in hits:
+        row = dict(hit)
+        meta = dict(row.get("metadata") or {})
+        row["metadata"] = meta
+        row["expanded_from_parent"] = False
+        if row.get("domain") == "programs":
+            parent_id = meta.get("parent_id")
+            key = parent_id or row["id"]
+            if key in seen:
+                continue
+            seen.add(key)
+            parent = parents.get(parent_id) if parent_id else None
+            if parent is not None:
+                text = parent.get("text") or ""
+                if len(text) > max_parent_chars:
+                    text = text[:max_parent_chars]
+                row["text"] = text
+                row["id"] = parent_id
+                parent_meta = parent.get("metadata") or {}
+                for field in ("title", "degree", "program_type", "document_type"):
+                    if parent_meta.get(field) is not None:
+                        meta[field] = parent_meta[field]
+                meta["parent_id"] = parent_id
+                row["expanded_from_parent"] = True
+        else:
+            if row["id"] in seen:
+                continue
+            seen.add(row["id"])
+        expanded.append(row)
+
+    while (
+        len(expanded) > 1
+        and sum(len(item.get("text") or "") for item in expanded) > max_total_chars
+    ):
+        expanded.pop()
+    return expanded[:max_results]
 
 
 def search_all(
@@ -202,8 +275,9 @@ def search_all(
     collections=None,
     n_per_domain=N_PER_DOMAIN,
     max_results=MAX_RESULTS,
+    knowledge=KNOWLEDGE,
 ):
-    """Embed once, search every domain, merge by distance."""
+    """Embed once, search every domain, merge by distance, expand program parents."""
     text = question.strip() if isinstance(question, str) else ""
     if not text:
         raise ValueError("Question must not be blank")
@@ -232,9 +306,7 @@ def search_all(
             continue
         seen.add(hit["id"])
         hits.append(hit)
-        if len(hits) >= max_results:
-            break
-    return hits
+    return expand_hits(hits, knowledge=knowledge, max_results=max_results)
 
 
 def print_hits(hits):

@@ -134,8 +134,10 @@ fails and asks you to re-run `embed_knowledge`. After passage text changes,
 re-run embed (or delete the dump) before indexing for fresh vectors. Stale ids
 are dropped from the collection. A bare question on the command line embeds once
 and searches all domains (same merge as chat). Prefix with a domain name to
-scope one collection. Chat uses `search_knowledge` the same way. SQLite is
-unchanged.
+scope one collection. Program hits are expanded to unique parent sections from
+`programs-parents.jsonl` (via `parent_id`) before return; courses and
+checksheet passages stay as retrieved. Chat uses `search_knowledge` the same
+way. SQLite is unchanged.
 
 ## Test
 
