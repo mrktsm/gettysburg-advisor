@@ -17,7 +17,7 @@ retrieval, tool calls, and answer generation.
 | `passages/courses/` | Course description JSONL and `reports/` |
 | `passages/programs/` | Program chunk/parent JSONL and `reports/` |
 | `passages/general-curriculum/` | Checksheet / curriculum JSONL |
-| `embeddings/programs/` | Nomic embedding dump for program children |
+| `embeddings/<domain>/` | Nomic embedding dumps (`programs`, `courses`, `general-curriculum`) |
 | `vector-database/programs/chroma/` | Chroma store for program requirements |
 | `experiments/` | Gitignored named chunking experiments |
 
@@ -92,10 +92,17 @@ obsolete IDs.
 
 ## Embed and search
 
+Prepare each domain first, then embed with an optional domain argument
+(`programs` is the default):
+
 ```sh
 .venv/bin/python -m pip install -r requirements-dev.txt
 python3 scripts/prepare_program_knowledge.py
+python3 scripts/prepare_course_knowledge.py
+python3 scripts/prepare_checksheet_knowledge.py
 python3 scripts/embed_knowledge.py
+python3 scripts/embed_knowledge.py courses
+python3 scripts/embed_knowledge.py general-curriculum
 python3 scripts/chroma_knowledge.py
 python3 scripts/chroma_knowledge.py "What does the CS minor leave out?"
 ```
@@ -103,18 +110,24 @@ python3 scripts/chroma_knowledge.py "What does the CS minor leave out?"
 Prefer the root `requirements-dev.txt` (includes Nomic and Chroma).
 `knowledge/requirements.txt` alone still works if you only need the knowledge packages.
 
-`embed_knowledge.py` writes `embeddings/programs/embeddings.jsonl`, one `id` and
-vector per passage. It loads only `passages/programs/programs.jsonl`. Parents,
-the checksheet, course descriptions, and experiment exports are left out.
-Passages use Nomic's `search_document` task. A question uses `search_query`.
-No API key.
+`embed_knowledge.py` writes one `id` and vector per passage under
+`embeddings/<domain>/embeddings.jsonl`:
 
-`chroma_knowledge.py` with no question stores those same passages in a local
-collection named `cs-programs`. It embeds them again with Nomic, rather than
-reading `embeddings.jsonl`, and drops any id that is no longer in the program
-file. A question on the command line searches that collection. The database
-lives in `vector-database/programs/chroma/` and is gitignored. Chat and SQLite
-are unchanged.
+| Domain | Passage file | Embedding dump |
+|---|---|---|
+| `programs` (default) | `passages/programs/programs.jsonl` | `embeddings/programs/embeddings.jsonl` |
+| `courses` | `passages/courses/courses.jsonl` | `embeddings/courses/embeddings.jsonl` |
+| `general-curriculum` | `passages/general-curriculum/checksheet.jsonl` | `embeddings/general-curriculum/embeddings.jsonl` |
+
+Parents, experiment exports, and other domains stay out of each run. Passages
+use Nomic's `search_document` task. A question uses `search_query`. No API key.
+
+`chroma_knowledge.py` with no question still indexes **programs** only into a
+local collection named `cs-programs`. It embeds them again with Nomic, rather
+than reading `embeddings.jsonl`, and drops any id that is no longer in the
+program file. A question on the command line searches that collection. The
+database lives in `vector-database/programs/chroma/` and is gitignored. Chat
+and SQLite are unchanged.
 
 ## Test
 

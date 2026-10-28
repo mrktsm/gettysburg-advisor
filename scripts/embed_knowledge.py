@@ -1,12 +1,26 @@
 """Turn prepared passages into local Nomic vectors."""
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 KNOWLEDGE = ROOT / "knowledge"
-EMBEDDINGS = KNOWLEDGE / "embeddings/programs/embeddings.jsonl"
-PROGRAM_PASSAGES = "passages/programs/programs.jsonl"
 MODEL = "nomic-embed-text-v1.5"
+
+DOMAINS = {
+    "programs": {
+        "passages": "passages/programs/programs.jsonl",
+        "embeddings": "embeddings/programs/embeddings.jsonl",
+    },
+    "courses": {
+        "passages": "passages/courses/courses.jsonl",
+        "embeddings": "embeddings/courses/embeddings.jsonl",
+    },
+    "general-curriculum": {
+        "passages": "passages/general-curriculum/checksheet.jsonl",
+        "embeddings": "embeddings/general-curriculum/embeddings.jsonl",
+    },
+}
 
 
 def load_jsonl(path):
@@ -18,11 +32,16 @@ def load_jsonl(path):
     return records
 
 
-def passages(knowledge=KNOWLEDGE):
-    """Child chunks from the program knowledge export only."""
-    path = knowledge / PROGRAM_PASSAGES
+def passages(knowledge=KNOWLEDGE, domain="programs"):
+    """Child chunks from one domain's passage export only."""
+    try:
+        relative = DOMAINS[domain]["passages"]
+    except KeyError:
+        known = ", ".join(sorted(DOMAINS))
+        raise ValueError(f"Unknown domain {domain!r}; choose one of: {known}") from None
+    path = knowledge / relative
     if not path.is_file():
-        raise ValueError(f"No passages to embed: missing {PROGRAM_PASSAGES}")
+        raise ValueError(f"No passages to embed: missing {relative}")
     records = load_jsonl(path)
     if not records:
         raise ValueError("No passages to embed")
@@ -69,14 +88,23 @@ def embed_query(question, embed_text=None):
     return embed_texts([text], "search_query", embed_text)[0]
 
 
-def main():
-    embedded = embed_passages(passages())
-    EMBEDDINGS.parent.mkdir(parents=True, exist_ok=True)
-    EMBEDDINGS.write_text(
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    domain = args[0] if args else "programs"
+    if domain not in DOMAINS:
+        known = ", ".join(sorted(DOMAINS))
+        raise SystemExit(f"Unknown domain {domain!r}; choose one of: {known}")
+    if len(args) > 1:
+        raise SystemExit("Usage: python3 scripts/embed_knowledge.py [domain]")
+
+    embedded = embed_passages(passages(domain=domain))
+    out = KNOWLEDGE / DOMAINS[domain]["embeddings"]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
         "".join(json.dumps(item) + "\n" for item in embedded),
         encoding="utf-8",
     )
-    print(f"Embedded {len(embedded)} passages")
+    print(f"Embedded {len(embedded)} {domain} passages → {out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
