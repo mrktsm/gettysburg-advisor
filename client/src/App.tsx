@@ -30,6 +30,13 @@ type Screen = 'welcome' | 'intake' | 'conversation';
  * while the student completes it so it can be sent once they're done. */
 type PendingSubmission = { text: string; attachment?: CourseRef };
 
+/** Which of the right-edge panels is open, if any — mutually exclusive by
+ * construction (spec-3-2 amendment): opening one sets this to that value,
+ * which by itself closes whichever the other was. Epic 4's future Major
+ * Requirement panel adds `'major'` to this same union, not a third
+ * standalone boolean. */
+type RightPanel = 'profile' | 'curriculum' | null;
+
 export default function App() {
   const [input, setInput] = useState('');
   // A course from the list attached to the next message (the chip in the composer).
@@ -37,9 +44,22 @@ export default function App() {
   const [composerFocus, setComposerFocus] = useState(0);
   const [screen, setScreen] = useState<Screen>('welcome');
   const [profile, setProfile] = useState<Profile | null>(null);
-  // The non-blocking "My Profile" panel (spec-1-4) — independent of `screen`,
-  // since it overlays the conversation rather than replacing it.
-  const [profilePanelOpen, setProfilePanelOpen] = useState(false);
+  // Which right-edge panel ("My Profile" or "Gettysburg Curriculum") is
+  // open, if any — mutually exclusive by construction (spec-3-2 amendment,
+  // reversing the original "both can be open at once"). Lives here, not
+  // inside `Conversation`/the panels themselves — `Conversation` only
+  // renders while `screen === 'conversation'` (unmounting/remounting on
+  // every trip through the intake board), while `App` itself persists for
+  // the whole session; state living lower down would reset on every
+  // remount and could re-auto-open a panel the student deliberately closed.
+  const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>(null);
+  // True once this session's curriculum panel has auto-opened itself once —
+  // guards against auto-opening it again on a later remount's repeat fetch.
+  const [curriculumPanelAutoOpened, setCurriculumPanelAutoOpened] = useState(false);
+  // Derived, not stored separately — `activeRightPanel` is the single
+  // source of truth for which (if either) panel is open.
+  const profilePanelOpen = activeRightPanel === 'profile';
+  const curriculumPanelOpen = activeRightPanel === 'curriculum';
   // True once the mount-time profile fetch has settled (success or failure) —
   // handleSubmit's intake-skip check must not run before this, or a
   // submission landing mid-fetch could be misrouted.
@@ -94,9 +114,14 @@ export default function App() {
       setProfileLoaded(true);
       setScreen('welcome');
       setPendingSubmission(null);
-      // Otherwise it can silently reappear next time the conversation
-      // screen remounts, without the student having clicked the trigger.
-      setProfilePanelOpen(false);
+      // Otherwise either panel can silently reappear next time the
+      // conversation screen remounts, without the student having clicked
+      // its trigger. A fresh, profile-less session must also not inherit
+      // the old session's "already auto-opened" state, or the curriculum
+      // panel would silently never auto-open for real once intake
+      // completes again.
+      setActiveRightPanel(null);
+      setCurriculumPanelAutoOpened(false);
     });
   }, []);
 
@@ -154,6 +179,20 @@ export default function App() {
     // returns to the same conversation thread, not a new one.
   };
 
+  // `DegreeProgressPanel`'s fetch-on-mount settling, forwarded up from
+  // `Conversation`/`DegreeProgressPanel`. Auto-opens the panel only on a
+  // real `status: "ok"` result, and only the first time this fires this
+  // session — never a second time, and never in reaction to a shared
+  // "intake submitted" flag.
+  const handleCurriculumFirstLoadResolved = (success: boolean) => {
+    if (success && !curriculumPanelAutoOpened) {
+      setCurriculumPanelAutoOpened(true);
+      // Closes "My Profile" too, same as a manual open would — only one
+      // right-edge panel is ever open at once.
+      setActiveRightPanel('curriculum');
+    }
+  };
+
   const renderComposer = (variant: 'hero' | 'docked', suggestion?: string) => (
     <Composer
       value={input}
@@ -192,11 +231,19 @@ export default function App() {
                 onFocusComposer={() => setComposerFocus((n) => n + 1)}
                 composer={renderComposer('docked')}
                 profileIncomplete={profileLoaded && profile === null}
-                onCompleteProfile={() => setProfilePanelOpen(true)}
+                onCompleteProfile={() => setActiveRightPanel('profile')}
                 profilePanelOpen={profilePanelOpen}
-                onOpenProfilePanel={() => setProfilePanelOpen(true)}
-                onCloseProfilePanel={() => setProfilePanelOpen(false)}
+                // Toggles: clicking the trigger while its own panel is already
+                // open closes it, same as the close button would — clicking
+                // it while the *other* panel is open switches to this one
+                // (closing that one by construction, same as before).
+                onOpenProfilePanel={() => setActiveRightPanel((current) => (current === 'profile' ? null : 'profile'))}
+                onCloseProfilePanel={() => setActiveRightPanel((current) => (current === 'profile' ? null : current))}
                 onProfileSaved={setProfile}
+                curriculumPanelOpen={curriculumPanelOpen}
+                onOpenCurriculumPanel={() => setActiveRightPanel((current) => (current === 'curriculum' ? null : 'curriculum'))}
+                onCloseCurriculumPanel={() => setActiveRightPanel((current) => (current === 'curriculum' ? null : current))}
+                onCurriculumFirstLoadResolved={handleCurriculumFirstLoadResolved}
               />
             ) : screen === 'intake' ? (
               <IntakeBoard

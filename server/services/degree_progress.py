@@ -6,9 +6,14 @@ program's lines via server/stores/requirement_store.py, resolves each
 line's real satisfying-course codes, evaluates each line with the pure
 server/rules/degree_progress.evaluate_requirement_line, and returns the
 assembled list. It never persists anything -- a fresh result every call.
+
+`get_progress_for_session` (Story 3.2) is the read-side entry point the
+`GET /degree-progress/{program_id}` route calls: it resolves a session's
+saved profile into the `completed_courses`/`in_progress_courses` code lists
+`compute_program_progress` needs, without changing that function at all.
 """
 from server.rules.degree_progress import evaluate_requirement_line
-from server.stores import requirement_store
+from server.stores import requirement_store, session_store
 
 
 def compute_program_progress(program_id, completed_courses, in_progress_courses, db_path, catalog_db_path):
@@ -48,6 +53,40 @@ def compute_program_progress(program_id, completed_courses, in_progress_courses,
             available_in_progress = [c for c in available_in_progress if c not in claimed]
 
     return results
+
+
+def get_progress_for_session(program_id, token, user_db_path, requirements_db_path, catalog_db_path):
+    """Read-side entry point for Story 3.2's `GET /degree-progress/{program_id}`.
+
+    Looks up the session's saved profile via
+    `server/stores/session_store.py: get_profile_by_token` (unchanged --
+    already returns `courses: [{course_id, code, status}]`), splits its
+    `courses` into `completed_courses`/`in_progress_courses` code lists by
+    `status`, and calls `compute_program_progress` unchanged.
+
+    Returns a status envelope:
+      - `{"status": "ok", "lines": [...]}` on success.
+      - `{"status": "error", "reason": "session_not_found"}` if `token`
+        matches no session at all (the route maps this to 410, matching
+        `require_session`'s own convention for session problems).
+      - `{"status": "no_profile", "lines": []}` if the session is live but
+        has no saved profile yet -- defensive only, since the client never
+        calls this route unless it already knows a profile exists.
+    """
+    if session_store.get_by_token(user_db_path, token) is None:
+        return {"status": "error", "reason": "session_not_found"}
+
+    profile = session_store.get_profile_by_token(user_db_path, token)
+    if profile is None:
+        return {"status": "no_profile", "lines": []}
+
+    completed_courses = [course["code"] for course in profile["courses"] if course["status"] == "completed"]
+    in_progress_courses = [course["code"] for course in profile["courses"] if course["status"] == "current"]
+
+    lines = compute_program_progress(
+        program_id, completed_courses, in_progress_courses, requirements_db_path, catalog_db_path,
+    )
+    return {"status": "ok", "lines": lines}
 
 
 def _resolve_satisfying_codes(line, catalog_db_path):

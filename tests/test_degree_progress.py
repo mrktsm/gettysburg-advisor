@@ -3,16 +3,30 @@ server/rules/degree_progress.evaluate_requirement_line, and the
 orchestrating server/services/degree_progress.compute_program_progress
 (including its within-program claim-and-remove dedupe) against a real,
 fixture-seeded requirements.db + course_advising.db pair.
+
+Also covers Story 3.2's `get_progress_for_session`'s three envelope cases
+against a real, fixture-seeded user_data.db alongside that same
+requirements.db/course_advising.db pair.
 """
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 from server.rules.degree_progress import evaluate_requirement_line
-from server.services.degree_progress import _resolve_satisfying_codes, compute_program_progress
+from server.services.degree_progress import (
+    _resolve_satisfying_codes,
+    compute_program_progress,
+    get_progress_for_session,
+)
+from server.stores import session_store
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat()
 
 
 # ---------------------------------------------------------------------------
@@ -273,6 +287,53 @@ class ComputeProgramProgressTests(DegreeProgressServiceFixture, unittest.TestCas
                 "curriculum:social-science",
             ],
         )
+
+
+class GetProgressForSessionTests(DegreeProgressServiceFixture, unittest.TestCase):
+    """Story 3.2's three envelope cases, against a real user_data.db built
+    from the actual schema, alongside the same requirements.db/
+    course_advising.db pair `ComputeProgramProgressTests` uses.
+    """
+    def setUp(self):
+        super().setUp()
+        self.user_db = Path(self.directory.name) / "user_test.db"
+        with sqlite3.connect(self.user_db) as con:
+            con.executescript((REPO_ROOT / "database/user_schema.sql").read_text())
+
+    def _create_session_with_courses(self, token, courses):
+        session_store.create_session(self.user_db, token, _now())
+        session_store.save_profile(
+            self.user_db, token, class_year="Sophomore", interests=[], majors=[], minors=[],
+            now=_now(), courses=courses,
+        )
+
+    def get_progress(self, token):
+        return get_progress_for_session(
+            "curriculum", token, self.user_db, self.requirements_db, self.catalog_db,
+        )
+
+    def test_unknown_token_is_a_session_not_found_error(self):
+        result = self.get_progress("no-such-token")
+        self.assertEqual(result, {"status": "error", "reason": "session_not_found"})
+
+    def test_live_session_with_no_saved_profile_is_the_defensive_no_profile_case(self):
+        session_store.create_session(self.user_db, "tok-no-profile", _now())
+        result = self.get_progress("tok-no-profile")
+        self.assertEqual(result, {"status": "no_profile", "lines": []})
+
+    def test_saved_profile_returns_ok_with_evaluated_lines_split_by_course_status(self):
+        self._create_session_with_courses("tok-ok", [
+            {"course_id": "001", "code": "IDS 250", "status": "completed"},
+            {"course_id": "020", "code": "LANG 101", "status": "current"},
+        ])
+        result = self.get_progress("tok-ok")
+        self.assertEqual(result["status"], "ok")
+        by_id = {line["requirement_line_id"]: line for line in result["lines"]}
+        # IDS 250 ('completed') satisfies Humanities.
+        self.assertEqual(by_id["curriculum:humanities"]["status"], "met")
+        self.assertEqual(by_id["curriculum:humanities"]["satisfying_courses"], ["IDS 250"])
+        # LANG 101 ('current') alone isn't enough for the min_count=2 language line.
+        self.assertEqual(by_id["curriculum:non-native-language"]["status"], "not_met")
 
 
 class ResolveSatisfyingCodesTests(unittest.TestCase):

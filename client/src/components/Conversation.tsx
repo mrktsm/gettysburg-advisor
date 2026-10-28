@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { UserRound } from 'lucide-react';
+import { GraduationCap, UserRound } from 'lucide-react';
 import type { Turn } from '../types';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
@@ -8,6 +8,23 @@ import { cn } from '../lib/utils';
 import { ConversationTurn } from './ConversationTurn';
 import { CoursePanelProvider } from './CourseDetailsPanel';
 import { ProfilePanel } from './ProfilePanel';
+import { DegreeProgressPanel } from './DegreeProgressPanel';
+
+/** Matches `ProfilePanel`/`DegreeProgressPanel`'s own breakpoint: only on a
+ * wide-enough screen does a side panel sit beside the chat (and so need to
+ * push it) rather than cover it as a bottom sheet. */
+const WIDE_QUERY = '(min-width: 1024px)';
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const list = window.matchMedia(query);
+    const update = () => setMatches(list.matches);
+    list.addEventListener('change', update);
+    return () => list.removeEventListener('change', update);
+  }, [query]);
+  return matches;
+}
 
 type ConversationProps = {
   turns: Turn[];
@@ -31,6 +48,17 @@ type ConversationProps = {
   onOpenProfilePanel: () => void;
   onCloseProfilePanel: () => void;
   onProfileSaved: (profile: Profile) => void;
+  /** The "Gettysburg Curriculum" panel (spec-3-2) — the first instantiation
+   * of the shared `DegreeProgressPanel` shell (Epic 4's Major Requirement
+   * panel reuses it with a different `programId`/`title`). Mutually
+   * exclusive with `profilePanelOpen` by construction upstream in
+   * `App.tsx`'s single `activeRightPanel` state — never both `true`. */
+  curriculumPanelOpen: boolean;
+  onOpenCurriculumPanel: () => void;
+  onCloseCurriculumPanel: () => void;
+  /** Forwarded straight to `DegreeProgressPanel`'s `onFirstLoadResolved` —
+   * `App.tsx` owns the once-per-session auto-open bookkeeping. */
+  onCurriculumFirstLoadResolved: (success: boolean) => void;
 };
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
@@ -50,10 +78,20 @@ export function Conversation({
   onOpenProfilePanel,
   onCloseProfilePanel,
   onProfileSaved,
+  curriculumPanelOpen,
+  onOpenCurriculumPanel,
+  onCloseCurriculumPanel,
+  onCurriculumFirstLoadResolved,
 }: ConversationProps) {
   const lastTurnRef = useRef<HTMLElement>(null);
   const profileTriggerRef = useRef<HTMLButtonElement>(null);
+  const curriculumTriggerRef = useRef<HTMLButtonElement>(null);
   const turnCount = turns.length;
+  const isWideLayout = useMediaQuery(WIDE_QUERY);
+  // Either right-edge panel being open narrows the conversation column on a
+  // wide layout (spec-3-2 amendment) — mutually exclusive upstream, so this
+  // is never true for both at once.
+  const rightPanelOpen = profilePanelOpen || curriculumPanelOpen;
 
   // However the panel closes (Escape, scrim click, or its own X button —
   // all three route through `ProfilePanel`'s single `onClose` prop), focus
@@ -61,6 +99,11 @@ export function Conversation({
   const closeProfilePanel = () => {
     onCloseProfilePanel();
     profileTriggerRef.current?.focus({ preventScroll: true });
+  };
+
+  const closeCurriculumPanel = () => {
+    onCloseCurriculumPanel();
+    curriculumTriggerRef.current?.focus({ preventScroll: true });
   };
 
   // Put each new question at the top of the view, with room below it for the reply. The view
@@ -102,12 +145,31 @@ export function Conversation({
         My Profile
       </button>
 
+      {/* A second, independent trigger (spec-3-2) — same `aria-expanded`
+          pattern as the "My Profile" button above, its own panel. */}
+      <button
+        ref={curriculumTriggerRef}
+        type="button"
+        onClick={onOpenCurriculumPanel}
+        aria-expanded={curriculumPanelOpen}
+        className="profile-trigger"
+        style={{ top: 'calc(68px + env(safe-area-inset-top))' }}
+      >
+        <GraduationCap aria-hidden="true" />
+        Gettysburg Curriculum
+      </button>
+
       <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount}>
         {(panel) => (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
+          // So does either right-edge panel ("My Profile"/"Gettysburg Curriculum") once open on a wide
+          // layout (spec-3-2 amendment — real push-layout, not a fixed overlay floating on top).
           // Its width changes in one step, so the text rewraps once rather than every frame, and then
           // it slides from where it was to its new place alongside the panel (see useSlideOnResize).
-          <ChatColumn side={panel === 'side'}>
+          <ChatColumn
+            side={panel === 'side' || (rightPanelOpen && isWideLayout)}
+            widthVar={panel === 'side' ? '--course-panel-width' : '--profile-panel-width'}
+          >
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom. */}
             <div
@@ -157,20 +219,45 @@ export function Conversation({
         )}
       </CoursePanelProvider>
 
-      {/* A second, independent overlay — never nested inside the course
-          panel's provider, so the two coexist without either depending on
-          the other's state. */}
+      {/* Never nested inside the course panel's provider, so neither depends
+          on its state. Mutually exclusive with `DegreeProgressPanel` below
+          via `App.tsx`'s single `activeRightPanel` state (spec-3-2
+          amendment) — opening one closes the other, so these are never both
+          open at once. */}
       <ProfilePanel open={profilePanelOpen} onClose={closeProfilePanel} onProfileSaved={onProfileSaved} />
+
+      {/* The first instantiation of the shared `DegreeProgressPanel` shell
+          (spec-3-2). */}
+      <DegreeProgressPanel
+        programId="curriculum"
+        title="Gettysburg Curriculum"
+        enabled={!profileIncomplete}
+        open={curriculumPanelOpen}
+        onClose={closeCurriculumPanel}
+        onFirstLoadResolved={onCurriculumFirstLoadResolved}
+      />
     </motion.section>
   );
 }
 
 /**
- * The chat's area, which gives up the right edge to the course panel. Its width changes in one
- * step; to move with the panel instead of jumping, it then slides from its old center to its new
- * one with the panel's timing. Only a transform animates, so nothing rewraps mid-slide.
+ * The chat's area, which gives up the right edge to whichever panel is open. Its width changes in
+ * one step; to move with the panel instead of jumping, it then slides from its old center to its
+ * new one with the panel's timing. Only a transform animates, so nothing rewraps mid-slide.
  */
-function ChatColumn({ side, children }: { side: boolean; children: ReactNode }) {
+function ChatColumn({
+  side,
+  widthVar = '--course-panel-width',
+  children,
+}: {
+  side: boolean;
+  /** Which CSS width variable to narrow by — the course panel (400–800px)
+   * and the profile/curriculum panel (380–480px) are different widths, so
+   * the caller must say which one is actually open; defaulting to the
+   * course panel's own var preserves its existing, unrelated behavior. */
+  widthVar?: '--course-panel-width' | '--profile-panel-width';
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const widthRef = useRef<number | null>(null);
 
@@ -186,10 +273,14 @@ function ChatColumn({ side, children }: { side: boolean; children: ReactNode }) 
       [{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }],
       { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     );
-  }, [side]);
+  }, [side, widthVar]);
 
   return (
-    <div ref={ref} className={cn('absolute inset-y-0 left-0', side ? 'right-[var(--course-panel-width)]' : 'right-0')}>
+    <div
+      ref={ref}
+      className="absolute inset-y-0 left-0"
+      style={{ right: side ? `var(${widthVar})` : 0 }}
+    >
       {children}
     </div>
   );

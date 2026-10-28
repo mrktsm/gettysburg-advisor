@@ -1,0 +1,311 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown, X } from 'lucide-react';
+import { fetchDegreeProgress } from '../session/degreeProgress';
+import type { RequirementLine } from '../session/degreeProgress';
+
+/** Matches `ProfilePanel`'s breakpoint exactly: side panel beside the chat
+ * on wide screens, modal bottom sheet on narrow. */
+const WIDE_QUERY = '(min-width: 1024px)';
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const list = window.matchMedia(query);
+    const update = () => setMatches(list.matches);
+    list.addEventListener('change', update);
+    return () => list.removeEventListener('change', update);
+  }, [query]);
+  return matches;
+}
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const STATUS_LABEL: Record<RequirementLine['status'], string> = {
+  met: 'Met',
+  in_progress: 'In progress',
+  not_met: 'Not met',
+};
+
+type DegreeProgressPanelProps = {
+  /** Which program this instance evaluates against (the backend route's
+   * `{program_id}`). This story wires exactly one instantiation,
+   * `programId="curriculum"` -- Epic 4's Major Requirement panel reuses
+   * this same component with a different `programId`/`title`. */
+  programId: string;
+  title: string;
+  /** Gates the fetch entirely: while `false`, the mount effect below does
+   * nothing at all -- no network request, not merely "fetches but hides
+   * the result." `Conversation.tsx` passes `enabled={!profileIncomplete}`
+   * so a profile-less (preprompt-path) session never calls this route. */
+  enabled: boolean;
+  open: boolean;
+  onClose: () => void;
+  /** Fires exactly once, the first time this mount's fetch settles --
+   * `true` only for a real `status: "ok"` response, `false` for the
+   * defensive `no_profile`/request-failure cases. `App.tsx` auto-opens the
+   * panel only on `true`, and only the first time this fires this session. */
+  onFirstLoadResolved: (success: boolean) => void;
+};
+
+/**
+ * The "Gettysburg Curriculum" panel (spec-3-2): a shared, generic shell
+ * mirroring `ProfilePanel.tsx`'s own (side panel on wide screens, modal
+ * sheet on narrow; conversation and composer stay fully interactive
+ * underneath). Fetches twice, for two different reasons:
+ *   1. On mount, gated by `enabled`, independent of `open` -- since this
+ *      fetch is what decides whether the panel auto-opens in the first
+ *      place (AD-15), not a reaction to the student opening it. A remount
+ *      (e.g. a trip back through the intake board) repeats this fetch; an
+ *      accepted minor inefficiency, not something to cache around.
+ *   2. Every time `open` transitions from `false` to `true` (a manual
+ *      reopen), so a profile edit made elsewhere (e.g. autosaved via "My
+ *      Profile") while this panel sat closed is never shown as stale data
+ *      the next time the student opens it (spec-3-2 amendment -- a real
+ *      bug found by hand-testing, not a design choice).
+ */
+export function DegreeProgressPanel({
+  programId,
+  title,
+  enabled,
+  open,
+  onClose,
+  onFirstLoadResolved,
+}: DegreeProgressPanelProps) {
+  const layout: 'side' | 'sheet' = useMediaQuery(WIDE_QUERY) ? 'side' : 'sheet';
+
+  const [lines, setLines] = useState<RequirementLine[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  // Two independent aria-live regions (EXPERIENCE.md): one announces the
+  // panel having opened, the other announces its content having loaded or
+  // changed -- neither steals focus, unlike a role="alertdialog" would.
+  const [openAnnouncement, setOpenAnnouncement] = useState('');
+  const [contentAnnouncement, setContentAnnouncement] = useState('');
+
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  // Guards against calling `onFirstLoadResolved` more than once per mount
+  // (belt-and-suspenders alongside the effect's own single run).
+  const resolvedOnceRef = useRef(false);
+  // Tracks `open`'s previous value so the reopen-fetch effect below can
+  // tell a genuine closed->open transition apart from every other render.
+  const wasOpenRef = useRef(open);
+
+  // Fetch #1: on mount, gated by `enabled` alone, independent of `open` --
+  // this is what decides whether the panel auto-opens in the first place.
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    fetchDegreeProgress(programId).then((result) => {
+      if (cancelled) return;
+      if (result.success) {
+        setLines(result.lines);
+        setError(null);
+      } else {
+        setError('Could not load your progress. Try reopening the panel.');
+      }
+      if (!resolvedOnceRef.current) {
+        resolvedOnceRef.current = true;
+        onFirstLoadResolved(result.success);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Deliberately `enabled`-only: a fetch-on-mount, never re-run when
+    // `open` toggles -- see the component doc comment above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, programId]);
+
+  // Fetch #2: every closed->open transition, so reopening always shows
+  // current data rather than whatever the mount-time fetch last saw (e.g.
+  // a course added via "My Profile" while this panel sat closed). Still
+  // gated by `enabled` -- a profile-less session's button is clickable,
+  // but this must stay a no-op the same as the mount-time fetch does.
+  useEffect(() => {
+    const wasOpen = wasOpenRef.current;
+    wasOpenRef.current = open;
+    if (!enabled || !open || wasOpen) return;
+    let cancelled = false;
+    fetchDegreeProgress(programId).then((result) => {
+      if (cancelled) return;
+      if (result.success) {
+        setLines(result.lines);
+        setError(null);
+      } else {
+        setError('Could not load your progress. Try reopening the panel.');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, enabled, programId]);
+
+  useEffect(() => {
+    if (open) {
+      setOpenAnnouncement(`${title} panel opened.`);
+      closeRef.current?.focus({ preventScroll: true });
+    }
+  }, [open, title]);
+
+  useEffect(() => {
+    if (lines !== null) setContentAnnouncement(`${title} progress updated.`);
+  }, [lines, title]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+      // Basic focus trap for the modal sheet only -- the side panel is
+      // non-modal, so Tab is free to leave it, same as `ProfilePanel`.
+      if (event.key !== 'Tab' || layout !== 'sheet') return;
+      const container = sheetRef.current;
+      if (!container) return;
+      const focusable = Array.from(
+        container.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'),
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose, layout]);
+
+  const toggleExpanded = (lineId: string) => {
+    setExpanded((current) => ({ ...current, [lineId]: !current[lineId] }));
+  };
+
+  const titleId = `degree-progress-panel-title-${programId}`;
+
+  const content = (
+    <>
+      <header className="profile-panel-head">
+        <h2 id={titleId} className="profile-panel-title">{title}</h2>
+        <button ref={closeRef} type="button" aria-label={`Close ${title}`} onClick={onClose} className="profile-panel-close">
+          <X aria-hidden="true" />
+        </button>
+      </header>
+
+      <div className="profile-panel-body soft-scroll">
+        {lines === null && !error && (
+          <p className="font-ui text-[15px] text-gburg-gray">Loading your progress…</p>
+        )}
+        {error && (
+          <p role="alert" className="mt-2 font-ui text-[14px] text-red-700">{error}</p>
+        )}
+        {lines !== null && (
+          <ul className="flex flex-col gap-2">
+            {lines.map((line) => {
+              const isExpanded = Boolean(expanded[line.requirement_line_id]);
+              return (
+                <li key={line.requirement_line_id} className="rounded-xl border border-black/5 bg-black/[0.02]">
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    onClick={() => toggleExpanded(line.requirement_line_id)}
+                    className="flex w-full items-center gap-3 px-3 py-3 text-left"
+                  >
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`h-4 w-4 shrink-0 transition-transform ${isExpanded ? '' : '-rotate-90'}`}
+                    />
+                    <span className="flex-1 font-ui text-[15px] text-gburg-ink">{line.requirement_name}</span>
+                    <span
+                      className={
+                        'shrink-0 rounded-full px-2 py-0.5 font-ui text-[12px] font-medium ' +
+                        (line.status === 'met'
+                          ? 'bg-green-100 text-green-800'
+                          : line.status === 'in_progress'
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-gburg-gray/15 text-gburg-gray')
+                      }
+                    >
+                      {STATUS_LABEL[line.status]}
+                    </span>
+                  </button>
+                  {isExpanded && (
+                    <ul className="flex flex-col gap-1 px-3 pb-3 pl-10 font-ui text-[13px] text-gburg-gray">
+                      {line.satisfying_courses.length === 0 && (
+                        <li>No courses applied yet.</li>
+                      )}
+                      {line.satisfying_courses.map((code) => (
+                        // `term` is always null here (Story 3.1's accepted
+                        // v1 limitation) -- the course name alone, never a
+                        // placeholder implying a term exists.
+                        <li key={code}>{code}</li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+
+  return (
+    <>
+      <p role="status" aria-live="polite" className="sr-only">{openAnnouncement}</p>
+      <p role="status" aria-live="polite" className="sr-only">{contentAnnouncement}</p>
+      <AnimatePresence>
+        {open && layout === 'side' && (
+          <motion.aside
+            key={`degree-progress-panel-side-${programId}`}
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby={titleId}
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ duration: 0.3, ease: EASE }}
+            className="profile-panel profile-panel-side"
+          >
+            {content}
+          </motion.aside>
+        )}
+        {open && layout === 'sheet' && (
+          <motion.div
+            key={`degree-progress-panel-scrim-${programId}`}
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={onClose}
+            className="profile-panel-scrim"
+          />
+        )}
+        {open && layout === 'sheet' && (
+          <motion.div
+            key={`degree-progress-panel-sheet-${programId}`}
+            ref={sheetRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ duration: 0.32, ease: EASE }}
+            className="profile-panel profile-panel-sheet"
+          >
+            {content}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
