@@ -149,16 +149,29 @@ def index_passages(
     return ids, source, dump
 
 
-def search(question, embed_text=None, collection=None, n_results=3, domain="programs"):
-    """Embed the question with search_query and return the nearest passages."""
+def search(
+    question=None,
+    embed_text=None,
+    collection=None,
+    n_results=3,
+    domain="programs",
+    query_embedding=None,
+):
+    """Embed the question with search_query and return the nearest passages.
+
+    Pass query_embedding to reuse a vector (skip a second Nomic call).
+    """
     if collection is None:
         collection = open_collection(domain=domain)
     stored = collection.get(include=[])["ids"]
     if not stored:
         return []
-    vector = embed_query(question, embed_text)
+    if query_embedding is None:
+        if question is None:
+            raise ValueError("Provide question or query_embedding")
+        query_embedding = embed_query(question, embed_text)
     found = collection.query(
-        query_embeddings=[vector],
+        query_embeddings=[query_embedding],
         n_results=min(n_results, len(stored)),
         include=["documents", "metadatas", "distances"],
     )

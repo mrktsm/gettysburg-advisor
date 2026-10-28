@@ -5,8 +5,8 @@ Prepared text for local search. The prepare scripts do not modify SQLite.
 `index_knowledge.py` stores domain passages in local Chroma and searches them
 from the terminal.
 
-See the [planned RAG chat pipeline](rag-pipeline.md) for query embedding,
-retrieval, tool calls, and answer generation.
+See the [RAG chat pipeline](rag-pipeline.md): chat uses one `search_knowledge`
+tool that embeds the question once and searches all domain collections.
 
 ## Layout
 
@@ -133,7 +133,8 @@ fails and asks you to re-run `embed_knowledge`. After passage text changes,
 re-run embed (or delete the dump) before indexing for fresh vectors. Stale ids
 are dropped from the collection. A question on the command line searches a
 collection; prefix with a domain name to pick the store (`programs` is the
-default). Chat still uses the programs collection only. SQLite is unchanged.
+default). Chat uses `search_knowledge`, which queries all three collections and
+merges hits by distance. SQLite is unchanged.
 
 ## Test
 

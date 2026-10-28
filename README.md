@@ -18,7 +18,7 @@ Student question
 
 **Structured lookup.** Tools like `lookup_course`, `lookup_term`, `search_courses`, and `show_courses` read `database/course_advising.db`. Titles, times, instructors, and seats come from the database — not from the model inventing them.
 
-**RAG for requirements.** Program pages and curriculum text are prepared under `knowledge/`, embedded with **Nomic** (`nomic-embed-text-v1.5`, local), and indexed in **Chroma**. When a student asks what a major or minor requires, the chat tool `search_program_requirements` retrieves the nearest passages and the model answers from that evidence.
+**RAG for requirements.** Program pages, course descriptions, and curriculum text are prepared under `knowledge/`, embedded with **Nomic** (`nomic-embed-text-v1.5`, local), and indexed in **Chroma** (one collection per domain). The chat tool `search_knowledge` embeds the question once, searches all three stores, merges by distance, and the model answers from that evidence.
 
 **LLM.** Chat runs through OpenRouter or direct Gemini. The model chooses tools; the server runs them and streams the reply.
 

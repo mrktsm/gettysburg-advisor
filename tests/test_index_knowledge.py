@@ -265,6 +265,23 @@ class IndexKnowledgeTests(unittest.TestCase):
         self.assertEqual(hits[0]["metadata"]["applicability_basis"], BASIS)
         self.assertEqual(hits[0]["distance"], 0.2)
 
+    def test_search_reuses_supplied_query_embedding(self):
+        collection = FakeCollection()
+        collection.rows["program:cs-web:minor:requirements"] = {}
+        collection.query_result = {
+            "ids": [["program:cs-web:minor:requirements"]],
+            "documents": [["CS 440 does not count toward the minor."]],
+            "metadatas": [[{}]],
+            "distances": [[0.2]],
+        }
+        hits = search(
+            collection=collection,
+            query_embedding=[0.5, 0.5],
+            embed_text=fake_embed,
+        )
+        self.assertEqual(fake_embed.calls, [])
+        self.assertEqual(hits[0]["id"], "program:cs-web:minor:requirements")
+
     def test_unknown_domain_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unknown domain"):
             open_collection(domain="alumni")
