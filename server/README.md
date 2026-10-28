@@ -123,6 +123,52 @@ were shown, missing, or untagged, not the card contents. Tool calls are limited
 to eight per request. Conversation history is supplied by the client
 and is not saved on the server.
 
+## Summary endpoint
+
+`POST /summary` turns the conversation into a handoff note a student can show
+their academic advisor. It takes the same body as `/chat`, except the last
+message may be from the assistant, and returns JSON (not a stream). Nothing is
+stored on the server; the client sends the history it holds.
+
+A chat needs at least 2 student messages and 2 assistant replies. A shorter one
+returns 422 with `"Chat a bit more before summarizing."`, and the model is not
+called. The client's Summarize button uses the same threshold. Other errors:
+503 when the database fails, 502 when the model fails or returns something
+unusable; provider details are logged, not returned.
+
+The model has no tools. It only reads the transcript and returns what was said;
+the server then checks the course codes against the database.
+
+```json
+{
+  "generated_at": "2026-10-27",
+  "overview": "What the student wanted from the chat.",
+  "student_reported": {"majors": [], "minors": [], "completed_courses": [], "interests": [], "notes": []},
+  "completed_not_matched": ["Completed courses that are not catalog codes"],
+  "courses": [{"code": "CS 371", "title": "...", "term": "Fall 2026", "offered_that_term": true,
+               "prerequisites": "...", "status": "planning", "why": "..."}],
+  "courses_not_in_catalog": ["CS 999"],
+  "topics": [{"title": "Study abroad", "summary": "...", "source": "student"}],
+  "open_questions": ["When will CS 301 next be offered?"],
+  "notes": ["Fixed disclaimers added by the server"]
+}
+```
+
+- Model-written: `overview`, `student_reported`, each course's `status` and `why`,
+  `topics`, and `open_questions`. These are what the chat said, not verified facts.
+  `status` is `planning`, `considering`, `ruled_out`, `completed`, or `mentioned`;
+  a topic's `source` is `student`, `assistant`, or `both`.
+- From the database: a course's `title`, `prerequisites`, and `offered_that_term`.
+  `offered_that_term` is null when the course named no resolvable term, and a code
+  the catalog does not list moves to `courses_not_in_catalog`.
+- `completed_not_matched` flags completed courses the student listed that are not
+  catalog codes, so the advisor can check them.
+
+Temporary, while the feature is under review: each summary is also written to
+`logs/summaries/summary-<timestamp>.json` (gitignored) so the output can be
+inspected. Set `SUMMARY_SAVE_JSON=0` to turn it off, or `SUMMARY_DUMP_DIR` to
+change the folder. It uses the same provider settings as chat.
+
 ## Connect the frontend
 
 Configure the provider in `server/.env` as described above, then start the backend from the
@@ -162,7 +208,7 @@ that opens them. Do not share a global SQLite connection between requests.
 Run the backend tests:
 
 ```sh
-.venv/bin/python -m pytest tests/test_course_lookup.py tests/test_api.py tests/test_chat.py tests/test_tools.py tests/test_course_list_services.py tests/test_course_list_tools.py
+.venv/bin/python -m pytest tests/test_course_lookup.py tests/test_api.py tests/test_chat.py tests/test_tools.py tests/test_course_list_services.py tests/test_course_list_tools.py tests/test_summary.py
 ```
 
 Tests create temporary databases from database/schema.sql and need no scraped
