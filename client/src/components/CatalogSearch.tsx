@@ -57,6 +57,11 @@ type CatalogSearchProps<T> = {
    * matching option found", so a real option never looks absent just because
    * the gate isn't open. Defaults to a generic message built from `minChars`. */
   lockedMessage?: string;
+  /** Extra control rendered beside the search box, in the same row (e.g. a
+   * department filter for courses) — sits to its left, outside the search
+   * box's own bordered pill, so it's a sibling control, not part of the
+   * query. Omitted entirely by any instance that doesn't pass it. */
+  beforeBox?: ReactNode;
 };
 
 /**
@@ -81,9 +86,15 @@ export function CatalogSearch<T>({
   alwaysBrowsable = true,
   minChars = 0,
   lockedMessage,
+  beforeBox,
 }: CatalogSearchProps<T>) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  // Which suggestion row (0-indexed across `visible`, then the custom-add
+  // row if present) the keyboard is currently on — Enter picks this one.
+  // Reset to 0 whenever the query/options change, so it never points at a
+  // row that's since scrolled out of the list.
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -102,10 +113,12 @@ export function CatalogSearch<T>({
   const hasExactMatch = options.some((option) => option.label.toLowerCase() === trimmed.toLowerCase());
   const showCustomRow =
     canShow && allowCustom && trimmed.length > 0 && !hasExactMatch && !selectedIds.has(trimmed.toLowerCase());
+  const rowCount = visible.length + (showCustomRow ? 1 : 0);
 
   const add = (option: CatalogOption) => {
     onAdd(option);
     setQuery('');
+    setHighlightedIndex(0);
     inputRef.current?.focus();
   };
 
@@ -113,11 +126,17 @@ export function CatalogSearch<T>({
     // No option is visually highlighted when the query is empty — pressing
     // Enter out of habit must not silently add one.
     if (!trimmed) return;
-    if (visible.length > 0) {
-      add(visible[0]);
+    if (highlightedIndex < visible.length) {
+      add(visible[highlightedIndex]);
       return;
     }
     if (showCustomRow) add({ id: trimmed, label: trimmed });
+  };
+
+  const moveHighlight = (delta: 1 | -1) => {
+    if (rowCount === 0) return;
+    setOpen(true);
+    setHighlightedIndex((current) => Math.min(Math.max(current + delta, 0), rowCount - 1));
   };
 
   const closeSoon = () => {
@@ -153,7 +172,9 @@ export function CatalogSearch<T>({
         emptyPlaceholder && <p className="mb-3 font-ui text-[15px] text-gburg-gray">{emptyPlaceholder}</p>
       )}
 
-      <div className="relative">
+      <div className="flex items-center gap-2">
+        {beforeBox}
+        <div className="relative min-w-0 flex-1">
         <div className="flex items-center gap-2 rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5">
           <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-gburg-gray" />
           <input
@@ -165,6 +186,7 @@ export function CatalogSearch<T>({
             onChange={(event) => {
               setQuery(event.target.value);
               setOpen(true);
+              setHighlightedIndex(0);
             }}
             onFocus={() => {
               cancelClose();
@@ -172,6 +194,16 @@ export function CatalogSearch<T>({
             }}
             onBlur={closeSoon}
             onKeyDown={(event) => {
+              if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                moveHighlight(1);
+                return;
+              }
+              if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                moveHighlight(-1);
+                return;
+              }
               if (event.key !== 'Enter') return;
               event.preventDefault();
               handleEnter();
@@ -203,10 +235,11 @@ export function CatalogSearch<T>({
                     key={option.id}
                     type="button"
                     onClick={() => add(option)}
+                    onMouseEnter={() => setHighlightedIndex(index)}
                     className={cn(
                       'block w-full px-4 py-2.5 text-left font-ui text-[16px] text-gburg-ink hover:bg-gburg-sand',
-                      // The row Enter would add, so it's never a silent, invisible pick.
-                      index === 0 && trimmed && 'bg-gburg-sand',
+                      // The row Enter (or ArrowDown/ArrowUp) would pick, so it's never a silent, invisible choice.
+                      index === highlightedIndex && 'bg-gburg-sand',
                     )}
                   >
                     {option.label}
@@ -216,9 +249,10 @@ export function CatalogSearch<T>({
                   <button
                     type="button"
                     onClick={() => add({ id: trimmed, label: trimmed })}
+                    onMouseEnter={() => setHighlightedIndex(visible.length)}
                     className={cn(
                       'block w-full px-4 py-2.5 text-left font-ui text-[15px] italic text-gburg-gray hover:bg-gburg-sand',
-                      visible.length === 0 && 'bg-gburg-sand',
+                      highlightedIndex === visible.length && 'bg-gburg-sand',
                     )}
                   >
                     Add “{trimmed}” as a custom interest
@@ -233,6 +267,7 @@ export function CatalogSearch<T>({
             )}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

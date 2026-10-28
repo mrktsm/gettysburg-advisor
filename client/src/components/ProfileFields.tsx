@@ -249,26 +249,26 @@ export function CoursesField({ catalogs, courses, setCourses, department, setDep
       <p className="mb-4 font-ui text-[13px] text-gburg-gray">
         Pick a department to browse, or search by code or title; mark each as “completed” or “current”.
       </p>
-      <div className="mb-3">
-        <select
-          value={department}
-          onChange={(event) => setDepartment(event.target.value)}
-          aria-label="Department"
-          disabled={catalogs === null}
-          className="rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2 font-ui text-[15px] text-gburg-ink outline-none disabled:opacity-50"
-        >
-          <option value="">All departments…</option>
-          {departments.map((code) => (
-            <option key={code} value={code}>{code}</option>
-          ))}
-        </select>
-      </div>
       <CatalogSearch
         label="Search courses"
         placeholder="Search by code or title…"
         options={courseOptions}
         loading={catalogs === null}
         items={courses}
+        beforeBox={
+          <select
+            value={department}
+            onChange={(event) => setDepartment(event.target.value)}
+            aria-label="Department"
+            disabled={catalogs === null}
+            className="shrink-0 rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5 font-ui text-[15px] text-gburg-ink outline-none disabled:opacity-50"
+          >
+            <option value="">All departments…</option>
+            {departments.map((code) => (
+              <option key={code} value={code}>{code}</option>
+            ))}
+          </select>
+        }
         getId={(item) => courseOptionId(item.course_id, item.code)}
         getName={(item) => item.code}
         onAdd={(option) => {
