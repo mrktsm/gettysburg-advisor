@@ -85,9 +85,14 @@ SEARCH_KNOWLEDGE_DECLARATION = {
     "description": (
         "Semantic search over official program requirement text, course "
         "descriptions, and Gettysburg Curriculum / checksheet rules. Use for "
-        "degree, major, minor, graduation, and catalog-style 'what is this "
-        "about' questions. Not for live prerequisites, sections, or seats; "
-        "use lookup_course or search_courses for those."
+        "what a course is about, majors, minors, graduation, and curriculum "
+        "questions. Do not use for seats, sections, times, open/closed, or "
+        "waitlist alone — use lookup_course / search_courses for those. Pass "
+        "a short meaningful query; you may add brief conversation context "
+        "(e.g. 'Mathematics minor requirements'). Do not add site:, OR/AND "
+        "operators, or college/degree fluff. If hits look irrelevant, retry "
+        "once with a simpler topic query before saying nothing relevant was "
+        "found."
     ),
     "parameters_json_schema": {
         "type": "object",
@@ -95,8 +100,9 @@ SEARCH_KNOWLEDGE_DECLARATION = {
             "query": {
                 "type": "string",
                 "description": (
-                    "What the student wants to know about programs, courses, "
-                    "or curriculum requirements."
+                    "Short meaningful search text about the program, course "
+                    "topic, or curriculum. May include brief context from "
+                    "earlier turns; avoid SEO operators and fluff."
                 ),
             },
         },

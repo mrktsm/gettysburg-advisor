@@ -20,7 +20,7 @@ Student question
 
 **RAG for requirements.** Program pages, course descriptions, and curriculum text are prepared under `knowledge/`, embedded with **Nomic** (`nomic-embed-text-v1.5`, local), and indexed in **Chroma** (one collection per domain). The chat tool `search_knowledge` embeds the question once, searches all three stores, merges by distance, and the model answers from that evidence.
 
-**LLM.** Chat runs through OpenRouter or direct Gemini. The model chooses tools; the server runs them and streams the reply.
+**LLM.** Chat runs through OpenRouter or direct Gemini. The model chooses tools from the system prompt (SQLite for seats/sections; `search_knowledge` for requirements and course meaning; both when needed). Prompt routing is best-effort — unit tests check the contract wording, not live model behavior. The server runs tools and streams the reply.
 
 ## Getting Started
 
