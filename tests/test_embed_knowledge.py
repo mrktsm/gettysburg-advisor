@@ -12,43 +12,60 @@ def fake_embed(*, texts, model, task_type, inference_mode):
     return {"embeddings": [[0.1, 0.2] for _ in texts]}
 
 
+def write_jsonl(path, records):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8",
+    )
+
+
 class EmbedKnowledgeTests(unittest.TestCase):
     def setUp(self):
         fake_embed.calls = []
 
+    def _fixture_tree(self, root):
+        write_jsonl(
+            root / "passages/courses/courses.jsonl",
+            [{
+                "id": "course:cs-216",
+                "text": "trees and graphs",
+                "metadata": {"document_type": "course_description"},
+            }],
+        )
+        write_jsonl(
+            root / "passages/general-curriculum/checksheet.jsonl",
+            [{
+                "id": "curriculum:checksheet:1",
+                "text": "First-year writing",
+                "metadata": {"document_type": "graduation_requirement"},
+            }],
+        )
+        write_jsonl(
+            root / "passages/programs/programs-parents.jsonl",
+            [{
+                "id": "parent:should-not-index",
+                "text": "parent section",
+                "metadata": {"document_type": "program_requirement"},
+            }],
+        )
+        write_jsonl(
+            root / "passages/programs/programs.jsonl",
+            [{
+                "id": passage_id,
+                "text": "requirements",
+                "metadata": {"document_type": "program_requirement"},
+            } for passage_id in (
+                "program:cs-web:ba:requirements",
+                "program:cs-web:bs:requirements",
+                "program:cs-web:minor:requirements",
+            )],
+        )
+
     def test_only_program_passages_are_embedded(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "samples.jsonl").write_text(
-                json.dumps({
-                    "id": "course:cs-216",
-                    "text": "trees and graphs",
-                    "metadata": {"document_type": "course_description"},
-                }) + "\n",
-                encoding="utf-8",
-            )
-            (root / "checksheet.jsonl").write_text(
-                json.dumps({
-                    "id": "curriculum:checksheet:1",
-                    "text": "First-year writing",
-                    "metadata": {"document_type": "graduation_requirement"},
-                }) + "\n",
-                encoding="utf-8",
-            )
-            programs = root / "programs"
-            programs.mkdir()
-            (programs / "computer-science.jsonl").write_text(
-                "".join(json.dumps({
-                    "id": passage_id,
-                    "text": "requirements",
-                    "metadata": {"document_type": "program_requirement"},
-                }) + "\n" for passage_id in (
-                    "program:cs-web:ba:requirements",
-                    "program:cs-web:bs:requirements",
-                    "program:cs-web:minor:requirements",
-                )),
-                encoding="utf-8",
-            )
+            self._fixture_tree(root)
             self.assertEqual(
                 [record["id"] for record in passages(root)],
                 [
@@ -57,6 +74,35 @@ class EmbedKnowledgeTests(unittest.TestCase):
                     "program:cs-web:minor:requirements",
                 ],
             )
+
+    def test_each_domain_loads_only_its_passages(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self._fixture_tree(root)
+            self.assertEqual(
+                [record["id"] for record in passages(root, domain="programs")],
+                [
+                    "program:cs-web:ba:requirements",
+                    "program:cs-web:bs:requirements",
+                    "program:cs-web:minor:requirements",
+                ],
+            )
+            self.assertEqual(
+                [record["id"] for record in passages(root, domain="courses")],
+                ["course:cs-216"],
+            )
+            self.assertEqual(
+                [
+                    record["id"]
+                    for record in passages(root, domain="general-curriculum")
+                ],
+                ["curriculum:checksheet:1"],
+            )
+
+    def test_unknown_domain_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(ValueError, "Unknown domain"):
+                passages(Path(folder), domain="alumni")
 
     def test_passages_and_questions_use_different_task_types(self):
         embedded = embed_passages(

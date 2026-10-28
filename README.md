@@ -1,52 +1,177 @@
-# CS440 course advisor
+# Gettysburg College Course Advisor
 
-Senior capstone: an AI course-advising chatbot for Gettysburg College. A student asks about prerequisites, open sections, or next semester's schedule, and the assistant answers from real PeopleSoft course data.
+CS440 senior capstone at Gettysburg College. An AI course-advising chatbot for incoming and current students: explore the catalog, understand major and minor requirements across degree programs, and leave an advising session with a concrete course plan to take to a real advisor.
 
-## Layout
+The app is a React chat UI backed by FastAPI. Course and section knowledge comes from a SQLite catalog built from PeopleSoft data. Major, minor, and graduation requirement text is answered with **retrieval-augmented generation (RAG)**: official pages are turned into passages, embedded with Nomic, stored in Chroma, and retrieved when the model needs policy text.
 
-| Path | What it is |
-|---|---|
-| [`scraper/`](scraper/README.md) | Python scraper and validator for PeopleSoft course data |
-| `data/` | What the scraper produces: per-term courses and sections, the full catalog, program requirements, validation reports |
-| [`server/`](server/README.md) | FastAPI backend: chat streaming and the LLM's course tools |
-| [`client/`](client/README.md) | React chat front end (Vite, TypeScript, Tailwind) |
-| `database/` | SQLite schema and build scripts for the course and user databases |
-| `tests/` | Tests for the scraper's parsing and the server, pinned to real catalog quirks |
-
-## How the pieces fit
+## How it works
 
 ```
-client/  ──POST /chat──▶  server/  ──reads──▶  database/  ◀──built from──  data/
- React                    Python + LLM with tools          SQLite              JSON
+Student question
+      │
+      ▼
+ FastAPI chat  ──tools──▶  SQLite catalog     (courses, sections, seats, prerequisites)
+      │                    Chroma + Nomic RAG  (majors, minors, graduation requirements)
+      ▼
+ Streaming reply + course cards
 ```
 
-The client talks to the server over a documented streaming contract: see [Connecting the backend](client/README.md#connecting-the-backend). With `VITE_API_URL` unset it answers with canned replies instead, so the UI runs on its own.
+**Structured lookup.** Tools like `lookup_course`, `lookup_term`, `search_courses`, and `show_courses` read `database/course_advising.db`. Titles, times, instructors, and seats come from the database — not from the model inventing them.
 
-**Next step:** more tools for the LLM (`search_courses`, program requirements).
+**RAG for requirements.** Program pages, course descriptions, and curriculum text are prepared under `knowledge/`, embedded with **Nomic** (`nomic-embed-text-v1.5`, local), and indexed in **Chroma** (one collection per domain). The chat tool `search_knowledge` embeds the question once, searches all three stores, merges by distance, and the model answers from that evidence.
 
-## Quick start
+**LLM.** Chat runs through OpenRouter or direct Gemini. The model chooses tools from the system prompt (SQLite for seats/sections; `search_knowledge` for requirements and course meaning; both when needed). Prompt routing is best-effort — unit tests check the contract wording, not live model behavior. The server runs tools and streams the reply.
 
-**Client** (no backend needed):
+## Getting Started
+
+### Prerequisites
+
+- **Python 3.10+**
+- **Node.js** (LTS recommended) and **npm**
+- **Git**
+- An **OpenRouter** API key, or a **Gemini** API key
+
+### Installing
+
+#### 1. Clone the repository and open the project directory
 
 ```sh
-cd client && npm install && npm run dev      # http://localhost:3000
+git clone https://github.com/mrktsm/cs440.git
+cd cs440
 ```
 
-**Scraper** (needs a Gettysburg login):
+#### 2. Create a Python virtual environment and install packages
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
-.venv/bin/python -m scraper.auth             # log in once, in the browser window it opens
-.venv/bin/python -m scraper.scrape --term 2268 --subject CS
+.venv/bin/python -m pip install -r requirements.txt
+# or, for tests too:
+.venv/bin/python -m pip install -r requirements-dev.txt
 ```
 
-The data is already committed, so you only need the scraper to refresh it. Full instructions, the data schema, and the known limitations are in [`scraper/README.md`](scraper/README.md).
+`requirements.txt` installs everything needed to run the app (backend, RAG, scraper).
+`requirements-dev.txt` adds pytest for running tests.
 
-## A note on credentials
+#### 3. Add your LLM key
 
-`scraper.auth` saves your PeopleSoft session to `.auth/`, which is gitignored and must never be shared — it is equivalent to your login. Everyone runs `scraper.auth` with their own account. The committed data contains no student-specific information: only courses, sections, seats, and instructor names, the same things Browse Classes shows any student.
+```sh
+cp server/.env.example server/.env
+```
 
-## Server development
+Open `server/.env` and paste your key. The example defaults to OpenRouter:
 
-The server exposes chat streaming and course lookup, and the LLM reaches the database through its tools. See [setup and contribution instructions](server/README.md).
+```
+LLM_PROVIDER=openrouter
+OPENROUTER_API_KEY=your-key-here
+OPENROUTER_MODEL=google/gemini-3.5-flash-lite
+```
+
+For direct Gemini instead, set `LLM_PROVIDER=gemini`, `API_KEY`, and `MODEL`.
+
+The course database is already in the repo at `database/course_advising.db`. You do not need to build it to start.
+
+#### 4. Build the RAG index for program requirements
+
+```sh
+python3 scripts/prepare_program_knowledge.py
+python3 scripts/index_knowledge.py
+```
+
+That prepares major and minor requirement passages from the College website, embeds them with Nomic, and loads them into Chroma under `knowledge/vector-database/programs/chroma/`. No API key is needed. Chat searches this programs index. Optional: prepare/index `courses` and `general-curriculum` the same way (`python3 scripts/index_knowledge.py courses`). Prepared passages and Chroma stores under `knowledge/` are gitignored; regenerate them after a clone.
+
+### Running the backend
+
+From the repository root:
+
+```sh
+.venv/bin/python -m uvicorn server.app:app --reload --env-file server/.env
+```
+
+The API listens on [http://localhost:8000](http://localhost:8000). Docs are at [http://localhost:8000/docs](http://localhost:8000/docs).
+
+### Running the frontend
+
+In a **second** terminal, still from the repository root:
+
+```sh
+cp client/.env.example client/.env.local
+cd client
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Copying the example sets `VITE_API_URL=/api`, so Vite proxies chat requests to the backend. Keep both servers running.
+
+### Optional: UI only
+
+To work on the front end without a backend, skip `client/.env.local` (or leave `VITE_API_URL` unset):
+
+```sh
+cd client
+npm install
+npm run dev
+```
+
+The UI replies with canned text until you point it at the server.
+
+## Using the app
+
+- Ask about a course, for example “Tell me about CS 216 in Fall 2026”
+- Ask about seats, sections, or prerequisites for any subject
+- Ask the bot to find courses or show course cards
+- Ask about major and minor requirements for any degree program
+- Ask about graduation and Gettysburg Curriculum requirements
+- The assistant retrieves requirement passages with RAG when those questions need policy text
+
+## Repo layout
+
+| Path | What it is |
+|---|---|
+| [`client/`](client/README.md) | React chat front end (Vite, TypeScript, Tailwind) |
+| [`server/`](server/README.md) | FastAPI backend: chat streaming and LLM tools |
+| [`database/`](database/README.md) | SQLite schema and the committed course catalog |
+| `data/` | Scraped course and section JSON used to build the catalog |
+| [`knowledge/`](knowledge/README.md) | Requirement passages, Nomic embeddings, and Chroma RAG |
+| `scripts/` | Knowledge prepare, embed, and Chroma index scripts |
+| [`scraper/`](scraper/README.md) | PeopleSoft scraper (only needed to refresh data) |
+| `tests/` | Backend, scraper, and knowledge tests |
+| `docs/` | Product requirements, architecture, and design notes |
+
+## Credentials
+
+Keep `server/.env` and any PeopleSoft session under `.auth/` on your machine. Both are gitignored. The committed course data has no student-private information — only courses, sections, seats, and instructor names.
+
+To refresh the catalog from PeopleSoft, see [`scraper/README.md`](scraper/README.md), then rebuild with `python3 database/build_db.py`.
+
+## Built with
+
+- **React**, **Vite**, **TypeScript**, **Tailwind CSS** — chat UI
+- **FastAPI**, **Python 3.10+** — API and tool loop
+- **SQLite** — course catalog
+- **Nomic** (`nomic-embed-text-v1.5`) — local embeddings for RAG
+- **ChromaDB** — vector store for requirement passages
+- **OpenRouter** or **Gemini** — chat model
+
+## Authors
+
+CS440 capstone team:
+
+- Soikat Saha
+- Marko Tsymbaliuk
+- Sunny Ho
+- Kris Nguyen
+- Onil Morshed
+
+## Acknowledgments
+
+- **Professor Ivaylo Ilinkin** — course instructor and project advisor
+- **Carmine Biancamano** — project liaison
+
+## More detail
+
+- Backend setup, chat tools, and API notes: [`server/README.md`](server/README.md)
+- Front-end structure and the streaming contract: [`client/README.md`](client/README.md)
+- Knowledge passages, Nomic, and Chroma: [`knowledge/README.md`](knowledge/README.md)
+- Catalog and user databases: [`database/README.md`](database/README.md)
+- Scraping PeopleSoft: [`scraper/README.md`](scraper/README.md)
+- Product and architecture: [`docs/PRD.md`](docs/PRD.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)

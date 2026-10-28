@@ -13,19 +13,20 @@ from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
 if __package__:
-    from .prepare_knowledge_samples import ROOT, OUTPUT, record, validate
+    from .knowledge_records import ROOT, OUTPUT, record, validate
     from .program_chunking import section_spans, section_windows, validate_settings, word_slice
 else:
-    from prepare_knowledge_samples import ROOT, OUTPUT, record, validate
+    from knowledge_records import ROOT, OUTPUT, record, validate
     from program_chunking import section_spans, section_windows, validate_settings, word_slice
 
 INDEX_URL = "https://www.gettysburg.edu/academics/all-programs"
-SNAPSHOTS = OUTPUT / "snapshots/all-programs"
-SOURCES = OUTPUT / "snapshots/program-curricula"
+SNAPSHOTS = OUTPUT / "cache/all-programs"
+SOURCES = OUTPUT / "sources/program-curricula"
 INDEX_SOURCE = SOURCES / "index.json"
-OUTPUT_FILE = OUTPUT / "programs/all-programs-site.jsonl"
-REPORT_FILE = OUTPUT / "programs/all-programs-site-report.json"
-PARENTS_FILE = OUTPUT / "programs/all-programs-site-parents.jsonl"
+OUTPUT_FILE = OUTPUT / "passages/programs/programs.jsonl"
+PARENTS_FILE = OUTPUT / "passages/programs/programs-parents.jsonl"
+REPORT_FILE = OUTPUT / "passages/programs/reports/programs-extraction-report.json"
+EXPERIMENTS = OUTPUT / "experiments"
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 BLOCK = {"p", "div", "li", "ul", "ol", "br", "tr", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6"}
 
@@ -385,7 +386,7 @@ def main(argv=None):
     parser.add_argument("--window-words", type=int, default=250)
     parser.add_argument("--overlap-words", type=int, default=40)
     parser.add_argument("--strategy", choices=("section", "window"), default="section")
-    parser.add_argument("--experiment", help="save this run under programs/experiments/NAME without replacing the default export")
+    parser.add_argument("--experiment", help="save this run under knowledge/experiments/NAME without replacing the default export")
     args = parser.parse_args(argv)
     if args.experiment and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", args.experiment):
         parser.error("experiment name must contain only letters, digits, underscores, or hyphens")
@@ -393,10 +394,19 @@ def main(argv=None):
         records, report, parents = prepare(args.fetch, args.window_words, args.overlap_words, args.strategy)
     except ValueError as exc:
         parser.error(str(exc))
-    destination = OUTPUT_FILE.parent / "experiments" / args.experiment if args.experiment else OUTPUT_FILE.parent
-    destination.mkdir(parents=True, exist_ok=True)
-    outputs = dict(chunks=destination / OUTPUT_FILE.name, parents=destination / PARENTS_FILE.name,
-                   report=destination / REPORT_FILE.name)
+    if args.experiment:
+        destination = EXPERIMENTS / args.experiment
+        destination.mkdir(parents=True, exist_ok=True)
+        outputs = dict(
+            chunks=destination / OUTPUT_FILE.name,
+            parents=destination / PARENTS_FILE.name,
+            report=destination / REPORT_FILE.name,
+        )
+    else:
+        OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+        REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
+        outputs = dict(chunks=OUTPUT_FILE, parents=PARENTS_FILE, report=REPORT_FILE)
+        destination = OUTPUT_FILE.parent
     report["outputs"] = {key: path.relative_to(ROOT).as_posix() for key, path in outputs.items()}
     outputs["report"].write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if report["programs_failed"] or report["supplemental_pages_failed"]:

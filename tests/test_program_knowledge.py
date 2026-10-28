@@ -5,7 +5,7 @@ import unittest
 import subprocess
 import sys
 
-from scripts.prepare_all_programs_site_knowledge import (
+from scripts.prepare_program_knowledge import (
     ROOT, discover_programs, extract_document, prepare, sliding_windows,
 )
 from scripts.program_chunking import section_windows, section_spans, word_slice
@@ -16,7 +16,7 @@ def page(body):
             "<div id='curriculum'>" + body + "</div><footer>Footer noise</footer>")
 
 
-class ProgramSiteTests(unittest.TestCase):
+class ProgramKnowledgeTests(unittest.TestCase):
     def test_section_windows_respect_lines_and_keep_every_word(self):
         text = 'Heading\n' + '\n'.join(' '.join(f'{row}-{i}' for i in range(7)) for row in range(12))
         windows = section_windows(text, 25, 5)
@@ -173,7 +173,7 @@ class ProgramSiteTests(unittest.TestCase):
             self.assertEqual(recovered, parent['text'].split())
 
     def test_cli_rejects_invalid_experiments_and_settings(self):
-        script = str(ROOT / 'scripts/prepare_all_programs_site_knowledge.py')
+        script = str(ROOT / 'scripts/prepare_program_knowledge.py')
         for args in [['--experiment', '../escape'], ['--window-words', '0'],
                      ['--window-words', '40', '--overlap-words', '40']]:
             result = subprocess.run([sys.executable, script, *args], capture_output=True, text=True)
