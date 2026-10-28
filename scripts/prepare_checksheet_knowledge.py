@@ -7,9 +7,9 @@ import json
 from urllib.request import urlopen
 
 if __package__:
-    from .prepare_knowledge_samples import OUTPUT, record, validate
+    from .knowledge_records import OUTPUT, record, validate
 else:
-    from prepare_knowledge_samples import OUTPUT, record, validate
+    from knowledge_records import OUTPUT, record, validate
 
 URL = "https://www.gettysburg.edu/academics/curriculum/checksheet"
 SNAPSHOT = OUTPUT / "snapshots/curriculum-checksheet.json"

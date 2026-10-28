@@ -1,4 +1,4 @@
-"""Offline checks for the local CS program collection."""
+"""Offline checks for the local program-requirements collection."""
 import json
 import tempfile
 import unittest
@@ -42,7 +42,15 @@ def write_knowledge(root):
     )
     programs = root / "programs"
     programs.mkdir()
-    (programs / "computer-science.jsonl").write_text(
+    (programs / "all-programs-site-parents.jsonl").write_text(
+        json.dumps({
+            "id": "parent:should-not-index",
+            "text": "parent section",
+            "metadata": {"document_type": "program_requirement"},
+        }) + "\n",
+        encoding="utf-8",
+    )
+    (programs / "all-programs-site.jsonl").write_text(
         "".join(json.dumps({
             "id": passage_id,
             "text": f"requirements for {passage_id}",

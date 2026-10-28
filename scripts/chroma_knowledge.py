@@ -1,4 +1,4 @@
-"""Store the CS program passages in local Chroma and search them."""
+"""Store all-programs requirement passages in local Chroma and search them."""
 import sys
 from pathlib import Path
 

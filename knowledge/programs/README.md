@@ -48,8 +48,9 @@ collection alone leaves stale records. The embedding script usually needs no cha
 
 Check final passage lengths with the embedding tokenizer. Use the same embedding
 model and compatible document/query settings during indexing and retrieval.
-Do not also load the older `computer-science.jsonl` or `all-programs.jsonl`;
-`program_preprocessing_report.json` describes the legacy export.
+`embed_knowledge.py` and `chroma_knowledge.py` load only
+`all-programs-site.jsonl`. They do not index parents, experiment exports, or
+any older program JSONL files.
 
 These scripts prepare text only. Chroma indexing and backend parent expansion
 are separate work. Generated JSONL and experiment directories are ignored by Git,

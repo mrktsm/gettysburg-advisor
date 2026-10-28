@@ -13,10 +13,10 @@ from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
 if __package__:
-    from .prepare_knowledge_samples import ROOT, OUTPUT, record, validate
+    from .knowledge_records import ROOT, OUTPUT, record, validate
     from .program_chunking import section_spans, section_windows, validate_settings, word_slice
 else:
-    from prepare_knowledge_samples import ROOT, OUTPUT, record, validate
+    from knowledge_records import ROOT, OUTPUT, record, validate
     from program_chunking import section_spans, section_windows, validate_settings, word_slice
 
 INDEX_URL = "https://www.gettysburg.edu/academics/all-programs"
