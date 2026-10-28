@@ -8,10 +8,12 @@ Run these commands from the repository root:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r server/requirements-dev.txt
+.venv/bin/python -m pip install -r requirements-dev.txt
 cp server/.env.example server/.env
 .venv/bin/python -m uvicorn server.app:app --reload --env-file server/.env
 ```
+
+Prefer the root `requirements-dev.txt` so the same venv also has knowledge/RAG and scraper packages. For a server-only install, `server/requirements-dev.txt` still works.
 
 The server listens on localhost:8000. Visit http://localhost:8000/docs for
 interactive API documentation. Configuration comes from environment variables;
@@ -164,5 +166,5 @@ Run the backend tests:
 ```
 
 Tests create temporary databases from database/schema.sql and need no scraped
-database or API credentials. For the full repository suite, also install the
-root requirements.txt and requirements-dev.txt before running pytest.
+database or API credentials. A root `requirements-dev.txt` install already covers
+the full repository test suite.

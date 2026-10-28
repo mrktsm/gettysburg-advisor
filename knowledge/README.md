@@ -59,12 +59,14 @@ source records during re-indexing; upsert alone does not remove obsolete IDs.
 ## Embed and search
 
 ```sh
-.venv/bin/python -m pip install -r knowledge/requirements.txt
+.venv/bin/python -m pip install -r requirements-dev.txt
 python3 scripts/prepare_cs_program_knowledge.py
 python3 scripts/embed_knowledge.py
 python3 scripts/chroma_knowledge.py
 python3 scripts/chroma_knowledge.py "What does the CS minor leave out?"
 ```
+
+Prefer the root `requirements-dev.txt` (includes Nomic and Chroma). `knowledge/requirements.txt` alone still works if you only need the knowledge packages.
 
 `embed_knowledge.py` writes `knowledge/embeddings.jsonl`, one `id` and vector
 per passage. For now that is only the generated CS BA, BS, and minor file,

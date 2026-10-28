@@ -40,12 +40,17 @@ git clone https://github.com/mrktsm/cs440.git
 cd cs440
 ```
 
-#### 2. Create a Python virtual environment and install backend packages
+#### 2. Create a Python virtual environment and install packages
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r server/requirements-dev.txt
+.venv/bin/python -m pip install -r requirements.txt
+# or, for tests too:
+.venv/bin/python -m pip install -r requirements-dev.txt
 ```
+
+`requirements.txt` installs everything needed to run the app (backend, RAG, scraper).
+`requirements-dev.txt` adds pytest for running tests.
 
 #### 3. Add your LLM key
 
@@ -68,7 +73,6 @@ The course database is already in the repo at `database/course_advising.db`. You
 #### 4. Build the RAG index for program requirements
 
 ```sh
-.venv/bin/python -m pip install -r knowledge/requirements.txt
 python3 scripts/prepare_all_programs_site_knowledge.py
 python3 scripts/chroma_knowledge.py
 ```
