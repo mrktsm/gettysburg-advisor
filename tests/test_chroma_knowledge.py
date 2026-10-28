@@ -42,7 +42,7 @@ def write_knowledge(root):
     )
     programs = root / "programs"
     programs.mkdir()
-    (programs / "all-programs-site-parents.jsonl").write_text(
+    (programs / "programs-parents.jsonl").write_text(
         json.dumps({
             "id": "parent:should-not-index",
             "text": "parent section",
@@ -50,7 +50,7 @@ def write_knowledge(root):
         }) + "\n",
         encoding="utf-8",
     )
-    (programs / "all-programs-site.jsonl").write_text(
+    (programs / "programs.jsonl").write_text(
         "".join(json.dumps({
             "id": passage_id,
             "text": f"requirements for {passage_id}",

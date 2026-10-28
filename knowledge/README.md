@@ -15,7 +15,7 @@ Run from the repository root with Python 3 (standard library only):
 |---|---|
 | `prepare_course_knowledge.py` | `courses.jsonl`, `course_extraction_report.json` |
 | `prepare_checksheet_knowledge.py` | `checksheet.jsonl` |
-| `prepare_all_programs_site_knowledge.py` | `programs/all-programs-site.jsonl`, complete parents, coverage report |
+| `prepare_program_knowledge.py` | `programs/programs.jsonl`, complete parents, coverage report |
 
 Website scripts use saved snapshots offline. Add `--fetch` to download and
 replace a snapshot. Snapshots retain text, URL, timestamp, and response hash.
@@ -55,7 +55,7 @@ source records during re-indexing; upsert alone does not remove obsolete IDs.
 
 ```sh
 .venv/bin/python -m pip install -r requirements-dev.txt
-python3 scripts/prepare_all_programs_site_knowledge.py
+python3 scripts/prepare_program_knowledge.py
 python3 scripts/embed_knowledge.py
 python3 scripts/chroma_knowledge.py
 python3 scripts/chroma_knowledge.py "What does the CS minor leave out?"
@@ -64,7 +64,7 @@ python3 scripts/chroma_knowledge.py "What does the CS minor leave out?"
 Prefer the root `requirements-dev.txt` (includes Nomic and Chroma). `knowledge/requirements.txt` alone still works if you only need the knowledge packages.
 
 `embed_knowledge.py` writes `knowledge/embeddings.jsonl`, one `id` and vector
-per passage. It loads only `programs/all-programs-site.jsonl` (child chunks).
+per passage. It loads only `programs/programs.jsonl` (child chunks).
 Parents, the checksheet, course descriptions, and experiment exports are left
 out. Passages use Nomic's `search_document` task. A question uses `search_query`.
 No API key.

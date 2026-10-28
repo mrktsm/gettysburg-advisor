@@ -73,7 +73,7 @@ The course database is already in the repo at `database/course_advising.db`. You
 #### 4. Build the RAG index for program requirements
 
 ```sh
-python3 scripts/prepare_all_programs_site_knowledge.py
+python3 scripts/prepare_program_knowledge.py
 python3 scripts/chroma_knowledge.py
 ```
 

@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 KNOWLEDGE = ROOT / "knowledge"
 EMBEDDINGS = KNOWLEDGE / "embeddings.jsonl"
-PROGRAM_PASSAGES = "programs/all-programs-site.jsonl"
+PROGRAM_PASSAGES = "programs/programs.jsonl"
 MODEL = "nomic-embed-text-v1.5"
 
 
@@ -19,7 +19,7 @@ def load_jsonl(path):
 
 
 def passages(knowledge=KNOWLEDGE):
-    """Child chunks from the all-programs site export only."""
+    """Child chunks from the program knowledge export only."""
     path = knowledge / PROGRAM_PASSAGES
     if not path.is_file():
         raise ValueError(f"No passages to embed: missing {PROGRAM_PASSAGES}")

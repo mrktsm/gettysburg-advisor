@@ -10,12 +10,12 @@ Run from the repository root:
 
 ```sh
 # Rebuild the default export from saved sources:
-python3 scripts/prepare_all_programs_site_knowledge.py
+python3 scripts/prepare_program_knowledge.py
 # Try different settings without replacing the default export:
-python3 scripts/prepare_all_programs_site_knowledge.py \
+python3 scripts/prepare_program_knowledge.py \
   --window-words 350 --overlap-words 60 --experiment section-350-60
 # Refresh the public website sources:
-python3 scripts/prepare_all_programs_site_knowledge.py --fetch
+python3 scripts/prepare_program_knowledge.py --fetch
 ```
 
 The default `--strategy section` keeps labeled degree, minor, and cohort sections
@@ -36,9 +36,9 @@ Share these three files from the **same run**:
 
 | File | Purpose |
 |---|---|
-| `all-programs-site.jsonl` | Embed these child chunks in Chroma; preserve IDs and metadata. |
-| `all-programs-site-parents.jsonl` | Keep separately; look up complete sections using a child's `parent_id`. |
-| `all-programs-site-report.json` | Coverage, output paths, and `chunking.config_id`. |
+| `programs.jsonl` | Embed these child chunks in Chroma; preserve IDs and metadata. |
+| `programs-parents.jsonl` | Keep separately; look up complete sections using a child's `parent_id`. |
+| `programs-report.json` | Coverage, output paths, and `chunking.config_id`. |
 
 **Whenever chunk size, overlap, strategy, or source text changes, share a new
 matching set.** Your teammate regenerates embeddings in a separate Chroma
@@ -49,7 +49,7 @@ collection alone leaves stale records. The embedding script usually needs no cha
 Check final passage lengths with the embedding tokenizer. Use the same embedding
 model and compatible document/query settings during indexing and retrieval.
 `embed_knowledge.py` and `chroma_knowledge.py` load only
-`all-programs-site.jsonl`. They do not index parents, experiment exports, or
+`programs.jsonl`. They do not index parents, experiment exports, or
 any older program JSONL files.
 
 These scripts prepare text only. Chroma indexing and backend parent expansion

@@ -939,8 +939,8 @@
     }
   ],
   "outputs": {
-    "chunks": "knowledge/programs/all-programs-site.jsonl",
-    "parents": "knowledge/programs/all-programs-site-parents.jsonl",
-    "report": "knowledge/programs/all-programs-site-report.json"
+    "chunks": "knowledge/programs/programs.jsonl",
+    "parents": "knowledge/programs/programs-parents.jsonl",
+    "report": "knowledge/programs/programs-report.json"
   }
 }

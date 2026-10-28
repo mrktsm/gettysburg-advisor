@@ -23,9 +23,9 @@ INDEX_URL = "https://www.gettysburg.edu/academics/all-programs"
 SNAPSHOTS = OUTPUT / "snapshots/all-programs"
 SOURCES = OUTPUT / "snapshots/program-curricula"
 INDEX_SOURCE = SOURCES / "index.json"
-OUTPUT_FILE = OUTPUT / "programs/all-programs-site.jsonl"
-REPORT_FILE = OUTPUT / "programs/all-programs-site-report.json"
-PARENTS_FILE = OUTPUT / "programs/all-programs-site-parents.jsonl"
+OUTPUT_FILE = OUTPUT / "programs/programs.jsonl"
+REPORT_FILE = OUTPUT / "programs/programs-report.json"
+PARENTS_FILE = OUTPUT / "programs/programs-parents.jsonl"
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 BLOCK = {"p", "div", "li", "ul", "ol", "br", "tr", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6"}
 
