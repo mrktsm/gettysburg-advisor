@@ -1,11 +1,11 @@
-"""Offline checks for the local program-requirements collection."""
+"""Offline checks for local domain collections."""
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.chroma_knowledge import index_passages, open_collection, search
 from scripts.embed_knowledge import passages
+from scripts.index_knowledge import DOMAINS, index_passages, open_collection, search
 
 PROGRAM_IDS = [
     "program:cs-web:ba:requirements",
@@ -23,39 +23,42 @@ def fake_embed(*, texts, model, task_type, inference_mode):
     return {"embeddings": [[0.1, 0.2] for _ in texts]}
 
 
+def write_jsonl(path, records):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8",
+    )
+
+
 def write_knowledge(root):
-    courses = root / "passages/courses"
-    curriculum = root / "passages/general-curriculum"
-    programs = root / "passages/programs"
-    courses.mkdir(parents=True)
-    curriculum.mkdir(parents=True)
-    programs.mkdir(parents=True)
-    (courses / "courses.jsonl").write_text(
-        json.dumps({
+    write_jsonl(
+        root / "passages/courses/courses.jsonl",
+        [{
             "id": "course:cs-216",
             "text": "trees and graphs",
             "metadata": {"document_type": "course_description"},
-        }) + "\n",
-        encoding="utf-8",
+        }],
     )
-    (curriculum / "checksheet.jsonl").write_text(
-        json.dumps({
+    write_jsonl(
+        root / "passages/general-curriculum/checksheet.jsonl",
+        [{
             "id": "curriculum:checksheet:1",
             "text": "First-year writing",
             "metadata": {"document_type": "graduation_requirement"},
-        }) + "\n",
-        encoding="utf-8",
+        }],
     )
-    (programs / "programs-parents.jsonl").write_text(
-        json.dumps({
+    write_jsonl(
+        root / "passages/programs/programs-parents.jsonl",
+        [{
             "id": "parent:should-not-index",
             "text": "parent section",
             "metadata": {"document_type": "program_requirement"},
-        }) + "\n",
-        encoding="utf-8",
+        }],
     )
-    (programs / "programs.jsonl").write_text(
-        "".join(json.dumps({
+    write_jsonl(
+        root / "passages/programs/programs.jsonl",
+        [{
             "id": passage_id,
             "text": f"requirements for {passage_id}",
             "metadata": {
@@ -64,8 +67,7 @@ def write_knowledge(root):
                 "applicability_basis": BASIS,
                 "skipped": None,
             },
-        }) + "\n" for passage_id in PROGRAM_IDS),
-        encoding="utf-8",
+        } for passage_id in PROGRAM_IDS],
     )
 
 
@@ -107,11 +109,11 @@ class FakeClient:
         return self.collection
 
 
-class ChromaKnowledgeTests(unittest.TestCase):
+class IndexKnowledgeTests(unittest.TestCase):
     def setUp(self):
         fake_embed.calls = []
 
-    def test_collection_uses_cs_programs_and_cosine(self):
+    def test_collection_uses_domain_name_and_cosine(self):
         seen = {}
         client = FakeClient()
 
@@ -122,15 +124,33 @@ class ChromaKnowledgeTests(unittest.TestCase):
         opened = open_collection(
             Path("/tmp/knowledge/vector-database/programs/chroma"),
             client_factory=factory,
+            domain="programs",
         )
         self.assertIs(opened, client.collection)
         self.assertEqual(
             seen["path"], Path("/tmp/knowledge/vector-database/programs/chroma"),
         )
-        self.assertEqual(client.kwargs["name"], "cs-programs")
+        self.assertEqual(client.kwargs["name"], "programs")
         self.assertEqual(client.kwargs["metadata"], {"hnsw:space": "cosine"})
         with self.assertRaises(RuntimeError):
             client.kwargs["embedding_function"](["a question"])
+
+    def test_each_domain_opens_its_path_and_collection(self):
+        for domain, config in DOMAINS.items():
+            with self.subTest(domain=domain):
+                seen = {}
+                client = FakeClient()
+
+                def factory(folder, seen=seen):
+                    seen["path"] = folder
+                    return client
+
+                open_collection(client_factory=factory, domain=domain)
+                self.assertTrue(
+                    str(seen["path"]).endswith(config["chroma"]),
+                    seen["path"],
+                )
+                self.assertEqual(client.kwargs["name"], config["collection"])
 
     def test_only_program_passages_are_indexed(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -145,6 +165,27 @@ class ChromaKnowledgeTests(unittest.TestCase):
             self.assertEqual(stored["embedding"], [0.1, 0.2])
             self.assertEqual(stored["metadata"]["applicability_basis"], BASIS)
             self.assertNotIn("skipped", stored["metadata"])
+
+    def test_each_domain_indexes_only_its_passages(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_knowledge(root)
+            expected = {
+                "programs": PROGRAM_IDS,
+                "courses": ["course:cs-216"],
+                "general-curriculum": ["curriculum:checksheet:1"],
+            }
+            for domain, ids in expected.items():
+                with self.subTest(domain=domain):
+                    collection = FakeCollection()
+                    indexed = index_passages(
+                        passages(root, domain=domain),
+                        fake_embed,
+                        collection,
+                        domain=domain,
+                    )
+                    self.assertEqual(indexed, ids)
+                    self.assertEqual(list(collection.rows), ids)
 
     def test_old_program_ids_are_removed(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -179,6 +220,10 @@ class ChromaKnowledgeTests(unittest.TestCase):
         self.assertEqual(hits[0]["id"], "program:cs-web:minor:requirements")
         self.assertEqual(hits[0]["metadata"]["applicability_basis"], BASIS)
         self.assertEqual(hits[0]["distance"], 0.2)
+
+    def test_unknown_domain_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Unknown domain"):
+            open_collection(domain="alumni")
 
 
 if __name__ == "__main__":

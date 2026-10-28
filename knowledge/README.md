@@ -2,7 +2,7 @@
 
 Prepared text for local search. The prepare scripts do not modify SQLite.
 `embed_knowledge.py` turns selected passages into local Nomic vectors.
-`chroma_knowledge.py` stores program requirement passages and searches them
+`index_knowledge.py` stores domain passages in local Chroma and searches them
 from the terminal.
 
 See the [planned RAG chat pipeline](rag-pipeline.md) for query embedding,
@@ -18,7 +18,7 @@ retrieval, tool calls, and answer generation.
 | `passages/programs/` | Program chunk/parent JSONL and `reports/` |
 | `passages/general-curriculum/` | Checksheet / curriculum JSONL |
 | `embeddings/<domain>/` | Nomic embedding dumps (`programs`, `courses`, `general-curriculum`) |
-| `vector-database/programs/chroma/` | Chroma store for program requirements |
+| `vector-database/<domain>/chroma/` | Chroma stores (`programs`, `courses`, `general-curriculum`) |
 | `experiments/` | Gitignored named chunking experiments |
 
 ## Generate
@@ -103,8 +103,10 @@ python3 scripts/prepare_checksheet_knowledge.py
 python3 scripts/embed_knowledge.py
 python3 scripts/embed_knowledge.py courses
 python3 scripts/embed_knowledge.py general-curriculum
-python3 scripts/chroma_knowledge.py
-python3 scripts/chroma_knowledge.py "What does the CS minor leave out?"
+python3 scripts/index_knowledge.py
+python3 scripts/index_knowledge.py courses
+python3 scripts/index_knowledge.py general-curriculum
+python3 scripts/index_knowledge.py "What does the CS minor leave out?"
 ```
 
 Prefer the root `requirements-dev.txt` (includes Nomic and Chroma).
@@ -122,12 +124,13 @@ Prefer the root `requirements-dev.txt` (includes Nomic and Chroma).
 Parents, experiment exports, and other domains stay out of each run. Passages
 use Nomic's `search_document` task. A question uses `search_query`. No API key.
 
-`chroma_knowledge.py` with no question still indexes **programs** only into a
-local collection named `cs-programs`. It embeds them again with Nomic, rather
-than reading `embeddings.jsonl`, and drops any id that is no longer in the
-program file. A question on the command line searches that collection. The
-database lives in `vector-database/programs/chroma/` and is gitignored. Chat
-and SQLite are unchanged.
+`index_knowledge.py` indexes each domain into `vector-database/<domain>/chroma/`
+with a collection named after the domain (`programs`, `courses`,
+`general-curriculum`). It embeds again with Nomic at index time, rather than
+reading `embeddings.jsonl`, and drops any id that is no longer in that domain's
+passage file. A question on the command line searches a collection; prefix with
+a domain name to pick the store (`programs` is the default). Chat still uses
+the programs collection only. SQLite is unchanged.
 
 ## Test
 

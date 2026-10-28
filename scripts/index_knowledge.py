@@ -1,4 +1,4 @@
-"""Store all-programs requirement passages in local Chroma and search them."""
+"""Store prepared passages in local Chroma and search them."""
 import sys
 from pathlib import Path
 
@@ -11,8 +11,20 @@ from chromadb.utils.embedding_functions import register_embedding_function
 
 from scripts.embed_knowledge import KNOWLEDGE, embed_passages, embed_query, passages
 
-CHROMA_PATH = KNOWLEDGE / "vector-database/programs/chroma"
-COLLECTION = "cs-programs"
+DOMAINS = {
+    "programs": {
+        "chroma": "vector-database/programs/chroma",
+        "collection": "programs",
+    },
+    "courses": {
+        "chroma": "vector-database/courses/chroma",
+        "collection": "courses",
+    },
+    "general-curriculum": {
+        "chroma": "vector-database/general-curriculum/chroma",
+        "collection": "general-curriculum",
+    },
+}
 
 
 @register_embedding_function
@@ -42,15 +54,22 @@ class SuppliedVectors(EmbeddingFunction[Documents]):
         return "cosine"
 
 
-def open_collection(path=CHROMA_PATH, client_factory=None):
+def open_collection(path=None, client_factory=None, domain="programs"):
     """Local collection. Cosine space, and no Chroma embedder."""
+    try:
+        config = DOMAINS[domain]
+    except KeyError:
+        known = ", ".join(sorted(DOMAINS))
+        raise ValueError(f"Unknown domain {domain!r}; choose one of: {known}") from None
+    if path is None:
+        path = KNOWLEDGE / config["chroma"]
     if client_factory is None:
         def client_factory(folder):
             import chromadb
             return chromadb.PersistentClient(path=str(folder))
     client = client_factory(path)
     return client.get_or_create_collection(
-        name=COLLECTION,
+        name=config["collection"],
         metadata={"hnsw:space": "cosine"},
         embedding_function=SuppliedVectors(),
     )
@@ -66,10 +85,10 @@ def _metadata(record):
     return clean
 
 
-def index_passages(records, embed_text=None, collection=None):
+def index_passages(records, embed_text=None, collection=None, domain="programs"):
     """Upsert the current passages, then drop ids that are no longer in the file."""
     if collection is None:
-        collection = open_collection()
+        collection = open_collection(domain=domain)
     embedded = {
         item["id"]: item["embedding"]
         for item in embed_passages(records, embed_text)
@@ -90,10 +109,10 @@ def index_passages(records, embed_text=None, collection=None):
     return ids
 
 
-def search(question, embed_text=None, collection=None, n_results=3):
+def search(question, embed_text=None, collection=None, n_results=3, domain="programs"):
     """Embed the question with search_query and return the nearest passages."""
     if collection is None:
-        collection = open_collection()
+        collection = open_collection(domain=domain)
     stored = collection.get(include=[])["ids"]
     if not stored:
         return []
@@ -136,12 +155,19 @@ def print_hits(hits):
 
 
 def main(argv=None):
-    args = sys.argv[1:] if argv is None else list(argv)
+    args = list(sys.argv[1:] if argv is None else argv)
+    domain = "programs"
+    if args and args[0] in DOMAINS:
+        domain = args[0]
+        args = args[1:]
     if args:
-        print_hits(search(" ".join(args)))
+        print_hits(search(" ".join(args), domain=domain))
         return
-    indexed = index_passages(passages())
-    print(f"Indexed {len(indexed)} passages")
+    indexed = index_passages(passages(domain=domain), domain=domain)
+    print(
+        f"Indexed {len(indexed)} {domain} passages → "
+        f"{DOMAINS[domain]['chroma']}"
+    )
 
 
 if __name__ == "__main__":

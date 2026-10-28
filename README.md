@@ -74,10 +74,10 @@ The course database is already in the repo at `database/course_advising.db`. You
 
 ```sh
 python3 scripts/prepare_program_knowledge.py
-python3 scripts/chroma_knowledge.py
+python3 scripts/index_knowledge.py
 ```
 
-That prepares major and minor requirement passages from the College website, embeds them with Nomic, and loads them into Chroma. No API key is needed. Prepared passages and the Chroma store under `knowledge/` are gitignored; regenerate them after a clone.
+That prepares major and minor requirement passages from the College website, embeds them with Nomic, and loads them into Chroma under `knowledge/vector-database/programs/chroma/`. No API key is needed. Chat searches this programs index. Optional: prepare/index `courses` and `general-curriculum` the same way (`python3 scripts/index_knowledge.py courses`). Prepared passages and Chroma stores under `knowledge/` are gitignored; regenerate them after a clone.
 
 ### Running the backend
 
