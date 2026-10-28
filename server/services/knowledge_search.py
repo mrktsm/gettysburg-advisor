@@ -1,9 +1,5 @@
 """Semantic search over all knowledge domains, for the advising chat."""
-from scripts.embed_knowledge import embed_query
-from scripts.index_knowledge import DOMAINS, search
-
-N_PER_DOMAIN = 3
-MAX_RESULTS = 6
+from scripts.index_knowledge import MAX_RESULTS, N_PER_DOMAIN, search_all
 
 
 def search_knowledge(
@@ -19,54 +15,23 @@ def search_knowledge(
     Status is ok or no_matches. Collections are built by
     scripts/index_knowledge.py; this only reads them.
     """
-    text = query.strip() if isinstance(query, str) else ""
-    if not text:
-        raise ValueError("Question must not be blank")
-
-    vector = embed_query(text, embed_text)
-    domains = list(collections) if collections is not None else list(DOMAINS)
-    combined = []
-    for domain in domains:
-        collection = None if collections is None else collections.get(domain)
-        if collections is not None and collection is None:
-            continue
-        hits = search(
-            embed_text=embed_text,
-            collection=collection,
-            n_results=n_per_domain,
-            domain=domain,
-            query_embedding=vector,
-        )
-        for hit in hits:
-            metadata = hit.get("metadata") or {}
-            combined.append({
-                "id": hit["id"],
-                "text": hit["text"],
-                "title": metadata.get("title"),
-                "domain": domain,
-                "distance": hit["distance"],
-                "degree": metadata.get("degree"),
-                "program_type": metadata.get("program_type"),
-                "document_type": metadata.get("document_type"),
-            })
-
-    combined.sort(key=lambda item: item["distance"])
+    hits = search_all(
+        query,
+        embed_text=embed_text,
+        collections=collections,
+        n_per_domain=n_per_domain,
+        max_results=max_results,
+    )
     matches = []
-    seen = set()
-    for item in combined:
-        if item["id"] in seen:
-            continue
-        seen.add(item["id"])
+    for hit in hits:
+        metadata = hit.get("metadata") or {}
         matches.append({
-            "text": item["text"],
-            "title": item["title"],
-            "domain": item["domain"],
-            "distance": item["distance"],
-            "degree": item["degree"],
-            "program_type": item["program_type"],
-            "document_type": item["document_type"],
+            "text": hit["text"],
+            "title": metadata.get("title"),
+            "domain": hit["domain"],
+            "distance": hit["distance"],
+            "degree": metadata.get("degree"),
+            "program_type": metadata.get("program_type"),
+            "document_type": metadata.get("document_type"),
         })
-        if len(matches) >= max_results:
-            break
-
     return {"status": "ok" if matches else "no_matches", "matches": matches}

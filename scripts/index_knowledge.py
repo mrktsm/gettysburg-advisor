@@ -191,13 +191,63 @@ def search(
     return hits
 
 
+N_PER_DOMAIN = 3
+MAX_RESULTS = 6
+
+
+def search_all(
+    question,
+    *,
+    embed_text=None,
+    collections=None,
+    n_per_domain=N_PER_DOMAIN,
+    max_results=MAX_RESULTS,
+):
+    """Embed once, search every domain, merge by distance."""
+    text = question.strip() if isinstance(question, str) else ""
+    if not text:
+        raise ValueError("Question must not be blank")
+    vector = embed_query(text, embed_text)
+    domains = list(collections) if collections is not None else list(DOMAINS)
+    combined = []
+    for domain in domains:
+        collection = None if collections is None else collections.get(domain)
+        if collections is not None and collection is None:
+            continue
+        for hit in search(
+            embed_text=embed_text,
+            collection=collection,
+            n_results=n_per_domain,
+            domain=domain,
+            query_embedding=vector,
+        ):
+            row = dict(hit)
+            row["domain"] = domain
+            combined.append(row)
+    combined.sort(key=lambda item: item["distance"])
+    hits = []
+    seen = set()
+    for hit in combined:
+        if hit["id"] in seen:
+            continue
+        seen.add(hit["id"])
+        hits.append(hit)
+        if len(hits) >= max_results:
+            break
+    return hits
+
+
 def print_hits(hits):
     if not hits:
         print("No passages matched")
         return
     for hit in hits:
-        metadata = hit["metadata"] or {}
-        print(f"{hit['id']}  distance {hit['distance']:.4f}")
+        metadata = hit.get("metadata") or {}
+        domain = hit.get("domain")
+        label = f"{hit['id']}  distance {hit['distance']:.4f}"
+        if domain:
+            label = f"{domain}  {label}"
+        print(label)
         title = metadata.get("title")
         if title:
             print(title)
@@ -209,13 +259,18 @@ def print_hits(hits):
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
-    domain = "programs"
+    domain = None
     if args and args[0] in DOMAINS:
         domain = args[0]
         args = args[1:]
     if args:
-        print_hits(search(" ".join(args), domain=domain))
+        question = " ".join(args)
+        if domain is None:
+            print_hits(search_all(question))
+        else:
+            print_hits(search(question, domain=domain))
         return
+    domain = domain or "programs"
     indexed, source, dump = index_passages(
         passages(domain=domain), domain=domain,
     )

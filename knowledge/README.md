@@ -107,6 +107,7 @@ python3 scripts/index_knowledge.py
 python3 scripts/index_knowledge.py courses
 python3 scripts/index_knowledge.py general-curriculum
 python3 scripts/index_knowledge.py "What does the CS minor leave out?"
+python3 scripts/index_knowledge.py courses "intro to data structures"
 ```
 
 Prefer the root `requirements-dev.txt` (includes Nomic and Chroma).
@@ -131,10 +132,10 @@ vectors are reused and Nomic is skipped; if the file is missing, it embeds with
 Nomic at index time. If the dump exists but is missing passage ids, indexing
 fails and asks you to re-run `embed_knowledge`. After passage text changes,
 re-run embed (or delete the dump) before indexing for fresh vectors. Stale ids
-are dropped from the collection. A question on the command line searches a
-collection; prefix with a domain name to pick the store (`programs` is the
-default). Chat uses `search_knowledge`, which queries all three collections and
-merges hits by distance. SQLite is unchanged.
+are dropped from the collection. A bare question on the command line embeds once
+and searches all domains (same merge as chat). Prefix with a domain name to
+scope one collection. Chat uses `search_knowledge` the same way. SQLite is
+unchanged.
 
 ## Test
 

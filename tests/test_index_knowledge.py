@@ -5,7 +5,9 @@ import unittest
 from pathlib import Path
 
 from scripts.embed_knowledge import DOMAINS as EMBED_DOMAINS, passages
-from scripts.index_knowledge import DOMAINS, index_passages, open_collection, search
+from scripts.index_knowledge import (
+    DOMAINS, index_passages, open_collection, search, search_all,
+)
 
 PROGRAM_IDS = [
     "program:cs-web:ba:requirements",
@@ -281,6 +283,32 @@ class IndexKnowledgeTests(unittest.TestCase):
         )
         self.assertEqual(fake_embed.calls, [])
         self.assertEqual(hits[0]["id"], "program:cs-web:minor:requirements")
+
+    def test_search_all_embeds_once_and_tags_domain(self):
+        programs = FakeCollection()
+        programs.rows["program:a"] = {}
+        programs.query_result = {
+            "ids": [["program:a"]],
+            "documents": [["program text"]],
+            "metadatas": [[{}]],
+            "distances": [[0.3]],
+        }
+        courses = FakeCollection()
+        courses.rows["course:b"] = {}
+        courses.query_result = {
+            "ids": [["course:b"]],
+            "documents": [["course text"]],
+            "metadatas": [[{}]],
+            "distances": [[0.1]],
+        }
+        hits = search_all(
+            "a question",
+            embed_text=fake_embed,
+            collections={"programs": programs, "courses": courses},
+        )
+        self.assertEqual(fake_embed.calls, ["search_query"])
+        self.assertEqual([hit["id"] for hit in hits], ["course:b", "program:a"])
+        self.assertEqual(hits[0]["domain"], "courses")
 
     def test_unknown_domain_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unknown domain"):
