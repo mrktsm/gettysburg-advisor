@@ -4,8 +4,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 KNOWLEDGE = ROOT / "knowledge"
-EMBEDDINGS = KNOWLEDGE / "embeddings.jsonl"
-PROGRAM_PASSAGES = "programs/programs.jsonl"
+EMBEDDINGS = KNOWLEDGE / "embeddings/programs/embeddings.jsonl"
+PROGRAM_PASSAGES = "passages/programs/programs.jsonl"
 MODEL = "nomic-embed-text-v1.5"
 
 
@@ -71,6 +71,7 @@ def embed_query(question, embed_text=None):
 
 def main():
     embedded = embed_passages(passages())
+    EMBEDDINGS.parent.mkdir(parents=True, exist_ok=True)
     EMBEDDINGS.write_text(
         "".join(json.dumps(item) + "\n" for item in embedded),
         encoding="utf-8",

@@ -12,7 +12,8 @@ else:
     from knowledge_records import OUTPUT, record, validate
 
 URL = "https://www.gettysburg.edu/academics/curriculum/checksheet"
-SNAPSHOT = OUTPUT / "snapshots/curriculum-checksheet.json"
+SNAPSHOT = OUTPUT / "sources/curriculum-checksheet.json"
+CHECKSHEET_PASSAGES = OUTPUT / "passages/general-curriculum/checksheet.jsonl"
 HEADINGS = ["First-Year Critical Skills", "Gettysburg Seminars", "Modes of Inquiry",
             "Perspectives & Social Change", "Notes:"]
 
@@ -78,7 +79,7 @@ def passages(snapshot):
         item = record(
             f"curriculum:entry-fall-2025:checksheet:{order}", "Curriculum Checksheet\n\n" + body,
             document_type="graduation_requirement", source_id="curriculum-checksheet",
-            source_reference="knowledge/snapshots/curriculum-checksheet.json", source_url=URL,
+            source_reference="knowledge/sources/curriculum-checksheet.json", source_url=URL,
             title="Curriculum Checksheet", section=heading, section_order=order,
             fetched_at=snapshot["fetched_at"], source_sha256=snapshot["response_sha256"],
             entry_year_from=2025, entry_term_from="Fall 2025", curriculum_version="entry-fall-2025-onward",
@@ -102,7 +103,8 @@ def main():
         SNAPSHOT.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     records = passages(json.loads(SNAPSHOT.read_text(encoding="utf-8")))
     validate(records)
-    (OUTPUT / "checksheet.jsonl").write_text(
+    CHECKSHEET_PASSAGES.parent.mkdir(parents=True, exist_ok=True)
+    CHECKSHEET_PASSAGES.write_text(
         "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in records), encoding="utf-8")
     print(f"Prepared {len(records)} checksheet passages for Fall 2025 entrants and later")
 

@@ -1,42 +1,81 @@
 # Knowledge preparation
 
 Prepared text for local search. The prepare scripts do not modify SQLite.
-`embed_knowledge.py` turns the selected passages into local Nomic vectors.
-`chroma_knowledge.py` stores program requirement passages and searches them from the terminal.
+`embed_knowledge.py` turns selected passages into local Nomic vectors.
+`chroma_knowledge.py` stores program requirement passages and searches them
+from the terminal.
 
 See the [planned RAG chat pipeline](rag-pipeline.md) for query embedding,
 retrieval, tool calls, and answer generation.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `sources/` | Committed readable extracts (program curricula, checksheet) |
+| `cache/` | Gitignored raw fetch cache (`--fetch`) |
+| `passages/courses/` | Course description JSONL and `reports/` |
+| `passages/programs/` | Program chunk/parent JSONL and `reports/` |
+| `passages/general-curriculum/` | Checksheet / curriculum JSONL |
+| `embeddings/programs/` | Nomic embedding dump for program children |
+| `vector-database/programs/chroma/` | Chroma store for program requirements |
+| `experiments/` | Gitignored named chunking experiments |
 
 ## Generate
 
 Run from the repository root with Python 3 (standard library only):
 
-| Command (`python3 scripts/…`) | Output under `knowledge/` |
+| Command (`python3 scripts/…`) | Output |
 |---|---|
-| `prepare_course_knowledge.py` | `courses.jsonl`, `course_extraction_report.json` |
-| `prepare_checksheet_knowledge.py` | `checksheet.jsonl` |
-| `prepare_program_knowledge.py` | `programs/programs.jsonl`, complete parents, coverage report |
+| `prepare_course_knowledge.py` | `passages/courses/courses.jsonl`, `passages/courses/reports/course-extraction-report.json` |
+| `prepare_checksheet_knowledge.py` | `passages/general-curriculum/checksheet.jsonl` |
+| `prepare_program_knowledge.py` | `passages/programs/programs.jsonl`, `passages/programs/programs-parents.jsonl`, `passages/programs/reports/programs-extraction-report.json` |
 
-Website scripts use saved snapshots offline. Add `--fetch` to download and
-replace a snapshot. Snapshots retain text, URL, timestamp, and response hash.
-Raw HTML and full generated JSONL exports are ignored by Git.
-The all-programs pipeline uses readable sources in `snapshots/program-curricula/`
-offline and a separate ignored raw-page cache. See [program preparation](programs/README.md)
-for coverage, overlapping windows, and indexing guidance.
+Website scripts use saved sources offline. Add `--fetch` to refresh the raw
+cache and rewrite readable extracts. Sources keep text, URL, timestamp, and
+response hash.
+
+### Program preparation
+
+```sh
+python3 scripts/prepare_program_knowledge.py
+# Try different settings without replacing the default export:
+python3 scripts/prepare_program_knowledge.py \
+  --window-words 350 --overlap-words 60 --experiment section-350-60
+# Refresh the public website sources:
+python3 scripts/prepare_program_knowledge.py --fetch
+```
+
+The default `--strategy section` keeps labeled degree, minor, and cohort sections
+separate. Short sections stay whole; longer sections use at most 250 words with
+40 words of overlap, preferring line endings. Use `--strategy window` for a
+whole-document baseline. Named experiments save under `experiments/NAME/`.
+
+Readable sources live in `sources/program-curricula/`. Embed only
+`passages/programs/programs.jsonl` (child chunks). Keep `programs-parents.jsonl`
+separately for parent lookup. Do not index parents or experiment exports with
+the default embed/Chroma scripts.
+
+The current website export covers 56 listings and seven linked detail pages.
+Saved October 25, 2026 sources produce 308 chunks and 215 complete parents with
+the default settings. See `passages/programs/reports/programs-extraction-report.json`
+after a prepare run.
+
+Records retain explicit cohort wording but remain `needs_review` unless confirmed.
+Health Professions Advising provides guidance only; Pre-law's curriculum tab can
+be empty. An empty tab does not establish that no requirements exist.
 
 ## Records and applicability
 
 Each JSONL record has `id`, `text`, and flat `metadata` for identity, source,
 section, content hash, and applicability. Course identity is `(course_id, code)`.
-The all-programs export defaults to requirement sections, with overlapping windows
+The program export defaults to requirement sections, with overlapping windows
 inside long sections. It retains degree/minor/cohort headings and complete parent
-sections for retrieval expansion. The whole-document strategy remains available
-for comparison; named experiments keep exports separate.
+sections for retrieval expansion.
 
 - Checksheet: Fall 2025 entrants onward, based on user confirmation.
 - Program passages use website text only. `needs_review` means applicability
-  is unresolved. The all-programs export does not inherit any CS-only
-  applicability confirmation.
+  is unresolved.
 
 ## Course coverage and indexing
 
@@ -48,8 +87,8 @@ COMM 250/350 have section topics; CS 391 has sections but no topic/description.
 Missing search results do not establish that a course is unavailable or retired.
 Titles/topics do not establish detailed content, eligibility, or live availability.
 
-Replace overlapping course samples when loading the full export. Remove stale
-source records during re-indexing; upsert alone does not remove obsolete IDs.
+Remove stale source records during re-indexing; upsert alone does not remove
+obsolete IDs.
 
 ## Embed and search
 
@@ -61,19 +100,21 @@ python3 scripts/chroma_knowledge.py
 python3 scripts/chroma_knowledge.py "What does the CS minor leave out?"
 ```
 
-Prefer the root `requirements-dev.txt` (includes Nomic and Chroma). `knowledge/requirements.txt` alone still works if you only need the knowledge packages.
+Prefer the root `requirements-dev.txt` (includes Nomic and Chroma).
+`knowledge/requirements.txt` alone still works if you only need the knowledge packages.
 
-`embed_knowledge.py` writes `knowledge/embeddings.jsonl`, one `id` and vector
-per passage. It loads only `programs/programs.jsonl` (child chunks).
-Parents, the checksheet, course descriptions, and experiment exports are left
-out. Passages use Nomic's `search_document` task. A question uses `search_query`.
+`embed_knowledge.py` writes `embeddings/programs/embeddings.jsonl`, one `id` and
+vector per passage. It loads only `passages/programs/programs.jsonl`. Parents,
+the checksheet, course descriptions, and experiment exports are left out.
+Passages use Nomic's `search_document` task. A question uses `search_query`.
 No API key.
 
 `chroma_knowledge.py` with no question stores those same passages in a local
 collection named `cs-programs`. It embeds them again with Nomic, rather than
 reading `embeddings.jsonl`, and drops any id that is no longer in the program
 file. A question on the command line searches that collection. The database
-lives in `knowledge/chroma/` and is gitignored. Chat and SQLite are unchanged.
+lives in `vector-database/programs/chroma/` and is gitignored. Chat and SQLite
+are unchanged.
 
 ## Test
 

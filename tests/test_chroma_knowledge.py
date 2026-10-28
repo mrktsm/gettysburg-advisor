@@ -24,7 +24,13 @@ def fake_embed(*, texts, model, task_type, inference_mode):
 
 
 def write_knowledge(root):
-    (root / "samples.jsonl").write_text(
+    courses = root / "passages/courses"
+    curriculum = root / "passages/general-curriculum"
+    programs = root / "passages/programs"
+    courses.mkdir(parents=True)
+    curriculum.mkdir(parents=True)
+    programs.mkdir(parents=True)
+    (courses / "courses.jsonl").write_text(
         json.dumps({
             "id": "course:cs-216",
             "text": "trees and graphs",
@@ -32,7 +38,7 @@ def write_knowledge(root):
         }) + "\n",
         encoding="utf-8",
     )
-    (root / "checksheet.jsonl").write_text(
+    (curriculum / "checksheet.jsonl").write_text(
         json.dumps({
             "id": "curriculum:checksheet:1",
             "text": "First-year writing",
@@ -40,8 +46,6 @@ def write_knowledge(root):
         }) + "\n",
         encoding="utf-8",
     )
-    programs = root / "programs"
-    programs.mkdir()
     (programs / "programs-parents.jsonl").write_text(
         json.dumps({
             "id": "parent:should-not-index",
@@ -115,9 +119,14 @@ class ChromaKnowledgeTests(unittest.TestCase):
             seen["path"] = folder
             return client
 
-        opened = open_collection(Path("/tmp/knowledge/chroma"), client_factory=factory)
+        opened = open_collection(
+            Path("/tmp/knowledge/vector-database/programs/chroma"),
+            client_factory=factory,
+        )
         self.assertIs(opened, client.collection)
-        self.assertEqual(seen["path"], Path("/tmp/knowledge/chroma"))
+        self.assertEqual(
+            seen["path"], Path("/tmp/knowledge/vector-database/programs/chroma"),
+        )
         self.assertEqual(client.kwargs["name"], "cs-programs")
         self.assertEqual(client.kwargs["metadata"], {"hnsw:space": "cosine"})
         with self.assertRaises(RuntimeError):

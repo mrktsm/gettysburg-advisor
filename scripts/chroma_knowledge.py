@@ -11,7 +11,7 @@ from chromadb.utils.embedding_functions import register_embedding_function
 
 from scripts.embed_knowledge import KNOWLEDGE, embed_passages, embed_query, passages
 
-CHROMA_PATH = KNOWLEDGE / "chroma"
+CHROMA_PATH = KNOWLEDGE / "vector-database/programs/chroma"
 COLLECTION = "cs-programs"
 
 

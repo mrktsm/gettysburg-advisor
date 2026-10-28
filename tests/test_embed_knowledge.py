@@ -19,7 +19,13 @@ class EmbedKnowledgeTests(unittest.TestCase):
     def test_only_program_passages_are_embedded(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "samples.jsonl").write_text(
+            courses = root / "passages/courses"
+            curriculum = root / "passages/general-curriculum"
+            programs = root / "passages/programs"
+            courses.mkdir(parents=True)
+            curriculum.mkdir(parents=True)
+            programs.mkdir(parents=True)
+            (courses / "courses.jsonl").write_text(
                 json.dumps({
                     "id": "course:cs-216",
                     "text": "trees and graphs",
@@ -27,7 +33,7 @@ class EmbedKnowledgeTests(unittest.TestCase):
                 }) + "\n",
                 encoding="utf-8",
             )
-            (root / "checksheet.jsonl").write_text(
+            (curriculum / "checksheet.jsonl").write_text(
                 json.dumps({
                     "id": "curriculum:checksheet:1",
                     "text": "First-year writing",
@@ -35,8 +41,6 @@ class EmbedKnowledgeTests(unittest.TestCase):
                 }) + "\n",
                 encoding="utf-8",
             )
-            programs = root / "programs"
-            programs.mkdir()
             (programs / "programs-parents.jsonl").write_text(
                 json.dumps({
                     "id": "parent:should-not-index",
