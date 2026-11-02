@@ -19,11 +19,20 @@ import type { CourseCardData } from '../types/course';
  */
 export const httpClient: ChatClient = {
   async *stream(messages: Message[], signal: AbortSignal) {
+    // UI-only placeholders must never reach the API's nonblank-message validator.
+    // Keep course-card-only replies meaningful in the model's text history too.
+    const history = messages.map(({ role, content, about, parts }) => {
+      const courses = parts?.flatMap((part) => part.type === 'courses' ? part.courses : []) ?? [];
+      const text = content.trim() ? content : courses.length
+        ? `Courses shown: ${courses.map((course) => `${course.code}: ${course.title} (${course.term})`).join('; ')}`
+        : parts?.flatMap((part) => part.type === 'text' ? [part.text] : []).join('') ?? content;
+      return { role, content: text, ...(about && { about }) };
+    }).filter((message) => message.role !== 'assistant' || message.content.trim());
     const response = await fetch(`${API_URL}/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        messages: messages.map(({ role, content, about }) => ({ role, content, ...(about && { about }) })),
+        messages: history,
       }),
       signal,
     });
@@ -35,23 +44,39 @@ export const httpClient: ChatClient = {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
+    let finished = false;
+    const cancel = () => reader.cancel().catch(() => { /* The fetch may already be aborted. */ });
+    const onAbort = () => { void cancel(); };
+    signal.addEventListener('abort', onAbort, { once: true });
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
+    try {
+      while (true) {
+        signal.throwIfAborted();
+        const { done, value } = await reader.read();
+        signal.throwIfAborted();
+        if (done) {
+          finished = true;
+          break;
+        }
 
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop() ?? '';
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
 
-      for (const line of lines) {
-        const event = parseLine(line);
-        if (event) yield event;
+        for (const line of lines) {
+          signal.throwIfAborted();
+          const event = parseLine(line);
+          if (event) yield event;
+        }
       }
-    }
 
-    const last = parseLine(buffer);
-    if (last) yield last;
+      const last = parseLine(buffer + decoder.decode());
+      if (last) yield last;
+    } finally {
+      signal.removeEventListener('abort', onAbort);
+      if (!finished) await cancel();
+      reader.releaseLock();
+    }
   },
 };
 
