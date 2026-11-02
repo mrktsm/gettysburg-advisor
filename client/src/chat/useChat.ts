@@ -3,6 +3,13 @@ import type { ChatClient, Message, ReplyPart, ToolCall } from '../types';
 import type { CourseRef } from '../types/course';
 
 export type ChatStatus = 'idle' | 'streaming';
+type ActiveRequest = { controller: AbortController; replyId: string };
+
+function hasReply(message: Message) {
+  return Boolean(message.content.trim() || message.parts?.some((part) =>
+    part.type === 'text' ? part.text.trim() : part.courses.length > 0,
+  ));
+}
 
 const newId = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -34,25 +41,44 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
   const [tool, setTool] = useState<ToolCall | null>(null);
   const [error, setError] = useState<string | null>(null);
   const messagesRef = useRef(messages);
-  const abortRef = useRef<AbortController | null>(null);
+  const requestRef = useRef<ActiveRequest | null>(null);
 
-  messagesRef.current = messages;
+  // Keep the history current even when Stop and Send happen before React renders.
+  const updateMessages = useCallback((update: (current: Message[]) => Message[]) => {
+    const next = update(messagesRef.current);
+    messagesRef.current = next;
+    setMessages(next);
+  }, []);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  const finish = useCallback((request: ActiveRequest) => {
+    if (requestRef.current !== request) return;
+    requestRef.current = null;
+    updateMessages((current) => current.filter((message) => message.id !== request.replyId || hasReply(message)));
+    setStatus('idle');
+    setTool(null);
+  }, [updateMessages]);
+
+  useEffect(() => () => {
+    const request = requestRef.current;
+    requestRef.current = null;
+    request?.controller.abort();
+  }, []);
 
   const run = useCallback(
     async (history: Message[]) => {
       const controller = new AbortController();
-      abortRef.current = controller;
       const reply: Message = { id: newId(), role: 'assistant', content: '' };
+      const request = { controller, replyId: reply.id };
+      requestRef.current = request;
 
       setError(null);
       setStatus('streaming');
       setTool(null);
-      setMessages([...history, reply]);
+      updateMessages(() => [...history, reply]);
 
       try {
         for await (const event of client.stream(history, controller.signal)) {
+          if (controller.signal.aborted || requestRef.current !== request) break;
           if (event.type === 'tool') {
             setTool({ name: event.name, arguments: event.arguments });
             continue;
@@ -60,31 +86,25 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
 
           // Words or a course list mean the waiting is over, whatever it was waiting on.
           setTool(null);
-          setMessages((current) =>
+          updateMessages((current) =>
             current.map((message) => (message.id === reply.id ? appendToReply(message, event) : message)),
           );
         }
       } catch (cause) {
-        if (!controller.signal.aborted) {
+        if (!controller.signal.aborted && requestRef.current === request) {
           setError(cause instanceof Error ? cause.message : 'Something went wrong.');
-          // Drop the empty bubble so the conversation doesn't end on a blank reply.
-          setMessages((current) => current.filter((message) => message.id !== reply.id || message.parts?.length));
         }
       } finally {
-        if (abortRef.current === controller) {
-          abortRef.current = null;
-          setStatus('idle');
-          setTool(null);
-        }
+        finish(request);
       }
     },
-    [client],
+    [client, finish, updateMessages],
   );
 
   const send = useCallback(
     (text: string, about?: CourseRef) => {
       const content = text.trim();
-      if (!content || abortRef.current) return;
+      if (!content || requestRef.current) return;
 
       void run([...messagesRef.current, { id: newId(), role: 'user', content, ...(about && { about }) }]);
     },
@@ -92,11 +112,16 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
   );
 
   /** Stops the stream and keeps whatever has arrived so far. */
-  const stop = useCallback(() => abortRef.current?.abort(), []);
+  const stop = useCallback(() => {
+    const request = requestRef.current;
+    if (!request) return;
+    request.controller.abort();
+    finish(request);
+  }, [finish]);
 
   /** Re-sends the last user message, replacing the failed or stopped reply. */
   const retry = useCallback(() => {
-    if (abortRef.current) return;
+    if (requestRef.current) return;
 
     const lastUserIndex = messagesRef.current.map((message) => message.role).lastIndexOf('user');
     if (lastUserIndex === -1) return;
