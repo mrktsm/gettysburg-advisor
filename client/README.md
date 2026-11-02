@@ -25,6 +25,13 @@ npm run dev                   # /api is proxied to http://localhost:8000
 | `npm run preview` | Serve the built app |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript only |
+| `npm test` | Chat cancellation, history serialization, and stream-cleanup regression tests |
+
+Stop cancels the current browser request, removes an empty reply, and preserves
+partial text or course cards. A new question or retry can start immediately;
+events arriving later from the cancelled request are ignored. Course-card-only
+replies are summarized as text when sent back to the API as conversation history.
+Tests use controlled streams and need no running backend or API key.
 
 ## Project structure
 
