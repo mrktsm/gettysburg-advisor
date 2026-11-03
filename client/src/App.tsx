@@ -16,7 +16,7 @@ import { USING_MOCK_BACKEND } from './config';
 import { ensureSession } from './session/session';
 import { onSessionExpired } from './session/sessionEvents';
 import { fetchProfile } from './session/intake';
-import type { Profile } from './session/intake';
+import type { Profile, ProfileSeed } from './session/intake';
 import { canSummarize, fetchSummary, TOO_LITTLE_MESSAGE } from './chat/summary';
 import { SummaryButton } from './components/SummaryButton';
 import { SummaryPanel } from './components/SummaryPanel';
@@ -48,6 +48,12 @@ export default function App() {
   const [composerFocus, setComposerFocus] = useState(0);
   const [screen, setScreen] = useState<Screen>('welcome');
   const [profile, setProfile] = useState<Profile | null>(null);
+  // A client-side-parsed emailed-export file (spec-1-7), picked on the
+  // Welcome screen — takes precedence over `profile` when `IntakeBoard`
+  // opens, since choosing a file is a deliberate "resume from this instead"
+  // action. Not persisted anywhere beyond that one open (no localStorage,
+  // no draft).
+  const [uploadSeed, setUploadSeed] = useState<ProfileSeed | null>(null);
   // Which right-edge panel ("My Profile" or "Gettysburg Curriculum") is
   // open, if any — mutually exclusive by construction (spec-3-2 amendment,
   // reversing the original "both can be open at once"). Lives here, not
@@ -148,6 +154,7 @@ export default function App() {
       // completes again.
       setActiveRightPanel(null);
       setCurriculumPanelAutoOpened(false);
+      setUploadSeed(null);
     });
   }, []);
 
@@ -193,8 +200,18 @@ export default function App() {
     setPendingSubmission((current) => current ?? { text, attachment: courseContext });
   };
 
+  // Picking a valid emailed-export file on the Welcome screen opens the
+  // intake board pre-filled from it, same as resuming a saved profile would
+  // (spec-1-7) — the email field is never part of the export, so the
+  // student still types it fresh.
+  const handleResumeFromFile = (seed: ProfileSeed) => {
+    setUploadSeed(seed);
+    setScreen('intake');
+  };
+
   const handleProfileSaved = (saved: Profile) => {
     setProfile(saved);
+    setUploadSeed(null);
     setScreen('conversation');
     if (pendingSubmission) {
       const { text, attachment: pendingAttachment } = pendingSubmission;
@@ -274,7 +291,7 @@ export default function App() {
             ) : screen === 'intake' ? (
               <IntakeBoard
                 key="intake"
-                initialProfile={profile}
+                initialProfile={uploadSeed ?? profile}
                 onSaved={handleProfileSaved}
                 onBack={hasConversation ? () => setScreen('conversation') : undefined}
               />
@@ -283,6 +300,7 @@ export default function App() {
                 key="welcome"
                 input={input}
                 renderComposer={(example) => renderComposer('hero', example)}
+                onResumeFromFile={handleResumeFromFile}
               />
             )}
           </AnimatePresence>
