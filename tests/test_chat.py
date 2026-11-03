@@ -20,6 +20,17 @@ def test_chat_stream():
     assert [(m.role, m.content) for m in reply.call_args.args[0]] == [
         (m["role"], m["content"]) for m in messages]
     assert reply.call_args.kwargs["db_path"] == create_app().state.database_path
+    assert "knowledge_context" not in reply.call_args.kwargs
+
+
+def test_requirement_question_does_not_prefetch_knowledge():
+    messages = [{"role": "user", "content": "what are all the requirements for Math major"}]
+    with patch("server.services.chat.stream_reply", return_value=iter(["Here is the major."])) as reply:
+        with TestClient(create_app()) as client:
+            response = client.post("/chat", json={"messages": messages})
+    events = [json.loads(line) for line in response.text.splitlines()]
+    assert events == [{"type": "text", "text": "Here is the major."}]
+    assert reply.call_args.kwargs == {"db_path": create_app().state.database_path}
 
 
 def test_attached_course_reaches_the_model():

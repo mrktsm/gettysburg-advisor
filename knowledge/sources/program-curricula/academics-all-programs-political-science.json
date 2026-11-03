@@ -1,0 +1,33 @@
+{
+  "url": "https://www.gettysburg.edu/academics/all-programs/political-science",
+  "fetched_at": "2026-10-25T20:44:00+00:00",
+  "response_sha256": "b4b86d206f726c2411b282029694cf27833eb07c5bd6429aa4e10e08b9ed83ca",
+  "requested_url": "https://www.gettysburg.edu/academics/all-programs/political-science",
+  "title": "Political Science",
+  "text": "The department offers courses in four of the subfields of political science:\npolitical theory (the history of political thought and normative theory); American government (institutions, political processes and political behavior); international relations(interstate behavior, international organizations international political economy, and transnational actors); and comparative politics (institutions, political processes of other states, political and economic development). The department uses both normative and empirical methodologies to examine political issues in all of the subfields, and a principal goal of the department is to teach students how to think analytically, write clearly and persuasively, and be inquisitive and imaginative as they contend with these issues.\n\nPolitical Science Major\nTen courses are required for the major.\nThree Introductory Courses\nThree courses from among 101, 102, 103, or 104\nPolitical Science Research Methods Course\nPOL 215 (with a grade of C or better)\nTwo Courses at the 200-level from two different subfields\n2 courses at the 200-level each from a different subfield\nChoose from the following subfields: American Politics, International Politics, Comparative Politics, or Political Theory.\nMaximum of one course taken off-campus through an approved Gettysburg College program can be used toward the 200-level requirement.\nTwo Courses at the 300-level from the same two subfields as those at the 200-level\n2 courses at the 300-level in the same subfields as the courses taken at the 200-level\nBoth 300-level courses must be taken at Gettysburg College.\nElective Course\nOne course at the 200 or 300-level consistent with any of the 100-level introductory courses already taken. May also take POL 109 or POL 456.\nCapstone\nOne 400-level capstone course consistent with one of the two subfields pursued.\nNotes\nNo AP credit(s)\n\nPolitical Science Minor\nSix Political Science courses are required for the minor.\nTwo Introductory Courses\n2 courses from POL 101, 102, 103, and/ or 104\nFour Political Science Courses at the 200 or 300-level\nCourses must be consistent with the subfields chosen at the introductory level. Subfields: American Politics, International Politics, Comparative Politics, and Political Theory\nCourses may not all be in the same subfield.\nPOL 215 and POL 456 may count for these courses.\nIndependent study and internships do not satisfy these requirements.\nNotes\nNo AP Credit(s) starting with the Class of 2027.\nCourses may not be taken under the S/U grading option.\n\nFirst Year Advising and Registration recommendations\nCommon first-year courses\nAny student may enroll in\nPOL 101 Introduction to American Government\nPOL 102 Introduction to Political Thought\nPOL 103 Introduction to International Relations\nPOL 104 Introduction to Comparative Politics: Also satisfies the First-Year Data & Society requirement\nProspective majors must take three of these four courses (in any order) by the end of sophomore year. POL 215 (Statistical Methods) should also be completed by the end of sophomore year.",
+  "labels": [
+    [
+      0,
+      101,
+      "Curriculum context"
+    ],
+    [
+      101,
+      273,
+      "Political Science Major"
+    ],
+    [
+      273,
+      377,
+      "Political Science Minor"
+    ],
+    [
+      377,
+      455,
+      "Curriculum context"
+    ]
+  ],
+  "text_sha256": "ffc64d9b8575fd940e5873b550d8b3c7319741edd2fcf0afb7b6ddd35cb6ba31",
+  "related_program_pages": [],
+  "extraction_version": "curriculum-window-v1"
+}

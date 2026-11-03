@@ -29,12 +29,10 @@ personal-docs/
 
 # BMAD workflow output (PRD, architecture, epics/stories) — personal planning artifacts, not shared.
 _bmad-output/
-# Reproducible full-catalog knowledge exports; keep code reviews small.
-/knowledge/courses.jsonl
-/knowledge/course_extraction_report.json
-/knowledge/checksheet.jsonl
-/knowledge/snapshots/*.html
-/knowledge/programs/*.jsonl
-/knowledge/embeddings.jsonl
-/knowledge/chroma/
-
+# Generated knowledge artifacts; readable sources under knowledge/sources/ are committed.
+/knowledge/passages/
+/knowledge/embeddings/
+/knowledge/vector-database/
+/knowledge/cache/
+/knowledge/experiments/
+/knowledge/sources/*.html

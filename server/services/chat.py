@@ -18,7 +18,8 @@ def _with_course_context(message):
 def stream_chat(messages, *, db_path):
     """Yield frontend events; keep provider failure details in server logs."""
     try:
-        for item in stream_reply([_with_course_context(m) for m in messages], db_path=db_path):
+        prepared = [_with_course_context(m) for m in messages]
+        for item in stream_reply(prepared, db_path=db_path):
             if isinstance(item, str):
                 if item:
                     yield {"type": "text", "text": item}
