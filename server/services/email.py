@@ -1,0 +1,49 @@
+"""The one side-effecting email service this story adds (AD-17): a plain
+`smtplib` send, provider-agnostic (Gmail app-password or the institutional
+`gettysburg.edu` Office365 account — purely an env-var choice via
+`server/config.py: smtp_settings()`, never a code branch here).
+
+`send_intake_export` does not catch or translate its own failures — it
+raises plainly on any `smtplib`/network error, and the caller (the intake
+route) is the one that catches it and turns it into the plain-language
+`email_message` that reaches the client (NFR-6: no raw exception text ever
+reaches the client).
+"""
+import json
+import smtplib
+from email.message import EmailMessage
+
+
+def send_intake_export(smtp_config, to_address, export_payload, summary_pdf_bytes=None):
+    """Email `to_address` a JSON export of `export_payload` (the server-
+    validated submission dict, re-serialized after `update_profile`
+    succeeds — never the raw client payload).
+
+    `summary_pdf_bytes` is AD-17's stubbed attachment slot: `None` in every
+    call this story makes (Story 2.6 wires real bytes in later, without this
+    function's signature changing). `smtp_config` is the dict shape returned
+    by `config.smtp_settings()` (never `None` here — the caller only calls
+    this function when settings are present).
+    """
+    msg = EmailMessage()
+    msg["Subject"] = "Your intake answers"
+    msg["From"] = smtp_config["from_address"]
+    msg["To"] = to_address
+    msg.set_content(
+        "Attached is a copy of the intake answers you submitted. "
+        "Keep this email if you'd like to resume from these answers on a later visit."
+    )
+    msg.add_attachment(
+        json.dumps(export_payload, indent=2).encode("utf-8"),
+        maintype="application", subtype="json", filename="intake-export.json",
+    )
+    if summary_pdf_bytes is not None:
+        msg.add_attachment(
+            summary_pdf_bytes, maintype="application", subtype="pdf", filename="advising-summary.pdf",
+        )
+
+    with smtplib.SMTP(smtp_config["host"], smtp_config["port"], timeout=10) as server:
+        server.starttls()
+        if smtp_config.get("user"):
+            server.login(smtp_config["user"], smtp_config["password"])
+        server.send_message(msg)

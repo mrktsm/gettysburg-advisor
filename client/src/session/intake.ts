@@ -26,6 +26,10 @@ export type Profile = {
   majors: ProgramSelection[];
   minors: ProgramSelection[];
   courses: CourseSelection[];
+  /** Present only when an export email was requested on this save — absent
+   * for every other save, including a resumed-from-refresh read. */
+  emailStatus?: 'sent' | 'failed';
+  emailMessage?: string;
 };
 
 export type Catalogs = {
@@ -35,7 +39,9 @@ export type Catalogs = {
   courses: CatalogCourse[];
 };
 
-type ProfileEnvelope = { status: 'ok'; profile: Profile | null } | { status: 'error'; message: string };
+type ProfileEnvelope =
+  | { status: 'ok'; profile: Profile | null; email_status?: 'sent' | 'failed'; email_message?: string }
+  | { status: 'error'; message: string };
 
 export type IntakeSubmission = {
   classYear: string;
@@ -43,6 +49,9 @@ export type IntakeSubmission = {
   majors: ProgramSelection[];
   minors: ProgramSelection[];
   courses: CourseSelection[];
+  /** Optional, like every non-class-year intake field (FR-3) — omitted from
+   * the POST body entirely when blank/whitespace. */
+  email?: string;
 };
 
 /** The catalog-search option lists (interests/majors/minors read from JSON,
@@ -67,6 +76,7 @@ export async function fetchProfile(): Promise<Profile | null> {
  * `update_profile` mutation path, AD-4). Throws with a readable message on
  * any validation error or request failure. */
 export async function submitProfile(submission: IntakeSubmission): Promise<Profile> {
+  const email = submission.email?.trim();
   const response = await apiFetch('/intake/profile', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -76,11 +86,15 @@ export async function submitProfile(submission: IntakeSubmission): Promise<Profi
       majors: submission.majors,
       minors: submission.minors,
       courses: submission.courses,
+      ...(email ? { email } : {}),
     }),
   });
   const body: ProfileEnvelope = await response.json();
   if (!response.ok || body.status !== 'ok') {
     throw new Error(body.status === 'error' ? body.message : 'Could not save your answers.');
   }
-  return body.profile as Profile;
+  const profile = body.profile as Profile;
+  return body.email_status
+    ? { ...profile, emailStatus: body.email_status, emailMessage: body.email_message }
+    : profile;
 }

@@ -1,4 +1,5 @@
 """Service + route tests for the intake board (spec-1-2)."""
+import json
 import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
@@ -391,6 +392,125 @@ class IntakeRouteTests(UserDatabaseFixture, unittest.TestCase):
         ):
             response = self.client.get("/intake/profile", headers=self._headers())
         self.assertEqual(response.status_code, 422)
+
+
+class IntakeEmailRouteTests(UserDatabaseFixture, unittest.TestCase):
+    """`POST /intake/profile` with an `email` requested (spec-1-6): the save
+    always succeeds; only the sibling `email_status`/`email_message` fields
+    vary. Both `server.config.smtp_settings` and
+    `server.services.email.send_intake_export` are mocked at the route's own
+    import names — no real network call anywhere in this class.
+    """
+    def setUp(self):
+        super().setUp()
+        app = create_app(db_path=self.catalog_db, user_db_path=self.user_db)
+        self.client = TestClient(app)
+        self.addCleanup(self.client.close)
+        self.token = self.client.post("/sessions").json()["token"]
+
+    def _headers(self):
+        return {"X-Session-Id": self.token}
+
+    def test_no_email_given_has_no_email_status_key(self):
+        with patch("server.routes.intake.smtp_settings") as mock_settings, \
+             patch("server.routes.intake.send_intake_export") as mock_send:
+            response = self.client.post(
+                "/intake/profile", json={"class_year": "First-year"}, headers=self._headers(),
+            )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertNotIn("email_status", body)
+        self.assertNotIn("email_message", body)
+        mock_settings.assert_not_called()
+        mock_send.assert_not_called()
+
+    def test_blank_email_is_treated_as_no_email_requested(self):
+        with patch("server.routes.intake.smtp_settings") as mock_settings:
+            response = self.client.post(
+                "/intake/profile", json={"class_year": "First-year", "email": "   "}, headers=self._headers(),
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("email_status", response.json())
+        mock_settings.assert_not_called()
+
+    def test_valid_send_reports_sent_and_save_still_succeeds(self):
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_intake_export") as mock_send:
+            response = self.client.post(
+                "/intake/profile",
+                json={"class_year": "First-year", "email": "student@example.com"},
+                headers=self._headers(),
+            )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(body["email_status"], "sent")
+        mock_send.assert_called_once()
+        # The export payload is the server-validated submission (re-read from
+        # the just-saved profile), sent to the requested recipient — never
+        # the raw client body.
+        config, to_address, export_payload = mock_send.call_args[0]
+        self.assertEqual(to_address, "student@example.com")
+        saved_profile = body["profile"]
+        self.assertEqual(export_payload, {
+            "class_year": saved_profile["class_year"],
+            "interests": saved_profile["interests"],
+            "majors": saved_profile["majors"],
+            "minors": saved_profile["minors"],
+            "courses": saved_profile["courses"],
+        })
+        self.assertIsNone(mock_send.call_args.kwargs.get("summary_pdf_bytes"))  # AD-17's stub stays None
+
+    def test_smtp_not_configured_is_failed_not_a_500(self):
+        with patch("server.routes.intake.smtp_settings", return_value=None), \
+             patch("server.routes.intake.send_intake_export") as mock_send:
+            response = self.client.post(
+                "/intake/profile",
+                json={"class_year": "First-year", "email": "student@example.com"},
+                headers=self._headers(),
+            )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(body["email_status"], "failed")
+        self.assertIn("email_message", body)
+        mock_send.assert_not_called()
+
+    def test_send_failure_is_reported_without_leaking_the_raw_exception(self):
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch(
+                 "server.routes.intake.send_intake_export",
+                 side_effect=OSError("[Errno 111] Connection refused: smtp.example.com"),
+             ):
+            response = self.client.post(
+                "/intake/profile",
+                json={"class_year": "First-year", "email": "student@example.com"},
+                headers=self._headers(),
+            )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(body["email_status"], "failed")
+        self.assertNotIn("Connection refused", json.dumps(body))
+        self.assertNotIn("Errno", json.dumps(body))
+
+    def test_email_requested_save_is_identical_to_save_without_email(self):
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_intake_export"):
+            with_email = self.client.post(
+                "/intake/profile",
+                json={"class_year": "Sophomore", "email": "student@example.com"},
+                headers=self._headers(),
+            ).json()
+        without_email = self.client.post(
+            "/intake/profile", json={"class_year": "Sophomore"}, headers=self._headers(),
+        ).json()
+        self.assertEqual(with_email["profile"]["class_year"], without_email["profile"]["class_year"])
+        self.assertEqual(with_email["profile"]["interests"], without_email["profile"]["interests"])
+        self.assertEqual(with_email["profile"]["majors"], without_email["profile"]["majors"])
+        self.assertEqual(with_email["profile"]["minors"], without_email["profile"]["minors"])
+        self.assertEqual(with_email["profile"]["courses"], without_email["profile"]["courses"])
 
 
 if __name__ == "__main__":
