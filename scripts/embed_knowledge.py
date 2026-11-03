@@ -17,7 +17,8 @@ DOMAINS = {
         "embeddings": "embeddings/courses/embeddings.jsonl",
     },
     "general-curriculum": {
-        "passages": "passages/general-curriculum/checksheet.jsonl",
+        "passages": ["passages/general-curriculum/checksheet.jsonl",
+                     "passages/general-curriculum/degree-requirements.jsonl"],
         "embeddings": "embeddings/general-curriculum/embeddings.jsonl",
     },
 }
@@ -39,10 +40,12 @@ def passages(knowledge=KNOWLEDGE, domain="programs"):
     except KeyError:
         known = ", ".join(sorted(DOMAINS))
         raise ValueError(f"Unknown domain {domain!r}; choose one of: {known}") from None
-    path = knowledge / relative
-    if not path.is_file():
-        raise ValueError(f"No passages to embed: missing {relative}")
-    records = load_jsonl(path)
+    records = []
+    for source in relative if isinstance(relative, list) else [relative]:
+        path = knowledge / source
+        if not path.is_file():
+            raise ValueError(f"No passages to embed: missing {source}")
+        records.extend(load_jsonl(path))
     if not records:
         raise ValueError("No passages to embed")
     ids = [record["id"] for record in records]

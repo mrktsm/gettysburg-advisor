@@ -12,7 +12,7 @@ tool that embeds the question once and searches all domain collections.
 
 | Path | What it holds |
 |---|---|
-| `sources/` | Committed readable extracts (program curricula, checksheet) |
+| `sources/` | Committed readable extracts (program curricula, checksheet, degree requirements) |
 | `cache/` | Gitignored raw fetch cache (`--fetch`) |
 | `passages/courses/` | Course description JSONL and `reports/` |
 | `passages/programs/` | Program chunk/parent JSONL and `reports/` |
@@ -29,6 +29,7 @@ Run from the repository root with Python 3 (standard library only):
 |---|---|
 | `prepare_course_knowledge.py` | `passages/courses/courses.jsonl`, `passages/courses/reports/course-extraction-report.json` |
 | `prepare_checksheet_knowledge.py` | `passages/general-curriculum/checksheet.jsonl` |
+| `prepare_degree_requirements_knowledge.py` | `passages/general-curriculum/degree-requirements.jsonl` |
 | `prepare_program_knowledge.py` | `passages/programs/programs.jsonl`, `passages/programs/programs-parents.jsonl`, `passages/programs/reports/programs-extraction-report.json` |
 
 Website scripts use saved sources offline. Add `--fetch` to refresh the raw
@@ -74,6 +75,14 @@ inside long sections. It retains degree/minor/cohort headings and complete paren
 sections for retrieval expansion.
 
 - Checksheet: Fall 2025 entrants onward, based on user confirmation.
+- Degree requirements: 17 heading-based passages, preserving the two separate
+  curriculum introductions and splitting the pre-Fall 2025 marker out of
+  Guidelines. Explicit legacy sections have `entry_term_before: Fall 2025`.
+  Newer curriculum sections have inferred Fall 2025-onward applicability and
+  remain `needs_review`; general degree policies keep the cohort unspecified.
+  Credit, GPA, residency, major/minor exceptions, and curriculum restrictions
+  stay with their source sections. Exact repeated blocks within a section are
+  removed; complementary explanations across the two sources are retained.
 - Program passages use website text only. `needs_review` means applicability
   is unresolved.
 
@@ -100,6 +109,7 @@ Prepare each domain first, then embed with an optional domain argument
 python3 scripts/prepare_program_knowledge.py
 python3 scripts/prepare_course_knowledge.py
 python3 scripts/prepare_checksheet_knowledge.py
+python3 scripts/prepare_degree_requirements_knowledge.py
 python3 scripts/embed_knowledge.py
 python3 scripts/embed_knowledge.py courses
 python3 scripts/embed_knowledge.py general-curriculum
@@ -120,10 +130,12 @@ Prefer the root `requirements-dev.txt` (includes Nomic and Chroma).
 |---|---|---|
 | `programs` (default) | `passages/programs/programs.jsonl` | `embeddings/programs/embeddings.jsonl` |
 | `courses` | `passages/courses/courses.jsonl` | `embeddings/courses/embeddings.jsonl` |
-| `general-curriculum` | `passages/general-curriculum/checksheet.jsonl` | `embeddings/general-curriculum/embeddings.jsonl` |
+| `general-curriculum` | `passages/general-curriculum/checksheet.jsonl` + `degree-requirements.jsonl` | `embeddings/general-curriculum/embeddings.jsonl` |
 
 Parents, experiment exports, and other domains stay out of each run. Passages
 use Nomic's `search_document` task. A question uses `search_query`. No API key.
+General-curriculum requires both prepared files. Its checklist and detailed
+policy passages retain their own source URLs and applicability metadata.
 
 `index_knowledge.py` indexes each domain into `vector-database/<domain>/chroma/`
 with a collection named after the domain (`programs`, `courses`,
