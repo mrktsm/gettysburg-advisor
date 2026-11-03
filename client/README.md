@@ -28,7 +28,10 @@ npm run dev                   # /api is proxied to http://localhost:8000
 | `npm test` | Chat cancellation, history serialization, and stream-cleanup regression tests |
 
 Stop cancels the current browser request, removes an empty reply, and preserves
-partial text or course cards. A new question or retry can start immediately;
+partial text or course cards for display. The stopped question and partial reply
+are excluded from later model requests and summaries, so a new question does not
+resume the canceled request. Retry explicitly reactivates the stopped question.
+A new question or retry can start immediately;
 events arriving later from the cancelled request are ignored. Course-card-only
 replies are summarized as text when sent back to the API as conversation history.
 Tests use controlled streams and need no running backend or API key.

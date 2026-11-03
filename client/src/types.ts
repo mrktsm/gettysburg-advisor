@@ -8,6 +8,8 @@ export type ReplyPart = { type: 'text'; text: string } | { type: 'courses'; cour
 export type Message = {
   id: string;
   role: Role;
+  /** Stopped turns remain visible but are excluded from future model requests. */
+  cancelled?: boolean;
   /** All of the message's text, which is what gets sent back as history. */
   content: string;
   /** An assistant reply as it streamed, so a course list sits between the text around it. */

@@ -3,7 +3,7 @@ import type { ChatClient, Message, ReplyPart, ToolCall } from '../types';
 import type { CourseRef } from '../types/course';
 
 export type ChatStatus = 'idle' | 'streaming';
-type ActiveRequest = { controller: AbortController; replyId: string };
+type ActiveRequest = { controller: AbortController; userId: string; replyId: string };
 
 function hasReply(message: Message) {
   return Boolean(message.content.trim() || message.parts?.some((part) =>
@@ -68,7 +68,7 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
     async (history: Message[]) => {
       const controller = new AbortController();
       const reply: Message = { id: newId(), role: 'assistant', content: '' };
-      const request = { controller, replyId: reply.id };
+      const request = { controller, userId: history[history.length - 1].id, replyId: reply.id };
       requestRef.current = request;
 
       setError(null);
@@ -77,7 +77,7 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
       updateMessages(() => [...history, reply]);
 
       try {
-        for await (const event of client.stream(history, controller.signal)) {
+        for await (const event of client.stream(history.filter((message) => !message.cancelled), controller.signal)) {
           if (controller.signal.aborted || requestRef.current !== request) break;
           if (event.type === 'tool') {
             setTool({ name: event.name, arguments: event.arguments });
@@ -111,13 +111,18 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
     [run],
   );
 
-  /** Stops the stream and keeps whatever has arrived so far. */
+  /** Keeps the stopped turn visible without carrying its request into later replies. */
   const stop = useCallback(() => {
     const request = requestRef.current;
     if (!request) return;
     request.controller.abort();
+    updateMessages((current) => current.map((message) =>
+      message.id === request.userId || message.id === request.replyId
+        ? { ...message, cancelled: true }
+        : message,
+    ));
     finish(request);
-  }, [finish]);
+  }, [finish, updateMessages]);
 
   /** Re-sends the last user message, replacing the failed or stopped reply. */
   const retry = useCallback(() => {
@@ -126,7 +131,10 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
     const lastUserIndex = messagesRef.current.map((message) => message.role).lastIndexOf('user');
     if (lastUserIndex === -1) return;
 
-    void run(messagesRef.current.slice(0, lastUserIndex + 1));
+    const history = messagesRef.current.slice(0, lastUserIndex + 1).map((message, index) =>
+      index === lastUserIndex ? { ...message, cancelled: false } : message,
+    );
+    void run(history);
   }, [run]);
 
   return { messages, status, tool, error, send, stop, retry };

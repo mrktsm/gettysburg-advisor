@@ -53,7 +53,8 @@ describe('chat cancellation', () => {
       result.current.send('Second question');
     });
     expect(requests[0].signal.aborted).toBe(true);
-    expect(requests[1].history.map((m) => m.content)).toEqual(['First question', 'Second question']);
+    expect(requests[1].history.map((m) => m.content)).toEqual(['Second question']);
+    expect(result.current.messages[0]).toMatchObject({ content: 'First question', cancelled: true });
     expect(result.current.tool).toBeNull();
     // The first stream responds late; it must not alter or finish the second one.
     await act(async () => requests[0].next.resolve({ type: 'text', text: 'Stale answer' }));
@@ -107,6 +108,44 @@ describe('chat cancellation', () => {
     expect(result.current.messages.at(-1)?.parts).toEqual([{ type: 'courses', courses: [course] }]);
     await act(async () => requests[0].next.resolve(undefined));
   });
+
+  it.each(['reasoning', 'text', 'cards'] as const)(
+    'excludes a stopped MATH 321 turn from the MATH 331 request during %s', async (phase) => {
+      const { client, requests } = controlledClient();
+      const earlier: Message[] = [
+        { id: 'earlier-user', role: 'user', content: 'Use Fall 2026' },
+        { id: 'earlier-reply', role: 'assistant', content: 'I will use Fall 2026.' },
+      ];
+      const { result } = renderHook(() => useChat(client, earlier));
+      act(() => result.current.send('Tell me about MATH 321'));
+      if (phase === 'text') {
+        await act(async () => requests[0].next.resolve({ type: 'text', text: 'MATH 321 partial answer' }));
+      } else if (phase === 'cards') {
+        await act(async () => requests[0].next.resolve({
+          type: 'courses', courses: [{ ...course, code: 'MATH 321' }],
+        }));
+      }
+      act(() => {
+        result.current.stop();
+        result.current.send('Tell me about MATH 331');
+      });
+      expect(requests[1].history.map((message) => message.content)).toEqual([
+        ...earlier.map((message) => message.content), 'Tell me about MATH 331',
+      ]);
+      const stopped = result.current.messages.filter((message) => message.cancelled);
+      expect(stopped[0].content).toBe('Tell me about MATH 321');
+      expect(stopped).toHaveLength(phase === 'reasoning' ? 1 : 2);
+      // Late events from the canceled request cannot affect the new turn.
+      await act(async () => requests[0].next.resolve({ type: 'text', text: 'Late MATH 321 answer' }));
+      expect(result.current.messages.some((message) => message.content.includes('Late'))).toBe(false);
+      await act(async () => requests[1].next.resolve({ type: 'text', text: 'MATH 331 answer' }));
+      await act(async () => requests[1].next.resolve(undefined));
+      act(() => result.current.send('What are its prerequisites?'));
+      expect(requests[2].history.some((message) => message.content.includes('321'))).toBe(false);
+      expect(requests[2].history.some((message) => message.content === 'MATH 331 answer')).toBe(true);
+      await act(async () => requests[2].next.resolve(undefined));
+    },
+  );
 
   it('shows real failures and removes blank replies', async () => {
     const { client, requests } = controlledClient();
