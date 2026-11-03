@@ -1,4 +1,4 @@
-import { API_URL } from '../config';
+import { apiFetch } from '../lib/apiFetch';
 import type { ChatClient, ChatEvent, Message } from '../types';
 import type { CourseCardData } from '../types/course';
 
@@ -29,6 +29,7 @@ export const httpClient: ChatClient = {
       return { role, content: text, ...(about && { about }) };
     }).filter((message) => message.role !== 'assistant' || message.content.trim());
     const response = await fetch(`${API_URL}/chat`, {
+    const response = await apiFetch('/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

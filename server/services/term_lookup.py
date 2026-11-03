@@ -1,6 +1,6 @@
 """Resolve semester names using stored terms, without inventing term IDs."""
 import re
-from server.db import connect_readonly
+from server.stores import catalog_store
 
 
 def _words(value):
@@ -12,12 +12,7 @@ def get_term_matches(query, *, db_path):
     if not isinstance(query, str) or not _words(query):
         raise ValueError("query must contain a term ID or semester name")
     words = _words(query)
-    connection = connect_readonly(db_path)
-    try:
-        terms = [dict(row) for row in connection.execute(
-            "SELECT term, term_name FROM terms ORDER BY term")]
-    finally:
-        connection.close()
+    terms = catalog_store.list_terms(db_path)
     matches = [term for term in terms if query.strip() == term["term"]]
     if not matches:
         matches = [term for term in terms
