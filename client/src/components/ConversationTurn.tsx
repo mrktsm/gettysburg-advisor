@@ -5,6 +5,7 @@ import type { Turn } from '../types';
 import { ActivityLine } from './ActivityLine';
 import { StreamedText } from './StreamedText';
 import { CourseRecommendations } from './CourseRecommendations';
+import { ProfileDisclosure } from './ProfileDisclosure';
 
 type ConversationTurnProps = {
   turn: Turn;
@@ -20,11 +21,19 @@ type ConversationTurnProps = {
   isLast: boolean;
   /** Sends a follow-up question on the student's behalf, e.g. from a course row. */
   onAsk: (text: string) => void;
+  /** True whenever this session has no saved profile yet — shows the
+   * disclosure + "Complete your profile" action under the latest turn. */
+  profileIncomplete?: boolean;
+  onCompleteProfile?: () => void;
   ref?: Ref<HTMLElement>;
 };
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
-export function ConversationTurn({ turn, activity, isLast, onAsk, ref }: ConversationTurnProps) {
+export function ConversationTurn({ turn, activity, isLast, onAsk, profileIncomplete, onCompleteProfile, ref }: ConversationTurnProps) {
+  // Only under the latest turn, and only once it has actual reply content —
+  // never the instant streaming starts, before any parts exist yet.
+  const hasReplyContent = Boolean(turn.assistant?.parts?.length);
+  const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile;
   return (
     <section ref={ref} className={cn('scroll-mt-20 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
       {turn.user.about && (
@@ -61,6 +70,8 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, ref }: Convers
           <ActivityLine label={activity} />
         </div>
       )}
+
+      {showDisclosure && <ProfileDisclosure onComplete={onCompleteProfile!} />}
     </section>
   );
 }

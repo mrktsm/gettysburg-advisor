@@ -7,9 +7,16 @@ import { groupIntoTurns } from './chat/turns';
 import { useChat } from './chat/useChat';
 import { Composer } from './components/Composer';
 import { Conversation } from './components/Conversation';
+import { IntakeBoard } from './components/IntakeBoard';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { PrivacyGate } from './components/PrivacyNotice';
 import { mockClient } from './chat/mockClient';
 import { coursePreviewMessages } from './chat/coursePreview';
+import { USING_MOCK_BACKEND } from './config';
+import { ensureSession } from './session/session';
+import { onSessionExpired } from './session/sessionEvents';
+import { fetchProfile } from './session/intake';
+import type { Profile } from './session/intake';
 import { canSummarize, fetchSummary, TOO_LITTLE_MESSAGE } from './chat/summary';
 import { SummaryButton } from './components/SummaryButton';
 import { SummaryPanel } from './components/SummaryPanel';
@@ -17,12 +24,31 @@ import type { Summary } from './types/summary';
 
 /** `?preview=courses` opens a canned conversation with a course list, for working on its design. */
 const isCoursePreview = new URLSearchParams(window.location.search).get('preview') === 'courses';
+// Neither a real backend to open a session against, so the privacy-notice gate is skipped.
+const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview;
+
+/** Welcome → Intake → Conversation, replacing the old two-state toggle. */
+type Screen = 'welcome' | 'intake' | 'conversation';
+
+/** A real question typed before intake was known to be needed, held onto
+ * while the student completes it so it can be sent once they're done. */
+type PendingSubmission = { text: string; attachment?: CourseRef };
 
 export default function App() {
   const [input, setInput] = useState('');
   // A course from the list attached to the next message (the chip in the composer).
   const [attachment, setAttachment] = useState<CourseRef | null>(null);
   const [composerFocus, setComposerFocus] = useState(0);
+  const [screen, setScreen] = useState<Screen>('welcome');
+  const [profile, setProfile] = useState<Profile | null>(null);
+  // The non-blocking "My Profile" panel (spec-1-4) — independent of `screen`,
+  // since it overlays the conversation rather than replacing it.
+  const [profilePanelOpen, setProfilePanelOpen] = useState(false);
+  // True once the mount-time profile fetch has settled (success or failure) —
+  // handleSubmit's intake-skip check must not run before this, or a
+  // submission landing mid-fetch could be misrouted.
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [pendingSubmission, setPendingSubmission] = useState<PendingSubmission | null>(null);
   const { messages, status, tool, error, send, stop, retry } = useChat(
     isCoursePreview ? mockClient : chatClient,
     isCoursePreview ? coursePreviewMessages : undefined,
@@ -55,13 +81,103 @@ export default function App() {
   const reply = messages[messages.length - 1];
   const replying = reply?.role === 'assistant' && Boolean(reply.parts?.length);
   const activity = status === 'streaming' && (tool || !replying) ? activityLabel(tool) : null;
-  const hasStarted = messages.length > 0;
+  const hasConversation = messages.length > 0;
   const title = messages.find((message) => message.role === 'user')?.content ?? '';
 
+  // `App.tsx`'s own profile-fetch: awaits the same `ensureSession()`
+  // `PrivacyGate` already calls (deduped there — see session.ts) before
+  // reading the profile, so it never races the privacy-notice bootstrap.
+  useEffect(() => {
+    if (!privacyGateEnabled) {
+      // No real backend/session to read a profile from (mock replies, the
+      // course-list preview).
+      setProfileLoaded(true);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        await ensureSession();
+        const loaded = await fetchProfile();
+        if (!cancelled) setProfile(loaded);
+      } catch {
+        if (!cancelled) setProfile(null);
+      } finally {
+        if (!cancelled) setProfileLoaded(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // A session restart (a 410 mid-conversation) means a fresh, profile-less
+  // session — never silently inherit the old one's profile.
+  useEffect(() => {
+    if (!privacyGateEnabled) return;
+    return onSessionExpired(() => {
+      setProfile(null);
+      setProfileLoaded(true);
+      setScreen('welcome');
+      setPendingSubmission(null);
+      // Otherwise it can silently reappear next time the conversation
+      // screen remounts, without the student having clicked the trigger.
+      setProfilePanelOpen(false);
+    });
+  }, []);
+
+  // Resolves a submission that arrived before the profile fetch settled, or
+  // one made while still on the welcome screen generally: once the fetch is
+  // in, either send straight into conversation (profile already exists) or
+  // detour through intake first.
+  useEffect(() => {
+    if (!profileLoaded || !pendingSubmission || screen !== 'welcome') return;
+    if (profile) {
+      const { text, attachment: pendingAttachment } = pendingSubmission;
+      setPendingSubmission(null);
+      setScreen('conversation');
+      send(text, pendingAttachment);
+    } else {
+      setScreen('intake');
+    }
+  }, [profileLoaded, pendingSubmission, screen, profile, send]);
+
   const handleSubmit = (text: string) => {
-    send(text, attachment ?? undefined);
+    const isPreprompt = !input.trim();
+    const courseContext = attachment ?? undefined;
     setInput('');
     setAttachment(null);
+
+    if (screen === 'conversation') {
+      send(text, courseContext);
+      return;
+    }
+
+    if (isPreprompt) {
+      // The one path that skips intake entirely: the composer's existing
+      // submit-while-empty-sends-suggestion mechanism.
+      setScreen('conversation');
+      send(text, courseContext);
+      return;
+    }
+
+    // A real typed question with no profile decision made yet. Routing
+    // happens in the effect above, once the mount-time fetch has settled.
+    // Don't clobber one already queued — a second submission landing before
+    // the first has routed is ignored rather than silently losing the first.
+    setPendingSubmission((current) => current ?? { text, attachment: courseContext });
+  };
+
+  const handleProfileSaved = (saved: Profile) => {
+    setProfile(saved);
+    setScreen('conversation');
+    if (pendingSubmission) {
+      const { text, attachment: pendingAttachment } = pendingSubmission;
+      setPendingSubmission(null);
+      send(text, pendingAttachment);
+    }
+    // Else: reached via the mid-conversation "Complete your profile" action —
+    // returns to the same conversation thread, not a new one.
   };
 
   const renderComposer = (variant: 'hero' | 'docked', suggestion?: string) => (
@@ -74,6 +190,10 @@ export default function App() {
       attachment={variant === 'docked' ? attachment : null}
       onRemoveAttachment={() => setAttachment(null)}
       focusKey={composerFocus}
+      // A real question is queued, waiting on the mount-time profile fetch
+      // to settle before it can be routed — keep the composer visibly busy
+      // rather than silently accepting more input meanwhile.
+      busy={screen === 'welcome' && pendingSubmission !== null}
       onChange={setInput}
       onSubmit={handleSubmit}
       onStop={stop}
@@ -81,30 +201,56 @@ export default function App() {
   );
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-white font-sans text-gburg-ink">
-      <main className="relative h-full overflow-hidden bg-white">
-        <AnimatePresence initial={false} mode="popLayout">
-          {hasStarted ? (
-            <Conversation key="conversation" turns={turns} title={title} activity={activity} error={error} onRetry={retry} onAsk={send} onAttach={setAttachment} onFocusComposer={() => setComposerFocus((n) => n + 1)} composer={renderComposer('docked')} />
-          ) : (
-            <WelcomeScreen
-              key="welcome"
-              input={input}
-              renderComposer={(example) => renderComposer('hero', example)}
+    <PrivacyGate enabled={privacyGateEnabled}>
+      <div className="h-screen w-full overflow-hidden bg-white font-sans text-gburg-ink">
+        <main className="relative h-full overflow-hidden bg-white">
+          <AnimatePresence initial={false} mode="popLayout">
+            {screen === 'conversation' ? (
+              <Conversation
+                key="conversation"
+                turns={turns}
+                title={title}
+                activity={activity}
+                error={error}
+                onRetry={retry}
+                onAsk={send}
+                onAttach={setAttachment}
+                onFocusComposer={() => setComposerFocus((n) => n + 1)}
+                composer={renderComposer('docked')}
+                profileIncomplete={profileLoaded && profile === null}
+                onCompleteProfile={() => setProfilePanelOpen(true)}
+                profilePanelOpen={profilePanelOpen}
+                onOpenProfilePanel={() => setProfilePanelOpen(true)}
+                onCloseProfilePanel={() => setProfilePanelOpen(false)}
+                onProfileSaved={setProfile}
+              />
+            ) : screen === 'intake' ? (
+              <IntakeBoard
+                key="intake"
+                initialProfile={profile}
+                onSaved={handleProfileSaved}
+                onBack={hasConversation ? () => setScreen('conversation') : undefined}
+              />
+            ) : (
+              <WelcomeScreen
+                key="welcome"
+                input={input}
+                renderComposer={(example) => renderComposer('hero', example)}
+              />
+            )}
+          </AnimatePresence>
+          {screen === 'conversation' && (
+            <SummaryButton
+              enabled={status === 'idle' && canSummarize(messages)}
+              loading={summarizing}
+              hint={status === 'streaming' ? 'Wait for the reply to finish.' : TOO_LITTLE_MESSAGE}
+              error={summaryError}
+              onClick={summarize}
             />
           )}
-        </AnimatePresence>
-        {hasStarted && (
-          <SummaryButton
-            enabled={status === 'idle' && canSummarize(messages)}
-            loading={summarizing}
-            hint={status === 'streaming' ? 'Wait for the reply to finish.' : TOO_LITTLE_MESSAGE}
-            error={summaryError}
-            onClick={summarize}
-          />
-        )}
-        {summary && <SummaryPanel summary={summary} onClose={() => setSummary(null)} />}
-      </main>
-    </div>
+          {summary && <SummaryPanel summary={summary} onClose={() => setSummary(null)} />}
+        </main>
+      </div>
+    </PrivacyGate>
   );
 }
