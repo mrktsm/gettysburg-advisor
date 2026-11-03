@@ -10,6 +10,8 @@ export type Message = {
   role: Role;
   /** Stopped turns remain visible but are excluded from future model requests. */
   cancelled?: boolean;
+  /** Server checkpoint after a completed reply; tool evidence stays on the server. */
+  contextId?: string;
   /** All of the message's text, which is what gets sent back as history. */
   content: string;
   /** An assistant reply as it streamed, so a course list sits between the text around it. */
@@ -35,6 +37,7 @@ export type ToolCall = {
  * started a tool call and is waiting on it, or courses to show under the reply.
  */
 export type ChatEvent =
+  | { type: 'context'; context_id: string }
   | { type: 'text'; text: string }
   | ({ type: 'tool' } & ToolCall)
   | { type: 'courses'; courses: CourseCardData[] };

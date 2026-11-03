@@ -1,5 +1,6 @@
 """Streaming text generation via the Gemini API."""
 import os
+from datetime import datetime, timezone
 from google.genai import Client, types
 from server.llm.tools import TOOL_DECLARATIONS, execute_tool, split_display
 
@@ -16,14 +17,16 @@ def _to_contents(messages) -> list[types.Content]:
         for message in messages
     ]
 
-def stream_reply(messages, *, db_path):
+def stream_reply(messages, *, db_path, history=None, on_complete=None):
     """Stream reply text as plain strings, and each tool call as an event dict.
 
     A tool event is yielded before the call runs, so the UI can say what it is
     waiting on during the gap between the question and the first words. A
     show_courses call also yields a courses event with the cards to display.
     """
-    contents = _to_contents(messages)
+    contents = [types.Content.model_validate(item) for item in (history or [])]
+    start = len(contents)
+    contents.extend(_to_contents(messages))
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM_INSTRUCTION,
         tools=[types.Tool(function_declarations=[
@@ -36,7 +39,7 @@ def stream_reply(messages, *, db_path):
         while True:
             parts = []
             for chunk in client.models.generate_content_stream(
-                model=os.environ["MODEL"], contents=contents, config=config,
+                model=os.environ["MODEL"], contents=contents, config=config,  # type: ignore[arg-type]
             ):
                 if not chunk.candidates or not chunk.candidates[0].content:
                     continue
@@ -48,6 +51,10 @@ def stream_reply(messages, *, db_path):
             if not calls:
                 if not any(part.text and not part.thought for part in parts):
                     raise RuntimeError("Gemini returned no reply")
+                contents.append(types.Content(role="model", parts=parts))
+                if on_complete:
+                    on_complete([item.model_dump(mode="json", exclude_none=True)
+                                 for item in contents[start:]])
                 return
             if calls_used + len(calls) > MAX_TOOL_CALLS:
                 raise RuntimeError("Course tool call limit exceeded")
@@ -61,6 +68,7 @@ def stream_reply(messages, *, db_path):
                 result, display = split_display(call.name, execute_tool(call.name, call.args, db_path=db_path))
                 if display:
                     yield display
+                result = {**result, "retrieved_at": datetime.now(timezone.utc).isoformat()}
                 responses.append(types.Part(function_response=types.FunctionResponse(
                     name=call.name, id=call.id, response=result,
                 )))
