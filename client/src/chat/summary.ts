@@ -8,8 +8,8 @@ const MIN_ASSISTANT_REPLIES = 2;
 
 export const TOO_LITTLE_MESSAGE = 'Chat a bit more before summarizing. There is too little content so far.';
 
-/** Replies that failed or were stopped before any text have nothing to summarize. */
-const withText = (messages: Message[]) => messages.filter((message) => message.content.trim());
+/** Canceled turns and blank replies are not part of the advising discussion. */
+const withText = (messages: Message[]) => messages.filter((message) => !message.cancelled && message.content.trim());
 
 export function canSummarize(messages: Message[]) {
   const spoken = withText(messages);
