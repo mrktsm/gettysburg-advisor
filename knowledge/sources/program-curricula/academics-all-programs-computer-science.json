@@ -1,0 +1,38 @@
+{
+  "url": "https://www.gettysburg.edu/academics/all-programs/computer-science",
+  "fetched_at": "2026-10-25T20:43:47+00:00",
+  "response_sha256": "fc057db4ea7aaeac14ae744bd5fe5cda32f3b5d345a053e473dfedfdb0c3a444",
+  "requested_url": "https://www.gettysburg.edu/academics/all-programs/computer-science",
+  "title": "Computer Science",
+  "text": "Our view of computer science at Gettysburg is that it is a study of the solution of problems through the use of algorithms and data structures and the implementation of these solutions on computing machinery.\nTo the extent that we study the computing machine itself, it is a study of the logical design of the machine and the higher-order problems associated with having that machine operate in a problem solving environment. In short, we have clearly chosen to emphasize the algorithmic side of the computer science discipline. This side embodies the liberal arts tradition of Gettysburg College.\n\nComputer Science Major, BA\nEleven courses are required for the Computer Science major, Bachelor of Arts.\nCore Courses\nCS 111 Computer Science I\nIf exempt, then a CS elective course must be taken in its place.\nCS 112 Computer Science II\nIf exempt, then a CS elective course must be taken in its place.\nCS 201 The Mathematics of Computation or MATH 215 Abstract Mathematics I\nCS 216 Data Structures and Algorithms\nCS 221 Computer Organization and Assembly Language Programing\nCS 301 The Theory of Computation\nCS 440 Advanced Systems Design\nTo be taken in the senior year.\nThree CS Elective Courses\n3 CS elective courses (non-core) at the 200- or 300-level\nStudents have the option of including at most one of the following: MATH 353, 366, PHY 240, PSYCH 315, 316, 338.\nMath Requirement\nMath 111 or above, not including Math 207 or Math 215\nNot included in major average.\nNotes\nTo advance to a course with prerequisites, a minimum grade of C- is required for each prerequisite course.\nA student completing a Computer Science major may not concurrently or subsequently be enrolled in a prerequisite, alternate prerequisite, or non-major Computer Science course.\nCS 102, CS 103 and CS 107 do not count toward the major requirements.\n\nComputer Science Major, BS\nFifteen courses are required for the Computer Science major, Bachelor of Science.\nCore Courses\nCS 111 Computer Science I\nIf exempt, then a CS elective course must be taken in its place.\nCS 112 Computer Science II\nIf exempt, then a CS elective course must be taken in its place.\nCS 201 The Mathematics of Computation or MATH 215 Abstract Mathematics I\nCS 216 Data Structures and Algorithms\nCS 221 Computer Organization and Assembly Language Programing\nCS 301 The Theory of Computation\nCS 440 Advanced Systems Design\nTo be taken in the senior year.\nThree CS Elective Courses\n3 CS elective courses (non-core) at the 200- or 300-level\nStudents have the option of including at most one of the following: MATH 353, 366, PHY 240, PSYCH 315, 316, 338.\nFour Formal or Natural Science Courses\nFour courses taken from the formal and/ or natural science departments.\nFormal sciences include Computer Science and Mathematics. Not including Math 207 or Math 215\nNatural Sciences include Biology, Chemistry, Environmental Studies, Health Science, and Physics.\nAt most two may be at the 100-level\nMath Requirement\nMath 111 or above, not including Math 207 or Math 215\nNot included in major average.\nNotes\nTo advance to a course with prerequisites, a minimum grade of C- is required for each prerequisite course.\nA student completing a Computer Science major may not concurrently or subsequently be enrolled in a prerequisite, alternate prerequisite, or non-major Computer Science course.\nCS 102, CS 103 and CS 107 do not count toward the major requirements.\n\nComputer Science Minor\nSix CS courses are required for the minor.\nSix Computer Science Courses\nFour courses numbered CS 111 or above\nCS 216 Data Structures and Algorithms\nOne CS course at the 300-level\nExcluding CS 301 The Theory of Computation.\nNotes\nCS 102, CS 103, CS 107, and CS 440 do not count toward the minor requirements.\nAll courses must be taken using the A - F grading system (no S/U).\n\nFirst Year Advising and Registration recommendations\nBefore you register\nIt is possible to begin the CS major in any of the first three semesters, though a later start will limit course choices and increase scheduling constraints.\nStudents without AP CS credit may still place out of CS 111 by demonstrating proficiency in Java on a placement test and/or obtaining permission from a CS faculty member.\nCommon first-year courses\nRequired for prospective majors\nCS 111 Computer Science I (assumes no prior programming experience)\nCS 112 Computer Science II\nMATH 111 Calculus I\nStudents with AP Computer Science A scores of 4 or 5 receive credit for CS 111 and place directly into CS 112.\nRecommended — prospective math or natural science majors\nCS 107 Introduction to Scientific Computation: Does not count toward CS major/minor requirements",
+  "labels": [
+    [
+      0,
+      97,
+      "Curriculum context"
+    ],
+    [
+      97,
+      305,
+      "Computer Science Major, BA"
+    ],
+    [
+      305,
+      563,
+      "Computer Science Major, BS"
+    ],
+    [
+      563,
+      635,
+      "Computer Science Minor"
+    ],
+    [
+      635,
+      769,
+      "Curriculum context"
+    ]
+  ],
+  "text_sha256": "477da7f2181877e82f7caa69281b87fd06c3ae87cede28bebfcda37776ec1995",
+  "related_program_pages": [],
+  "extraction_version": "curriculum-window-v1"
+}

@@ -7,9 +7,9 @@ from pathlib import Path
 import sqlite3
 
 if __package__:
-    from .prepare_knowledge_samples import ROOT, OUTPUT, record, validate
+    from .knowledge_records import ROOT, OUTPUT, record, validate
 else:
-    from prepare_knowledge_samples import ROOT, OUTPUT, record, validate
+    from knowledge_records import ROOT, OUTPUT, record, validate
 
 DATABASE = ROOT / "database/course_advising.db"
 
@@ -113,13 +113,16 @@ def extract_courses(database=DATABASE):
 
 def main():
     records, report = extract_courses()
-    OUTPUT.mkdir(exist_ok=True)
-    (OUTPUT / "courses.jsonl").write_text(
+    courses = OUTPUT / "passages/courses"
+    reports = courses / "reports"
+    courses.mkdir(parents=True, exist_ok=True)
+    reports.mkdir(parents=True, exist_ok=True)
+    (courses / "courses.jsonl").write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records), encoding="utf-8")
-    (OUTPUT / "course_extraction_report.json").write_text(
+    (reports / "course-extraction-report.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"Exported {len(records)} passages from {report['exported_listings']} of {report['total_listings']} listings; "
-          f"skipped {len(report['skipped_listings'])}. See knowledge/course_extraction_report.json.")
+          f"skipped {len(report['skipped_listings'])}. See knowledge/passages/courses/reports/course-extraction-report.json.")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,18 @@
+{
+  "url": "https://www.gettysburg.edu/academics/all-programs/reserve-officers-training-corps-rotc",
+  "fetched_at": "2026-10-25T20:44:02+00:00",
+  "response_sha256": "0e898d4d95af14e26990c85ebe99275886a8b7bbed212cb9c641a3806fe99267",
+  "requested_url": "https://www.gettysburg.edu/academics/all-programs/reserve-officers-training-corps-rotc",
+  "title": "Reserve Officers Training Corps (ROTC)",
+  "text": "A two-part program\nThe four-year program focuses on critical thinking, principles of leadership, management, ethics and military history. It consists of two parts:\nBasic Course: Typically taken during the first and second years. Includes one class per week, physical training and a leadership lab.\nAdvanced Course: Typically taken during the junior and senior years. Includes two classes per week, physical training and leadership exercises over a couple weekends each semester.\nThe curriculum includes classroom instruction and practical exercises such as orienteering, paintball, rappelling and field training exercises. In the summer between their junior and senior years, Cadets attend a four-week Advance Camp at Fort Knox, Kentucky.\nEntrance criteria\nAny student may take Military Science classes, but in order to contract into Army ROTC, a student must be:\nEnrolled full-time, working toward a bachelor’s or graduate degree\nReasonably physically fit and medically qualified\nA U.S. citizen\nUnder age 30 at graduation\nAlthough the program is designed to start with new first-year students each fall, it is possible to enter the program as late as fall of the junior year. Students with prior military service or those who complete a 28-day summer training camp at Fort Knox, Kentucky, may bypass the basic course-level training.\nTime commitment\nCadets are expected to complete the following during the program:\nApproximately five hours per week of training during the first and second years\nAbout 10 hours per week of training for juniors and seniors\nA 29-day summer training course between the junior and senior years",
+  "labels": [
+    [
+      0,
+      249,
+      "Curriculum context"
+    ]
+  ],
+  "text_sha256": "a7c451702a4b0f3259dedea1ac41c9285aadb91db810a7a3bcfa96c85259f7da",
+  "related_program_pages": [],
+  "extraction_version": "curriculum-window-v1"
+}

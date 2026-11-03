@@ -1,0 +1,10 @@
+/* Top right of the window; beside an open course panel it moves left to stay in view. */
+.summary-anchor { position: fixed; top: 16px; right: 16px; z-index: 60; }
+body:has(.course-panel-side) .summary-anchor { right: calc(var(--course-panel-width) + 16px); }
+
+@media print {
+  body * { visibility: hidden; }
+  .summary-print, .summary-print * { visibility: visible; }
+  .summary-print { position: absolute; inset: 0; max-height: none; overflow: visible; box-shadow: none; }
+  .summary-no-print { display: none !important; }
+}

@@ -1,2 +1,4 @@
+-r server/requirements.txt
+-r knowledge/requirements.txt
 requests>=2.31
 playwright>=1.45

@@ -10,6 +10,7 @@ from server.routes.chat import router as chat_router
 from server.routes.sessions import router as sessions_router
 from server.routes.intake import router as intake_router
 from server.routes.degree_progress import router as degree_progress_router
+from server.routes.summary import router as summary_router
 from server.services.session import sweep_idle_sessions
 
 logger = logging.getLogger(__name__)
@@ -52,6 +53,7 @@ def create_app(db_path=None, user_db_path=None, requirements_db_path=None, start
     app.include_router(sessions_router)
     app.include_router(intake_router)
     app.include_router(degree_progress_router)
+    app.include_router(summary_router)
 
     # Health check endpoint
     @app.get("/health", tags=["health"])

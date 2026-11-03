@@ -1,0 +1,33 @@
+{
+  "url": "https://www.gettysburg.edu/academics/all-programs/philosophy",
+  "fetched_at": "2026-10-25T20:43:59+00:00",
+  "response_sha256": "86fe7e83e8a60b2d1ae71a5fcb9b01c46928297d4028aaf30940b7bf3e211ef5",
+  "requested_url": "https://www.gettysburg.edu/academics/all-programs/philosophy",
+  "title": "Philosophy",
+  "text": "The Philosophy curriculum at Gettysburg College combines foundational study with advanced exploration, offering both a major and minor that emphasize critical thinking and diverse traditions.\nMajors complete at least nine courses, including an introductory class, the “Texts in Context” series, Logic or Methods, Ethics or Justice, upper-level courses, and a capstone Senior Seminar, with the option of a thesis. The minor requires six courses, beginning with an introductory class and including a “Texts in Context” course, an Ethics or Justice course, an upper-level course, and electives. Both pathways encourage students to engage with global perspectives, sharpen reasoning skills, and apply philosophical inquiry to real-world challenges.\n\nPhilosophy Major\nNine courses are required for the PHIL major.\nTwo Philosophy Core Courses\nOne 100-level Philosophy course or a FYS taught by a Philosophy faculty member.\nOne from either Logic (PHIL 211) or Philosophical Methods (PHIL 212).\nThree Courses from the “texts in context” series\nOne course in the history of traditions commonly taught in the US. Choose from PHIL 205, 206, 207, 208, or 225.\nOne course in the history of traditions less commonly taught in the US. Choose from PHIL 215, 216, 240, 251, 255, 355, 366 Topic: Zhuangzi, or another designated course.\nOne additional course from either category.\nOne Ethics/ Justice Course\nOne from PHIL 105, 115, 125, 131, 140, 150, 153, 219, 222, 224, 226, 230, 247, or 338.\nTwo Electives\nTwo Philosophy electives at the 300-level or above\nSenior Seminar\nPHIL 400\nNotes\nAny 100-level Philosophy course, or a FYS course taught by a Philosophy faculty member is a pre-requisite for 200, 300, or 400-level courses in the department.\nEach course can only be used to satisfy one of the major requirements.\nNo more than two 100-level courses may be used to fulfill major requirements.\n\nPhilosophy Minor\nSix Philosophy courses are required for the minor.\nThree Philosophy Core Courses\nOne 100-level Philosophy course or a FYS taught by a Philosophy faculty member.\nOne course from the Philosophy departments “texts in contexts” courses: PHIL 205, 206, 207, 208, 215, 216, 225, 240, 251, 355, 366 Topic: Zhuangzi, or another designed course.\nOne from PHIL 105, 115, 125, 131, 140, 150, 153, 219, 222, 224, 226, 228, 230, 247, or 338.\nThree Philosophy Electives\nOne Philosophy elective course at the 300-level.\nOne Philosophy elective course at the 200-level or above.\nOne additional Philosophy elective course.\nNotes\nLimit of two 100-level courses can be used to satisfy the Philosophy minor requirements.\n\nFirst Year Advising and Registration recommendations\nAll students are encouraged to consider a Philosophy course early in their college career as an opportunity to develop skills in reasoning and argument, explore a new field, and expand their intellectual perspective.\nCommon first-year courses (no required courses)\nAny 100-level PHIL course\nCompleting a 100-level course or a First-Year Seminar taught by a philosopher opens enrollment to any Philosophy course at any level.",
+  "labels": [
+    [
+      0,
+      105,
+      "Curriculum context"
+    ],
+    [
+      105,
+      296,
+      "Philosophy Major"
+    ],
+    [
+      296,
+      409,
+      "Philosophy Minor"
+    ],
+    [
+      409,
+      479,
+      "Curriculum context"
+    ]
+  ],
+  "text_sha256": "06695bf049ea98b5a5e79c727c8ba49aa03cca755945677616c1a377eb4ebca6",
+  "related_program_pages": [],
+  "extraction_version": "curriculum-window-v1"
+}
