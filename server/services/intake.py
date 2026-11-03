@@ -14,7 +14,7 @@ from server.stores import catalog_store, session_store
 
 ALLOWED_CLASS_YEARS = ("First-year", "Sophomore")
 ALLOWED_STATUSES = ("declared", "intended")
-DEFAULT_STATUS = "intended"
+DEFAULT_STATUS = "declared"
 ALLOWED_COURSE_STATUSES = ("completed", "current")
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -87,7 +87,7 @@ def update_profile(db_path, token, *, class_year, now, interests=None, majors=No
     intake-saving entry point calls (AD-4).
 
     `majors`/`minors` are each a list of `{"program": str, "status": str}`
-    pairs; a missing/omitted `status` defaults to `'intended'`. Interests are
+    pairs; a missing/omitted `status` defaults to `'declared'`. Interests are
     unrestricted (a catalog name or a free-typed custom entry). `courses` is
     a list of `{"course_id": str, "code": str, "status": str}` entries,
     `status` one of `'completed'`/`'current'`; each is re-validated against

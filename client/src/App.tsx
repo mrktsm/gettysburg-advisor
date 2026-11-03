@@ -36,10 +36,10 @@ type PendingSubmission = { text: string; attachment?: CourseRef };
 
 /** Which of the right-edge panels is open, if any — mutually exclusive by
  * construction (spec-3-2 amendment): opening one sets this to that value,
- * which by itself closes whichever the other was. Epic 4's future Major
- * Requirement panel adds `'major'` to this same union, not a third
- * standalone boolean. */
-type RightPanel = 'profile' | 'curriculum' | null;
+ * which by itself closes whichever the other was. `'major'` (spec-4-4) and
+ * `'minor'` (spec-4-5) are further values in this same union, not
+ * standalone booleans. */
+type RightPanel = 'profile' | 'curriculum' | 'major' | 'minor' | null;
 
 export default function App() {
   const [input, setInput] = useState('');
@@ -63,13 +63,12 @@ export default function App() {
   // the whole session; state living lower down would reset on every
   // remount and could re-auto-open a panel the student deliberately closed.
   const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>(null);
-  // True once this session's curriculum panel has auto-opened itself once —
-  // guards against auto-opening it again on a later remount's repeat fetch.
-  const [curriculumPanelAutoOpened, setCurriculumPanelAutoOpened] = useState(false);
   // Derived, not stored separately — `activeRightPanel` is the single
   // source of truth for which (if either) panel is open.
   const profilePanelOpen = activeRightPanel === 'profile';
   const curriculumPanelOpen = activeRightPanel === 'curriculum';
+  const majorPanelOpen = activeRightPanel === 'major';
+  const minorPanelOpen = activeRightPanel === 'minor';
   // True once the mount-time profile fetch has settled (success or failure) —
   // handleSubmit's intake-skip check must not run before this, or a
   // submission landing mid-fetch could be misrouted.
@@ -148,12 +147,8 @@ export default function App() {
       setPendingSubmission(null);
       // Otherwise either panel can silently reappear next time the
       // conversation screen remounts, without the student having clicked
-      // its trigger. A fresh, profile-less session must also not inherit
-      // the old session's "already auto-opened" state, or the curriculum
-      // panel would silently never auto-open for real once intake
-      // completes again.
+      // its trigger.
       setActiveRightPanel(null);
-      setCurriculumPanelAutoOpened(false);
       setUploadSeed(null);
     });
   }, []);
@@ -209,6 +204,12 @@ export default function App() {
     setScreen('intake');
   };
 
+  // "Complete your profile" on the Welcome screen — opens the intake board
+  // directly, without needing a typed question to trigger it first.
+  const handleStartIntake = () => {
+    setScreen('intake');
+  };
+
   const handleProfileSaved = (saved: Profile) => {
     setProfile(saved);
     setUploadSeed(null);
@@ -223,18 +224,20 @@ export default function App() {
   };
 
   // `DegreeProgressPanel`'s fetch-on-mount settling, forwarded up from
-  // `Conversation`/`DegreeProgressPanel`. Auto-opens the panel only on a
-  // real `status: "ok"` result, and only the first time this fires this
-  // session — never a second time, and never in reaction to a shared
-  // "intake submitted" flag.
-  const handleCurriculumFirstLoadResolved = (success: boolean) => {
-    if (success && !curriculumPanelAutoOpened) {
-      setCurriculumPanelAutoOpened(true);
-      // Closes "My Profile" too, same as a manual open would — only one
-      // right-edge panel is ever open at once.
-      setActiveRightPanel('curriculum');
-    }
-  };
+  // `Conversation`/`DegreeProgressPanel`. No longer auto-opens the panel —
+  // the student opens it themselves via its trigger; this is kept as a
+  // no-op hook rather than removed, so a future feature (e.g. a badge on
+  // the trigger once progress is ready) has somewhere to plug in without
+  // re-threading the prop chain.
+  const handleCurriculumFirstLoadResolved = () => {};
+
+  // Same no-op-hook rationale as `handleCurriculumFirstLoadResolved` above,
+  // mirrored for the "Major Progress" panel (spec-4-4).
+  const handleMajorFirstLoadResolved = () => {};
+
+  // Same no-op-hook rationale, mirrored for the "Minor Progress" panel
+  // (spec-4-5).
+  const handleMinorFirstLoadResolved = () => {};
 
   const renderComposer = (variant: 'hero' | 'docked', suggestion?: string) => (
     <Composer
@@ -287,6 +290,14 @@ export default function App() {
                 onOpenCurriculumPanel={() => setActiveRightPanel((current) => (current === 'curriculum' ? null : 'curriculum'))}
                 onCloseCurriculumPanel={() => setActiveRightPanel((current) => (current === 'curriculum' ? null : current))}
                 onCurriculumFirstLoadResolved={handleCurriculumFirstLoadResolved}
+                majorPanelOpen={majorPanelOpen}
+                onOpenMajorPanel={() => setActiveRightPanel((current) => (current === 'major' ? null : 'major'))}
+                onCloseMajorPanel={() => setActiveRightPanel((current) => (current === 'major' ? null : current))}
+                onMajorFirstLoadResolved={handleMajorFirstLoadResolved}
+                minorPanelOpen={minorPanelOpen}
+                onOpenMinorPanel={() => setActiveRightPanel((current) => (current === 'minor' ? null : 'minor'))}
+                onCloseMinorPanel={() => setActiveRightPanel((current) => (current === 'minor' ? null : current))}
+                onMinorFirstLoadResolved={handleMinorFirstLoadResolved}
               />
             ) : screen === 'intake' ? (
               <IntakeBoard
@@ -301,6 +312,7 @@ export default function App() {
                 input={input}
                 renderComposer={(example) => renderComposer('hero', example)}
                 onResumeFromFile={handleResumeFromFile}
+                onStartIntake={handleStartIntake}
               />
             )}
           </AnimatePresence>

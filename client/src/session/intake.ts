@@ -1,7 +1,34 @@
 import { apiFetch } from '../lib/apiFetch';
 
-/** Declared means already on the student's record; intended is the default
- * for a first-year/sophomore who hasn't formally declared yet. */
+/** Remembers the Gettysburg email username across every place that asks
+ * for it — the intake board and "My Profile"'s export button both read and
+ * write this same key — so typing it once (anywhere) means never retyping
+ * it again this browser tab. `sessionStorage` only: never sent anywhere,
+ * never server-side, and cleared the moment the tab closes (matches
+ * NFR-3's "nothing survives beyond the session" in spirit). Wrapped in
+ * try/catch: a private-browsing/storage-disabled edge case degrades to
+ * "just type it," never a crash. */
+const EMAIL_USERNAME_STORAGE_KEY = 'gettysburg-email-username';
+
+export function getRememberedEmailUsername(): string {
+  try {
+    return sessionStorage.getItem(EMAIL_USERNAME_STORAGE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function rememberEmailUsername(value: string) {
+  try {
+    sessionStorage.setItem(EMAIL_USERNAME_STORAGE_KEY, value);
+  } catch {
+    // Best-effort convenience only.
+  }
+}
+
+/** Declared means already on the student's record; intended means the
+ * student has it in mind but hasn't formally declared yet. A newly-added
+ * pick defaults to declared; the per-pill dropdown toggles it to intended. */
 export type ProgramStatus = 'declared' | 'intended';
 
 export type ProgramSelection = { program: string; status: ProgramStatus };
@@ -26,10 +53,6 @@ export type Profile = {
   majors: ProgramSelection[];
   minors: ProgramSelection[];
   courses: CourseSelection[];
-  /** Present only when an export email was requested on this save — absent
-   * for every other save, including a resumed-from-refresh read. */
-  emailStatus?: 'sent' | 'failed';
-  emailMessage?: string;
 };
 
 export type Catalogs = {
@@ -39,11 +62,16 @@ export type Catalogs = {
   courses: CatalogCourse[];
 };
 
-/** The five fields `IntakeBoard` pre-fills from — a subset of `Profile`,
+/** The fields `IntakeBoard` pre-fills from — the five `Profile` fields,
  * shared by both a freshly-fetched profile and a client-side-parsed
- * emailed-export file (spec-1-7). Never includes email: that's never part
- * of the export, so it's always typed fresh after an upload. */
-export type ProfileSeed = Pick<Profile, 'class_year' | 'interests' | 'majors' | 'minors' | 'courses'>;
+ * emailed-export file (spec-1-7), plus the optional `email` the export file
+ * now also carries (the address it was sent to) — present only on an
+ * uploaded file, never on a freshly-fetched `Profile` (email is never
+ * persisted server-side), used only to pre-fill `IntakeBoard`'s email field
+ * on resume so the student doesn't have to retype it. */
+export type ProfileSeed = Pick<Profile, 'class_year' | 'interests' | 'majors' | 'minors' | 'courses'> & {
+  email?: string;
+};
 
 function fail(message: string): never {
   throw new Error(message);
@@ -95,7 +123,7 @@ export function parseIntakeExport(text: string): ProfileSeed {
   }
   const record = parsed as Record<string, unknown>;
 
-  const { class_year, interests, majors, minors, courses } = record;
+  const { class_year, interests, majors, minors, courses, email } = record;
 
   if (typeof class_year !== 'string' || class_year.trim() === '') {
     fail("That file isn't valid — it's missing a class year.");
@@ -119,11 +147,15 @@ export function parseIntakeExport(text: string): ProfileSeed {
     majors: majors as ProgramSelection[],
     minors: minors as ProgramSelection[],
     courses: courses as CourseSelection[],
+    // Lenient: an older export predating this field simply omits it, and
+    // that's fine — `email` is a pre-fill convenience, not a required part
+    // of the shape.
+    ...(typeof email === 'string' && email.trim() ? { email: email.trim() } : {}),
   };
 }
 
 type ProfileEnvelope =
-  | { status: 'ok'; profile: Profile | null; email_status?: 'sent' | 'failed'; email_message?: string }
+  | { status: 'ok'; profile: Profile | null }
   | { status: 'error'; message: string };
 
 export type IntakeSubmission = {
@@ -132,13 +164,12 @@ export type IntakeSubmission = {
   majors: ProgramSelection[];
   minors: ProgramSelection[];
   courses: CourseSelection[];
-  /** Required on `IntakeBoard` itself (enforced client-side there, alongside
-   * class year, before Continue is enabled) but still optional on this type
-   * and the server — `ProfilePanel.tsx`'s autosave never collects an email
-   * and must keep working unchanged; omitted from the POST body entirely
-   * when blank/whitespace. */
-  email?: string;
 };
+
+/** The result of an explicit "email me a copy" action (`sendIntakeExportEmail`)
+ * — a send failure is a normal, expected outcome, never thrown, so the
+ * caller can show it inline next to whatever triggered the send. */
+export type ExportEmailResult = { status: 'sent' | 'failed'; message?: string };
 
 /** The catalog-search option lists (interests/majors/minors read from JSON,
  * courses read from the course catalog database), server-side. */
@@ -160,9 +191,10 @@ export async function fetchProfile(): Promise<Profile | null> {
 
 /** Saves one intake submission via `POST /intake/profile` (the single
  * `update_profile` mutation path, AD-4). Throws with a readable message on
- * any validation error or request failure. */
+ * any validation error or request failure. Never sends or triggers an
+ * export email itself — that's always a separate, explicit action
+ * (`sendIntakeExportEmail`), never a side effect of saving. */
 export async function submitProfile(submission: IntakeSubmission): Promise<Profile> {
-  const email = submission.email?.trim();
   const response = await apiFetch('/intake/profile', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -172,15 +204,30 @@ export async function submitProfile(submission: IntakeSubmission): Promise<Profi
       majors: submission.majors,
       minors: submission.minors,
       courses: submission.courses,
-      ...(email ? { email } : {}),
     }),
   });
   const body: ProfileEnvelope = await response.json();
   if (!response.ok || body.status !== 'ok') {
     throw new Error(body.status === 'error' ? body.message : 'Could not save your answers.');
   }
-  const profile = body.profile as Profile;
-  return body.email_status
-    ? { ...profile, emailStatus: body.email_status, emailMessage: body.email_message }
-    : profile;
+  return body.profile as Profile;
+}
+
+/** Emails the student's already-saved profile as a structured JSON export
+ * to `email` (a `@gettysburg.edu` address) via `POST /intake/export-email`
+ * — an explicit action, never automatic. Throws only on a validation error
+ * (e.g. a non-`@gettysburg.edu` address, or no profile saved yet); an SMTP
+ * delivery failure is a normal `{status: 'failed'}` result, not a throw. */
+export async function sendIntakeExportEmail(email: string): Promise<ExportEmailResult> {
+  const response = await apiFetch('/intake/export-email', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  const body: { status: 'ok'; email_status: 'sent' | 'failed'; email_message?: string } | { status: 'error'; message: string } =
+    await response.json();
+  if (!response.ok || body.status !== 'ok') {
+    throw new Error(body.status === 'error' ? body.message : 'Could not send the email.');
+  }
+  return { status: body.email_status, message: body.email_message };
 }

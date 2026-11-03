@@ -13,6 +13,7 @@ from server.stores.requirement_store import (
     list_requirement_lines,
     resolve_attribute_courses,
     resolve_subject_courses,
+    resolve_subject_range_courses,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -70,7 +71,8 @@ class RequirementStoreFixture:
             con.executescript((REPO_ROOT / "database/schema.sql").read_text())
             con.executescript("""
                 INSERT INTO subjects VALUES ('ARTH', 'Art History'), ('FYS', 'First Year Seminars'),
-                                             ('FYS-W', 'First Year Writing'), ('CS', 'Computer Science');
+                                             ('FYS-W', 'First Year Writing'), ('CS', 'Computer Science'),
+                                             ('ENG', 'English');
                 INSERT INTO attribute_values (attribute, attribute_descr, value, value_descr)
                 VALUES ('GBC', 'Gettysburg Curriculum', 'GHUM', 'MI-Humanities');
                 INSERT INTO courses (course_id, code, subject, catalog_number, title)
@@ -80,8 +82,13 @@ class RequirementStoreFixture:
                        ('010', 'FYS 101', 'FYS', '101', 'First-Year Seminar: Example'),
                        ('011', 'FYS-W 101', 'FYS-W', '101', 'First-Year Writing Seminar'),
                        ('099', 'ARTH 999', 'ARTH', '999', 'Study Away Placeholder'),
-                       ('098', 'FYS 999', 'FYS', '999', 'Study Away Placeholder');
-                UPDATE courses SET administrative = 1 WHERE code IN ('ARTH 999', 'FYS 999');
+                       ('098', 'FYS 999', 'FYS', '999', 'Study Away Placeholder'),
+                       ('030', 'ENG 101', 'ENG', '101', 'Introduction to Literature'),
+                       ('031', 'ENG 211', 'ENG', '211-BH', 'British Literature'),
+                       ('032', 'ENG 289', 'ENG', '289', 'Topics Seminar'),
+                       ('033', 'ENG 310', 'ENG', '310', 'Advanced Seminar'),
+                       ('034', 'ENG 999', 'ENG', '250', 'Study Away Placeholder');
+                UPDATE courses SET administrative = 1 WHERE code IN ('ARTH 999', 'FYS 999', 'ENG 999');
                 INSERT INTO course_attributes (course_id, code, attribute, value)
                 VALUES ('001', 'ARTH 101', 'GBC', 'GHUM'),
                        ('002', 'ARTH 322', 'GBC', 'GHUM'),
@@ -155,6 +162,36 @@ class ResolveSubjectCoursesTests(RequirementStoreFixture, unittest.TestCase):
         # must not be returned as a real satisfying course.
         codes = resolve_subject_courses("FYS", self.catalog_db)
         self.assertNotIn("FYS 999", codes)
+
+
+class ResolveSubjectRangeCoursesTests(RequirementStoreFixture, unittest.TestCase):
+    def test_in_range_courses_are_returned_sorted(self):
+        # ENG 101 (below range) and ENG 310 (above range) excluded;
+        # ENG 211 (suffixed '211-BH') and ENG 289 (exact upper bound) included.
+        codes = resolve_subject_range_courses("ENG", 210, 289, self.catalog_db)
+        self.assertEqual(codes, ["ENG 211", "ENG 289"])
+
+    def test_suffixed_catalog_number_inside_range_is_included(self):
+        # catalog_number '211-BH' -> CAST(... AS INTEGER) = 211, within [210, 289].
+        codes = resolve_subject_range_courses("ENG", 210, 289, self.catalog_db)
+        self.assertIn("ENG 211", codes)
+
+    def test_catalog_number_outside_range_is_excluded(self):
+        codes = resolve_subject_range_courses("ENG", 210, 289, self.catalog_db)
+        self.assertNotIn("ENG 101", codes)
+        self.assertNotIn("ENG 310", codes)
+
+    def test_administrative_placeholder_course_is_excluded(self):
+        # ENG 999's catalog_number ('250') is within range, but it's an
+        # administrative placeholder -- must not be returned.
+        codes = resolve_subject_range_courses("ENG", 210, 289, self.catalog_db)
+        self.assertNotIn("ENG 999", codes)
+
+    def test_no_matching_courses_returns_empty_list(self):
+        self.assertEqual(resolve_subject_range_courses("ENG", 400, 499, self.catalog_db), [])
+
+    def test_distinct_subject_not_pulled_in(self):
+        self.assertEqual(resolve_subject_range_courses("ARTH", 210, 289, self.catalog_db), [])
 
 
 if __name__ == "__main__":

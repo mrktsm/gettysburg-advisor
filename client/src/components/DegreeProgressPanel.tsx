@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, X } from 'lucide-react';
-import { fetchDegreeProgress } from '../session/degreeProgress';
-import type { RequirementLine } from '../session/degreeProgress';
+import type { ProgressFetchResult, RequirementLine } from '../session/degreeProgress';
 
 /** Matches `ProfilePanel`'s breakpoint exactly: side panel beside the chat
  * on wide screens, modal bottom sheet on narrow. */
@@ -28,10 +27,10 @@ const STATUS_LABEL: Record<RequirementLine['status'], string> = {
 };
 
 type DegreeProgressPanelProps = {
-  /** Which program this instance evaluates against (the backend route's
-   * `{program_id}`). This story wires exactly one instantiation,
-   * `programId="curriculum"` -- Epic 4's Major Requirement panel reuses
-   * this same component with a different `programId`/`title`. */
+  /** Used only for element keys/`aria` ids -- no longer drives the fetch
+   * itself (`fetchProgress` does, see below). This story's second
+   * instantiation passes `programId="major"`, a label, not a real backend
+   * `program_id`, which is harmless here. */
   programId: string;
   title: string;
   /** Gates the fetch entirely: while `false`, the mount effect below does
@@ -41,10 +40,16 @@ type DegreeProgressPanelProps = {
   enabled: boolean;
   open: boolean;
   onClose: () => void;
+  /** The one thing that varies between instantiations (spec-4-4,
+   * generalizing the old internal `fetchDegreeProgress(programId)` call):
+   * the curriculum panel passes `() => fetchDegreeProgress('curriculum')`,
+   * the major panel passes `fetchMajorProgress` directly. */
+  fetchProgress: () => Promise<ProgressFetchResult>;
   /** Fires exactly once, the first time this mount's fetch settles --
-   * `true` only for a real `status: "ok"` response, `false` for the
-   * defensive `no_profile`/request-failure cases. `App.tsx` auto-opens the
-   * panel only on `true`, and only the first time this fires this session. */
+   * `true` only for a real `status: "ok"` response, `false` for every
+   * other terminal state (`not_applicable`/`unavailable`/`failed`).
+   * `App.tsx` auto-opens the panel only on `true`, and only the first time
+   * this fires this session. */
   onFirstLoadResolved: (success: boolean) => void;
 };
 
@@ -70,12 +75,12 @@ export function DegreeProgressPanel({
   enabled,
   open,
   onClose,
+  fetchProgress,
   onFirstLoadResolved,
 }: DegreeProgressPanelProps) {
   const layout: 'side' | 'sheet' = useMediaQuery(WIDE_QUERY) ? 'side' : 'sheet';
 
-  const [lines, setLines] = useState<RequirementLine[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ProgressFetchResult | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   // Two independent aria-live regions (EXPERIENCE.md): one announces the
   // panel having opened, the other announces its content having loaded or
@@ -91,23 +96,25 @@ export function DegreeProgressPanel({
   // Tracks `open`'s previous value so the reopen-fetch effect below can
   // tell a genuine closed->open transition apart from every other render.
   const wasOpenRef = useRef(open);
+  // Callers typically pass `fetchProgress` as a fresh inline arrow function
+  // every render (e.g. `() => fetchDegreeProgress('curriculum')`) -- a ref,
+  // kept current every render, lets both fetch effects below depend only on
+  // `enabled`/`open` and still always call the latest `fetchProgress`,
+  // rather than re-fetching on every unrelated parent re-render.
+  const fetchProgressRef = useRef(fetchProgress);
+  fetchProgressRef.current = fetchProgress;
 
   // Fetch #1: on mount, gated by `enabled` alone, independent of `open` --
   // this is what decides whether the panel auto-opens in the first place.
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    fetchDegreeProgress(programId).then((result) => {
+    fetchProgressRef.current().then((next) => {
       if (cancelled) return;
-      if (result.success) {
-        setLines(result.lines);
-        setError(null);
-      } else {
-        setError('Could not load your progress. Try reopening the panel.');
-      }
+      setResult(next);
       if (!resolvedOnceRef.current) {
         resolvedOnceRef.current = true;
-        onFirstLoadResolved(result.success);
+        onFirstLoadResolved(next.status === 'ok');
       }
     });
     return () => {
@@ -116,7 +123,7 @@ export function DegreeProgressPanel({
     // Deliberately `enabled`-only: a fetch-on-mount, never re-run when
     // `open` toggles -- see the component doc comment above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, programId]);
+  }, [enabled]);
 
   // Fetch #2: every closed->open transition, so reopening always shows
   // current data rather than whatever the mount-time fetch last saw (e.g.
@@ -128,19 +135,14 @@ export function DegreeProgressPanel({
     wasOpenRef.current = open;
     if (!enabled || !open || wasOpen) return;
     let cancelled = false;
-    fetchDegreeProgress(programId).then((result) => {
+    fetchProgressRef.current().then((next) => {
       if (cancelled) return;
-      if (result.success) {
-        setLines(result.lines);
-        setError(null);
-      } else {
-        setError('Could not load your progress. Try reopening the panel.');
-      }
+      setResult(next);
     });
     return () => {
       cancelled = true;
     };
-  }, [open, enabled, programId]);
+  }, [open, enabled]);
 
   useEffect(() => {
     if (open) {
@@ -150,8 +152,8 @@ export function DegreeProgressPanel({
   }, [open, title]);
 
   useEffect(() => {
-    if (lines !== null) setContentAnnouncement(`${title} progress updated.`);
-  }, [lines, title]);
+    if (result !== null) setContentAnnouncement(`${title} progress updated.`);
+  }, [result, title]);
 
   useEffect(() => {
     if (!open) return;
@@ -199,15 +201,27 @@ export function DegreeProgressPanel({
       </header>
 
       <div className="profile-panel-body soft-scroll">
-        {lines === null && !error && (
+        {result === null && (
           <p className="font-ui text-[15px] text-gburg-gray">Loading your progress…</p>
         )}
-        {error && (
-          <p role="alert" className="mt-2 font-ui text-[14px] text-red-700">{error}</p>
+        {result?.status === 'failed' && (
+          <p role="alert" className="mt-2 font-ui text-[14px] text-red-700">
+            Could not load your progress. Try reopening the panel.
+          </p>
         )}
-        {lines !== null && (
+        {result?.status === 'not_applicable' && (
+          <p className="mt-2 font-ui text-[15px] text-gburg-gray">
+            You haven't declared or indicated an intended major yet.
+          </p>
+        )}
+        {result?.status === 'unavailable' && (
+          <p className="mt-2 font-ui text-[15px] text-gburg-gray">
+            A checklist isn't available yet for your declared/intended major. Please check with your advisor.
+          </p>
+        )}
+        {result?.status === 'ok' && (
           <ul className="flex flex-col gap-2">
-            {lines.map((line) => {
+            {result.lines.map((line) => {
               const isExpanded = Boolean(expanded[line.requirement_line_id]);
               return (
                 <li key={line.requirement_line_id} className="rounded-xl border border-black/5 bg-black/[0.02]">

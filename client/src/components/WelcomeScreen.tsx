@@ -41,6 +41,9 @@ type WelcomeScreenProps = {
   /** Called with the parsed seed once a picked file passes shape-checking
    * (spec-1-7) — the caller opens the intake board pre-filled from it. */
   onResumeFromFile: (seed: ProfileSeed) => void;
+  /** "Complete your profile" — opens the intake board directly, without
+   * requiring a typed question first. */
+  onStartIntake: () => void;
 };
 
 const controlClass =
@@ -50,7 +53,7 @@ const controlClass =
  * First screen: a big greeting, then a photo carousel with
  * the composer floating on top of it and playback controls underneath.
  */
-export function WelcomeScreen({ input, renderComposer, onResumeFromFile }: WelcomeScreenProps) {
+export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStartIntake }: WelcomeScreenProps) {
   const reduceMotion = useReducedMotion();
   const carousel = useCarousel(SCENES.length);
   const { current, goTo, step } = carousel;
@@ -149,6 +152,35 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile }: Welco
               <span className="sm:hidden">Plan your Gettysburg semester.</span>
               <span className="hidden sm:inline">Find courses. Plan your semester at Gettysburg.</span>
             </p>
+            <div className="animate-hero-fade flex flex-wrap items-center justify-center gap-2.5 [animation-delay:300ms]">
+              <button
+                type="button"
+                onClick={onStartIntake}
+                className="rounded-full border-[1.5px] border-gburg-blue bg-white px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand"
+              >
+                Complete your profile
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={handleFileChosen}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={parsing}
+                className="rounded-full border-[1.5px] border-gburg-blue bg-white px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {parsing ? 'Reading file…' : 'Upload your profile'}
+              </button>
+            </div>
+            {uploadError && (
+              <p role="alert" className="max-w-[320px] font-ui text-[13px] text-red-700">
+                {uploadError}
+              </p>
+            )}
           </div>
 
           <div className="relative w-full max-w-[688px]">
@@ -178,29 +210,6 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile }: Welco
               <button type="button" aria-label="Next photo" onClick={() => step(1)} className={controlClass}>
                 <ChevronRight className="h-5 w-5" />
               </button>
-            </div>
-
-            <div className="animate-hero-fade relative z-20 mt-4 flex flex-col items-center gap-1.5 text-center [animation-delay:560ms]">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/json,.json"
-                className="hidden"
-                onChange={handleFileChosen}
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={parsing}
-                className="font-ui text-[13px] text-gburg-ink/55 underline-offset-2 hover:text-gburg-blue hover:underline disabled:cursor-not-allowed disabled:no-underline disabled:opacity-60"
-              >
-                {parsing ? 'Reading file…' : 'Resume from a previously emailed file'}
-              </button>
-              {uploadError && (
-                <p role="alert" className="max-w-[320px] font-ui text-[13px] text-red-700">
-                  {uploadError}
-                </p>
-              )}
             </div>
           </div>
         </div>

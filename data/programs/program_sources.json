@@ -1,0 +1,760 @@
+{
+  "_meta": {
+    "description": "Maps every data/programs/programs.json major/minor entry to the knowledge/sources/program-curricula scraped file (if any) that backs it. Written for spec-4-2-reconcile-program-catalog; Story 4.3's authoring work reads this file rather than re-deriving the mapping.",
+    "valid_statuses": [
+      "matched",
+      "needs_review"
+    ],
+    "researched_at": "2026-11-03",
+    "researched_at_note": "Several notes rest on time-sensitive external research (e.g. the Classics -> Ancient Greek and Roman Studies department rename reported September 2025, and the Education department's 2023 dissolution) -- re-verify against Gettysburg's current catalog if this file is read long after researched_at."
+  },
+  "programs": [
+    {
+      "code": "AFS",
+      "name": "Africana Studies Major - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-africana-studies.json",
+      "scraped_program_name": "Africana Studies",
+      "status": "matched",
+      "note": "Catalog name includes the word \"Major\" before the degree suffix; stripped to \"Africana Studies\", an exact match."
+    },
+    {
+      "code": "AHMS",
+      "name": "Art History and Museum Studies - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-art-and-art-history.json",
+      "scraped_program_name": "Art and Art History",
+      "status": "matched",
+      "note": "The Art and Art History department's single scraped page labels a distinct \"Art History and Museum Studies Major\" section; this file is shared with several other Art and Art History catalog entries (confirmed by its own labeled sections, not a related_program_pages cross-reference)."
+    },
+    {
+      "code": "ANTH",
+      "name": "Anthropology - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-anthropology.json",
+      "scraped_program_name": "Anthropology",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "ARTH",
+      "name": "Art History - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-art-and-art-history.json",
+      "scraped_program_name": "Art and Art History",
+      "status": "matched",
+      "note": "Page labels a distinct \"Art History Major\" section within the shared Art and Art History department page."
+    },
+    {
+      "code": "ARTS",
+      "name": "Art Studio - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-art-and-art-history.json",
+      "scraped_program_name": "Art and Art History",
+      "status": "matched",
+      "note": "Page labels a \"Studio Art Major\" section; catalog uses the word order \"Art Studio\", scrape uses \"Studio Art\" -- same program."
+    },
+    {
+      "code": "BIO",
+      "name": "Biology - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-biology.json",
+      "scraped_program_name": "Biology",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "BIO-S",
+      "name": "Biology - BS",
+      "type": "major",
+      "scraped_file": "academics-all-programs-biology.json",
+      "scraped_program_name": "Biology",
+      "status": "matched",
+      "note": "Name fixed from the duplicated-suffix bug \"Biology- BS - BS\" prior to matching; matches the same Biology department page as the BA variant (BIO)."
+    },
+    {
+      "code": "BMB-S",
+      "name": "Biochemistry-Molecular Biology - BS",
+      "type": "major",
+      "scraped_file": "academics-all-programs-biochemistry-and-molecular-biology.json",
+      "scraped_program_name": "Biochemistry and Molecular Biology",
+      "status": "matched",
+      "note": "Catalog hyphenates \"Biochemistry-Molecular Biology\"; scraped page uses \"Biochemistry and Molecular Biology\" and labels a \"Biochemistry and Molecular Biology Major, BS\" section -- same program."
+    },
+    {
+      "code": "CHEM",
+      "name": "Chemistry - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-chemistry.json",
+      "scraped_program_name": "Chemistry",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "CHEM-S",
+      "name": "Chemistry - BS",
+      "type": "major",
+      "scraped_file": "academics-all-programs-chemistry.json",
+      "scraped_program_name": "Chemistry",
+      "status": "matched",
+      "note": "Name fixed from the duplicated-suffix bug \"Chemistry- BS - BS\" prior to matching; matches the same Chemistry department page as the BA variant (CHEM)."
+    },
+    {
+      "code": "CLA",
+      "name": "Classical Studies - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-ancient-greek-and-roman-studies.json",
+      "scraped_program_name": "Ancient Greek and Roman Studies",
+      "status": "matched",
+      "note": "Confirmed rename: Gettysburg's Classics department (formerly offering a major in Classical Studies) was renamed the Department of Ancient Greek & Roman Studies, reported by The Gettysburgian in September 2025. Page labels an \"Ancient Greek and Roman Studies Major\" section. Direct lookup, not fuzzy scoring."
+    },
+    {
+      "code": "CS",
+      "name": "Computer Science - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-computer-science.json",
+      "scraped_program_name": "Computer Science",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "CS-S",
+      "name": "Computer Science - BS",
+      "type": "major",
+      "scraped_file": "academics-all-programs-computer-science.json",
+      "scraped_program_name": "Computer Science",
+      "status": "matched",
+      "note": "Name fixed from the duplicated-suffix bug \"Computer Science- BS - BS\" prior to matching; matches the same Computer Science department page as the BA variant (CS)."
+    },
+    {
+      "code": "ECON",
+      "name": "Economics - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-economics.json",
+      "scraped_program_name": "Economics",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "ECON-S",
+      "name": "Mathematical Economics - BS",
+      "type": "major",
+      "scraped_file": "academics-all-programs-economics.json",
+      "scraped_program_name": "Economics",
+      "status": "matched",
+      "note": "The top-level \"mathematical-economics.json\" file redirects to and duplicates this same Economics department page (same title, same labeled sections) and is not used. The canonical Economics page labels a distinct \"Mathematical Economics Major, BS\" section."
+    },
+    {
+      "code": "ENG",
+      "name": "English - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-english.json",
+      "scraped_program_name": "English",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "ENGC",
+      "name": "Engl w/Writing Concentration - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-english.json",
+      "scraped_program_name": "English",
+      "status": "matched",
+      "note": "Catalog abbreviates \"English\" as \"Engl\"; the English department page labels a distinct \"English Major with Writing Concentration\" section."
+    },
+    {
+      "code": "ES",
+      "name": "Environmental Studies - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-environmental-studies.json",
+      "scraped_program_name": "Environmental Studies",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "ES-S",
+      "name": "Environmental Studies - BS",
+      "type": "major",
+      "scraped_file": "academics-all-programs-environmental-studies.json",
+      "scraped_program_name": "Environmental Studies",
+      "status": "matched",
+      "note": "Name fixed from the duplicated-suffix bug \"Environmental Studies- BS - BS\" prior to matching; matches the same Environmental Studies department page as the BA variant (ES)."
+    },
+    {
+      "code": "FREN",
+      "name": "French - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-french.json",
+      "scraped_program_name": "French",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "GER",
+      "name": "German Studies - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-german-studies.json",
+      "scraped_program_name": "German Studies",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "GRK",
+      "name": "Greek",
+      "type": "major",
+      "scraped_file": "academics-all-programs-ancient-greek-and-roman-studies.json",
+      "scraped_program_name": "Ancient Greek and Roman Studies",
+      "status": "matched",
+      "note": "The top-level \"greek.json\" file redirects to and duplicates the Ancient Greek and Roman Studies department page (same title, same labeled sections) and is not used. That canonical page labels a \"Greek Minor\" section but no separately labeled \"Greek Major\" -- the department's only current major is the combined \"Ancient Greek and Roman Studies Major\". Matched at the department level since this is GRK's only scraped page; the imprecision (no distinct Greek-only major section) is noted rather than guessed away."
+    },
+    {
+      "code": "GS",
+      "name": "Globalization Studies",
+      "type": "major",
+      "scraped_file": null,
+      "scraped_program_name": null,
+      "status": "needs_review",
+      "note": "Confirmed via external research (gettysburg.edu/academic-programs/globalization-studies/) that Globalization Studies is a real, distinct, application-based major at Gettysburg, separate from \"International and Global Studies\". The scraped knowledge/sources/program-curricula set has no page or related_program_pages cross-reference for it (index.json's 56-program list has no corresponding entry) -- this is a gap in the scrape itself, not a naming mismatch this story's matching could resolve."
+    },
+    {
+      "code": "HIST",
+      "name": "History - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-history.json",
+      "scraped_program_name": "History",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "HS",
+      "name": "Health Sciences - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-health-sciences.json",
+      "scraped_program_name": "Health Sciences",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "HS-S",
+      "name": "Health Sciences - BS",
+      "type": "major",
+      "scraped_file": "academics-all-programs-health-sciences.json",
+      "scraped_program_name": "Health Sciences",
+      "status": "matched",
+      "note": "Name fixed from the duplicated-suffix bug \"Health Sciences- BS - BS\" prior to matching; matches the same Health Sciences department page as the BA variant (HS)."
+    },
+    {
+      "code": "IA",
+      "name": "International Affairs",
+      "type": "major",
+      "scraped_file": "academics-all-programs-international-and-global-studies.json",
+      "scraped_program_name": "International and Global Studies",
+      "status": "matched",
+      "note": "Page labels an \"International & Global Studies Major International Affairs Track\" section -- International Affairs is a track of the International and Global Studies major, not a separate department page."
+    },
+    {
+      "code": "IND",
+      "name": "Individual - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-interdisciplinary-studies-individual-major.json",
+      "scraped_program_name": "Individual Major",
+      "status": "matched",
+      "note": "Matched via the Interdisciplinary Studies parent page's related_program_pages entry naming \"Individual Major\", not the parent page itself, and not the redirect-duplicate top-level file for this slug (its requested_url resolves to and duplicates the Interdisciplinary Studies parent page content rather than distinct program content)."
+    },
+    {
+      "code": "ITAL",
+      "name": "Italian Studies - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-italian-studies.json",
+      "scraped_program_name": "Italian Studies",
+      "status": "matched",
+      "note": "Exact department-name match. The scraped page's extracted content happens to emphasize the Italian Studies Minor curriculum, but this is Italian Studies' only/correct department page."
+    },
+    {
+      "code": "ITAL-LANG",
+      "name": "Italian Language - BA",
+      "type": "major",
+      "scraped_file": null,
+      "scraped_program_name": null,
+      "status": "needs_review",
+      "note": "No scraped page or related_program_pages cross-reference names an \"Italian Language\" program distinct from \"Italian Studies\" (academics-all-programs-italian-studies.json), and that page's own labeled sections cover only \"Italian Studies Minor\" content -- no major or language-specific track is separately labeled. External research found Peterson's listing \"Italian Language and Literature\" as an alternate name for the same Italian Studies major, not a separate program. Flagged rather than guessing whether ITAL-LANG is a duplicate/legacy code for the same major as ITAL or a genuinely distinct, discontinued program."
+    },
+    {
+      "code": "JPN",
+      "name": "Japanese Studies",
+      "type": "major",
+      "scraped_file": "academics-all-programs-japanese-studies.json",
+      "scraped_program_name": "Japanese Studies",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "LAT",
+      "name": "Latin",
+      "type": "major",
+      "scraped_file": "academics-all-programs-ancient-greek-and-roman-studies.json",
+      "scraped_program_name": "Ancient Greek and Roman Studies",
+      "status": "matched",
+      "note": "The top-level \"latin.json\" file redirects to and duplicates the Ancient Greek and Roman Studies department page (same title, same labeled sections) and is not used. That canonical page labels a \"Latin Minor\" section but no separately labeled \"Latin Major\" -- the department's only current major is the combined \"Ancient Greek and Roman Studies Major\". Matched at the department level since this is LAT's only scraped page; the imprecision (no distinct Latin-only major section) is noted rather than guessed away."
+    },
+    {
+      "code": "MATH",
+      "name": "Mathematics - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-mathematics.json",
+      "scraped_program_name": "Mathematics",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "MUS",
+      "name": "Music - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-music.json",
+      "scraped_program_name": "Music",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "PHIL",
+      "name": "Philosophy - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-philosophy.json",
+      "scraped_program_name": "Philosophy",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "PHY",
+      "name": "Physics - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-physics.json",
+      "scraped_program_name": "Physics",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "PHY-S",
+      "name": "Physics - BS",
+      "type": "major",
+      "scraped_file": "academics-all-programs-physics.json",
+      "scraped_program_name": "Physics",
+      "status": "matched",
+      "note": "Name fixed from the duplicated-suffix bug \"Physics- BS - BS\" prior to matching; matches the same Physics department page as the BA variant (PHY)."
+    },
+    {
+      "code": "POL",
+      "name": "Political Science - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-political-science.json",
+      "scraped_program_name": "Political Science",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "PP",
+      "name": "Public Policy - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-public-policy.json",
+      "scraped_program_name": "Public Policy",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "PSYCH",
+      "name": "Psychology - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-psychology.json",
+      "scraped_program_name": "Psychology",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "REL",
+      "name": "Religious Studies - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-religious-studies.json",
+      "scraped_program_name": "Religious Studies",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "SOC",
+      "name": "Sociology - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-sociology.json",
+      "scraped_program_name": "Sociology",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "SPAN",
+      "name": "Spanish - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-spanish.json",
+      "scraped_program_name": "Spanish",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "SPAN-LING",
+      "name": "Spanish Linguistics - BA",
+      "type": "major",
+      "scraped_file": null,
+      "scraped_program_name": null,
+      "status": "needs_review",
+      "note": "No scraped page or related_program_pages cross-reference names a \"Spanish Linguistics\" major. The Spanish department's own scraped page (academics-all-programs-spanish.json) labels only \"Spanish Major\" and \"Spanish Minor\" sections, describing linguistics as one topic studied within the regular Spanish major rather than a separate track. External research found no current distinct \"Spanish Linguistics\" major at Gettysburg. Flagged rather than guessing whether this is a folded-in legacy code or a genuinely discontinued separate major."
+    },
+    {
+      "code": "THA",
+      "name": "Theatre Arts - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-theatre-arts.json",
+      "scraped_program_name": "Theatre Arts",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "WGS",
+      "name": "Women,Gender & Sexuality St - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-women-gender-and-sexuality-studies.json",
+      "scraped_program_name": "Women, Gender, and Sexuality Studies",
+      "status": "matched",
+      "note": "Catalog abbreviates \"Studies\" as \"St\" and uses \"&\" rather than \"and\"; same department, confirmed by direct lookup, not fuzzy scoring."
+    },
+    {
+      "code": "AFS-M",
+      "name": "Africana Studies-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-africana-studies.json",
+      "scraped_program_name": "Africana Studies",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "ANTH-M",
+      "name": "Anthropology-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-anthropology.json",
+      "scraped_program_name": "Anthropology",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "ARTH-M",
+      "name": "Art History-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-art-and-art-history.json",
+      "scraped_program_name": "Art and Art History",
+      "status": "matched",
+      "note": "Page labels an \"Art History Minor\" section within the shared Art and Art History department page."
+    },
+    {
+      "code": "ARTS-M",
+      "name": "Studio Art-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-art-and-art-history.json",
+      "scraped_program_name": "Art and Art History",
+      "status": "matched",
+      "note": "Page labels a \"Studio Art Minor\" section within the shared Art and Art History department page."
+    },
+    {
+      "code": "BIO-M",
+      "name": "Biology-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-biology.json",
+      "scraped_program_name": "Biology",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "BUS-M",
+      "name": "Business-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-business-organizations-and-management.json",
+      "scraped_program_name": "Business, Organizations, and Management",
+      "status": "matched",
+      "note": "Confirmed rename: catalog's \"Business\" is the scraped \"Business, Organizations, and Management\" department. Direct lookup, not fuzzy scoring."
+    },
+    {
+      "code": "CHEM-M",
+      "name": "Chemistry-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-chemistry.json",
+      "scraped_program_name": "Chemistry",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "CLA-M",
+      "name": "Classics-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-ancient-greek-and-roman-studies.json",
+      "scraped_program_name": "Ancient Greek and Roman Studies",
+      "status": "matched",
+      "note": "Same confirmed department rename as CLA (Classics -> Ancient Greek & Roman Studies, The Gettysburgian, September 2025). Page labels an explicit \"Ancient Greek and Roman Studies Minor\" section."
+    },
+    {
+      "code": "CS-M",
+      "name": "Computer Science-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-computer-science.json",
+      "scraped_program_name": "Computer Science",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "CWES-M",
+      "name": "Civil War Era Studies-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-interdisciplinary-studies-civil-war-era-studies.json",
+      "scraped_program_name": "Civil War Era Studies Minor",
+      "status": "matched",
+      "note": "Matched via the Interdisciplinary Studies parent page's related_program_pages entry naming \"Civil War Era Studies\", not the parent page itself, and not the redirect-duplicate top-level file for this slug (its requested_url resolves to and duplicates the Interdisciplinary Studies parent page content rather than distinct program content)."
+    },
+    {
+      "code": "EAS-M",
+      "name": "East Asian Studies-M",
+      "type": "minor",
+      "scraped_file": null,
+      "scraped_program_name": null,
+      "status": "needs_review",
+      "note": "Confirmed via external research that Gettysburg offers a real East Asian Studies minor/major with Chinese Language, Chinese Culture, and Japanese Culture tracks (gettysburg.edu/academic-programs/east-asian-studies/), but the scraped set has no \"East Asian Studies\" page or related_program_pages cross-reference -- only the separate single-language \"Chinese Studies\" and \"Japanese Studies\" pages exist in the 56-program index. This is a gap in the scrape, not a naming mismatch this story's matching could resolve."
+    },
+    {
+      "code": "ECON-M",
+      "name": "Economics-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-economics.json",
+      "scraped_program_name": "Economics",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "EDST-M",
+      "name": "Educational Studies",
+      "type": "minor",
+      "scraped_file": null,
+      "scraped_program_name": null,
+      "status": "needs_review",
+      "note": "Confirmed via external research (The Gettysburgian, 2023) that Gettysburg still offers a real Educational Studies minor, now administered by the Office of Teacher Education and Certification following the 2023 dissolution of the Education department. No scraped page or related_program_pages cross-reference names \"Educational Studies\" or \"Education\"; the scraped \"Educational Design and Inquiry\" and \"Teacher Certification\" pages were checked and confirmed to be distinct programs, not renames of this minor. Gap in the scrape, not a naming mismatch."
+    },
+    {
+      "code": "ENG-M",
+      "name": "English-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-english.json",
+      "scraped_program_name": "English",
+      "status": "matched",
+      "note": "Page labels an \"English Minor\" section."
+    },
+    {
+      "code": "ES-M",
+      "name": "Environmental Studies-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-environmental-studies.json",
+      "scraped_program_name": "Environmental Studies",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "FREN-M",
+      "name": "French-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-french.json",
+      "scraped_program_name": "French",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "GER-M",
+      "name": "German-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-german-studies.json",
+      "scraped_program_name": "German Studies",
+      "status": "matched",
+      "note": "Confirmed rename, same as GER: catalog's \"German\" is the scraped \"German Studies\" department. Direct lookup, not fuzzy scoring."
+    },
+    {
+      "code": "GRK-M",
+      "name": "Greek-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-ancient-greek-and-roman-studies.json",
+      "scraped_program_name": "Ancient Greek and Roman Studies",
+      "status": "matched",
+      "note": "The top-level \"greek.json\" file redirects to and duplicates this page and is not used. Page explicitly labels a \"Greek Minor\" section."
+    },
+    {
+      "code": "HIST-M",
+      "name": "History-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-history.json",
+      "scraped_program_name": "History",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "ITAL-M",
+      "name": "Italian Studies-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-italian-studies.json",
+      "scraped_program_name": "Italian Studies",
+      "status": "matched",
+      "note": "Page explicitly labels an \"Italian Studies Minor\" section."
+    },
+    {
+      "code": "JPN-M",
+      "name": "Japanese Studies-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-japanese-studies.json",
+      "scraped_program_name": "Japanese Studies",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "JUDST-M",
+      "name": "Judaic Studies",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-interdisciplinary-studies-jewish-studies.json",
+      "scraped_program_name": "Jewish Studies Minor",
+      "status": "matched",
+      "note": "Confirmed rename: external research confirms the program's name has shifted between \"Judaic Studies\" and \"Jewish Studies\" at Gettysburg (same minor). Matched via the Interdisciplinary Studies parent page's related_program_pages entry naming \"Jewish Studies\", not the parent page itself, and not the redirect-duplicate top-level file for this slug (its requested_url resolves to and duplicates the Interdisciplinary Studies parent page content rather than distinct program content)."
+    },
+    {
+      "code": "LAT-M",
+      "name": "Latin-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-ancient-greek-and-roman-studies.json",
+      "scraped_program_name": "Ancient Greek and Roman Studies",
+      "status": "matched",
+      "note": "The top-level \"latin.json\" file redirects to and duplicates this page and is not used. Page explicitly labels a \"Latin Minor\" section."
+    },
+    {
+      "code": "MATH-M",
+      "name": "Mathematics-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-mathematics.json",
+      "scraped_program_name": "Mathematics",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "MEIS-M",
+      "name": "Middle East & Islamic Studies",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-interdisciplinary-studies-middle-east-islamic-studies.json",
+      "scraped_program_name": "Middle East and Islamic Studies Minor",
+      "status": "matched",
+      "note": "Catalog uses \"&\" and omits \"the\". Matched via the Interdisciplinary Studies parent page's related_program_pages entry naming \"Middle East and Islamic Studies\", not the parent page itself, and not the redirect-duplicate top-level file for this slug (its requested_url resolves to and duplicates the Interdisciplinary Studies parent page content rather than distinct program content)."
+    },
+    {
+      "code": "MUS-M",
+      "name": "Music-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-music.json",
+      "scraped_program_name": "Music",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "NSCI-M",
+      "name": "Neuroscience-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-psychology.json",
+      "scraped_program_name": "Psychology",
+      "status": "matched",
+      "note": "The top-level \"neuroscience.json\" file redirects to and duplicates this Psychology department page (same title, same labeled sections) and is not used. The canonical Psychology page labels a distinct \"Neuroscience Minor\" section."
+    },
+    {
+      "code": "PHIL-M",
+      "name": "Philosophy-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-philosophy.json",
+      "scraped_program_name": "Philosophy",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "PHY-M",
+      "name": "Physics-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-physics.json",
+      "scraped_program_name": "Physics",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "PJS-M",
+      "name": "Peace and Justice Studies-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-interdisciplinary-studies-peace-justice-studies.json",
+      "scraped_program_name": "Peace and Justice Studies Minor",
+      "status": "matched",
+      "note": "Matched via the Interdisciplinary Studies parent page's related_program_pages entry naming \"Peace and Justice Studies\", not the parent page itself, and not the redirect-duplicate top-level file for this slug (its requested_url resolves to and duplicates the Interdisciplinary Studies parent page content rather than distinct program content)."
+    },
+    {
+      "code": "POL-M",
+      "name": "Political Science-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-political-science.json",
+      "scraped_program_name": "Political Science",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "REL-M",
+      "name": "Religion-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-religious-studies.json",
+      "scraped_program_name": "Religious Studies",
+      "status": "matched",
+      "note": "Confirmed rename, same as REL: catalog's \"Religion\" is the scraped \"Religious Studies\" department. Direct lookup, not fuzzy scoring."
+    },
+    {
+      "code": "SOC-M",
+      "name": "Sociology-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-sociology.json",
+      "scraped_program_name": "Sociology",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "SPAN-M",
+      "name": "Spanish-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-spanish.json",
+      "scraped_program_name": "Spanish",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "THA-M",
+      "name": "Theatre Arts-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-theatre-arts.json",
+      "scraped_program_name": "Theatre Arts",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "WGS-M",
+      "name": "Women,Gender & Sexuality-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-women-gender-and-sexuality-studies.json",
+      "scraped_program_name": "Women, Gender, and Sexuality Studies",
+      "status": "matched",
+      "note": "Same abbreviation handling as WGS: catalog uses \"&\" rather than \"and\" and omits trailing \"Studies\" word variant. Direct lookup, not fuzzy scoring."
+    },
+    {
+      "code": "WRIT-M",
+      "name": "Writing-M",
+      "type": "minor",
+      "scraped_file": null,
+      "scraped_program_name": null,
+      "status": "needs_review",
+      "note": "Confirmed via external research (gettysburg.edu/academic-programs/english/student-opportunities) that Gettysburg offers a real Writing minor administered within the English department, but the scraped English page (academics-all-programs-english.json) labels only \"English Major\", \"English Major with Writing Concentration\", and \"English Minor\" sections -- no \"Writing Minor\" section. This minor is missing from the scrape, not a naming mismatch."
+    }
+  ]
+}

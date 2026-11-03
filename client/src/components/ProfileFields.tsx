@@ -1,4 +1,5 @@
-import { useMemo, type Dispatch, type SetStateAction } from 'react';
+import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { CatalogSearch, type CatalogOption } from './CatalogSearch';
 import type { Catalogs, CourseSelection, CourseStatus, ProgramSelection, ProgramStatus } from '../session/intake';
@@ -25,6 +26,98 @@ const CLASS_YEARS: { label: string; selectable: boolean }[] = [
 const COURSE_SEARCH_MIN_CHARS = 3;
 
 const courseOptionId = (courseId: string, code: string) => `${courseId}::${code}`;
+
+/** How long a blur waits before closing, so a click on an option (which
+ * blurs the trigger first) still registers — same pattern as
+ * `CatalogSearch`'s own suggestion list. */
+const DEPARTMENT_BLUR_CLOSE_MS = 120;
+
+type DepartmentDropdownProps = {
+  value: string;
+  onChange: (value: string) => void;
+  options: string[];
+  disabled?: boolean;
+};
+
+/** A plain custom dropdown, not a native `<select>` — a native select's
+ * open direction is the browser's own call based on viewport space, and
+ * this field sits low enough in a long scrollable form that browsers
+ * reliably flip it upward, which reads as inconsistent next to the rest of
+ * the board. This one is a positioned `<div>` under our own CSS, so it
+ * always opens downward, never upward, regardless of where it sits. */
+function DepartmentDropdown({ value, onChange, options, disabled }: DepartmentDropdownProps) {
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const closeSoon = () => {
+    closeTimer.current = setTimeout(() => setOpen(false), DEPARTMENT_BLUR_CLOSE_MS);
+  };
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  };
+
+  const pick = (next: string) => {
+    onChange(next);
+    setOpen(false);
+  };
+
+  return (
+    <div className="relative shrink-0">
+      <button
+        type="button"
+        aria-label="Department"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={() => setOpen((current) => !current)}
+        onFocus={cancelClose}
+        onBlur={closeSoon}
+        className="flex items-center gap-1.5 rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5 font-ui text-[15px] text-gburg-ink outline-none disabled:opacity-50"
+      >
+        {value || 'All departments…'}
+        <ChevronDown aria-hidden="true" className="h-4 w-4 text-gburg-gray" />
+      </button>
+      {open && (
+        <div
+          // onMouseDown (not onClick) fires before the trigger's onBlur, so a
+          // row click registers before the blur-close timer hides the list.
+          onMouseDown={(event) => event.preventDefault()}
+          role="listbox"
+          aria-label="Department"
+          className="absolute left-0 top-full z-10 mt-2 max-h-64 w-52 overflow-y-auto rounded-2xl border border-black/[0.08] bg-white shadow-[0_8px_24px_rgb(1_14_36/0.08)]"
+        >
+          <button
+            type="button"
+            role="option"
+            aria-selected={value === ''}
+            onClick={() => pick('')}
+            className={cn(
+              'block w-full px-4 py-2.5 text-left font-ui text-[15px] text-gburg-ink hover:bg-gburg-sand',
+              value === '' && 'bg-gburg-sand',
+            )}
+          >
+            All departments…
+          </button>
+          {options.map((code) => (
+            <button
+              key={code}
+              type="button"
+              role="option"
+              aria-selected={value === code}
+              onClick={() => pick(code)}
+              className={cn(
+                'block w-full px-4 py-2.5 text-left font-ui text-[15px] text-gburg-ink hover:bg-gburg-sand',
+                value === code && 'bg-gburg-sand',
+              )}
+            >
+              {code}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 type ClassYearFieldProps = {
   classYear: string | null;
@@ -102,8 +195,8 @@ type MajorsMinorsFieldProps = {
 };
 
 /** Majors/minors: each its own `CatalogSearch` over the program catalog.
- * Every new pick defaults to "intended"; its pill's dropdown toggles
- * "declared". Dedupes on add by program name. */
+ * Every new pick defaults to "declared"; its pill's dropdown toggles
+ * "intended". Dedupes on add by program name. */
 export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMinors }: MajorsMinorsFieldProps) {
   return (
     <div className="mb-9">
@@ -111,7 +204,7 @@ export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMino
         What is your intended or declared major/minor?
       </h2>
       <p className="mb-4 font-ui text-[13px] text-gburg-gray">
-        Search and add any that apply. Each new pick defaults to “intended”; use its dropdown to mark “declared”.
+        Search and add any that apply. Each new pick defaults to “declared”; use its dropdown to mark “intended”.
       </p>
       <div className="mb-6">
         <p className="mb-2 font-ui text-[13px] font-medium text-gburg-gray">Majors</p>
@@ -125,7 +218,7 @@ export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMino
           getName={(item) => item.program}
           onAdd={(option) =>
             setMajors((current) =>
-              current.some((entry) => entry.program === option.id) ? current : [...current, { program: option.id, status: 'intended' }],
+              current.some((entry) => entry.program === option.id) ? current : [...current, { program: option.id, status: 'declared' }],
             )
           }
           onRemove={(item) => setMajors((current) => current.filter((entry) => entry.program !== item.program))}
@@ -145,7 +238,7 @@ export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMino
           getName={(item) => item.program}
           onAdd={(option) =>
             setMinors((current) =>
-              current.some((entry) => entry.program === option.id) ? current : [...current, { program: option.id, status: 'intended' }],
+              current.some((entry) => entry.program === option.id) ? current : [...current, { program: option.id, status: 'declared' }],
             )
           }
           onRemove={(item) => setMinors((current) => current.filter((entry) => entry.program !== item.program))}
@@ -256,18 +349,7 @@ export function CoursesField({ catalogs, courses, setCourses, department, setDep
         loading={catalogs === null}
         items={courses}
         beforeBox={
-          <select
-            value={department}
-            onChange={(event) => setDepartment(event.target.value)}
-            aria-label="Department"
-            disabled={catalogs === null}
-            className="shrink-0 rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5 font-ui text-[15px] text-gburg-ink outline-none disabled:opacity-50"
-          >
-            <option value="">All departments…</option>
-            {departments.map((code) => (
-              <option key={code} value={code}>{code}</option>
-            ))}
-          </select>
+          <DepartmentDropdown value={department} onChange={setDepartment} options={departments} disabled={catalogs === null} />
         }
         getId={(item) => courseOptionId(item.course_id, item.code)}
         getName={(item) => item.code}

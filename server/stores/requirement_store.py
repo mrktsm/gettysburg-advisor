@@ -92,3 +92,31 @@ def resolve_subject_courses(subject, catalog_db_path):
         return [row["code"] for row in rows]
     finally:
         connection.close()
+
+
+def resolve_subject_range_courses(subject, min_number, max_number, catalog_db_path):
+    """Every distinct course code under this exact subject code in
+    course_advising.db's courses table whose catalog number falls within
+    the inclusive [min_number, max_number] range, e.g. ('ENG', 210, 289)
+    -> every 200-level English literature course code. Sorted for
+    determinism.
+
+    `catalog_number` is a plain TEXT column that can carry a non-numeric
+    suffix (e.g. '211-BH', '127BA') -- `CAST(... AS INTEGER)` reads only
+    the leading digit run (0 if there is none), which is exactly the
+    numeric part this range check needs; no Python-side string parsing.
+
+    Excludes administrative (placeholder, non-real-class) listings, same
+    as every other catalog-reading query in this codebase.
+    """
+    connection = connect_readonly(catalog_db_path)
+    try:
+        rows = connection.execute(
+            "SELECT DISTINCT code FROM courses WHERE subject = ? AND administrative = 0 "
+            "AND CAST(catalog_number AS INTEGER) BETWEEN ? AND ? "
+            "ORDER BY code",
+            (subject, min_number, max_number),
+        ).fetchall()
+        return [row["code"] for row in rows]
+    finally:
+        connection.close()

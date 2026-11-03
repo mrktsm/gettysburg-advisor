@@ -13,14 +13,19 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
+
+import json
 
 from server.rules.degree_progress import evaluate_requirement_line
 from server.services.degree_progress import (
     _resolve_satisfying_codes,
     compute_program_progress,
+    get_major_progress_for_session,
+    get_minor_progress_for_session,
     get_progress_for_session,
 )
-from server.stores import session_store
+from server.stores import requirement_store, session_store
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -336,6 +341,175 @@ class GetProgressForSessionTests(DegreeProgressServiceFixture, unittest.TestCase
         self.assertEqual(by_id["curriculum:non-native-language"]["status"], "not_met")
 
 
+class GetMajorProgressForSessionTests(DegreeProgressServiceFixture, unittest.TestCase):
+    """Covers spec-4-4's `get_major_progress_for_session` envelope cases.
+
+    Reuses the same `requirements_db`/`catalog_db` fixture pair as
+    `GetProgressForSessionTests` (its 'curriculum' program/lines stand in
+    for an authored major's checklist here -- the function doesn't care
+    which program_id it's handed) alongside a synthetic
+    `programs.json`/`program_requirement_links.json` pair, so these tests
+    never touch the real data/programs/ files.
+    """
+    def setUp(self):
+        super().setUp()
+        self.user_db = Path(self.directory.name) / "user_test.db"
+        with sqlite3.connect(self.user_db) as con:
+            con.executescript((REPO_ROOT / "database/user_schema.sql").read_text())
+
+        self.programs_path = Path(self.directory.name) / "programs.json"
+        self.programs_path.write_text(json.dumps([
+            {"code": "CS", "name": "Computer Science - BA", "type": "major"},
+            {"code": "GS", "name": "Globalization Studies", "type": "major"},
+        ]), encoding="utf-8")
+
+        self.links_path = Path(self.directory.name) / "program_requirement_links.json"
+        self.links_path.write_text(json.dumps({"programs": [
+            {"code": "CS", "program_type": "major", "program_id": "curriculum", "note": None},
+            {"code": "GS", "program_type": "major", "program_id": None, "note": "needs review."},
+        ]}), encoding="utf-8")
+
+    def _create_session_with_profile(self, token, majors, courses=()):
+        session_store.create_session(self.user_db, token, _now())
+        session_store.save_profile(
+            self.user_db, token, class_year="Sophomore", interests=[], majors=majors, minors=[],
+            now=_now(), courses=list(courses),
+        )
+
+    def get_major_progress(self, token):
+        return get_major_progress_for_session(
+            token, self.user_db, self.requirements_db, self.catalog_db,
+            programs_path=self.programs_path, catalog_links_path=self.links_path,
+        )
+
+    def test_unknown_token_is_a_session_not_found_error(self):
+        result = self.get_major_progress("no-such-token")
+        self.assertEqual(result, {"status": "error", "reason": "session_not_found"})
+
+    def test_live_session_with_no_saved_profile_is_the_defensive_no_profile_case(self):
+        session_store.create_session(self.user_db, "tok-no-profile", _now())
+        result = self.get_major_progress("tok-no-profile")
+        self.assertEqual(result, {"status": "no_profile", "lines": []})
+
+    def test_no_major_declared_is_not_applicable(self):
+        self._create_session_with_profile("tok-undecided", majors=[])
+        result = self.get_major_progress("tok-undecided")
+        self.assertEqual(result, {"status": "not_applicable", "lines": []})
+
+    def test_major_with_no_authored_checklist_is_unavailable(self):
+        self._create_session_with_profile(
+            "tok-unavailable", majors=[{"program": "Globalization Studies", "status": "declared"}],
+        )
+        result = self.get_major_progress("tok-unavailable")
+        self.assertEqual(result, {"status": "unavailable", "lines": []})
+
+    def test_declared_major_with_authored_checklist_returns_ok_with_evaluated_lines(self):
+        self._create_session_with_profile(
+            "tok-ok", majors=[{"program": "Computer Science - BA", "status": "declared"}],
+            courses=[{"course_id": "001", "code": "IDS 250", "status": "completed"}],
+        )
+        result = self.get_major_progress("tok-ok")
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["program_id"], "curriculum")
+        self.assertEqual(result["title"], "Computer Science - BA")
+        by_id = {line["requirement_line_id"]: line for line in result["lines"]}
+        self.assertEqual(by_id["curriculum:humanities"]["status"], "met")
+
+    def test_declared_major_wins_over_intended_regardless_of_list_position(self):
+        self._create_session_with_profile(
+            "tok-priority",
+            majors=[
+                {"program": "Globalization Studies", "status": "intended"},
+                {"program": "Computer Science - BA", "status": "declared"},
+            ],
+        )
+        result = self.get_major_progress("tok-priority")
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["program_id"], "curriculum")
+
+
+class GetMinorProgressForSessionTests(DegreeProgressServiceFixture, unittest.TestCase):
+    """Mirrors `GetMajorProgressForSessionTests` exactly (spec-4-5) -- same
+    envelope cases, scoped to `minors`/catalog `minor` entries via its own
+    synthetic `programs.json`/`program_requirement_links.json` pair."""
+
+    def setUp(self):
+        super().setUp()
+        self.user_db = Path(self.directory.name) / "user_test.db"
+        with sqlite3.connect(self.user_db) as con:
+            con.executescript((REPO_ROOT / "database/user_schema.sql").read_text())
+
+        self.programs_path = Path(self.directory.name) / "programs.json"
+        self.programs_path.write_text(json.dumps([
+            {"code": "CS-M", "name": "Computer Science-M", "type": "minor"},
+            {"code": "CLA-M", "name": "Classics-M", "type": "minor"},
+        ]), encoding="utf-8")
+
+        self.links_path = Path(self.directory.name) / "program_requirement_links.json"
+        self.links_path.write_text(json.dumps({"programs": [
+            {"code": "CS-M", "program_type": "minor", "program_id": "curriculum", "note": None},
+            {"code": "CLA-M", "program_type": "minor", "program_id": None, "note": "ambiguous."},
+        ]}), encoding="utf-8")
+
+    def _create_session_with_profile(self, token, minors, courses=()):
+        session_store.create_session(self.user_db, token, _now())
+        session_store.save_profile(
+            self.user_db, token, class_year="Sophomore", interests=[], majors=[], minors=minors,
+            now=_now(), courses=list(courses),
+        )
+
+    def get_minor_progress(self, token):
+        return get_minor_progress_for_session(
+            token, self.user_db, self.requirements_db, self.catalog_db,
+            programs_path=self.programs_path, catalog_links_path=self.links_path,
+        )
+
+    def test_unknown_token_is_a_session_not_found_error(self):
+        result = self.get_minor_progress("no-such-token")
+        self.assertEqual(result, {"status": "error", "reason": "session_not_found"})
+
+    def test_live_session_with_no_saved_profile_is_the_defensive_no_profile_case(self):
+        session_store.create_session(self.user_db, "tok-no-profile-m", _now())
+        result = self.get_minor_progress("tok-no-profile-m")
+        self.assertEqual(result, {"status": "no_profile", "lines": []})
+
+    def test_no_minor_declared_is_not_applicable(self):
+        self._create_session_with_profile("tok-undecided-m", minors=[])
+        result = self.get_minor_progress("tok-undecided-m")
+        self.assertEqual(result, {"status": "not_applicable", "lines": []})
+
+    def test_minor_with_no_authored_checklist_is_unavailable(self):
+        self._create_session_with_profile(
+            "tok-unavailable-m", minors=[{"program": "Classics-M", "status": "declared"}],
+        )
+        result = self.get_minor_progress("tok-unavailable-m")
+        self.assertEqual(result, {"status": "unavailable", "lines": []})
+
+    def test_declared_minor_with_authored_checklist_returns_ok_with_evaluated_lines(self):
+        self._create_session_with_profile(
+            "tok-ok-m", minors=[{"program": "Computer Science-M", "status": "declared"}],
+            courses=[{"course_id": "001", "code": "IDS 250", "status": "completed"}],
+        )
+        result = self.get_minor_progress("tok-ok-m")
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["program_id"], "curriculum")
+        self.assertEqual(result["title"], "Computer Science-M")
+        by_id = {line["requirement_line_id"]: line for line in result["lines"]}
+        self.assertEqual(by_id["curriculum:humanities"]["status"], "met")
+
+    def test_declared_minor_wins_over_intended_regardless_of_list_position(self):
+        self._create_session_with_profile(
+            "tok-priority-m",
+            minors=[
+                {"program": "Classics-M", "status": "intended"},
+                {"program": "Computer Science-M", "status": "declared"},
+            ],
+        )
+        result = self.get_minor_progress("tok-priority-m")
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["program_id"], "curriculum")
+
+
 class ResolveSatisfyingCodesTests(unittest.TestCase):
     """_resolve_satisfying_codes's dispatch, including its defensive branch
     for a resolution_kind the schema's own CHECK constraint should already
@@ -346,6 +520,23 @@ class ResolveSatisfyingCodesTests(unittest.TestCase):
         line = {"resolution_kind": "bogus"}
         with self.assertRaises(ValueError):
             _resolve_satisfying_codes(line, catalog_db_path="unused")
+
+    def test_subject_range_dispatches_to_resolve_subject_range_courses(self):
+        # Synthetic fixture, same pattern noted in requirement_store.py's own
+        # docstring for 'courses' -- no real v1 row uses 'subject_range' yet.
+        line = {
+            "resolution_kind": "subject_range",
+            "satisfying_subject": "ENG",
+            "satisfying_min_number": 210,
+            "satisfying_max_number": 289,
+        }
+        with patch.object(
+            requirement_store, "resolve_subject_range_courses", return_value=["ENG 211", "ENG 289"],
+        ) as resolve:
+            result = _resolve_satisfying_codes(line, catalog_db_path="fake-catalog-path")
+
+        self.assertEqual(result, ["ENG 211", "ENG 289"])
+        resolve.assert_called_once_with("ENG", 210, 289, "fake-catalog-path")
 
 
 if __name__ == "__main__":

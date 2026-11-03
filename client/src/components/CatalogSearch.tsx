@@ -62,6 +62,10 @@ type CatalogSearchProps<T> = {
    * box's own bordered pill, so it's a sibling control, not part of the
    * query. Omitted entirely by any instance that doesn't pass it. */
   beforeBox?: ReactNode;
+  /** Opens the suggestion list above the input instead of below — for an
+   * instance sitting low enough on the page that a downward list would run
+   * off-screen (e.g. the Courses field, last in a long scrollable form). */
+  dropUp?: boolean;
 };
 
 /**
@@ -87,6 +91,7 @@ export function CatalogSearch<T>({
   minChars = 0,
   lockedMessage,
   beforeBox,
+  dropUp = false,
 }: CatalogSearchProps<T>) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -217,7 +222,10 @@ export function CatalogSearch<T>({
             // onMouseDown (not onClick) fires before the input's onBlur, so a
             // row click registers before the blur-close timer hides the list.
             onMouseDown={(event) => event.preventDefault()}
-            className="absolute z-10 mt-2 w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-[0_8px_24px_rgb(1_14_36/0.08)]"
+            className={cn(
+              'absolute z-10 w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-[0_8px_24px_rgb(1_14_36/0.08)]',
+              dropUp ? 'bottom-full mb-2' : 'mt-2',
+            )}
           >
             {loading ? (
               <div className="px-4 py-3 font-ui text-[15px] text-gburg-gray">Loading…</div>

@@ -32,7 +32,10 @@ class IntakeSubmission(BaseModel):
     majors: list[ProgramSelection] = Field(default_factory=list)
     minors: list[ProgramSelection] = Field(default_factory=list)
     courses: list[CourseSelection] = Field(default_factory=list)
-    email: str | None = None
+
+
+class ExportEmailRequest(BaseModel):
+    email: str
 
 
 def _now():
@@ -56,21 +59,25 @@ def catalogs(request: Request):
 
 
 def _send_export_email(to_address, profile):
-    """Attempts the post-save email send (FR-42). Never raises past this
-    function — a missing SMTP config or any `smtplib`/network failure is
-    reported back as a plain-language `(email_status, email_message)` pair,
-    never the raw exception text (NFR-6).
+    """Attempts the export email send (FR-42), always as an explicit action
+    (`POST /intake/export-email`) — never a side effect of saving. Never
+    raises past this function — a missing SMTP config or any
+    `smtplib`/network failure is reported back as a plain-language
+    `(email_status, email_message)` pair, never the raw exception text
+    (NFR-6).
 
-    `export_payload` is the server-validated submission re-serialized from
-    the just-saved `profile` (class_year/interests/majors/minors/courses) —
-    never the raw client payload, so the export can't diverge from what was
-    actually saved.
+    `export_payload` is the server-validated profile re-serialized from the
+    currently-saved `profile` (class_year/interests/majors/minors/courses),
+    plus `to_address` itself (so the file records which address it was sent
+    to, and a later upload can pre-fill it) — never the raw client payload,
+    so the export can't diverge from what was actually saved.
     """
     try:
         config = smtp_settings()
         if config is None:
             return "failed", "Email could not be sent: the email relay isn't configured."
         export_payload = {
+            "email": to_address,
             "class_year": profile["class_year"],
             "interests": profile["interests"],
             "majors": profile["majors"],
@@ -91,12 +98,9 @@ def submit_profile(payload: IntakeSubmission, request: Request, session=Depends(
     """Saves one intake submission via `services/intake.py: update_profile`
     (AD-4's single mutation path). 200 on success, 422 on a validation error
     (an out-of-range class year, an unrecognized program, or a course not in
-    the catalog) — never an unhandled exception.
-
-    When `payload.email` is given (non-blank), a save that already
-    succeeded triggers a best-effort export email (FR-42); a send failure
-    never fails or rolls back the save — it's reported as sibling
-    `email_status`/`email_message` keys in the same response envelope.
+    the catalog) — never an unhandled exception. Never sends or triggers an
+    export email itself — that's always `POST /intake/export-email`,
+    a separate, explicit action the student chooses after saving.
     """
     result = intake_service.update_profile(
         db_path=request.app.state.user_database_path,
@@ -109,13 +113,51 @@ def submit_profile(payload: IntakeSubmission, request: Request, session=Depends(
         catalog_db_path=request.app.state.database_path,
         now=_now(),
     )
-    email_address = (payload.email or "").strip()
-    if result["status"] == "ok" and email_address:
-        email_status, email_message = _send_export_email(email_address, result["profile"])
-        result = {**result, "email_status": email_status}
-        if email_message is not None:
-            result["email_message"] = email_message
     return JSONResponse(status_code=_status_code(result), content=result)
+
+
+@router.post("/export-email")
+def export_email(payload: ExportEmailRequest, request: Request, session=Depends(require_session)):
+    """Emails the student's already-saved profile as a structured JSON
+    export to `payload.email` (FR-42) — an explicit action, independent of
+    `POST /intake/profile`'s save, callable any time after a profile
+    exists (from `IntakeBoard`'s post-save prompt or `ProfilePanel`'s
+    "Export profile" button; both call this same endpoint).
+
+    `email` must be a `@gettysburg.edu` address, checked before anything is
+    attempted (422, same convention as `class_year`'s fail-fast validation
+    elsewhere) — defense-in-depth, since every caller already fixes the
+    domain as a non-editable suffix client-side. A send failure (bad relay,
+    SMTP down) is reported as `email_status: "failed"` with a plain-language
+    `email_message` — 200, never a 500 (NFR-6) — since nothing was being
+    saved for it to roll back in the first place.
+    """
+    email_address = payload.email.strip()
+    if not email_address or not email_address.lower().endswith("@gettysburg.edu"):
+        return JSONResponse(status_code=422, content={
+            "status": "error",
+            "reason": "invalid",
+            "message": "Please use a Gettysburg email address (ending in @gettysburg.edu).",
+        })
+
+    profile_result = intake_service.get_profile(
+        db_path=request.app.state.user_database_path,
+        token=session["token"],
+    )
+    if profile_result["status"] != "ok":
+        return JSONResponse(status_code=_status_code(profile_result), content=profile_result)
+    if profile_result["profile"] is None:
+        return JSONResponse(status_code=422, content={
+            "status": "error",
+            "reason": "invalid",
+            "message": "Complete your profile before exporting it.",
+        })
+
+    email_status, email_message = _send_export_email(email_address, profile_result["profile"])
+    result = {"status": "ok", "email_status": email_status}
+    if email_message is not None:
+        result["email_message"] = email_message
+    return JSONResponse(status_code=200, content=result)
 
 
 @router.get("/profile")

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
+import { cn } from '../lib/utils';
 import { ClassYearField, CoursesField, InterestsField, MajorsMinorsField } from './ProfileFields';
 import { apiFetch } from '../lib/apiFetch';
-import { fetchCatalogs, submitProfile } from '../session/intake';
+import { fetchCatalogs, getRememberedEmailUsername, rememberEmailUsername, sendIntakeExportEmail, submitProfile } from '../session/intake';
 import type { Catalogs, CourseSelection, Profile, ProgramSelection } from '../session/intake';
 
 /**
@@ -20,6 +21,7 @@ async function loadProfileOrThrow(): Promise<Profile | null> {
   if (body.status !== 'ok') throw new Error(body.message || 'Could not load your profile. Try reopening the panel.');
   return body.profile;
 }
+
 
 /** Matches `CourseDetailsPanel`'s breakpoint exactly: side panel beside the
  * chat on wide screens, modal bottom sheet on narrow. A separate
@@ -82,6 +84,17 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // "Send profile to email": sends the currently-saved profile to a
+  // Gettysburg address via the same `POST /intake/export-email` the
+  // intake board's post-save popup calls. The username is shared with the
+  // intake board via `getRememberedEmailUsername`/`rememberEmailUsername`
+  // (session/intake.ts) — type it once anywhere, never retype it this tab.
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportUsername, setExportUsername] = useState(getRememberedEmailUsername);
+  const [exportStep, setExportStep] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
+  const exportingRef = useRef(false);
+
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   // Guards overlapping autosaves the same way `IntakeBoard`'s `savingRef`
@@ -115,11 +128,22 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
       setMinors([]);
       setCourses([]);
       setDepartment('');
+      // The username itself is intentionally NOT reset here — it's
+      // remembered across opens (sessionStorage), unlike every other field
+      // above, which must never carry over a stale profile view.
+      setExportOpen(false);
+      setExportStep('idle');
+      setExportMessage(null);
       return;
     }
     aliveRef.current = true;
     let cancelled = false;
     setError(null);
+    // Re-read on every open, not just the first mount — `ProfilePanel`
+    // itself stays mounted for the whole conversation (only `open` toggles
+    // its visible render), so a `useState` initializer alone would only
+    // ever see whatever was remembered at that one first mount.
+    setExportUsername(getRememberedEmailUsername());
     Promise.all([fetchCatalogs(), loadProfileOrThrow()])
       .then(([loadedCatalogs, profile]) => {
         if (cancelled) return;
@@ -228,6 +252,28 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose, layout]);
 
+  const exportTrimmed = exportUsername.trim();
+  // Same check as `IntakeBoard`'s — catches a full external address pasted
+  // into the username field before it becomes a malformed double-domain one.
+  const exportUsernameInvalid = /[\s@]/.test(exportTrimmed);
+  const exportEmail = exportTrimmed ? `${exportTrimmed}@gettysburg.edu` : '';
+
+  const handleSendExport = async () => {
+    if (exportingRef.current || !exportTrimmed || exportUsernameInvalid) return;
+    exportingRef.current = true;
+    setExportStep('sending');
+    try {
+      const result = await sendIntakeExportEmail(exportEmail);
+      setExportStep(result.status);
+      setExportMessage(result.message ?? null);
+    } catch (cause) {
+      setExportStep('failed');
+      setExportMessage(cause instanceof Error ? cause.message : 'Could not send the email.');
+    } finally {
+      exportingRef.current = false;
+    }
+  };
+
   const unsavedWithoutClassYear =
     classYear === null && (interests.length > 0 || majors.length > 0 || minors.length > 0 || courses.length > 0);
 
@@ -255,6 +301,75 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
             <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} />
             <InterestsField catalogs={catalogs} interests={interests} setInterests={setInterests} />
             <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} />
+
+            <div className="mt-2 border-t border-black/[0.06] pt-6">
+              {!exportOpen ? (
+                <button
+                  type="button"
+                  onClick={() => setExportOpen(true)}
+                  className="rounded-full border-[1.5px] border-gburg-blue px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand"
+                >
+                  Send profile to email
+                </button>
+              ) : (
+                <div>
+                  <p className="mb-2 font-ui text-[13px] text-gburg-gray">
+                    Email a copy of this profile to your Gettysburg address.
+                  </p>
+                  <div className="flex max-w-sm items-center overflow-hidden rounded-2xl border-[1.5px] border-gburg-blue bg-white">
+                    <input
+                      type="text"
+                      inputMode="email"
+                      aria-label="Gettysburg email username — your address will be this plus @gettysburg.edu"
+                      placeholder="username"
+                      value={exportUsername}
+                      disabled={exportStep === 'sending'}
+                      onChange={(event) => {
+                        setExportUsername(event.target.value);
+                        rememberEmailUsername(event.target.value);
+                      }}
+                      className="min-w-0 flex-1 bg-transparent px-4 py-2.5 font-ui text-[16px] text-gburg-blue placeholder:text-gburg-gray/70 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                    />
+                    <span className="shrink-0 pr-4 font-ui text-[16px] text-gburg-gray">@gettysburg.edu</span>
+                  </div>
+                  {exportUsernameInvalid && (
+                    <p role="alert" className="mt-2 font-ui text-[13px] text-red-700">
+                      Enter just your username, not a full email address.
+                    </p>
+                  )}
+                  {(exportStep === 'sent' || exportStep === 'failed') && exportMessage && (
+                    <p role="alert" className="mt-2 font-ui text-[13px] text-red-700">
+                      {exportMessage}
+                    </p>
+                  )}
+                  {exportStep === 'sent' && !exportMessage && (
+                    <p role="status" className="mt-2 font-ui text-[13px] text-gburg-gray">Sent!</p>
+                  )}
+                  <div className="mt-3 flex gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleSendExport}
+                      disabled={!exportTrimmed || exportUsernameInvalid || exportStep === 'sending'}
+                      className={cn(
+                        'rounded-full px-5 py-2.5 font-ui text-[15px] font-medium text-white transition-colors',
+                        exportTrimmed && !exportUsernameInvalid && exportStep !== 'sending'
+                          ? 'bg-gburg-blue hover:bg-[#0a3f87]'
+                          : 'cursor-not-allowed bg-gburg-blue/40',
+                      )}
+                    >
+                      {exportStep === 'sending' ? 'Sending…' : 'Send'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setExportOpen(false)}
+                      className="rounded-full px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue hover:bg-gburg-sand"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </>
         )}
 

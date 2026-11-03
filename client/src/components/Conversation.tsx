@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { GraduationCap, UserRound } from 'lucide-react';
+import { Award, BookMarked, GraduationCap, UserRound } from 'lucide-react';
 import type { Turn } from '../types';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
 import { cn } from '../lib/utils';
+import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../session/degreeProgress';
 import { ConversationTurn } from './ConversationTurn';
 import { CoursePanelProvider } from './CourseDetailsPanel';
 import { ProfilePanel } from './ProfilePanel';
@@ -59,6 +60,23 @@ type ConversationProps = {
   /** Forwarded straight to `DegreeProgressPanel`'s `onFirstLoadResolved` —
    * `App.tsx` owns the once-per-session auto-open bookkeeping. */
   onCurriculumFirstLoadResolved: (success: boolean) => void;
+  /** The "Major Progress" panel (spec-4-4) — the second instantiation of
+   * the shared `DegreeProgressPanel` shell, mirroring the curriculum
+   * panel's props exactly. Mutually exclusive with every other right-edge
+   * panel via `App.tsx`'s single `activeRightPanel` state. */
+  majorPanelOpen: boolean;
+  onOpenMajorPanel: () => void;
+  onCloseMajorPanel: () => void;
+  onMajorFirstLoadResolved: (success: boolean) => void;
+  /** The "Minor Progress" panel (spec-4-5) — the third instantiation of the
+   * shared `DegreeProgressPanel` shell, mirroring the major panel's props
+   * exactly ("same mechanism, mirrored, not a second implementation" --
+   * epics.md Story 4.5). Mutually exclusive with every other right-edge
+   * panel via `App.tsx`'s single `activeRightPanel` state. */
+  minorPanelOpen: boolean;
+  onOpenMinorPanel: () => void;
+  onCloseMinorPanel: () => void;
+  onMinorFirstLoadResolved: (success: boolean) => void;
 };
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
@@ -82,16 +100,26 @@ export function Conversation({
   onOpenCurriculumPanel,
   onCloseCurriculumPanel,
   onCurriculumFirstLoadResolved,
+  majorPanelOpen,
+  onOpenMajorPanel,
+  onCloseMajorPanel,
+  onMajorFirstLoadResolved,
+  minorPanelOpen,
+  onOpenMinorPanel,
+  onCloseMinorPanel,
+  onMinorFirstLoadResolved,
 }: ConversationProps) {
   const lastTurnRef = useRef<HTMLElement>(null);
   const profileTriggerRef = useRef<HTMLButtonElement>(null);
   const curriculumTriggerRef = useRef<HTMLButtonElement>(null);
+  const majorTriggerRef = useRef<HTMLButtonElement>(null);
+  const minorTriggerRef = useRef<HTMLButtonElement>(null);
   const turnCount = turns.length;
   const isWideLayout = useMediaQuery(WIDE_QUERY);
-  // Either right-edge panel being open narrows the conversation column on a
-  // wide layout (spec-3-2 amendment) — mutually exclusive upstream, so this
-  // is never true for both at once.
-  const rightPanelOpen = profilePanelOpen || curriculumPanelOpen;
+  // Any right-edge panel being open narrows the conversation column on a
+  // wide layout (spec-3-2 amendment) — mutually exclusive upstream, so only
+  // one of these is ever true at once.
+  const rightPanelOpen = profilePanelOpen || curriculumPanelOpen || majorPanelOpen || minorPanelOpen;
 
   // However the panel closes (Escape, scrim click, or its own X button —
   // all three route through `ProfilePanel`'s single `onClose` prop), focus
@@ -104,6 +132,16 @@ export function Conversation({
   const closeCurriculumPanel = () => {
     onCloseCurriculumPanel();
     curriculumTriggerRef.current?.focus({ preventScroll: true });
+  };
+
+  const closeMajorPanel = () => {
+    onCloseMajorPanel();
+    majorTriggerRef.current?.focus({ preventScroll: true });
+  };
+
+  const closeMinorPanel = () => {
+    onCloseMinorPanel();
+    minorTriggerRef.current?.focus({ preventScroll: true });
   };
 
   // Put each new question at the top of the view, with room below it for the reply. The view
@@ -159,6 +197,36 @@ export function Conversation({
         Gettysburg Curriculum
       </button>
 
+      {/* A third, independent trigger (spec-4-4) — same `aria-expanded`
+          pattern as the two buttons above, its own panel, stacked below
+          them. */}
+      <button
+        ref={majorTriggerRef}
+        type="button"
+        onClick={onOpenMajorPanel}
+        aria-expanded={majorPanelOpen}
+        className="profile-trigger"
+        style={{ top: 'calc(116px + env(safe-area-inset-top))' }}
+      >
+        <Award aria-hidden="true" />
+        Major Progress
+      </button>
+
+      {/* A fourth, independent trigger (spec-4-5) — same `aria-expanded`
+          pattern as the three buttons above, its own panel, stacked below
+          them. */}
+      <button
+        ref={minorTriggerRef}
+        type="button"
+        onClick={onOpenMinorPanel}
+        aria-expanded={minorPanelOpen}
+        className="profile-trigger"
+        style={{ top: 'calc(164px + env(safe-area-inset-top))' }}
+      >
+        <BookMarked aria-hidden="true" />
+        Minor Progress
+      </button>
+
       <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount}>
         {(panel) => (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
@@ -211,8 +279,18 @@ export function Conversation({
               </div>
             </div>
 
-            {/* Over an open details modal the composer rises above the dim, without its white fade. */}
-            <div className={cn('pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-20', panel === 'side' ? 'md:px-6' : 'md:px-12', panel === 'modal' ? 'z-[60]' : 'z-30 bg-gradient-to-t from-white via-white/95 to-transparent')}>
+            {/* Over an open details modal the composer rises above the dim, without its white fade.
+                When a right-edge panel pushes the chat column in (rightPanelOpen && isWideLayout), the
+                centered composer shifts toward the screen's true left edge and can creep under the
+                bottom-left Summarize button — reserve clearance for it on that side only here. */}
+            <div
+              className={cn(
+                'pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-20',
+                panel === 'side' ? 'md:px-6' : 'md:px-12',
+                rightPanelOpen && isWideLayout && 'md:pl-44',
+                panel === 'modal' ? 'z-[60]' : 'z-30 bg-gradient-to-t from-white via-white/95 to-transparent',
+              )}
+            >
               <div className="pointer-events-auto mx-auto flex w-full max-w-3xl justify-center">{composer}</div>
             </div>
           </ChatColumn>
@@ -234,7 +312,34 @@ export function Conversation({
         enabled={!profileIncomplete}
         open={curriculumPanelOpen}
         onClose={closeCurriculumPanel}
+        fetchProgress={() => fetchDegreeProgress('curriculum')}
         onFirstLoadResolved={onCurriculumFirstLoadResolved}
+      />
+
+      {/* The second instantiation of the shared `DegreeProgressPanel` shell
+          (spec-4-4) — the "Major Progress" panel, resolving its own
+          program_id server-side rather than being handed one. */}
+      <DegreeProgressPanel
+        programId="major"
+        title="Major Progress"
+        enabled={!profileIncomplete}
+        open={majorPanelOpen}
+        onClose={closeMajorPanel}
+        fetchProgress={fetchMajorProgress}
+        onFirstLoadResolved={onMajorFirstLoadResolved}
+      />
+
+      {/* The third instantiation of the shared `DegreeProgressPanel` shell
+          (spec-4-5) — the "Minor Progress" panel, same mechanism as the
+          major panel above, mirrored. */}
+      <DegreeProgressPanel
+        programId="minor"
+        title="Minor Progress"
+        enabled={!profileIncomplete}
+        open={minorPanelOpen}
+        onClose={closeMinorPanel}
+        fetchProgress={fetchMinorProgress}
+        onFirstLoadResolved={onMinorFirstLoadResolved}
       />
     </motion.section>
   );
