@@ -5,3 +5,10 @@
 export const API_URL = import.meta.env.VITE_API_URL?.trim() ?? '';
 
 export const USING_MOCK_BACKEND = API_URL === '';
+
+/**
+ * Set VITE_SKIP_INTAKE=true in .env.local to go straight to the chat while developing: no privacy
+ * notice, no intake questionnaire, no "complete your profile" prompts. A session is still opened
+ * quietly, so My Profile and the summary keep working.
+ */
+export const SKIP_INTAKE = import.meta.env.VITE_SKIP_INTAKE === 'true';

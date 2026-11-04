@@ -12,7 +12,7 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import { PrivacyGate } from './components/PrivacyNotice';
 import { mockClient } from './chat/mockClient';
 import { coursePreviewMessages } from './chat/coursePreview';
-import { USING_MOCK_BACKEND } from './config';
+import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
 import { ensureSession } from './session/session';
 import { onSessionExpired } from './session/sessionEvents';
 import { fetchProfile } from './session/intake';
@@ -153,9 +153,9 @@ export default function App() {
       return;
     }
 
-    if (isPreprompt) {
-      // The one path that skips intake entirely: the composer's existing
-      // submit-while-empty-sends-suggestion mechanism.
+    if (isPreprompt || SKIP_INTAKE) {
+      // Skips intake: the composer's submit-while-empty-sends-suggestion
+      // mechanism, or VITE_SKIP_INTAKE while developing.
       setScreen('conversation');
       send(text, courseContext);
       return;
@@ -201,7 +201,7 @@ export default function App() {
   );
 
   return (
-    <PrivacyGate enabled={privacyGateEnabled}>
+    <PrivacyGate enabled={privacyGateEnabled && !SKIP_INTAKE}>
       <div className="h-screen w-full overflow-hidden bg-white font-sans text-gburg-ink">
         <main className="relative h-full overflow-hidden bg-white">
           <AnimatePresence initial={false} mode="popLayout">
@@ -217,7 +217,7 @@ export default function App() {
                 onAttach={setAttachment}
                 onFocusComposer={() => setComposerFocus((n) => n + 1)}
                 composer={renderComposer('docked')}
-                profileIncomplete={profileLoaded && profile === null}
+                profileIncomplete={!SKIP_INTAKE && profileLoaded && profile === null}
                 onCompleteProfile={() => setProfilePanelOpen(true)}
                 profilePanelOpen={profilePanelOpen}
                 onOpenProfilePanel={() => setProfilePanelOpen(true)}
