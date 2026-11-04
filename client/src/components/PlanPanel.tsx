@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { CalendarDays, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
-import { conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, weekBlocks, type Block, type PlanEntry } from '../chat/plan';
+import { conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, WEEK_SIZE, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
 import { shortSchedule, weekdays } from '../chat/schedule';
 import { availability } from '../chat/seats';
 import { cn } from '../lib/utils';
@@ -61,7 +61,7 @@ const SHEET_PEEK = 150;
  * default and drags or taps up to cover most of the week.
  */
 export function PlanPanel({ layout, onClose }: PanelProps) {
-  const { plan, removeFromPlan, chooseSection } = useCoursePanel();
+  const { plan, removeFromPlan, chooseSection, moveInPlan } = useCoursePanel();
   const closeRef = useRef<HTMLButtonElement>(null);
   const dragControls = useDragControls();
   const sheet = layout === 'sheet';
@@ -78,13 +78,17 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
   const [chosenTerm, setChosenTerm] = useState<string | null>(null);
   const term = chosenTerm && terms.includes(chosenTerm) ? chosenTerm : terms[terms.length - 1];
   const entries = plan.filter((entry) => entry.course.term === term);
-  // Colors follow plan order, so a course keeps its color as others come and go after it.
-  const colorOf = (entry: PlanEntry) => PLAN_COLORS[plan.findIndex((item) => item.course.id === entry.course.id) % PLAN_COLORS.length];
-  const credits = entries.reduce((sum, entry) => sum + entry.course.credits, 0);
+  // The week is what goes on the calendar and what overlaps are checked against; alternatives wait below it.
+  const week = entries.filter((entry) => entry.slot === 'week');
+  const alternatives = entries.filter((entry) => entry.slot === 'alternative');
+  const weekFull = week.length >= WEEK_SIZE;
+  // A color per place on the week, so the four never share one.
+  const colorOf = (entry: PlanEntry) => PLAN_COLORS[Math.max(0, week.indexOf(entry)) % PLAN_COLORS.length];
+  const credits = week.reduce((sum, entry) => sum + entry.course.credits, 0);
 
   // Each overlapping pair once, in plan order.
-  const overlaps = entries.flatMap((entry, index) => conflictsFor(entry, entries)
-    .filter((conflict) => entries.indexOf(conflict.with) > index)
+  const overlaps = week.flatMap((entry, index) => conflictsFor(entry, week)
+    .filter((conflict) => week.indexOf(conflict.with) > index)
     .map((conflict) => ({ entry, ...conflict })));
 
   useEffect(() => {
@@ -123,8 +127,9 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
             ) : (
               <span>{term ?? 'No term yet'}</span>
             )}
-            <span>{entries.length} {entries.length === 1 ? 'course' : 'courses'}</span>
+            <span>{week.length} {week.length === 1 ? 'course' : 'courses'}</span>
             <span>{credits} {credits === 1 ? 'credit' : 'credits'}</span>
+            {alternatives.length > 0 && <span>{alternatives.length} {alternatives.length === 1 ? 'alternative' : 'alternatives'}</span>}
           </p>
         </div>
         <div className="course-panel-tools">
@@ -137,7 +142,7 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
       <div ref={stageRef} className="plan-stage">
       <div className="plan-week-pane soft-scroll" style={{ paddingBottom: SHEET_PEEK + 16 }}>
         <WeekCalendar
-          entries={entries}
+          entries={week}
           colorOf={colorOf}
           onPick={(courseId) => {
             setSheetUp(true);
@@ -179,7 +184,7 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
         <div className={cn('plan-sheet-body soft-scroll', !sheetUp && 'plan-sheet-body-down')}>
 
         {overlaps.map((overlap) => {
-          const fix = freeSection(overlap.entry, entries) ?? freeSection(overlap.with, entries);
+          const fix = freeSection(overlap.entry, week) ?? freeSection(overlap.with, week);
           const fixing = fix && overlap.entry.course.sections.includes(fix) ? overlap.entry : overlap.with;
           return (
             <p key={`${overlap.entry.course.id}-${overlap.with.course.id}`} className="plan-overlap">
@@ -193,22 +198,48 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
           );
         })}
 
-        {entries.length > 0 ? (
+        {entries.length === 0 && (
+          <p className="course-panel-muted">Nothing here yet. Add courses with the + beside any course the advisor suggests.</p>
+        )}
+        {week.length > 0 && (
           <ul className="plan-rows">
-            {entries.map((entry) => (
+            {week.map((entry) => (
               <PlanRow
                 key={entry.course.id}
                 entry={entry}
                 color={colorOf(entry)}
-                overlapping={conflictsFor(entry, entries).length > 0}
+                overlaps={conflictsFor(entry, week).map((conflict) => conflict.with.course.code)}
                 highlighted={highlight === entry.course.id}
+                weekFull={weekFull}
                 onSection={(section) => chooseSection(entry.course.id, section)}
+                onMove={(slot) => moveInPlan(entry.course.id, slot)}
                 onRemove={() => removeFromPlan(entry.course.id)}
               />
             ))}
           </ul>
-        ) : (
-          <p className="course-panel-muted">Nothing here yet. Add courses with the + beside any course the advisor suggests.</p>
+        )}
+        {alternatives.length > 0 && (
+          <section aria-labelledby="plan-alternatives" className="plan-alternatives">
+            <h4 id="plan-alternatives" className="plan-group-label">
+              Alternatives <span>{alternatives.length}</span>
+            </h4>
+            <p className="plan-group-hint">Backups, kept off your week.</p>
+            <ul className="plan-rows">
+              {alternatives.map((entry) => (
+                <PlanRow
+                  key={entry.course.id}
+                  entry={entry}
+                  // What it would clash with if it went on the week.
+                  overlaps={conflictsFor(entry, week).map((conflict) => conflict.with.course.code)}
+                  highlighted={highlight === entry.course.id}
+                  weekFull={weekFull}
+                  onSection={(section) => chooseSection(entry.course.id, section)}
+                  onMove={(slot) => moveInPlan(entry.course.id, slot)}
+                  onRemove={() => removeFromPlan(entry.course.id)}
+                />
+              ))}
+            </ul>
+          </section>
         )}
         </div>
       </motion.section>
@@ -383,23 +414,28 @@ function WeekCalendar({ entries, colorOf, onPick, fitHeight }: { entries: PlanEn
 
 type RowProps = {
   entry: PlanEntry;
-  color: Block['color'];
-  overlapping: boolean;
+  /** The course's calendar color; alternatives have none, since they aren't on the week. */
+  color?: Block['color'];
+  /** Codes of week courses this one meets at the same time as. */
+  overlaps: string[];
   highlighted: boolean;
+  weekFull: boolean;
   onSection: (section: string) => void;
+  onMove: (slot: Slot) => void;
   onRemove: () => void;
 };
 
 /** One course in the plan, like a section row in course details, with its calendar color beside it. */
-function PlanRow({ entry, color, overlapping, highlighted, onSection, onRemove }: RowProps) {
+function PlanRow({ entry, color, overlaps, highlighted, weekFull, onSection, onMove, onRemove }: RowProps) {
   const { course } = entry;
   const section = sectionOf(entry);
   const meetings = meetingsOf(entry);
   const status = section && availability(section);
+  const onWeek = entry.slot === 'week';
 
   return (
     <li id={`plan-row-${course.id}`} className={cn('plan-row', highlighted && 'plan-row-highlight')}>
-      <span aria-hidden="true" className="plan-row-swatch" style={{ background: color.bar }} />
+      <span aria-hidden="true" className={cn('plan-row-swatch', !color && 'plan-row-swatch-off')} style={color && { background: color.bar }} />
       <div className="min-w-0 flex-1">
         <p className="plan-row-title">{course.title}</p>
         <p className="course-panel-sub plan-row-sub">
@@ -415,10 +451,21 @@ function PlanRow({ entry, color, overlapping, highlighted, onSection, onRemove }
           ) : section && <span>Section {section.name}</span>}
           {status && <span className={`course-seats-${status.tone}`}>{status.label}</span>}
         </p>
-        <p className={cn('plan-row-when', overlapping && 'plan-row-when-overlap')}>
+        <p className={cn('plan-row-when', overlaps.length > 0 && 'plan-row-when-overlap')}>
           {section ? (meetings.length > 0 ? shortSchedule(meetings) : 'Meeting time not listed') : 'Sections not yet listed'}
-          {overlapping && <span> · Overlaps</span>}
+          {overlaps.length > 0 && <span> · Overlaps {overlaps.join(', ')}</span>}
         </p>
+        {onWeek ? (
+          <button type="button" onClick={() => onMove('alternative')} className="plan-fix plan-row-move">
+            Make it an alternative
+          </button>
+        ) : weekFull ? (
+          <p className="plan-row-move plan-row-move-off">Your week is full. Make a course there an alternative to add this one.</p>
+        ) : (
+          <button type="button" onClick={() => onMove('week')} className="plan-fix plan-row-move">
+            Add to your week
+          </button>
+        )}
       </div>
       <button type="button" aria-label={`Remove ${course.code} from plan`} onClick={onRemove} className="course-panel-close plan-row-remove">
         <X aria-hidden="true" />

@@ -1,8 +1,38 @@
 import type { CourseCardData } from '../types/course';
 import { parseSchedule, weekdays, type Meeting } from './schedule';
 
-/** A course in the student's plan, with the section they'd take. */
-export type PlanEntry = { course: CourseCardData; section: string };
+/**
+ * Where a planned course sits: on the week (the courses the student means to take, shown on the
+ * calendar) or among the alternatives listed below it (backups, kept off the calendar).
+ */
+export type Slot = 'week' | 'alternative';
+
+/** A course in the student's plan, with the section they'd take and where it sits. */
+export type PlanEntry = { course: CourseCardData; section: string; slot: Slot };
+
+/** A usual full load at Gettysburg: four courses on the week, everything else an alternative. */
+export const WEEK_SIZE = 4;
+
+/** The courses on one term's week, in plan order. */
+export function weekOf(plan: PlanEntry[], term: string) {
+  return plan.filter((entry) => entry.course.term === term && entry.slot === 'week');
+}
+
+/** Where a newly added course goes: the week while it has room, otherwise the alternatives. */
+export function slotForNew(plan: PlanEntry[], term: string): Slot {
+  return weekOf(plan, term).length < WEEK_SIZE ? 'week' : 'alternative';
+}
+
+/**
+ * Moves a course onto the week or off it. Onto a full week does nothing, so a course only comes off
+ * the week when the student takes it off. The course moves to the end of its new group.
+ */
+export function moveToSlot(plan: PlanEntry[], courseId: string, slot: Slot): PlanEntry[] {
+  const entry = plan.find((item) => item.course.id === courseId);
+  if (!entry || entry.slot === slot) return plan;
+  if (slot === 'week' && weekOf(plan, entry.course.term).length >= WEEK_SIZE) return plan;
+  return [...plan.filter((item) => item !== entry), { ...entry, slot }];
+}
 
 type Section = CourseCardData['sections'][number];
 
@@ -50,7 +80,7 @@ export function conflictsFor(entry: PlanEntry, plan: PlanEntry[]): Conflict[] {
 
 /** The first section of a course that fits around the rest of the plan, or the first section. */
 export function bestSection(course: CourseCardData, plan: PlanEntry[]) {
-  const fits = course.sections.find((section) => conflictsFor({ course, section: section.name }, plan).length === 0);
+  const fits = course.sections.find((section) => conflictsFor({ course, section: section.name, slot: 'week' }, plan).length === 0);
   return (fits ?? course.sections[0])?.name ?? '';
 }
 

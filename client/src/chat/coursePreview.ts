@@ -56,10 +56,11 @@ const courses: CourseCardData[] = [
 
 /** A sample plan for `?preview=plan`: a full term with one clash (MATH 211 A and ECON 103) and a long lab. */
 export const previewPlan: PlanEntry[] = [
-  { course: courses[0], section: 'A' },
-  { course: courses[1], section: 'A' },
-  { course: courses[3], section: 'A' },
-  { course: courses[4], section: 'A' },
+  { course: courses[0], section: 'A', slot: 'week' },
+  { course: courses[1], section: 'A', slot: 'week' },
+  { course: courses[3], section: 'A', slot: 'week' },
+  { course: courses[4], section: 'A', slot: 'week' },
+  { course: courses[2], section: 'A', slot: 'alternative' },
 ];
 
 export const coursePreviewMessages: Message[] = [

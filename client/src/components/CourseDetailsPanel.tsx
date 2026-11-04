@@ -5,7 +5,7 @@ import type { CourseCardData, CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
 import { availability } from '../chat/seats';
 import { CoursePanelContext, type CoursePanelLayout, type CoursePanelState } from '../chat/coursePanel';
-import { bestSection, conflictsFor, type PlanEntry } from '../chat/plan';
+import { bestSection, conflictsFor, moveToSlot, slotForNew, weekOf, type PlanEntry } from '../chat/plan';
 import { previewPlan } from '../chat/coursePreview';
 import { GettysburgLogo } from './GettysburgLogo';
 import { PlanPanel } from './PlanPanel';
@@ -105,10 +105,18 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
         setNotice({ key: Date.now(), text: `${item.code} removed from your plan.` });
         return;
       }
-      const entry = { course: item, section: bestSection(item, plan) };
-      const clash = conflictsFor(entry, plan)[0];
+      // Only the week has times that matter: a section is picked to fit it, and only it can clash.
+      const week = weekOf(plan, item.term);
+      const slot = slotForNew(plan, item.term);
+      const entry = { course: item, section: bestSection(item, week), slot };
+      const clash = slot === 'week' ? conflictsFor(entry, week)[0] : undefined;
       setPlan((current) => [...current, entry]);
-      setNotice({ key: Date.now(), text: clash ? `${item.code} added. It overlaps ${clash.with.course.code}.` : `${item.code} added to your plan.` });
+      setNotice({
+        key: Date.now(),
+        text: slot === 'alternative'
+          ? `${item.code} added as an alternative. Your week is full.`
+          : clash ? `${item.code} added. It overlaps ${clash.with.course.code}.` : `${item.code} added to your plan.`,
+      });
     },
     togglePlan: () => {
       if (!planOpen && document.activeElement instanceof HTMLElement) returnFocusRef.current = document.activeElement;
@@ -117,6 +125,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
     },
     removeFromPlan: (courseId) => setPlan((current) => current.filter((entry) => entry.course.id !== courseId)),
     chooseSection: (courseId, section) => setPlan((current) => current.map((entry) => (entry.course.id === courseId ? { ...entry, section } : entry))),
+    moveInPlan: (courseId, slot) => setPlan((current) => moveToSlot(current, courseId, slot)),
   };
 
   const close = () => {

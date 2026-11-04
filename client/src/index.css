@@ -770,6 +770,14 @@
 .plan-row-when { margin-top: 2px; color: #222; font-size: 15px; font-variant-numeric: tabular-nums; }
 .plan-row-when-overlap span { color: #9a3412; font-weight: 500; }
 .plan-row-remove { margin-top: -2px; }
+/* Alternatives aren't on the week, so their dot is an empty ring rather than a calendar color. */
+.plan-row-swatch-off { box-shadow: inset 0 0 0 1.5px #b9b9b4; }
+.plan-row-move { display: block; margin-top: 6px; font-size: 14px; }
+.plan-row-move-off { color: #747474; line-height: 1.45; }
+.plan-alternatives { margin-top: 18px; }
+.plan-group-label { display: flex; align-items: baseline; gap: 8px; color: #222; font-size: 15px; font-weight: 600; }
+.plan-group-label span { color: #a3a3a0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.plan-group-hint { margin: 2px 0 4px; color: #747474; font-size: 14px; }
 .plan-row-remove svg { width: 18px; height: 18px; }
 
 .plan-ask:disabled { background: rgb(4 51 113 / 10%); cursor: default; }
