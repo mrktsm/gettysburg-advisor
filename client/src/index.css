@@ -683,15 +683,16 @@
 .plan-panel-wide { width: var(--plan-panel-width); }
 .plan-sheet { height: 88dvh; }
 
-/* Between the header and footer: the week, with the courses in a column beside it. Narrow, the
-   week comes first and the courses follow it in one scroll (.plan-body-stacked). */
+/* Between the header and footer: the week, with the courses in a column beside it. Narrower, the
+   two stack (.plan-body-stacked): the week stays put on top and the courses scroll under it. */
 .plan-body { flex: 1; min-height: 0; display: flex; gap: 32px; padding: 4px 28px 0; }
 .plan-week-pane { order: 2; flex: 1; min-width: 0; padding-top: 6px; container: plan-week / inline-size; }
 .plan-list { order: 1; width: 300px; flex-shrink: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 4px 10px 24px; }
 .plan-list .plan-pane-label { margin-bottom: 8px; }
-.plan-body-stacked { flex-direction: column; gap: 24px; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 24px; }
-.plan-body-stacked .plan-week-pane { order: 1; flex: none; }
-.plan-body-stacked .plan-list { order: 2; width: auto; overflow: visible; padding-bottom: 0; }
+.plan-body-stacked { flex-direction: column; gap: 0; }
+.plan-body-stacked .plan-week-pane { order: 1; flex: none; padding-bottom: 14px; }
+.plan-body-stacked .plan-list { order: 2; flex: 1; width: auto; min-height: 0; margin: 0 -28px; padding: 16px 28px 20px; box-shadow: inset 0 1px 0 #ededeb; }
+.plan-sheet .plan-body-stacked .plan-list { margin: 0 -22px; padding-right: 22px; padding-left: 22px; }
 .plan-sheet .plan-body { padding-right: 22px; padding-left: 22px; }
 .plan-pane-label { display: flex; align-items: baseline; gap: 8px; color: #222; font-size: 17px; font-weight: 600; }
 .plan-pane-label span { color: #a3a3a0; font-weight: 500; font-variant-numeric: tabular-nums; }

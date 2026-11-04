@@ -69,8 +69,8 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const body = usePaneSize(bodyRef);
   const stacked = body.width > 0 && body.width < SIDE_BY_SIDE;
-  // Beside the courses the week fills the height; above them it takes most of a screen, leaving the list in view.
-  const weekHeight = stacked ? Math.min(Math.round(body.height * 0.62), 460) : body.height - 24;
+  // Beside the courses the week fills the height. Above them it keeps a bit over half, and the list scrolls in the rest.
+  const weekHeight = stacked ? Math.min(Math.round(body.height * 0.56), 440) : body.height - 24;
 
   // A plan can span terms; it shows one at a time, the newest added first.
   const terms = [...new Set(plan.map((entry) => entry.course.term))];
