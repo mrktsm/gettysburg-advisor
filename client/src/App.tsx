@@ -39,7 +39,8 @@ export default function App() {
   // A course from the list attached to the next message (the chip in the composer).
   const [attachment, setAttachment] = useState<CourseRef | null>(null);
   const [composerFocus, setComposerFocus] = useState(0);
-  const [screen, setScreen] = useState<Screen>('welcome');
+  // A preview opens on its canned conversation, past the welcome screen.
+  const [screen, setScreen] = useState<Screen>(isCoursePreview ? 'conversation' : 'welcome');
   const [profile, setProfile] = useState<Profile | null>(null);
   // The non-blocking "My Profile" panel (spec-1-4) — independent of `screen`,
   // since it overlays the conversation rather than replacing it.
