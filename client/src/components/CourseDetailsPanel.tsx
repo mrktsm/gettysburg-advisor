@@ -36,8 +36,9 @@ type ProviderProps = {
   onFocusComposer: () => void;
   /** Changes when the student sends a message; details close so the answer is in view. */
   closeKey: unknown;
-  /** The chat, given how open details are laid out (null when closed). */
-  /** What's beside the chat (course details or the plan, which takes more room) and where. */
+  /** Buttons for the plan's header, beside close (the summary). */
+  planActions?: ReactNode;
+  /** The chat, given what's beside it (course details or the plan, which takes more room) and where. */
   children: (layout: CoursePanelLayout | null, kind: 'course' | 'plan' | null) => ReactNode;
 };
 
@@ -48,7 +49,7 @@ type ProviderProps = {
 /** `?preview=plan` starts with a sample plan open, for working on its design. */
 const isPlanPreview = new URLSearchParams(window.location.search).get('preview') === 'plan';
 
-export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, children }: ProviderProps) {
+export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
   // A mock for now: the plan lives in memory and is gone on reload.
@@ -139,6 +140,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
           <PlanPanel
             key={`plan-${planLayout}`}
             layout={planLayout}
+            actions={planActions}
             onClose={() => {
               setPlanOpen(false);
               returnFocusRef.current?.focus();

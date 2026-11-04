@@ -442,6 +442,9 @@
   .course-panel-head { flex-wrap: wrap; row-gap: 6px; }
   .course-panel-tools { order: -1; flex-basis: 100%; margin: 0 0 0 -8px; }
   .course-panel-head .course-panel-tools .course-panel-close:last-child { margin-left: auto; }
+  /* The plan's summary button rides on the right with close, rather than alone on the left. */
+  .course-panel-head .course-panel-tools .summary-anchor { margin-left: auto; }
+  .course-panel-head .course-panel-tools .summary-anchor + .course-panel-close:last-child { margin-left: 6px; }
 }
 .course-panel-grabber { position: absolute; top: 10px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 999px; background: #dcdcd9; }
 .course-panel-title { font-size: 20px; font-weight: 600; line-height: 1.3; }

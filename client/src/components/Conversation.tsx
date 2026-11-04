@@ -24,7 +24,7 @@ type ConversationProps = {
   onAttach: (course: CourseRef | null) => void;
   onFocusComposer: () => void;
   composer: ReactNode;
-  /** Buttons for the top right, beside the plan button (the summary). */
+  /** Buttons for the plan panel's header (the summary). */
   actions?: ReactNode;
   /** True whenever this session has no saved profile yet. */
   profileIncomplete?: boolean;
@@ -108,7 +108,7 @@ export function Conversation({
         My Profile
       </button>}
 
-      <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount}>
+      <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount} planActions={actions}>
         {(panel, kind) => (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
           // Its width changes in one step, so the text rewraps once rather than every frame, and then
@@ -116,7 +116,6 @@ export function Conversation({
           <ChatColumn side={panel === 'side'} plan={kind === 'plan'}>
             <div className="chat-actions">
               <PlanButton />
-              {actions}
             </div>
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom. */}

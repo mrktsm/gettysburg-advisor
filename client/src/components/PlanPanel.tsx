@@ -50,6 +50,8 @@ export function PlanButton() {
 
 type PanelProps = {
   layout: CoursePanelLayout;
+  /** Buttons for the header, beside close (the summary). */
+  actions?: React.ReactNode;
   onClose: () => void;
 };
 
@@ -62,7 +64,7 @@ const SIDE_BY_SIDE = 640;
  * details in a card beside it, like a calendar event's. When narrow (phones, small laptops) the week
  * stays on top and the courses scroll under it.
  */
-export function PlanPanel({ layout, onClose }: PanelProps) {
+export function PlanPanel({ layout, actions, onClose }: PanelProps) {
   const { plan, removeFromPlan, chooseSection, moveInPlan } = useCoursePanel();
   const closeRef = useRef<HTMLButtonElement>(null);
   const dragControls = useDragControls();
@@ -145,6 +147,7 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
           </p>
         </div>
         <div className="course-panel-tools">
+          {actions}
           <button ref={closeRef} type="button" aria-label="Close plan" onClick={onClose} className="course-panel-close">
             <X aria-hidden="true" />
           </button>
