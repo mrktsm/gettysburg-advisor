@@ -717,7 +717,9 @@
 
 /* The week, straight on the panel like the SRS's sample schedule: hour labels down the side,
    dashed hour lines, solid day dividers, and no frame around it. */
-.plan-week { margin: 0; }
+/* The week sits on a soft rounded card, like Google Calendar's grid, so it reads as one object. */
+.plan-week { margin: 0; border-radius: 22px; background: #f5f6f8; padding: 14px 14px 12px 6px; }
+.plan-week-day { background: #fff; }
 .plan-week-days,
 .plan-week-grid { display: grid; grid-template-columns: 34px repeat(5, minmax(0, 1fr)); }
 .plan-week-days { height: 26px; color: #747474; font-size: 14.5px; text-align: center; }
@@ -815,7 +817,7 @@
 /* A narrow week (phones, smaller laptops, or beside the course list) tightens up: short labels,
    codes only, and clashing classes stacked in their slot because the columns are too narrow to halve. */
 @container plan-week (max-width: 500px) {
-  .plan-week { margin-right: -8px; margin-left: -12px; }
+  .plan-week { border-radius: 18px; padding: 10px 8px 8px 2px; }
   .plan-week-days,
   .plan-week-grid { grid-template-columns: 30px repeat(5, minmax(0, 1fr)); }
   .plan-week-days { font-size: 14px; }

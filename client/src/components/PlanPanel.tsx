@@ -295,8 +295,8 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
 /** Hour heights between which the week stretches to fill its pane. At the top, a 50-minute class shows its code, title, and time. */
 const MIN_HOUR = 44;
 const MAX_HOUR = 104;
-/** The day names above the grid, and the room left under its last line. */
-const DAYS_HEIGHT = 44;
+/** The day names above the grid, the room left under its last line, and the card's padding around them. */
+const DAYS_HEIGHT = 70;
 
 /** The inner size of a pane, kept current as the window or sheet changes size. */
 function usePaneSize(ref: React.RefObject<HTMLElement | null>) {
