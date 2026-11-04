@@ -4,6 +4,7 @@ import { UserRound } from 'lucide-react';
 import type { Turn } from '../types';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
+import { SKIP_INTAKE } from '../config';
 import { cn } from '../lib/utils';
 import { ConversationTurn } from './ConversationTurn';
 import { CoursePanelProvider } from './CourseDetailsPanel';
@@ -92,7 +93,8 @@ export function Conversation({
       {/* Always visible whenever the conversation is on screen, regardless of
           whether a profile exists yet — the one persistent entry point into
           the profile panel. */}
-      <button
+      {/* Hidden along with intake while developing (VITE_SKIP_INTAKE). */}
+      {!SKIP_INTAKE && <button
         ref={profileTriggerRef}
         type="button"
         onClick={onOpenProfilePanel}
@@ -101,7 +103,7 @@ export function Conversation({
       >
         <UserRound aria-hidden="true" />
         My Profile
-      </button>
+      </button>}
 
       <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount}>
         {(panel) => (
