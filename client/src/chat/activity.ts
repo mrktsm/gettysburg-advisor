@@ -39,10 +39,8 @@ export function activityLabel(tool: ToolCall | null): string {
     return topic ? `Searching ${topic} courses` : 'Searching courses';
   }
 
-  if (tool.name === 'search_knowledge') {
-    const query = argument(tool, 'query');
-    return query ? `Searching requirements: ${query}` : 'Searching requirements';
-  }
+  // The model's query is a sentence, too long and too repetitive for the line, so it isn't shown.
+  if (tool.name === 'search_knowledge') return 'Reading the catalog';
 
   if (tool.name === 'show_courses') return 'Putting your course list together';
 

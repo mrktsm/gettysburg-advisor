@@ -3,7 +3,8 @@ import os
 from google.genai import Client, types
 from server.llm.tools import TOOL_DECLARATIONS, execute_tool, split_display
 
-from server.llm.prompt import MAX_TOOL_CALLS, SYSTEM_INSTRUCTION
+from server.llm.budget import BUDGET_SPENT, ToolBudget
+from server.llm.prompt import MAX_TOOL_CALLS, system_instruction
 
 _ROLE_MAP = {"user": "user", "assistant": "model"}
 
@@ -25,13 +26,13 @@ def stream_reply(messages, *, db_path):
     """
     contents = _to_contents(messages)
     config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_INSTRUCTION,
+        system_instruction=system_instruction(db_path),
         tools=[types.Tool(function_declarations=[
             types.FunctionDeclaration(**declaration) for declaration in TOOL_DECLARATIONS
         ])],
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
     )
-    calls_used = 0
+    budget = ToolBudget(MAX_TOOL_CALLS)
     with Client(api_key=os.environ["API_KEY"], http_options=types.HttpOptions(timeout=60000)) as client:
         while True:
             parts = []
@@ -49,18 +50,18 @@ def stream_reply(messages, *, db_path):
                 if not any(part.text and not part.thought for part in parts):
                     raise RuntimeError("Gemini returned no reply")
                 return
-            if calls_used + len(calls) > MAX_TOOL_CALLS:
-                raise RuntimeError("Course tool call limit exceeded")
-            calls_used += len(calls)
-
             # Keep original parts, including thought signatures, for Gemini.
             contents.append(types.Content(role="model", parts=parts))
             responses = []
-            for call in calls:
-                yield {"type": "tool", "name": call.name, "arguments": dict(call.args or {})}
-                result, display = split_display(call.name, execute_tool(call.name, call.args, db_path=db_path))
-                if display:
-                    yield display
+            allowed = budget.plan_round([call.name for call in calls])
+            for call, may_run in zip(calls, allowed):
+                if may_run:
+                    yield {"type": "tool", "name": call.name, "arguments": dict(call.args or {})}
+                    result, display = split_display(call.name, execute_tool(call.name, call.args, db_path=db_path))
+                    if display:
+                        yield display
+                else:
+                    result = BUDGET_SPENT
                 responses.append(types.Part(function_response=types.FunctionResponse(
                     name=call.name, id=call.id, response=result,
                 )))

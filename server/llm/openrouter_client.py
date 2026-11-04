@@ -4,7 +4,8 @@ import os
 
 import httpx
 
-from server.llm.prompt import MAX_TOOL_CALLS, SYSTEM_INSTRUCTION
+from server.llm.budget import BUDGET_SPENT, ToolBudget
+from server.llm.prompt import MAX_TOOL_CALLS, system_instruction
 from server.llm.tools import TOOL_DECLARATIONS, execute_tool, split_display
 
 CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -20,10 +21,10 @@ TOOLS = [
 
 def stream_reply(messages, *, db_path):
     """Yield text, tool activity, and course cards, retaining signatures in tool round trips."""
-    history = [{"role": "system", "content": SYSTEM_INSTRUCTION}] + [
+    history = [{"role": "system", "content": system_instruction(db_path)}] + [
         {"role": message.role, "content": message.content} for message in messages
     ]
-    calls_used = 0
+    budget = ToolBudget(MAX_TOOL_CALLS)
     with httpx.Client(timeout=60) as client:
         while True:
             text_parts, reasoning_details, calls = [], [], {}
@@ -62,8 +63,6 @@ def stream_reply(messages, *, db_path):
                         for fragment in delta.get("tool_calls") or []:
                             index = fragment["index"]
                             if index not in calls:
-                                if calls_used + len(calls) >= MAX_TOOL_CALLS:
-                                    raise RuntimeError("Course tool call limit exceeded")
                                 calls[index] = {"id": "", "type": "function", "function": {
                                     "name": "", "arguments": "",
                                 }}
@@ -81,22 +80,28 @@ def stream_reply(messages, *, db_path):
                 return
 
             tool_calls = [calls[index] for index in sorted(calls)]
+            for call in tool_calls:
+                # The model sometimes streams a name with stray whitespace, e.g. " lookup_term".
+                call["function"]["name"] = call["function"]["name"].strip()
             assistant = {"role": "assistant", "content": "".join(text_parts) or None,
                          "tool_calls": tool_calls}
             if reasoning_details:
                 assistant["reasoning_details"] = reasoning_details
             history.append(assistant)
-            calls_used += len(tool_calls)
-            for call in tool_calls:
+            allowed = budget.plan_round([call["function"]["name"] for call in tool_calls])
+            for call, may_run in zip(tool_calls, allowed):
                 if not call["id"] or not call["function"]["name"]:
                     raise RuntimeError("OpenRouter returned an incomplete tool call")
                 function = call["function"]
                 arguments = json.loads(function["arguments"])
                 if not isinstance(arguments, dict):
                     raise RuntimeError("OpenRouter returned invalid tool arguments")
-                yield {"type": "tool", "name": function["name"], "arguments": arguments}
-                result, display = split_display(function["name"], execute_tool(function["name"], arguments, db_path=db_path))
-                if display:
-                    yield display
+                if may_run:
+                    yield {"type": "tool", "name": function["name"], "arguments": arguments}
+                    result, display = split_display(function["name"], execute_tool(function["name"], arguments, db_path=db_path))
+                    if display:
+                        yield display
+                else:
+                    result = BUDGET_SPENT
                 history.append({"role": "tool", "tool_call_id": call["id"],
                                 "content": json.dumps(result)})
