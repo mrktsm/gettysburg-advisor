@@ -1,0 +1,28 @@
+{
+  "url": "https://www.gettysburg.edu/academics/all-programs/spanish",
+  "fetched_at": "2026-10-25T20:44:03+00:00",
+  "response_sha256": "2377132607f6b5ba90ae73687704ecb3ce1b85317f6eb8895bcfcca01169efdc",
+  "requested_url": "https://www.gettysburg.edu/academics/all-programs/spanish",
+  "title": "Spanish",
+  "text": "When you study Spanish at Gettysburg, you develop an understanding of the literature, linguistics, history, culture, and politics of the Spanish-speaking world.\nOur study-abroad programs offer a broader understanding of Spanish-speaking cultures and the world. We offer programs in Argentina, Chile, Costa Rica, Cuba, Mexico, Peru and Spain.\nTo integrate Spanish into your everyday life, we encourage you to engage with the local Spanish-speaking community in the Gettysburg area through after-school programs, adult education programs, and community-based initiatives.\n\nSpanish Major\nNine courses, which must be taught in Spanish, are required for the major.\nTwo Spanish Core Courses\nBoth must be taken at Gettysburg College\nSpanish 301 or 302 (A grade of C or better is a pre-requisite for all level courses.)\nSpanish 305 (Pre-requisite for all level courses).\nSix Advanced Spanish Elective Courses\nAll 6 courses must be beyond Spanish 305\nUp to 3 of the 6 advanced Spanish electives may be completed at an affiliated program abroad, which has been endorsed by the Spanish department\nSenior Capstone\nSPAN 400 (Must consult with advisor and instructor to choose section)\nCourses that Must be Taken at Gettysburg College\nIt is required that 6 of the 9 courses be taken at Gettysburg College. These must include Spanish 301 or 302, 305, 400, and 3 advanced elective courses.\n\nSpanish Minor\nSix courses, which must be taught in Spanish, are required for the minor.\nTwo Spanish Core Courses\nBoth must be taken at Gettysburg College\nSpanish 301 or 302\nSpanish 305\nFour Advanced Spanish Elective Courses\nAll 4 courses must be beyond Spanish 305\nUp to 3 of the advanced Spanish electives may be completed at a relevant full immersion Spanish study abroad program. These courses must be approved by the appropriate Spanish faculty advisor.\nCourses that Must be Taken at Gettysburg College\nIt is required that 3 of the 6 courses be taken at Gettysburg College. These must include Spanish 301 or 302, 305, and 1 advanced elective course.\nNotes\nAll 6 courses fulfilling minor requirements must be completed with A-F grading. Additional courses in Spanish may be taken with S/U grading option.",
+  "labels": [
+    [
+      0,
+      78,
+      "Curriculum context"
+    ],
+    [
+      78,
+      215,
+      "Spanish Major"
+    ],
+    [
+      215,
+      350,
+      "Spanish Minor"
+    ]
+  ],
+  "text_sha256": "7955ed0d7a5c2c827cb853f69f24c45401ed573768d7d88c58f253b40919e7f4",
+  "related_program_pages": [],
+  "extraction_version": "curriculum-window-v1"
+}

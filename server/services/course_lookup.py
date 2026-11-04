@@ -7,7 +7,7 @@ import sqlite3
 
 
 from server.config import database_path
-from server.db import connect_readonly
+from server.stores import catalog_store
 
 DATABASE = database_path()
 
@@ -24,60 +24,27 @@ def get_course_details(code, term, *, db_path=DATABASE):
             raise ValueError(f"{name} must be a non-empty string")
     code, term = " ".join(code.upper().split()), term.strip()
     result = {"status": None, "code": code, "term": {"term": term}, "matches": []}
-    connection = connect_readonly(db_path)
-    
-    try:
-        # A consistent snapshot across the separate one-to-many queries.
-        connection.execute("BEGIN")
-        def rows(sql, parameters):
-            return [dict(row) for row in connection.execute(sql, parameters)]
 
-        terms = rows("SELECT term, term_name FROM terms WHERE term = ?", (term,))
-        if not terms:
-            result["status"] = "term_not_found"
-            return result
-        result["term"] = terms[0]
-        courses = rows("SELECT * FROM courses WHERE code = ? COLLATE NOCASE ORDER BY course_id, code",
-                       (code,))
-        if not courses:
-            result["status"] = "course_not_found"
-            return result
-        for course in courses:
-            course_id, listing_code = course["course_id"], course["code"]
-            prerequisites = rows(
-                "SELECT enforced_text, enforced_type, catalog_prerequisite_text, "
-                "catalog_corequisite_text, catalog_exclusion_text "
-                "FROM course_prerequisites WHERE course_id = ? AND code = ?",
-                (course_id, listing_code))
-            sections = rows(
-                "SELECT * FROM sections WHERE course_id = ? AND course_code = ? "
-                "AND term = ? ORDER BY class_number", (course_id, listing_code, term))
-
-            for section in sections:
-                key = (term, section["class_number"])
-                section["instructors"] = [row["instructor_name"] for row in rows(
-                    "SELECT instructor_name FROM section_instructors "
-                    "WHERE term = ? AND class_number = ? ORDER BY id", key)]
-                section["meetings"] = rows(
-                    "SELECT * FROM section_meetings WHERE term = ? AND class_number = ? "
-                    "ORDER BY id", key)
-                for meeting in section["meetings"]:
-                    meeting["days"] = [row["day"] for row in rows(
-                        "SELECT day FROM meeting_days WHERE meeting_id = ? "
-                        "ORDER BY CASE day WHEN 'Mon' THEN 1 WHEN 'Tue' THEN 2 "
-                        "WHEN 'Wed' THEN 3 WHEN 'Thu' THEN 4 WHEN 'Fri' THEN 5 "
-                        "WHEN 'Sat' THEN 6 WHEN 'Sun' THEN 7 ELSE 8 END, day",
-                        (meeting["id"],))]
-            result["matches"].append({
-                "course": course,
-                "prerequisites": prerequisites[0] if prerequisites else None,
-                "sections": sections,
-                "status": "ok" if sections else "no_sections",
-            })
-        result["status"] = "ok" if any(m["sections"] for m in result["matches"]) else "no_sections"
+    fetched = catalog_store.fetch_course_details(code, term, db_path)
+    if fetched["term"] is None:
+        result["status"] = "term_not_found"
         return result
-    finally:
-        connection.close()
+    result["term"] = fetched["term"]
+    if not fetched["courses"]:
+        result["status"] = "course_not_found"
+        return result
+
+    for course in fetched["courses"]:
+        prerequisites = course.pop("prerequisites")
+        sections = course.pop("sections")
+        result["matches"].append({
+            "course": course,
+            "prerequisites": prerequisites[0] if prerequisites else None,
+            "sections": sections,
+            "status": "ok" if sections else "no_sections",
+        })
+    result["status"] = "ok" if any(m["sections"] for m in result["matches"]) else "no_sections"
+    return result
 
 
 def main():

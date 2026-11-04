@@ -1,15 +1,54 @@
 """Run from repository root: python -m uvicorn server.app:app --reload."""
+import asyncio
+import logging
+from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI
-from server.config import database_path
+from server.config import database_path, session_idle_minutes, user_database_path
 from server.routes.courses import router
 from server.routes.chat import router as chat_router
+from server.routes.sessions import router as sessions_router
+from server.routes.intake import router as intake_router
+from server.routes.summary import router as summary_router
+from server.services.session import sweep_idle_sessions
 
-def create_app(db_path=None):
-    app = FastAPI(title="Course Advisor API", version="0.1.0")
+logger = logging.getLogger(__name__)
+
+# Internal implementation detail, not configurable (only SESSION_IDLE_MINUTES is).
+SWEEP_INTERVAL_SECONDS = 60
+
+async def _sweep_loop(app):
+    while True:
+        await asyncio.sleep(SWEEP_INTERVAL_SECONDS)
+        try:
+            sweep_idle_sessions(app.state.user_database_path, idle_minutes=session_idle_minutes())
+        except Exception:
+            # A transient failure (locked DB, bad env var) must not kill the
+            # loop for the rest of the process's life — log and keep ticking.
+            logger.exception("Session sweep tick failed")
+
+def create_app(db_path=None, user_db_path=None, start_sweep=False):
+    @asynccontextmanager
+    async def lifespan(app):
+        task = asyncio.create_task(_sweep_loop(app)) if start_sweep else None
+        try:
+            yield
+        finally:
+            if task is not None:
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+
+    app = FastAPI(title="Course Advisor API", version="0.1.0", lifespan=lifespan)
     app.state.database_path = Path(db_path) if db_path is not None else database_path()
+    app.state.user_database_path = Path(user_db_path) if user_db_path is not None else user_database_path()
     app.include_router(router)
     app.include_router(chat_router)
+    app.include_router(sessions_router)
+    app.include_router(intake_router)
+    app.include_router(summary_router)
 
     # Health check endpoint
     @app.get("/health", tags=["health"])
@@ -19,4 +58,4 @@ def create_app(db_path=None):
 
     return app
 
-app = create_app()
+app = create_app(start_sweep=True)

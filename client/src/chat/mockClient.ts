@@ -35,11 +35,17 @@ The prerequisite path, how each option fits your plan, and whether there are sea
 
 const wait = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
-    const timer = window.setTimeout(resolve, ms);
-    signal.addEventListener('abort', () => {
+    signal.throwIfAborted();
+    const onAbort = () => {
       window.clearTimeout(timer);
+      signal.removeEventListener('abort', onAbort);
       reject(signal.reason);
-    }, { once: true });
+    };
+    const timer = window.setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener('abort', onAbort, { once: true });
   });
 
 /** A course code in the question, so the fake tool call names the same one. */

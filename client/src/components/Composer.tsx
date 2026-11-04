@@ -22,6 +22,9 @@ type ComposerProps = {
   onRemoveAttachment?: () => void;
   /** Changing this puts the cursor in the composer, e.g. after "Ask about it". */
   focusKey?: number;
+  /** Disables submission and dims the send button — e.g. a real question is
+   * queued waiting on the mount-time profile fetch to settle. */
+  busy?: boolean;
   onChange: (value: string) => void;
   onSubmit: (text: string) => void;
   onStop: () => void;
@@ -40,6 +43,7 @@ export function Composer({
   attachment,
   onRemoveAttachment,
   focusKey,
+  busy = false,
   onChange,
   onSubmit,
   onStop,
@@ -48,7 +52,7 @@ export function Composer({
   const exampleId = useId();
   const placeholder = suggestion ? `Try ‘${suggestion}’` : plainPlaceholder;
   const text = value.trim() ? value : (suggestion ?? '');
-  const canSubmit = text.trim().length > 0 && !isStreaming;
+  const canSubmit = text.trim().length > 0 && !isStreaming && !busy;
   const isHero = variant === 'hero';
 
   // Grow with the text, up to MAX_HEIGHT_PX.
@@ -190,6 +194,8 @@ export function Composer({
             canSubmit ? 'shadow-md hover:bg-[#0a3f87]' : 'cursor-default',
             // On the welcome pill the button stays solid; docked, it dims until there's text.
             !canSubmit && !isHero && 'bg-gburg-blue/10 text-gburg-blue/40',
+            // A queued submission waiting on the profile fetch dims it even on the hero pill.
+            busy && 'opacity-50',
           )}
         >
           <ArrowRight className="h-5 w-5" strokeWidth={2.25} />

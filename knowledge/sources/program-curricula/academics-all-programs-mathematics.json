@@ -1,0 +1,33 @@
+{
+  "url": "https://www.gettysburg.edu/academics/all-programs/mathematics",
+  "fetched_at": "2026-10-25T20:43:57+00:00",
+  "response_sha256": "9a24125310d3278daa4f5278a27538047b5ebfa1d288e24c3f4864fce89182cb",
+  "requested_url": "https://www.gettysburg.edu/academics/all-programs/mathematics",
+  "title": "Mathematics",
+  "text": "Available as a major or minor, the Mathematics program will help you learn to use mathematical tools to solve both theoretical and practical problems, and to communicate mathematical ideas effectively.\nYou’ll gain familiarity with computer tools such as R, Mathematica, and MATLAB, and collaborate one-on-one with faculty on mathematical research projects.\n\nMathematics Major\nThe Mathematics Major consists of the following courses.\nMathematics Core Courses\nMath 111\nMath 112\nMath 211\nMath 212\nMath 215\nComputer Programing Course\nOne course from CS 107, 111, or DS 256.\nCourse not included in major average.\nFour 300-level Courses\nAt least one course from Math 315, 321, or 331\nThree additional mathematics courses at the 300-level\nElective\nOne additional mathematics elective course at the 200-level or above, not including Math 207.\nCapstone Course\nIn addition to the courses listed above, a 300-level math course from the list of departmentally designated “math capstone courses”.\nCapstone course is to be taken senior year (unless special permission is granted by the department).\nNotes\nIncoming students who initially place themselves into, and successfully complete, Math 112 have satisfied the Math 111 requirement for the math major.\nIncoming students who initially place themselves into, and successfully complete, Math 211, 212, or 225 have satisfied the Math 111 and Math 112\n\nMathematics Minor\nSix Mathematics courses are required for the minor.\nOne 300-level Course\nAt least one math course at the 300-level\nFive Mathematics Courses\n5 math courses from Math 111 and greater, not including Math 207.\nTo advance to a course with pre-requisites, a minimum of C- is requires for each pre-requisite course.\nNotes\nAll courses must be taken under the A-F grading option.\n\nFirst Year Advising and Registration recommendations\nA few things to keep in mind: your drive and determination matter more than your starting level. It is easier to move down to a lower course (through week 6) than to move up (only possible through week 2). When in doubt, choose the higher-level course.\nBefore you register\nIf your last math course in HS was Algebra II: consider taking MATH 110 and MATH 111 together.\nIf you completed Precalculus with strong results: Start in MATH 111.\nBetween two calculus options: take the higher one; you can move down through week 6, but moving up is only possible through week 2.\nCommon first-year courses\nMATH 103 Mathematical Ideas: great for students in music, humanities, and social sciences; satisfies the Formal Science requirement\nMATH 111 Calculus I: right starting point for most prospective math majors/minors (may take alongside MATH 110 if needed)\nMATH 112 Calculus II\nMATH 207 Applied Statistics: Suitable for students interested in data science\nMATH 211 Multivariable Calculus",
+  "labels": [
+    [
+      0,
+      51,
+      "Curriculum context"
+    ],
+    [
+      51,
+      211,
+      "Mathematics Major"
+    ],
+    [
+      211,
+      275,
+      "Mathematics Minor"
+    ],
+    [
+      275,
+      442,
+      "Curriculum context"
+    ]
+  ],
+  "text_sha256": "543a857d117ba4242350eef3cfcc98d5e855f8654c30b8239d85c6c8af6e65fe",
+  "related_program_pages": [],
+  "extraction_version": "curriculum-window-v1"
+}

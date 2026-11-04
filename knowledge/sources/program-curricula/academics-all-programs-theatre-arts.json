@@ -1,0 +1,33 @@
+{
+  "url": "https://www.gettysburg.edu/academics/all-programs/theatre-arts",
+  "fetched_at": "2026-10-25T20:44:04+00:00",
+  "response_sha256": "ed131cdd96d5b9c6a87ba07ff7a0879a98f17780756d4c1b044fd112f2fd9147",
+  "requested_url": "https://www.gettysburg.edu/academics/all-programs/theatre-arts",
+  "title": "Theatre Arts",
+  "text": "Theatre Arts students at Gettysburg explore the theatrical event\nas a complex unit grounded in literature and historical roots, and then translated into performance through the work of playwrights, actors, directors, dramaturgs, and designers. The study of Theatre Arts offers excellent preparation for a variety of careers, both within and outside the discipline.\n\nTheater Arts Major\nTen courses are required for the THA major.\nIntro Course\nTHA 105: Introduction to Theater\nTheater History and Dramatic Literature Core Courses\nTHA 203 or THA 204: History of the Theater\nTHA 214: Survey or Dramatic Literature\nTHA 331: World Drama\nOne course focused on the works of Shakespeare. Choose from ENG 210 (topic: Shakespeare), ENG 211, 317, 318, or 319\nStudio Core Courses\nChoose one from each of the following groups.\nDesign: THA 115, 116, 215, or 255\nActing or Dance: THA 120, 163, 220 or 263\nDirecting or Playwriting: THA 212, 262, 282, or 382\nElective Course\nOne additional course from those listed above or one course from the following: CLA 266, ENG 214, 312, SPAN 355, THA 320, 382, or FYS 119-3\nSenior Capstone\nTHA 400: Capstone Experience\nA 400-level Individualized Study may substitute for THA 400. With departmental approval, student may incorporate the Capstone project within a pre-existing course in which case the student may choose an additional Theater Arts course or FYS theater-related course.\n\nTheater Arts Minor\nSix courses are required for the THA minor.\nIntro Course\nTHA 105: Introduction to Theater\nTheater History Course\nTHA 203 or THA 204: History of the Theater\nDramatic Literature Course\nTHA 214: Survey or Dramatic Literature or THA 331: World Drama\nActing, Dancing, Directing, or Playwriting Course\nChoose one from THA 120, 163, 212, or 262\nStudio or Design Course\nChoose one from THA 115, 116, or 215\nElective Course\nOne additional course from those listed above or one course from the following: CLA 266, ENG 214, 312, SPAN 355, THA 320, 382, or FYS 119-3\nNotes\nLimit of two 100-level courses. This means that because THA 105 is required, you may only take one other 100-level course that is listed above.\n\nFirst Year Advising and Registration recommendations\nCommon first-year courses\nTHA 105 Introduction to Theatre Arts\nTHA 120 Fundamentals of Acting\nTHA 163 Introduction to the Dance\nTHA 212 Fundamentals of Directing\nTHA 215 Fundamentals of Stage Design\nFirst-year students are encouraged to audition for the fall production—auditions take place in the first week of classes. First-years are often cast. Look for audition details via email and posted at Kline Theatre (Brua Hall). There are also opportunities in the scene shop, costume shop, lighting, and administrative office.",
+  "labels": [
+    [
+      0,
+      53,
+      "Curriculum context"
+    ],
+    [
+      53,
+      225,
+      "Theater Arts Major"
+    ],
+    [
+      225,
+      350,
+      "Theater Arts Minor"
+    ],
+    [
+      350,
+      436,
+      "Curriculum context"
+    ]
+  ],
+  "text_sha256": "3850086e392bee8a670d1359b355d5702d0f9c95d3fbf8b8ed56f096ba914985",
+  "related_program_pages": [],
+  "extraction_version": "curriculum-window-v1"
+}
