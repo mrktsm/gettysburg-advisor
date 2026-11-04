@@ -642,6 +642,11 @@
   align-items: center;
   gap: 8px;
 }
+/* Beside a side panel they stay above it, so the plan button is never covered while the panel
+   slides in (on phones the plan is a sheet over a dim, which should cover them). */
+@media (min-width: 1024px) {
+  .chat-actions { z-index: 55; }
+}
 .plan-button {
   display: inline-flex;
   height: 44px;

@@ -190,15 +190,19 @@ function ChatColumn({ side, plan, children }: { side: boolean; plan: boolean; ch
     const previous = widthRef.current;
     widthRef.current = width;
     if (previous === null || previous === width || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timing = { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
     // Centered content moves by half the change in width.
-    element.animate(
+    element.animate([{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }], timing);
+    // The top-right buttons hug the right edge, which moves by the whole change, so they get the
+    // other half on top: they glide with the panel's edge instead of jumping under it.
+    element.querySelector<HTMLElement>('.chat-actions')?.animate(
       [{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }],
-      { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      timing,
     );
   }, [side, plan]);
 
   return (
-    // Beside the plan the chat narrows to a rail, since the plan needs room for its courses and the week.
+    // Beside the plan the chat narrows further, since the plan needs room for its courses and the week.
     <div ref={ref} className={cn('absolute inset-y-0 left-0', !side ? 'right-0' : plan ? 'right-[var(--plan-panel-width)]' : 'right-[var(--course-panel-width)]')}>
       {children}
     </div>
