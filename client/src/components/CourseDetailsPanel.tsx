@@ -35,7 +35,8 @@ type ProviderProps = {
   /** Changes when the student sends a message; details close so the answer is in view. */
   closeKey: unknown;
   /** The chat, given how open details are laid out (null when closed). */
-  children: (layout: CoursePanelLayout | null) => ReactNode;
+  /** Where the open panel is, and whether it's course details or the plan (which takes more room). */
+  children: (layout: CoursePanelLayout | null, kind: 'course' | 'plan' | null) => ReactNode;
 };
 
 /**
@@ -135,7 +136,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
 
   return (
     <CoursePanelContext.Provider value={state}>
-      {children(course ? layout : planOpen ? planLayout : null)}
+      {children(course ? layout : planOpen ? planLayout : null, course ? 'course' : planOpen ? 'plan' : null)}
       <AnimatePresence>
         {planOpen && !course && (
           <PlanPanel
@@ -178,7 +179,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
       <div
         role="status"
         className="course-plan-notice"
-        style={{ right: (course && layout === 'side') || (planOpen && planLayout === 'side') ? 'var(--course-panel-width)' : 0 }}
+        style={{ right: course && layout === 'side' ? 'var(--course-panel-width)' : !course && planOpen && planLayout === 'side' ? 'var(--plan-panel-width)' : 0 }}
       >
         <AnimatePresence>
           {notice && (

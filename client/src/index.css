@@ -677,30 +677,24 @@
 .plan-terms button { border-radius: 999px; padding: 0 8px; color: #747474; }
 .plan-terms button[aria-pressed='true'] { background: #e9f0fb; color: #043371; }
 
-/* Between the header and footer: the week fills the stage, and the courses ride on a sheet over
-   its lower edge, like the course panel's own phone sheet: rounded top, grabber, lifted shadow. */
-.plan-sheet { height: 88dvh; }
-.plan-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-.plan-week-pane { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 28px; }
-.plan-courses-sheet {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  border-radius: 28px 28px 0 0;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 5%), 0 -10px 36px -8px rgb(0 0 0 / 16%);
+/* On a wide screen the plan takes most of the window and the chat narrows to a rail beside it. */
+:root {
+  --plan-rail: clamp(360px, 30vw, 440px);
+  --plan-panel-width: calc(100vw - var(--plan-rail));
 }
-.plan-sheet-head { position: relative; display: flex; align-items: center; padding: 18px 20px 4px 28px; touch-action: none; cursor: grab; }
-.plan-sheet-grabber { position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 999px; background: #dcdcd9; }
-.plan-sheet-toggle { margin: 0 0 0 auto; }
-.plan-sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 28px 20px; }
-.plan-sheet-body-down { overflow: hidden; }
-.plan-sheet .plan-week-pane, .plan-sheet .plan-sheet-body { padding-right: 22px; padding-left: 22px; }
-.plan-sheet .plan-sheet-head { padding-left: 22px; padding-right: 14px; }
+.plan-panel-wide { width: var(--plan-panel-width); }
+.plan-sheet { height: 88dvh; }
+
+/* Between the header and footer: the week, with the courses in a column beside it. Narrow, the
+   week comes first and the courses follow it in one scroll (.plan-body-stacked). */
+.plan-body { flex: 1; min-height: 0; display: flex; gap: 32px; padding: 4px 28px 0; }
+.plan-week-pane { order: 2; flex: 1; min-width: 0; padding-top: 6px; container: plan-week / inline-size; }
+.plan-list { order: 1; width: 300px; flex-shrink: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 4px 10px 24px; }
+.plan-list .plan-pane-label { margin-bottom: 8px; }
+.plan-body-stacked { flex-direction: column; gap: 24px; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 24px; }
+.plan-body-stacked .plan-week-pane { order: 1; flex: none; }
+.plan-body-stacked .plan-list { order: 2; width: auto; overflow: visible; padding-bottom: 0; }
+.plan-sheet .plan-body { padding-right: 22px; padding-left: 22px; }
 .plan-pane-label { display: flex; align-items: baseline; gap: 8px; color: #222; font-size: 17px; font-weight: 600; }
 .plan-pane-label span { color: #a3a3a0; font-weight: 500; font-variant-numeric: tabular-nums; }
 
@@ -708,15 +702,16 @@
    dashed hour lines, solid day dividers, and no frame around it. */
 .plan-week { margin: 0; }
 .plan-week-days,
-.plan-week-grid { display: grid; grid-template-columns: 52px repeat(5, minmax(0, 1fr)); }
-.plan-week-days { height: 28px; color: #747474; font-size: 15px; text-align: center; }
+.plan-week-grid { display: grid; grid-template-columns: 34px repeat(5, minmax(0, 1fr)); }
+.plan-week-days { height: 26px; color: #747474; font-size: 14.5px; text-align: center; }
 .plan-week-grid { position: relative; margin-top: 12px; }
 .plan-week-times { position: relative; }
-.plan-week-times span { position: absolute; right: 12px; transform: translateY(-50%); color: #9a9a97; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-week-times span { position: absolute; right: 7px; transform: translateY(-50%); color: #9a9a97; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-week-times small { margin-left: 1px; font-size: 9.5px; letter-spacing: 0.01em; }
 .plan-week-day { --plan-gap: 3px; position: relative; box-shadow: inset 1px 0 0 #ededeb; }
 .plan-week-day:last-child { box-shadow: inset 1px 0 0 #ededeb, inset -1px 0 0 #ededeb; }
 .plan-week-line { position: absolute; right: 0; left: 0; border-top: 1px dashed #e4e4e1; }
-.plan-week-empty { position: absolute; inset: 0 0 0 52px; display: flex; align-items: center; justify-content: center; color: #9a9a97; font-size: 15px; }
+.plan-week-empty { position: absolute; inset: 0 0 0 34px; display: flex; align-items: center; justify-content: center; color: #9a9a97; font-size: 15px; }
 
 .plan-block {
   position: absolute;
@@ -744,7 +739,8 @@
 /* Long classes, like labs, have room for the whole title on up to two lines. */
 .plan-block-long .plan-block-title { display: -webkit-box; flex-shrink: 0; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 /* Two classes in one slot each get half; just the code fits, wrapping if it must. */
-.plan-block-split { padding: 5px 6px; }
+.plan-block-split { padding: 5px 5px; }
+.plan-block-split .plan-block-code { font-size: 12px; letter-spacing: -0.01em; }
 .plan-block-split .plan-block-code { white-space: normal; }
 .plan-block-split .plan-block-title,
 .plan-block-split .plan-block-meta { display: none; }
@@ -769,16 +765,27 @@
 .plan-row-section select:focus-visible { outline: 2px solid #043371; outline-offset: 2px; border-radius: 4px; }
 .plan-row-when { margin-top: 2px; color: #222; font-size: 15px; font-variant-numeric: tabular-nums; }
 .plan-row-when-overlap span { color: #9a3412; font-weight: 500; }
-.plan-row-remove { margin-top: -2px; }
 /* Alternatives aren't on the week, so their dot is an empty ring rather than a calendar color. */
 .plan-row-swatch-off { box-shadow: inset 0 0 0 1.5px #b9b9b4; }
-.plan-row-move { display: block; margin-top: 6px; font-size: 14px; }
-.plan-row-move-off { color: #747474; line-height: 1.45; }
+.plan-row-full { margin-top: 4px; color: #747474; font-size: 13.5px; line-height: 1.45; }
+/* Move and remove at the row's top right, beside the title only, so the lines under it get the full width. */
+.plan-row-tools { position: absolute; top: 8px; right: 0; display: flex; gap: 2px; }
+.plan-row-title { padding-right: 68px; }
+.plan-row-tools .course-panel-close { width: 32px; height: 32px; margin-top: 0; }
+.plan-row-tools svg { width: 17px; height: 17px; }
+.plan-row-tools .course-panel-close:disabled { opacity: 0.35; cursor: default; }
+@media (hover: hover) {
+  .plan-row-tools .course-panel-close { color: #a3a3a0; transition: color 150ms; }
+  .plan-row:hover .plan-row-tools .course-panel-close:not(:disabled), .plan-row-tools .course-panel-close:focus-visible { color: #222; }
+}
+.plan-row-sub { font-size: 14px; }
+/* The header's details wrap between items rather than running off a narrow panel. */
+.course-panel-head .course-panel-sub { display: flex; flex-wrap: wrap; }
+.plan-row-sub > * + *::before { margin: 0 5px; }
 .plan-alternatives { margin-top: 18px; }
 .plan-group-label { display: flex; align-items: baseline; gap: 8px; color: #222; font-size: 15px; font-weight: 600; }
 .plan-group-label span { color: #a3a3a0; font-weight: 500; font-variant-numeric: tabular-nums; }
 .plan-group-hint { margin: 2px 0 4px; color: #747474; font-size: 14px; }
-.plan-row-remove svg { width: 18px; height: 18px; }
 
 .plan-ask:disabled { background: rgb(4 51 113 / 10%); cursor: default; }
 .plan-ask { flex-shrink: 0; white-space: nowrap; }
@@ -788,15 +795,15 @@
   .chat-actions { top: 12px; right: 12px; }
 }
 
-/* A narrow panel (phones, smaller laptops) tightens the week: short labels, codes only, and
-   clashing classes stacked in their slot because the columns are too narrow to halve. */
-@container course-panel (max-width: 600px) {
+/* A narrow week (phones, smaller laptops, or beside the course list) tightens up: short labels,
+   codes only, and clashing classes stacked in their slot because the columns are too narrow to halve. */
+@container plan-week (max-width: 580px) {
   .plan-week { margin-right: -8px; margin-left: -12px; }
   .plan-week-days,
-  .plan-week-grid { grid-template-columns: 40px repeat(5, minmax(0, 1fr)); }
+  .plan-week-grid { grid-template-columns: 30px repeat(5, minmax(0, 1fr)); }
   .plan-week-days { font-size: 14px; }
-  .plan-week-times span { right: 8px; font-size: 11px; }
-  .plan-week-empty { left: 40px; }
+  .plan-week-times span { right: 6px; font-size: 11px; }
+  .plan-week-empty { left: 30px; }
   .plan-week-day { --plan-gap: 2px; }
   .plan-block { padding: 5px 4px 4px 6px; }
   .plan-block > span { white-space: normal; }

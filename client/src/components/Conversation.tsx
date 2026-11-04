@@ -109,11 +109,11 @@ export function Conversation({
       </button>}
 
       <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount}>
-        {(panel) => (
+        {(panel, kind) => (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
           // Its width changes in one step, so the text rewraps once rather than every frame, and then
           // it slides from where it was to its new place alongside the panel (see useSlideOnResize).
-          <ChatColumn side={panel === 'side'}>
+          <ChatColumn side={panel === 'side'} plan={kind === 'plan'}>
             <div className="chat-actions">
               <PlanButton />
               {actions}
@@ -180,7 +180,7 @@ export function Conversation({
  * step; to move with the panel instead of jumping, it then slides from its old center to its new
  * one with the panel's timing. Only a transform animates, so nothing rewraps mid-slide.
  */
-function ChatColumn({ side, children }: { side: boolean; children: ReactNode }) {
+function ChatColumn({ side, plan, children }: { side: boolean; plan: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const widthRef = useRef<number | null>(null);
 
@@ -196,10 +196,11 @@ function ChatColumn({ side, children }: { side: boolean; children: ReactNode }) 
       [{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }],
       { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     );
-  }, [side]);
+  }, [side, plan]);
 
   return (
-    <div ref={ref} className={cn('absolute inset-y-0 left-0', side ? 'right-[var(--course-panel-width)]' : 'right-0')}>
+    // Beside the plan the chat narrows to a rail, since the plan needs room for its courses and the week.
+    <div ref={ref} className={cn('absolute inset-y-0 left-0', !side ? 'right-0' : plan ? 'right-[var(--plan-panel-width)]' : 'right-[var(--course-panel-width)]')}>
       {children}
     </div>
   );
