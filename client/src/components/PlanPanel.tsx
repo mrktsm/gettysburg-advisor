@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { ArrowDownToLine, ArrowUpToLine, CalendarDays, ChevronDown, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowUpToLine, CalendarDays, ChevronDown, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
 import { conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, WEEK_SIZE, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
 import { shortSchedule, weekdays } from '../chat/schedule';
 import { availability } from '../chat/seats';
 import { cn } from '../lib/utils';
+import { CourseInfo } from './CourseInfo';
 import { GettysburgLogo } from './GettysburgLogo';
 
 /** The course panel's easing, so the plan slides in the same way. */
@@ -52,13 +53,14 @@ type PanelProps = {
   onClose: () => void;
 };
 
-/** Below this width the courses go under the week instead of beside it; only very wide screens have room. */
-const SIDE_BY_SIDE = 860;
+/** Below this width the courses go under the week instead of beside it. */
+const SIDE_BY_SIDE = 640;
 
 /**
- * The student's plan, with course details' header and footer. On a wide screen it takes most of the
- * window, the chat narrowing to a rail beside it, and the courses sit in a column next to the week.
- * When narrow (phones, small laptops) the week comes first and the courses follow in one scroll.
+ * The student's plan, with course details' header and footer. Wider than course details, it keeps a
+ * column for the courses beside the week; opening a course from that column shows its details where
+ * the week was. When narrow (phones, small laptops) the week stays on top and the courses scroll
+ * under it, and a course's details take the whole panel.
  */
 export function PlanPanel({ layout, onClose }: PanelProps) {
   const { plan, removeFromPlan, chooseSection, moveInPlan } = useCoursePanel();
@@ -66,6 +68,8 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
   const dragControls = useDragControls();
   const sheet = layout === 'sheet';
   const [highlight, setHighlight] = useState<string | null>(null);
+  // The course whose details show in the week's place, if any.
+  const [openId, setOpenId] = useState<string | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const body = usePaneSize(bodyRef);
   const stacked = body.width > 0 && body.width < SIDE_BY_SIDE;
@@ -84,6 +88,9 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
   // A color per place on the week, so the four never share one.
   const colorOf = (entry: PlanEntry) => PLAN_COLORS[Math.max(0, week.indexOf(entry)) % PLAN_COLORS.length];
   const credits = week.reduce((sum, entry) => sum + entry.course.credits, 0);
+  // Closes by itself if the course leaves the plan or the term changes.
+  const opened = entries.find((entry) => entry.course.id === openId) ?? null;
+  const openCourse = (courseId: string) => setOpenId((current) => (current === courseId ? null : courseId));
 
   // Each overlapping pair once, in plan order.
   const overlaps = week.flatMap((entry, index) => conflictsFor(entry, week)
@@ -138,9 +145,11 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
         </div>
       </header>
 
-      <div ref={bodyRef} className={cn('plan-body soft-scroll', stacked && 'plan-body-stacked')}>
+      <div ref={bodyRef} className={cn('plan-body soft-scroll', stacked && 'plan-body-stacked', opened && 'plan-body-details')}>
       <div className="plan-week-pane">
-        {body.height > 0 && (
+        {opened ? (
+          <PlanCourseDetails key={opened.course.id} entry={opened} onBack={() => setOpenId(null)} />
+        ) : body.height > 0 && (
           <WeekCalendar
             entries={week}
             colorOf={colorOf}
@@ -183,6 +192,8 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
                 color={colorOf(entry)}
                 overlaps={conflictsFor(entry, week).map((conflict) => conflict.with.course.code)}
                 highlighted={highlight === entry.course.id}
+                opened={openId === entry.course.id}
+                onOpen={() => openCourse(entry.course.id)}
                 weekFull={weekFull}
                 onSection={(section) => chooseSection(entry.course.id, section)}
                 onMove={(slot) => moveInPlan(entry.course.id, slot)}
@@ -205,6 +216,8 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
                   // What it would clash with if it went on the week.
                   overlaps={conflictsFor(entry, week).map((conflict) => conflict.with.course.code)}
                   highlighted={highlight === entry.course.id}
+                  opened={openId === entry.course.id}
+                  onOpen={() => openCourse(entry.course.id)}
                   weekFull={weekFull}
                   onSection={(section) => chooseSection(entry.course.id, section)}
                   onMove={(slot) => moveInPlan(entry.course.id, slot)}
@@ -397,6 +410,9 @@ type RowProps = {
   /** Codes of week courses this one meets at the same time as. */
   overlaps: string[];
   highlighted: boolean;
+  /** Its details are showing in the week's place. */
+  opened: boolean;
+  onOpen: () => void;
   weekFull: boolean;
   onSection: (section: string) => void;
   onMove: (slot: Slot) => void;
@@ -404,7 +420,7 @@ type RowProps = {
 };
 
 /** One course in the plan, like a section row in course details, with its calendar color beside it. */
-function PlanRow({ entry, color, overlaps, highlighted, weekFull, onSection, onMove, onRemove }: RowProps) {
+function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, weekFull, onSection, onMove, onRemove }: RowProps) {
   const { course } = entry;
   const section = sectionOf(entry);
   const meetings = meetingsOf(entry);
@@ -412,10 +428,10 @@ function PlanRow({ entry, color, overlaps, highlighted, weekFull, onSection, onM
   const onWeek = entry.slot === 'week';
 
   return (
-    <li id={`plan-row-${course.id}`} className={cn('plan-row', highlighted && 'plan-row-highlight')}>
+    <li id={`plan-row-${course.id}`} className={cn('plan-row', highlighted && 'plan-row-highlight', opened && 'plan-row-opened')}>
       <span aria-hidden="true" className={cn('plan-row-swatch', !color && 'plan-row-swatch-off')} style={color && { background: color.bar }} />
       <div className="min-w-0 flex-1">
-        <p className="plan-row-title">{course.title}</p>
+        <button type="button" aria-expanded={opened} onClick={onOpen} className="plan-row-title plan-row-open">{course.title}</button>
         <p className="course-panel-sub plan-row-sub">
           <span>{course.code}</span>
           {course.sections.length > 1 ? (
@@ -450,5 +466,30 @@ function PlanRow({ entry, color, overlaps, highlighted, weekFull, onSection, onM
         </button>
       </div>
     </li>
+  );
+}
+
+/** A course's details where the week was, with the way back to the week above them. */
+function PlanCourseDetails({ entry, onBack }: { entry: PlanEntry; onBack: () => void }) {
+  const { course } = entry;
+  const backRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    backRef.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <section aria-labelledby={`plan-details-${course.id}`} className="plan-details soft-scroll">
+      <button ref={backRef} type="button" onClick={onBack} className="plan-back">
+        <ArrowLeft aria-hidden="true" />
+        Your week
+      </button>
+      <h3 id={`plan-details-${course.id}`} className="plan-details-title">{course.title}</h3>
+      <p className="course-panel-sub">
+        <span>{course.code}</span>
+        <span>{course.term}</span>
+        <span>{course.credits} {course.credits === 1 ? 'credit' : 'credits'}</span>
+        <span>{entry.slot === 'week' ? 'On your week' : 'Alternative'}</span>
+      </p>
+      <CourseInfo course={course} plannedSection={entry.section} />
+    </section>
   );
 }

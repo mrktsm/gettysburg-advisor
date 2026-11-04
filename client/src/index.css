@@ -677,22 +677,40 @@
 .plan-terms button { border-radius: 999px; padding: 0 8px; color: #747474; }
 .plan-terms button[aria-pressed='true'] { background: #e9f0fb; color: #043371; }
 
-/* The plan is as wide as course details, beside a full-width chat. A wider plan with the chat as a
-   rail was tried and didn't work out; this variable is where to widen it again. */
-:root { --plan-panel-width: var(--course-panel-width); }
+/* Course details' width plus a column for the courses, always leaving the chat at least 520px. */
+:root { --plan-panel-width: min(calc(var(--course-panel-width) + 300px), calc(100vw - 520px)); }
 .plan-panel-wide { width: var(--plan-panel-width); }
 .plan-sheet { height: 88dvh; }
 
 /* Between the header and footer: the week, with the courses in a column beside it. Narrower, the
    two stack (.plan-body-stacked): the week stays put on top and the courses scroll under it. */
-.plan-body { flex: 1; min-height: 0; display: flex; gap: 32px; padding: 4px 28px 0; }
-.plan-week-pane { order: 2; flex: 1; min-width: 0; padding-top: 6px; container: plan-week / inline-size; }
-.plan-list { order: 1; width: 300px; flex-shrink: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 4px 10px 24px; }
+.plan-body { flex: 1; min-height: 0; display: flex; gap: 0; padding: 4px 28px 0; }
+/* Side by side, a hairline divides the courses from the week (or a course's details) beside them. */
+.plan-body:not(.plan-body-stacked) .plan-list { padding-right: 24px; }
+.plan-body:not(.plan-body-stacked) .plan-week-pane { margin-top: -4px; padding-top: 10px; padding-left: 24px; box-shadow: inset 1px 0 0 #ededeb; }
+.plan-week-pane { order: 2; flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 6px; container: plan-week / inline-size; }
+.plan-list { order: 1; width: 296px; flex-shrink: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 4px 10px 24px; }
 .plan-list .plan-pane-label { margin-bottom: 8px; }
 .plan-body-stacked { flex-direction: column; gap: 0; }
 .plan-body-stacked .plan-week-pane { order: 1; flex: none; padding-bottom: 14px; }
 .plan-body-stacked .plan-list { order: 2; flex: 1; width: auto; min-height: 0; margin: 0 -28px; padding: 16px 28px 20px; box-shadow: inset 0 1px 0 #ededeb; }
 .plan-sheet .plan-body-stacked .plan-list { margin: 0 -22px; padding-right: 22px; padding-left: 22px; }
+/* A course's details in the week's place; stacked, they take the whole body. */
+.plan-body-stacked.plan-body-details .plan-list { display: none; }
+.plan-body-stacked.plan-body-details .plan-week-pane { flex: 1; min-height: 0; padding-bottom: 0; }
+.plan-details { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: -10px; padding: 0 10px 24px 0; }
+.plan-back { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 14px; border-radius: 8px; color: #043371; font-size: 14.5px; font-weight: 500; }
+.plan-back svg { width: 16px; height: 16px; }
+.plan-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.plan-back:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
+.plan-details-title { color: #222; font-size: 21px; font-weight: 600; line-height: 1.3; }
+.plan-details .course-panel-sub { margin-bottom: 14px; }
+.course-panel-planned { color: #043371; font-weight: 600; }
+/* A course's title opens its details; the row stays marked while they're showing. */
+.plan-row-open { display: block; text-align: left; cursor: pointer; }
+.plan-row-open:hover { color: #043371; text-decoration: underline; text-decoration-color: rgb(4 51 113 / 35%); text-underline-offset: 3px; }
+.plan-row-open:focus-visible { border-radius: 4px; outline: 2px solid #043371; outline-offset: 2px; }
+.plan-row-opened { background: #eef2f9; }
 .plan-sheet .plan-body { padding-right: 22px; padding-left: 22px; }
 .plan-pane-label { display: flex; align-items: baseline; gap: 8px; color: #222; font-size: 17px; font-weight: 600; }
 .plan-pane-label span { color: #a3a3a0; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -796,7 +814,7 @@
 
 /* A narrow week (phones, smaller laptops, or beside the course list) tightens up: short labels,
    codes only, and clashing classes stacked in their slot because the columns are too narrow to halve. */
-@container plan-week (max-width: 580px) {
+@container plan-week (max-width: 500px) {
   .plan-week { margin-right: -8px; margin-left: -12px; }
   .plan-week-days,
   .plan-week-grid { grid-template-columns: 30px repeat(5, minmax(0, 1fr)); }
