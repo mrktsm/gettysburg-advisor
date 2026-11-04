@@ -881,16 +881,20 @@
   .plan-block-code { font-size: 11.5px; }
   .plan-block-title, .plan-block-meta, .plan-block-tall .plan-block-room { display: none; }
   .plan-block-long .plan-block-title { display: none; }
-  /* Columns are too narrow to halve, so clashing classes stack top and bottom in their slot. */
+}
+
+/* Too narrow to halve a day, clashing classes share their overlapping run top and bottom instead,
+   each at full width, so their codes stay whole and they never cover each other. */
+@container plan-week (max-width: 640px) {
   .plan-block-split {
-    top: calc(var(--top) + var(--height) * var(--column) / var(--columns) + 2px);
+    top: calc(var(--group-top) + var(--group-height) * var(--column) / var(--columns) + 2px);
     left: var(--plan-gap);
     width: calc(100% - 2 * var(--plan-gap));
-    height: calc(var(--height) / var(--columns) - 3px);
+    height: calc(var(--group-height) / var(--columns) - 3px);
     justify-content: center;
-    padding: 0 2px 0 6px;
+    padding: 0 4px 0 7px;
   }
-  .plan-block-split .plan-block-code { font-size: 10px; letter-spacing: -0.02em; text-overflow: clip; white-space: nowrap; }
+  .plan-block-split .plan-block-code { font-size: 11.5px; letter-spacing: -0.01em; text-overflow: clip; white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

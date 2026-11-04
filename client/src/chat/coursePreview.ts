@@ -107,13 +107,13 @@ const springCourses: CourseCardData[] = [
 ];
 
 /**
- * A sample plan for `?preview=plan`, across two terms: a full Fall with one clash (MATH 211 A and
- * ECON 103) and a long lab, and a Spring started with a clash of its own (CS 221 and PSYCH 101 D).
+ * A sample plan for `?preview=plan`, across two terms: a full Fall week with a long lab, which it
+ * opens on, and a Spring started with a clash (CS 221 and PSYCH 101 D) to show off the overlap fix.
  */
 export const previewPlan: PlanEntry[] = [
   { course: courses[0], section: 'A', slot: 'week' },
   { course: courses[1], section: 'A', slot: 'week' },
-  { course: courses[3], section: 'A', slot: 'week' },
+  { course: courses[3], section: 'B', slot: 'week' },
   { course: courses[4], section: 'A', slot: 'week' },
   { course: courses[2], section: 'A', slot: 'alternative' },
   { course: springCourses[0], section: 'A', slot: 'week' },

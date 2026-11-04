@@ -25,7 +25,7 @@ export function SummaryButton({ enabled, loading, hint, error, onClick }: Summar
         className={cn(
           'flex items-center gap-2 rounded-full border px-4 py-2 font-sans text-[14px] transition-colors',
           enabled && !loading
-            ? 'border-gburg-blue bg-gburg-blue text-white hover:bg-gburg-blue/90'
+            ? 'border-black/10 bg-white text-gburg-blue hover:bg-[#f5f6f8]'
             : 'cursor-not-allowed border-black/10 bg-white text-gburg-gray',
         )}
       >

@@ -116,6 +116,9 @@ export type Block = {
   /** Side-by-side slot when blocks overlap: which column, out of how many. */
   column: number;
   columns: number;
+  /** The span of the overlapping run the block is in, from its first start to its last end. */
+  groupStart: number;
+  groupEnd: number;
   conflict: boolean;
 };
 
@@ -123,7 +126,7 @@ export function weekBlocks(plan: PlanEntry[], colorOf: (entry: PlanEntry) => Blo
   return weekdays.map((_, day) => {
     const blocks = plan.flatMap((entry) => meetingsOf(entry)
       .filter((meeting) => meeting.days.includes(day))
-      .map((meeting) => ({ entry, color: colorOf(entry), day, start: meeting.start, end: meeting.end, time: meeting.time, column: 0, columns: 1, conflict: false })))
+      .map((meeting) => ({ entry, color: colorOf(entry), day, start: meeting.start, end: meeting.end, time: meeting.time, column: 0, columns: 1, conflict: false, groupStart: meeting.start, groupEnd: meeting.end })))
       .sort((a, b) => a.start - b.start || b.end - a.end);
 
     // Overlapping blocks share the day's width: group runs that touch, then give each a free column.
@@ -131,7 +134,9 @@ export function weekBlocks(plan: PlanEntry[], colorOf: (entry: PlanEntry) => Blo
     let groupEnd = -1;
     const settle = () => {
       const columns = Math.max(1, ...group.map((block) => block.column + 1));
-      group.forEach((block) => { block.columns = columns; block.conflict = columns > 1; });
+      const groupStart = Math.min(...group.map((block) => block.start));
+      const groupEnd = Math.max(...group.map((block) => block.end));
+      group.forEach((block) => { block.columns = columns; block.conflict = columns > 1; block.groupStart = groupStart; block.groupEnd = groupEnd; });
     };
     for (const block of blocks) {
       if (block.start >= groupEnd) { settle(); group = []; }

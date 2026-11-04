@@ -407,6 +407,8 @@ function WeekCalendar({ entries, colorOf, onPick, fitHeight }: { entries: PlanEn
                     ['--top' as string]: `${top(block.start)}px`,
                     ['--height' as string]: `${height}px`,
                     ['--column' as string]: block.column,
+                    ['--group-top' as string]: `${top(block.groupStart)}px`,
+                    ['--group-height' as string]: `${top(block.groupEnd) - top(block.groupStart)}px`,
                     ['--columns' as string]: block.columns,
                     background: block.color.fill,
                     borderColor: block.color.border,
