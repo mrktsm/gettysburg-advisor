@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { ArrowDownToLine, ArrowLeft, ArrowUpToLine, CalendarDays, ChevronDown, X } from 'lucide-react';
+import { AlignLeft, ArrowDownToLine, ArrowUpToLine, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
 import { conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, WEEK_SIZE, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
 import { shortSchedule, weekdays } from '../chat/schedule';
 import { availability } from '../chat/seats';
 import { cn } from '../lib/utils';
-import { CourseInfo } from './CourseInfo';
 import { GettysburgLogo } from './GettysburgLogo';
 
 /** The course panel's easing, so the plan slides in the same way. */
@@ -57,10 +57,10 @@ type PanelProps = {
 const SIDE_BY_SIDE = 640;
 
 /**
- * The student's plan, with course details' header and footer. Wider than course details, it keeps a
- * column for the courses beside the week; opening a course from that column shows its details where
- * the week was. When narrow (phones, small laptops) the week stays on top and the courses scroll
- * under it, and a course's details take the whole panel.
+ * The student's plan, with course details' header. Wider than course details, it keeps a column for
+ * the courses beside the week. Opening a course, from its title or its block on the week, shows its
+ * details in a card beside it, like a calendar event's. When narrow (phones, small laptops) the week
+ * stays on top and the courses scroll under it.
  */
 export function PlanPanel({ layout, onClose }: PanelProps) {
   const { plan, removeFromPlan, chooseSection, moveInPlan } = useCoursePanel();
@@ -68,8 +68,8 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
   const dragControls = useDragControls();
   const sheet = layout === 'sheet';
   const [highlight, setHighlight] = useState<string | null>(null);
-  // The course whose details show in the week's place, if any.
-  const [openId, setOpenId] = useState<string | null>(null);
+  // The course whose details card is open, and what opened it (the card sits beside it, and focus returns to it).
+  const [popover, setPopover] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const body = usePaneSize(bodyRef);
   const stacked = body.width > 0 && body.width < SIDE_BY_SIDE;
@@ -89,8 +89,13 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
   const colorOf = (entry: PlanEntry) => PLAN_COLORS[Math.max(0, week.indexOf(entry)) % PLAN_COLORS.length];
   const credits = week.reduce((sum, entry) => sum + entry.course.credits, 0);
   // Closes by itself if the course leaves the plan or the term changes.
-  const opened = entries.find((entry) => entry.course.id === openId) ?? null;
-  const openCourse = (courseId: string) => setOpenId((current) => (current === courseId ? null : courseId));
+  const opened = popover ? entries.find((entry) => entry.course.id === popover.id) ?? null : null;
+  const openCourse = (courseId: string, anchor: HTMLElement) =>
+    setPopover((current) => (current?.id === courseId ? null : { id: courseId, anchor }));
+  const closePopover = () => {
+    popover?.anchor.focus({ preventScroll: true });
+    setPopover(null);
+  };
 
   // Each overlapping pair once, in plan order.
   const overlaps = week.flatMap((entry, index) => conflictsFor(entry, week)
@@ -103,11 +108,16 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key !== 'Escape') return;
+      // Escape closes the course card first, and the plan only once no card is open.
+      if (popover) {
+        popover.anchor.focus({ preventScroll: true });
+        setPopover(null);
+      } else onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  }, [onClose, popover]);
 
   useEffect(() => {
     if (!highlight) return;
@@ -145,15 +155,16 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
         </div>
       </header>
 
-      <div ref={bodyRef} className={cn('plan-body soft-scroll', stacked && 'plan-body-stacked', opened && 'plan-body-details')}>
+      <div ref={bodyRef} className={cn('plan-body soft-scroll', stacked && 'plan-body-stacked')}>
       <div className="plan-week-pane">
-        {opened ? (
-          <PlanCourseDetails key={opened.course.id} entry={opened} onBack={() => setOpenId(null)} />
-        ) : body.height > 0 && (
+        {body.height > 0 && (
           <WeekCalendar
             entries={week}
             colorOf={colorOf}
-            onPick={setHighlight}
+            onPick={(courseId, anchor) => {
+              setHighlight(courseId);
+              openCourse(courseId, anchor);
+            }}
             fitHeight={weekHeight}
           />
         )}
@@ -192,8 +203,8 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
                 color={colorOf(entry)}
                 overlaps={conflictsFor(entry, week).map((conflict) => conflict.with.course.code)}
                 highlighted={highlight === entry.course.id}
-                opened={openId === entry.course.id}
-                onOpen={() => openCourse(entry.course.id)}
+                opened={popover?.id === entry.course.id}
+                onOpen={(anchor) => openCourse(entry.course.id, anchor)}
                 weekFull={weekFull}
                 onSection={(section) => chooseSection(entry.course.id, section)}
                 onMove={(slot) => moveInPlan(entry.course.id, slot)}
@@ -216,8 +227,8 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
                   // What it would clash with if it went on the week.
                   overlaps={conflictsFor(entry, week).map((conflict) => conflict.with.course.code)}
                   highlighted={highlight === entry.course.id}
-                  opened={openId === entry.course.id}
-                  onOpen={() => openCourse(entry.course.id)}
+                  opened={popover?.id === entry.course.id}
+                  onOpen={(anchor) => openCourse(entry.course.id, anchor)}
                   weekFull={weekFull}
                   onSection={(section) => chooseSection(entry.course.id, section)}
                   onMove={(slot) => moveInPlan(entry.course.id, slot)}
@@ -229,6 +240,24 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
         )}
       </section>
       </div>
+
+      {opened && popover && createPortal(
+        <PlanCoursePopover
+          key={opened.course.id}
+          entry={opened}
+          anchor={popover.anchor}
+          color={opened.slot === 'week' ? colorOf(opened) : undefined}
+          overlaps={conflictsFor(opened, week).map((conflict) => conflict.with.course.code)}
+          weekFull={weekFull}
+          onMove={(slot) => moveInPlan(opened.course.id, slot)}
+          onRemove={() => {
+            removeFromPlan(opened.course.id);
+            setPopover(null);
+          }}
+          onClose={closePopover}
+        />,
+        document.body,
+      )}
 
     </>
   );
@@ -322,7 +351,7 @@ function clock(minutes: number, first: boolean) {
 }
 
 /** Mon–Fri with hours down the side, straight on the panel. Overlapping classes share their slot side by side. */
-function WeekCalendar({ entries, colorOf, onPick, fitHeight }: { entries: PlanEntry[]; colorOf: (entry: PlanEntry) => Block['color']; onPick: (courseId: string) => void; fitHeight: number }) {
+function WeekCalendar({ entries, colorOf, onPick, fitHeight }: { entries: PlanEntry[]; colorOf: (entry: PlanEntry) => Block['color']; onPick: (courseId: string, anchor: HTMLElement) => void; fitHeight: number }) {
   const days = weekBlocks(entries, colorOf);
   const all = days.flat();
   // Just the hours the classes use, so the week fits its pane without shrinking them: at least
@@ -367,7 +396,7 @@ function WeekCalendar({ entries, colorOf, onPick, fitHeight }: { entries: PlanEn
                   key={`${block.entry.course.id}-${block.start}`}
                   type="button"
                   tabIndex={-1}
-                  onClick={() => onPick(block.entry.course.id)}
+                  onClick={(event) => onPick(block.entry.course.id, event.currentTarget)}
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, ease: EASE, delay: day * 0.04 }}
@@ -417,9 +446,9 @@ type RowProps = {
   /** Codes of week courses this one meets at the same time as. */
   overlaps: string[];
   highlighted: boolean;
-  /** Its details are showing in the week's place. */
+  /** Its details card is open. */
   opened: boolean;
-  onOpen: () => void;
+  onOpen: (anchor: HTMLElement) => void;
   weekFull: boolean;
   onSection: (section: string) => void;
   onMove: (slot: Slot) => void;
@@ -438,7 +467,7 @@ function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, weekFull
     <li id={`plan-row-${course.id}`} className={cn('plan-row', highlighted && 'plan-row-highlight', opened && 'plan-row-opened')}>
       <span aria-hidden="true" className={cn('plan-row-swatch', !color && 'plan-row-swatch-off')} style={color && { background: color.bar }} />
       <div className="min-w-0 flex-1">
-        <button type="button" aria-expanded={opened} onClick={onOpen} className="plan-row-title plan-row-open">{course.title}</button>
+        <button type="button" aria-expanded={opened} aria-haspopup="dialog" onClick={(event) => onOpen(event.currentTarget)} className="plan-row-title plan-row-open">{course.title}</button>
         <p className="course-panel-sub plan-row-sub">
           <span>{course.code}</span>
           {course.sections.length > 1 ? (
@@ -476,27 +505,132 @@ function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, weekFull
   );
 }
 
-/** A course's details where the week was, with the way back to the week above them. */
-function PlanCourseDetails({ entry, onBack }: { entry: PlanEntry; onBack: () => void }) {
+type PopoverProps = {
+  entry: PlanEntry;
+  anchor: HTMLElement;
+  color?: Block['color'];
+  overlaps: string[];
+  weekFull: boolean;
+  onMove: (slot: Slot) => void;
+  onRemove: () => void;
+  onClose: () => void;
+};
+
+/**
+ * A course's details in a card beside the title or block that opened it, like a calendar event's:
+ * when and where it meets, who teaches it, seats, overlaps, and prerequisites, with moving and
+ * removing it at the top. Escape, a click elsewhere, or close puts it away.
+ */
+function PlanCoursePopover({ entry, anchor, color, overlaps, weekFull, onMove, onRemove, onClose }: PopoverProps) {
   const { course } = entry;
-  const backRef = useRef<HTMLButtonElement>(null);
+  const section = sectionOf(entry);
+  const status = section && availability(section);
+  const onWeek = entry.slot === 'week';
+  const cardRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
+
+  // Beside the anchor where it fits (right, else left), kept inside the window; again as things scroll or resize.
+  useLayoutEffect(() => {
+    const position = () => {
+      const card = cardRef.current;
+      if (!card) return;
+      const box = anchor.getBoundingClientRect();
+      const width = card.offsetWidth;
+      const height = card.offsetHeight;
+      const gap = 12;
+      const edge = 16;
+      let left = box.right + gap;
+      if (left + width > window.innerWidth - edge) left = box.left - width - gap;
+      if (left < edge) left = Math.min(Math.max(edge, box.left), window.innerWidth - width - edge);
+      const top = Math.min(Math.max(edge, box.top - 8), window.innerHeight - height - edge);
+      setPlace({ left, top });
+    };
+    position();
+    window.addEventListener('resize', position);
+    window.addEventListener('scroll', position, true);
+    return () => {
+      window.removeEventListener('resize', position);
+      window.removeEventListener('scroll', position, true);
+    };
+  }, [anchor]);
+
+  // Focus moves in once the card is placed; while it's still hidden for measuring, it can't take focus.
+  const placed = place !== null;
   useEffect(() => {
-    backRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (placed) closeRef.current?.focus({ preventScroll: true });
+  }, [placed]);
+
+  // A press anywhere else closes it; pressing what opened it is left to that control, which toggles.
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!cardRef.current?.contains(target) && !anchor.contains(target)) onClose();
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [anchor, onClose]);
+
   return (
-    <section aria-labelledby={`plan-details-${course.id}`} className="plan-details soft-scroll">
-      <button ref={backRef} type="button" onClick={onBack} className="plan-back">
-        <ArrowLeft aria-hidden="true" />
-        Your week
-      </button>
-      <h3 id={`plan-details-${course.id}`} className="plan-details-title">{course.title}</h3>
-      <p className="course-panel-sub">
-        <span>{course.code}</span>
-        <span>{course.term}</span>
-        <span>{course.credits} {course.credits === 1 ? 'credit' : 'credits'}</span>
-        <span>{entry.slot === 'week' ? 'On your week' : 'Alternative'}</span>
-      </p>
-      <CourseInfo course={course} plannedSection={entry.section} />
-    </section>
+    <motion.div
+      ref={cardRef}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={`plan-pop-${course.id}`}
+      initial={{ opacity: 0, scale: 0.97 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.16, ease: EASE }}
+      className="plan-pop soft-scroll"
+      style={{ left: place?.left ?? 0, top: place?.top ?? 0, visibility: place ? 'visible' : 'hidden' }}
+    >
+      <div className="plan-pop-tools">
+        {onWeek ? (
+          <button type="button" title="Make it an alternative" aria-label={`Make ${course.code} an alternative`} onClick={() => onMove('alternative')} className="course-panel-close">
+            <ArrowDownToLine aria-hidden="true" />
+          </button>
+        ) : (
+          <button type="button" title={weekFull ? 'Your week is full' : 'Add to your week'} aria-label={`Add ${course.code} to your week`} disabled={weekFull} onClick={() => onMove('week')} className="course-panel-close">
+            <ArrowUpToLine aria-hidden="true" />
+          </button>
+        )}
+        <button type="button" title="Remove from plan" aria-label={`Remove ${course.code} from plan`} onClick={onRemove} className="course-panel-close">
+          <Trash2 aria-hidden="true" />
+        </button>
+        <button ref={closeRef} type="button" title="Close" aria-label="Close" onClick={onClose} className="course-panel-close">
+          <X aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="plan-pop-head">
+        <span aria-hidden="true" className={cn('plan-pop-swatch', !color && 'plan-pop-swatch-off')} style={color && { background: color.bar }} />
+        <div className="min-w-0">
+          <h3 id={`plan-pop-${course.id}`} className="plan-pop-title">{course.title}</h3>
+          <p className="plan-pop-sub">
+            {course.code} · {course.term} · {course.credits} {course.credits === 1 ? 'credit' : 'credits'} · {onWeek ? 'On your week' : 'Alternative'}
+          </p>
+        </div>
+      </div>
+
+      <ul className="plan-pop-rows">
+        <li>
+          <Clock aria-hidden="true" />
+          <div>
+            {section ? section.schedule.split('; ').map((part) => <span key={part} className="block">{part}</span>) : 'Sections not yet listed'}
+            {section && <span className="plan-pop-muted">Section {section.name}</span>}
+          </div>
+        </li>
+        {section?.location && <li><MapPin aria-hidden="true" /><div>{section.location}</div></li>}
+        {section?.instructor && <li><UserRound aria-hidden="true" /><div>{section.instructor}</div></li>}
+        {status && <li><Users aria-hidden="true" /><div className={`course-seats-${status.tone}`}>{status.label}{section && ` of ${section.capacity}`}</div></li>}
+        {overlaps.length > 0 && (
+          <li className="plan-pop-warn">
+            <TriangleAlert aria-hidden="true" />
+            <div>{onWeek ? 'Overlaps' : 'Would overlap'} {overlaps.join(', ')}</div>
+          </li>
+        )}
+        <li><ListChecks aria-hidden="true" /><div><span className="plan-pop-muted">Prerequisites</span>{course.prerequisites}</div></li>
+        {course.description && <li><AlignLeft aria-hidden="true" /><div className="plan-pop-desc">{course.description}</div></li>}
+      </ul>
+    </motion.div>
   );
 }

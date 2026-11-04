@@ -4,10 +4,9 @@ import { cn } from '../lib/utils';
 
 /**
  * What course details say about a course: its description, why it's here, prerequisites, and
- * sections. Shared by the details panel and the plan, which shows it in place of the week.
- * `plannedSection` marks the section the student has in their plan, when it's there.
+ * sections, as the course details panel shows them.
  */
-export function CourseInfo({ course, plannedSection }: { course: CourseCardData; plannedSection?: string }) {
+export function CourseInfo({ course }: { course: CourseCardData }) {
   return (
     <>
       <p className="course-panel-description">{course.description}</p>
@@ -36,15 +35,12 @@ export function CourseInfo({ course, plannedSection }: { course: CourseCardData;
           {course.sections.map((section) => {
             const status = availability(section);
             return (
-              <li key={section.name} className={cn(section.name === plannedSection && 'course-panel-section-planned')}>
+              <li key={section.name}>
                 <p className="course-panel-section-top">
                   <span>{section.schedule.split('; ').map((part) => <span key={part} className="block">{part}</span>)}</span>
                   <span className={`course-seats-${status.tone}`}>{status.label}</span>
                 </p>
-                <p className="course-panel-muted">
-                  {section.name === plannedSection && <strong className="course-panel-planned">In your plan · </strong>}
-                  Section {section.name} · {section.instructor} · {section.location}
-                </p>
+                <p className="course-panel-muted">Section {section.name} · {section.instructor} · {section.location}</p>
                 {section.notes && <p className="course-panel-note">{section.notes}</p>}
               </li>
             );
