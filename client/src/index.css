@@ -685,15 +685,15 @@
 /* Between the header and footer: the week, with the courses in a column beside it. Narrower, the
    two stack (.plan-body-stacked): the week stays put on top and the courses scroll under it. */
 .plan-body { flex: 1; min-height: 0; display: flex; gap: 0; padding: 4px 28px 0; }
-/* Side by side, a hairline divides the courses from the week (or a course's details) beside them. */
+/* Side by side, space alone separates the courses from the week (or a course's details) beside them. */
 .plan-body:not(.plan-body-stacked) .plan-list { padding-right: 24px; }
-.plan-body:not(.plan-body-stacked) .plan-week-pane { margin-top: -4px; padding-top: 10px; padding-left: 24px; box-shadow: inset 1px 0 0 #ededeb; }
+.plan-body:not(.plan-body-stacked) .plan-week-pane { margin-top: -4px; padding-top: 10px; padding-left: 24px; }
 .plan-week-pane { order: 2; flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 6px; container: plan-week / inline-size; }
 .plan-list { order: 1; width: 296px; flex-shrink: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 4px 10px 24px; }
 .plan-list .plan-pane-label { margin-bottom: 8px; }
 .plan-body-stacked { flex-direction: column; gap: 0; }
 .plan-body-stacked .plan-week-pane { order: 1; flex: none; padding-bottom: 14px; }
-.plan-body-stacked .plan-list { order: 2; flex: 1; width: auto; min-height: 0; margin: 0 -28px; padding: 16px 28px 20px; box-shadow: inset 0 1px 0 #ededeb; }
+.plan-body-stacked .plan-list { order: 2; flex: 1; width: auto; min-height: 0; margin: 0 -28px; padding: 16px 28px 20px; }
 .plan-sheet .plan-body-stacked .plan-list { margin: 0 -22px; padding-right: 22px; padding-left: 22px; }
 /* A course's details in the week's place; stacked, they take the whole body. */
 .plan-body-stacked.plan-body-details .plan-list { display: none; }
