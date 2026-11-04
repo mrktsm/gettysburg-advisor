@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { Check, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
+import { AlignLeft, Ban, Check, ChevronLeft, ChevronRight, Clock, GraduationCap, ListChecks, Plus, Sparkles, X } from 'lucide-react';
 import type { CourseCardData, CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
 import { CoursePanelContext, type CoursePanelLayout, type CoursePanelState } from '../chat/coursePanel';
@@ -9,11 +9,13 @@ import { previewPlan } from '../chat/coursePreview';
 import { GettysburgLogo } from './GettysburgLogo';
 import { PlanPanel } from './PlanPanel';
 import { CourseInfo } from './CourseInfo';
+import { CoursePopover } from './CoursePopover';
+import { availability } from '../chat/seats';
 
 /** Wide enough for the panel beside a full chat column. Narrower screens get a bottom sheet. */
 const WIDE_QUERY = '(min-width: 1024px)';
 
-/** Wide screens show details in a window over the chat; `?panel=side` brings back the side panel, to compare. */
+/** Wide screens show details in a card centered over the chat; `?panel=side` brings back the side panel, to compare. */
 const WIDE_LAYOUT: 'side' | 'modal' = new URLSearchParams(window.location.search).get('panel') === 'side' ? 'side' : 'modal';
 
 function useMediaQuery(query: string) {
@@ -145,7 +147,21 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
         )}
       </AnimatePresence>
       <AnimatePresence>
-        {course && (
+        {course && layout === 'modal' && (
+          <CourseDetailsCard
+            key={course.id}
+            course={course}
+            saved={saved.includes(course.id)}
+            onToggleSave={() => state.toggleSave(course)}
+            onClose={close}
+            onAskAbout={() => {
+              onAttach({ code: course.code, title: course.title, term: course.term });
+              setCourse(null);
+              onFocusComposer();
+            }}
+          />
+        )}
+        {course && layout !== 'modal' && (
           <CourseDetails
             key={layout}
             course={course}
@@ -375,5 +391,84 @@ function CourseDetails({ course, position, onStep, layout, saved, onToggleSave, 
         {content}
       </motion.div>
     </>
+  );
+}
+
+type CardProps = {
+  course: CourseCardData;
+  saved: boolean;
+  onToggleSave: () => void;
+  onClose: () => void;
+  onAskAbout: () => void;
+};
+
+/**
+ * Course details in a card centered over the chat, like the plan's course cards: description, why
+ * it's here, prerequisites, what it counts toward, and every section, with adding it to the plan
+ * and asking about it at the bottom.
+ */
+function CourseDetailsCard({ course, saved, onToggleSave, onClose, onAskAbout }: CardProps) {
+  return (
+    <CoursePopover labelledBy={`course-pop-${course.id}`} onClose={onClose}>
+      <div className="plan-pop-tools">
+        <button data-autofocus type="button" title="Close" aria-label="Close course details" onClick={onClose} className="course-panel-close">
+          <X aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="plan-pop-head">
+        <GettysburgLogo />
+        <div className="min-w-0">
+          <h3 id={`course-pop-${course.id}`} className="plan-pop-title">{course.title}</h3>
+          <p className="plan-pop-sub">
+            {course.code} · {course.term} · {course.credits} {course.credits === 1 ? 'credit' : 'credits'}
+          </p>
+        </div>
+      </div>
+
+      <ul className="plan-pop-rows">
+        {course.description && <li><AlignLeft aria-hidden="true" /><div>{course.description}</div></li>}
+        {course.reason && (
+          <li>
+            <Sparkles aria-hidden="true" />
+            <div>
+              <span className="plan-pop-muted">Why it’s here</span>
+              {course.tag && <span className={cn('course-tag', `course-tag-${course.tag.replace(' ', '').toLowerCase()}`)}>{course.tag}</span>} {course.reason}
+            </div>
+          </li>
+        )}
+        <li><ListChecks aria-hidden="true" /><div><span className="plan-pop-muted">Prerequisites</span>{course.prerequisites}</div></li>
+        {course.restrictions && <li><Ban aria-hidden="true" /><div><span className="plan-pop-muted">Restrictions</span>{course.restrictions}</div></li>}
+        {course.curriculum && course.curriculum.length > 0 && (
+          <li><GraduationCap aria-hidden="true" /><div><span className="plan-pop-muted">Counts toward</span>{course.curriculum.join(', ')}</div></li>
+        )}
+        {course.sections.length > 0 ? course.sections.map((section) => {
+          const status = availability(section);
+          return (
+            <li key={section.name}>
+              <Clock aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="plan-pop-section">
+                  <span>{section.schedule.split('; ').map((part) => <span key={part} className="block">{part}</span>)}</span>
+                  <span className={`course-seats-${status.tone}`}>{status.label}</span>
+                </p>
+                <span className="plan-pop-muted">Section {section.name} · {section.instructor} · {section.location}</span>
+                {section.notes && <span className="plan-pop-note">{section.notes}</span>}
+              </div>
+            </li>
+          );
+        }) : <li><Clock aria-hidden="true" /><div>Sections are not listed yet.</div></li>}
+      </ul>
+
+      <div className="plan-pop-actions">
+        <button type="button" aria-pressed={saved} onClick={onToggleSave} className={cn('course-panel-primary', saved && 'course-panel-primary-on')}>
+          {saved ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+          {saved ? 'In your plan' : 'Add to plan'}
+        </button>
+        <button type="button" onClick={onAskAbout} className="course-row-link">
+          Ask about this course
+        </button>
+      </div>
+    </CoursePopover>
   );
 }

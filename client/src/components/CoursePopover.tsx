@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
+import { cn } from '../lib/utils';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 /** The card's widest, and the narrowest it goes to fit beside its anchor before covering it instead. */
@@ -9,20 +10,24 @@ const MIN_WIDTH = 320;
 const GAP = 12;
 const EDGE = 16;
 
+/** Room kept clear at the bottom for the composer when centered, since it stays usable above the dim. */
+const COMPOSER_ROOM = 140;
+
 type Props = {
-  /** What opened the card: it sits beside this, and Escape returns focus to it. */
-  anchor: HTMLElement;
+  /** What opened the card: it sits beside this, and Escape returns focus to it. Without one it's centered. */
+  anchor?: HTMLElement | null;
   labelledBy: string;
   onClose: () => void;
   children: ReactNode;
 };
 
 /**
- * A course's details in a card beside what opened it, like a calendar event's. It goes to the
- * anchor's right where there's room, else its left, narrowing to fit, and otherwise over it; it
- * stays inside the window and follows the anchor as things scroll. Focus moves to the element
- * marked `data-autofocus`. A press elsewhere or Escape closes it, and Escape closes only the card,
- * not a panel underneath.
+ * A course's details in a card, like a calendar event's. Beside an anchor it goes to the anchor's
+ * right where there's room, else its left, narrowing to fit, and otherwise over it, following the
+ * anchor as things scroll. Without an anchor it's centered over a light dim, like a small modal,
+ * clear of the composer. Either way it stays inside the window. Focus moves to the element marked
+ * `data-autofocus`. A press elsewhere or Escape closes it, and Escape closes only the card, not a
+ * panel underneath.
  */
 export function CoursePopover({ anchor, labelledBy, onClose, children }: Props) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -32,8 +37,15 @@ export function CoursePopover({ anchor, labelledBy, onClose, children }: Props) 
     const position = () => {
       const card = cardRef.current;
       if (!card) return;
-      const box = anchor.getBoundingClientRect();
       const viewport = window.innerWidth;
+      if (!anchor) {
+        const width = Math.min(MAX_WIDTH + 60, viewport - 2 * EDGE);
+        card.style.width = `${width}px`;
+        const room = window.innerHeight - COMPOSER_ROOM;
+        setPlace({ left: (viewport - width) / 2, top: Math.max(EDGE, (room - card.offsetHeight) / 2), width });
+        return;
+      }
+      const box = anchor.getBoundingClientRect();
       const right = viewport - EDGE - (box.right + GAP);
       const left = box.left - GAP - EDGE;
       let width: number;
@@ -73,7 +85,7 @@ export function CoursePopover({ anchor, labelledBy, onClose, children }: Props) 
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (!cardRef.current?.contains(target) && !anchor.contains(target)) onClose();
+      if (!cardRef.current?.contains(target) && !anchor?.contains(target)) onClose();
     };
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
@@ -84,7 +96,7 @@ export function CoursePopover({ anchor, labelledBy, onClose, children }: Props) 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
-      anchor.focus({ preventScroll: true });
+      anchor?.focus({ preventScroll: true });
       onClose();
     };
     window.addEventListener('keydown', onKeyDown, true);
@@ -92,6 +104,10 @@ export function CoursePopover({ anchor, labelledBy, onClose, children }: Props) 
   }, [anchor, onClose]);
 
   return createPortal(
+    <>
+    {!anchor && (
+      <motion.div aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.16 }} className="plan-pop-scrim" />
+    )}
     <motion.div
       ref={cardRef}
       role="dialog"
@@ -100,11 +116,12 @@ export function CoursePopover({ anchor, labelledBy, onClose, children }: Props) 
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.16, ease: EASE }}
-      className="plan-pop soft-scroll"
+      className={cn('plan-pop soft-scroll', !anchor && 'plan-pop-centered')}
       style={{ left: place?.left ?? 0, top: place?.top ?? 0, width: place?.width, visibility: place ? 'visible' : 'hidden' }}
     >
       {children}
-    </motion.div>,
+    </motion.div>
+    </>,
     document.body,
   );
 }
