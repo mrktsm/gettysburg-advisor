@@ -70,14 +70,20 @@ For direct Gemini instead, set `LLM_PROVIDER=gemini`, `API_KEY`, and `MODEL`.
 
 The course database is already in the repo at `database/course_advising.db`. You do not need to build it to start.
 
-#### 4. Build the RAG index for program requirements
+#### 4. Build the RAG index
 
 ```sh
 python3 scripts/prepare_program_knowledge.py
-python3 scripts/index_knowledge.py
+python3 scripts/prepare_course_knowledge.py
+python3 scripts/prepare_checksheet_knowledge.py
+python3 scripts/index_knowledge.py programs
+python3 scripts/index_knowledge.py courses
+python3 scripts/index_knowledge.py general-curriculum
 ```
 
-That prepares major and minor requirement passages from the College website, embeds them with Nomic, and loads them into Chroma under `knowledge/vector-database/programs/chroma/`. No API key is needed. Chat searches this programs index. Optional: prepare/index `courses` and `general-curriculum` the same way (`python3 scripts/index_knowledge.py courses`). Prepared passages and Chroma stores under `knowledge/` are gitignored; regenerate them after a clone.
+That prepares passages from the College website and catalog, embeds them with Nomic, and loads them into Chroma under `knowledge/vector-database/<domain>/chroma/`. No API key is needed. Chat searches all three: `programs` for major and minor requirements, `courses` for what a course is about, and `general-curriculum` for the Gettysburg Curriculum. Skip one and questions about it come back with unrelated passages. Prepared passages and Chroma stores under `knowledge/` are gitignored; regenerate them after a clone.
+
+Stop the backend before rebuilding an index, and start it again afterward. A running server keeps the old index open, and every search fails until it restarts.
 
 ### Running the backend
 
