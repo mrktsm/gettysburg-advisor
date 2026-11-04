@@ -2,8 +2,9 @@
 
 # Draws cards from courses already found rather than searching, so it never spends the budget.
 DISPLAY_TOOLS = frozenset({"show_courses"})
-# Lookups refused after the budget is spent before the reply is given up on.
-MAX_REFUSALS = 3
+# Rounds in which every call was refused before the reply is given up on. Counted by round, not by
+# call, since one round can ask for several lookups at once.
+MAX_REFUSED_ROUNDS = 2
 
 BUDGET_SPENT = {
     "status": "tool_budget_spent",
@@ -22,7 +23,7 @@ class ToolBudget:
     def __init__(self, limit):
         self.limit = limit
         self.used = 0
-        self.refused = 0
+        self.refused_rounds = 0
 
     def allow(self, name):
         if name in DISPLAY_TOOLS:
@@ -30,7 +31,14 @@ class ToolBudget:
         if self.used < self.limit:
             self.used += 1
             return True
-        self.refused += 1
-        if self.refused > MAX_REFUSALS:
-            raise RuntimeError("Course tool call limit exceeded")
         return False
+
+    def plan_round(self, names):
+        """Which of one round's calls may run, in order. Raises once the model has spent too many
+        rounds asking only for lookups it can't have."""
+        allowed = [self.allow(name) for name in names]
+        if names and not any(allowed):
+            self.refused_rounds += 1
+            if self.refused_rounds > MAX_REFUSED_ROUNDS:
+                raise RuntimeError("Course tool call limit exceeded")
+        return allowed

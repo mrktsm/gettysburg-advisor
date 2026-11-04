@@ -80,19 +80,23 @@ def stream_reply(messages, *, db_path):
                 return
 
             tool_calls = [calls[index] for index in sorted(calls)]
+            for call in tool_calls:
+                # The model sometimes streams a name with stray whitespace, e.g. " lookup_term".
+                call["function"]["name"] = call["function"]["name"].strip()
             assistant = {"role": "assistant", "content": "".join(text_parts) or None,
                          "tool_calls": tool_calls}
             if reasoning_details:
                 assistant["reasoning_details"] = reasoning_details
             history.append(assistant)
-            for call in tool_calls:
+            allowed = budget.plan_round([call["function"]["name"] for call in tool_calls])
+            for call, may_run in zip(tool_calls, allowed):
                 if not call["id"] or not call["function"]["name"]:
                     raise RuntimeError("OpenRouter returned an incomplete tool call")
                 function = call["function"]
                 arguments = json.loads(function["arguments"])
                 if not isinstance(arguments, dict):
                     raise RuntimeError("OpenRouter returned invalid tool arguments")
-                if budget.allow(function["name"]):
+                if may_run:
                     yield {"type": "tool", "name": function["name"], "arguments": arguments}
                     result, display = split_display(function["name"], execute_tool(function["name"], arguments, db_path=db_path))
                     if display:

@@ -53,8 +53,9 @@ def stream_reply(messages, *, db_path):
             # Keep original parts, including thought signatures, for Gemini.
             contents.append(types.Content(role="model", parts=parts))
             responses = []
-            for call in calls:
-                if budget.allow(call.name):
+            allowed = budget.plan_round([call.name for call in calls])
+            for call, may_run in zip(calls, allowed):
+                if may_run:
                     yield {"type": "tool", "name": call.name, "arguments": dict(call.args or {})}
                     result, display = split_display(call.name, execute_tool(call.name, call.args, db_path=db_path))
                     if display:
