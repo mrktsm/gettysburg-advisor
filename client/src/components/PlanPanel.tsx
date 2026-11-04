@@ -231,7 +231,6 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
             </ul>
           </section>
         )}
-        {entries.length > 0 && <p className="plan-fine">For planning only. It doesn’t register you.</p>}
       </section>
       </div>
 

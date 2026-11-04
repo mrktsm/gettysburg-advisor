@@ -813,7 +813,6 @@
 .plan-ask:hover { background: #0a3f87; }
 .plan-ask:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 .plan-ask:disabled { background: rgb(4 51 113 / 10%); color: #043371; cursor: default; }
-.plan-fine { margin-top: 18px; color: #9a9a97; font-size: 13px; }
 
 @media (max-width: 520px) {
   .chat-actions { top: 12px; right: 12px; }
