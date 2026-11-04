@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { AlignLeft, ArrowDownToLine, ArrowUpToLine, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
@@ -7,6 +6,7 @@ import { conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf
 import { shortSchedule, weekdays } from '../chat/schedule';
 import { availability } from '../chat/seats';
 import { cn } from '../lib/utils';
+import { CoursePopover } from './CoursePopover';
 import { GettysburgLogo } from './GettysburgLogo';
 
 /** The course panel's easing, so the plan slides in the same way. */
@@ -108,16 +108,12 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      // Escape closes the course card first, and the plan only once no card is open.
-      if (popover) {
-        popover.anchor.focus({ preventScroll: true });
-        setPopover(null);
-      } else onClose();
+      // An open course card catches Escape first (see CoursePopover), so this closes the plan only once it's gone.
+      if (event.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose, popover]);
+  }, [onClose]);
 
   useEffect(() => {
     if (!highlight) return;
@@ -241,7 +237,7 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
       </section>
       </div>
 
-      {opened && popover && createPortal(
+      {opened && popover && (
         <PlanCoursePopover
           key={opened.course.id}
           entry={opened}
@@ -255,8 +251,7 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
             setPopover(null);
           }}
           onClose={closePopover}
-        />,
-        document.body,
+        />
       )}
 
     </>
@@ -517,72 +512,17 @@ type PopoverProps = {
 };
 
 /**
- * A course's details in a card beside the title or block that opened it, like a calendar event's:
- * when and where it meets, who teaches it, seats, overlaps, and prerequisites, with moving and
- * removing it at the top. Escape, a click elsewhere, or close puts it away.
+ * A planned course's details in a card beside the title or block that opened it: when and where it
+ * meets, who teaches it, seats, overlaps, and prerequisites, with moving and removing it at the top.
  */
 function PlanCoursePopover({ entry, anchor, color, overlaps, weekFull, onMove, onRemove, onClose }: PopoverProps) {
   const { course } = entry;
   const section = sectionOf(entry);
   const status = section && availability(section);
   const onWeek = entry.slot === 'week';
-  const cardRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
-
-  // Beside the anchor where it fits (right, else left), kept inside the window; again as things scroll or resize.
-  useLayoutEffect(() => {
-    const position = () => {
-      const card = cardRef.current;
-      if (!card) return;
-      const box = anchor.getBoundingClientRect();
-      const width = card.offsetWidth;
-      const height = card.offsetHeight;
-      const gap = 12;
-      const edge = 16;
-      let left = box.right + gap;
-      if (left + width > window.innerWidth - edge) left = box.left - width - gap;
-      if (left < edge) left = Math.min(Math.max(edge, box.left), window.innerWidth - width - edge);
-      const top = Math.min(Math.max(edge, box.top - 8), window.innerHeight - height - edge);
-      setPlace({ left, top });
-    };
-    position();
-    window.addEventListener('resize', position);
-    window.addEventListener('scroll', position, true);
-    return () => {
-      window.removeEventListener('resize', position);
-      window.removeEventListener('scroll', position, true);
-    };
-  }, [anchor]);
-
-  // Focus moves in once the card is placed; while it's still hidden for measuring, it can't take focus.
-  const placed = place !== null;
-  useEffect(() => {
-    if (placed) closeRef.current?.focus({ preventScroll: true });
-  }, [placed]);
-
-  // A press anywhere else closes it; pressing what opened it is left to that control, which toggles.
-  useEffect(() => {
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!cardRef.current?.contains(target) && !anchor.contains(target)) onClose();
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [anchor, onClose]);
 
   return (
-    <motion.div
-      ref={cardRef}
-      role="dialog"
-      aria-modal="false"
-      aria-labelledby={`plan-pop-${course.id}`}
-      initial={{ opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.16, ease: EASE }}
-      className="plan-pop soft-scroll"
-      style={{ left: place?.left ?? 0, top: place?.top ?? 0, visibility: place ? 'visible' : 'hidden' }}
-    >
+    <CoursePopover anchor={anchor} labelledBy={`plan-pop-${course.id}`} onClose={onClose}>
       <div className="plan-pop-tools">
         {onWeek ? (
           <button type="button" title="Make it an alternative" aria-label={`Make ${course.code} an alternative`} onClick={() => onMove('alternative')} className="course-panel-close">
@@ -596,7 +536,7 @@ function PlanCoursePopover({ entry, anchor, color, overlaps, weekFull, onMove, o
         <button type="button" title="Remove from plan" aria-label={`Remove ${course.code} from plan`} onClick={onRemove} className="course-panel-close">
           <Trash2 aria-hidden="true" />
         </button>
-        <button ref={closeRef} type="button" title="Close" aria-label="Close" onClick={onClose} className="course-panel-close">
+        <button data-autofocus type="button" title="Close" aria-label="Close" onClick={onClose} className="course-panel-close">
           <X aria-hidden="true" />
         </button>
       </div>
@@ -631,6 +571,6 @@ function PlanCoursePopover({ entry, anchor, color, overlaps, weekFull, onMove, o
         <li><ListChecks aria-hidden="true" /><div><span className="plan-pop-muted">Prerequisites</span>{course.prerequisites}</div></li>
         {course.description && <li><AlignLeft aria-hidden="true" /><div className="plan-pop-desc">{course.description}</div></li>}
       </ul>
-    </motion.div>
+    </CoursePopover>
   );
 }

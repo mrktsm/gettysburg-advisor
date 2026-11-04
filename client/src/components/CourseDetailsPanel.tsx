@@ -13,8 +13,8 @@ import { CourseInfo } from './CourseInfo';
 /** Wide enough for the panel beside a full chat column. Narrower screens get a bottom sheet. */
 const WIDE_QUERY = '(min-width: 1024px)';
 
-/** `?panel=modal` shows details in a centered window over the chat instead of a side panel, to compare the two. */
-const WIDE_LAYOUT: 'side' | 'modal' = new URLSearchParams(window.location.search).get('panel') === 'modal' ? 'modal' : 'side';
+/** Wide screens show details in a window over the chat; `?panel=side` brings back the side panel, to compare. */
+const WIDE_LAYOUT: 'side' | 'modal' = new URLSearchParams(window.location.search).get('panel') === 'side' ? 'side' : 'modal';
 
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
@@ -35,8 +35,11 @@ type ProviderProps = {
   /** Changes when the student sends a message; details close so the answer is in view. */
   closeKey: unknown;
   /** The chat, given how open details are laid out (null when closed). */
-  /** Where the open panel is, and whether it's course details or the plan (which takes more room). */
-  children: (layout: CoursePanelLayout | null, kind: 'course' | 'plan' | null) => ReactNode;
+  /**
+   * What's beside the chat (course details or the plan, which takes more room) and where, and whether
+   * course details are open in a window over the chat, which the composer stays above.
+   */
+  children: (layout: CoursePanelLayout | null, kind: 'course' | 'plan' | null, overChat: boolean) => ReactNode;
 };
 
 /**
@@ -60,16 +63,8 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
   const planLayout: CoursePanelLayout = wide ? 'side' : 'sheet';
   const saved = plan.map((entry) => entry.course.id);
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  // "Ask about it" closes the sheet or modal on purpose, and the chip should outlive it.
-  const keepAttachmentRef = useRef(false);
-
-  // The open course rides along with whatever the student types next, as a chip they can remove.
-  useEffect(() => {
-    if (course) onAttach({ code: course.code, title: course.title, term: course.term });
-    else if (!keepAttachmentRef.current) onAttach(null);
-    keepAttachmentRef.current = false;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [course?.id]);
+  // The window over the chat leaves an open plan where it is; the side panel and phone sheet take its place.
+  const detailsTakePanel = course !== null && layout !== 'modal';
 
   useEffect(() => {
     if (!notice) return;
@@ -96,7 +91,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
     open: (next, nextList) => {
       if (document.activeElement instanceof HTMLElement) returnFocusRef.current = document.activeElement;
       setList(nextList);
-      setPlanOpen(false);
+      if (layout !== 'modal') setPlanOpen(false);
       setCourse((current) => (current?.id === next.id ? null : next));
     },
     close: () => setCourse(null),
@@ -136,9 +131,9 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
 
   return (
     <CoursePanelContext.Provider value={state}>
-      {children(course ? layout : planOpen ? planLayout : null, course ? 'course' : planOpen ? 'plan' : null)}
+      {children(detailsTakePanel ? layout : planOpen ? planLayout : null, detailsTakePanel ? 'course' : planOpen ? 'plan' : null, course !== null && layout === 'modal')}
       <AnimatePresence>
-        {planOpen && !course && (
+        {planOpen && !detailsTakePanel && (
           <PlanPanel
             key={`plan-${planLayout}`}
             layout={planLayout}
@@ -165,11 +160,8 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
             onClose={close}
             onAskAbout={() => {
               onAttach({ code: course.code, title: course.title, term: course.term });
-              // The modal and sheet cover the composer, so step aside and keep the chip.
-              if (layout !== 'side') {
-                keepAttachmentRef.current = true;
-                setCourse(null);
-              }
+              // The modal and sheet cover the composer, so step aside; the chip stays.
+              if (layout !== 'side') setCourse(null);
               onFocusComposer();
             }}
           />
@@ -179,7 +171,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
       <div
         role="status"
         className="course-plan-notice"
-        style={{ right: course && layout === 'side' ? 'var(--course-panel-width)' : !course && planOpen && planLayout === 'side' ? 'var(--plan-panel-width)' : 0 }}
+        style={{ right: detailsTakePanel && layout === 'side' ? 'var(--course-panel-width)' : !detailsTakePanel && planOpen && planLayout === 'side' ? 'var(--plan-panel-width)' : 0 }}
       >
         <AnimatePresence>
           {notice && (
@@ -237,15 +229,20 @@ function CourseDetails({ course, position, onStep, layout, saved, onToggleSave, 
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      // Caught on the way down, so an open plan underneath doesn't close with it.
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onClose();
+        return;
+      }
       // Arrow keys step through the list, except while typing.
       const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable="true"]');
       if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'ArrowLeft' && hasPrevious) onStep(-1);
       if (event.key === 'ArrowRight' && hasNext) onStep(1);
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [onClose, onStep, hasPrevious, hasNext]);
 
   const content = (

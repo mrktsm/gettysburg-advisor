@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import type { CourseCardData } from '../types/course';
 import type { PlanEntry, Slot } from './plan';
 
-/** Where open course details are shown: beside the chat, over it with the composer still in reach, or as a phone sheet. */
+/** Where open course details are shown: over the chat with the composer still in reach (wide screens), beside it, or as a phone sheet. */
 export type CoursePanelLayout = 'side' | 'modal' | 'sheet';
 
 export type CoursePanelState = {
