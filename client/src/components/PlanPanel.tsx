@@ -291,7 +291,12 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
 
 /** Hour heights between which the week stretches to fill its pane. At the top, a 50-minute class shows its code, title, and time. */
 const MIN_HOUR = 44;
-const MAX_HOUR = 104;
+/** With room for hours at least this tall, the week shows more of the day rather than stretching them. */
+const COMFORT_HOUR = 72;
+/** Extra hours come from a usual class day first (8 to 6), then the evening up to 9. */
+const DAY_START = 8;
+const DAY_END = 18;
+const EVENING_END = 21;
 /** The day names above the grid, the room left under its last line, and the card's padding around them. */
 const DAYS_HEIGHT = 70;
 
@@ -332,8 +337,17 @@ function WeekCalendar({ entries, colorOf, onPick, fitHeight }: { entries: PlanEn
     if (first > 7 && (last - first) % 2 === 0) first -= 1;
     else last += 1;
   }
+  // A tall pane shows more of the day, so the week reaches the bottom instead of stopping short.
+  const room = fitHeight - DAYS_HEIGHT;
+  while (room / (last - first + 1) >= COMFORT_HOUR) {
+    if (first > DAY_START) first -= 1;
+    else if (last < DAY_END) last += 1;
+    else if (last < EVENING_END) last += 1;
+    else break;
+  }
   const hours = Array.from({ length: last - first + 1 }, (_, index) => (first + index) * 60);
-  const hourHeight = Math.max(MIN_HOUR, Math.min(MAX_HOUR, Math.floor((fitHeight - DAYS_HEIGHT) / (last - first)) || MAX_HOUR));
+  // Then the hours stretch to fill exactly what's left.
+  const hourHeight = room > 0 ? Math.max(MIN_HOUR, Math.floor(room / (last - first))) : COMFORT_HOUR;
   const top = (minutes: number) => ((minutes - first * 60) / 60) * hourHeight;
 
   return (
