@@ -492,8 +492,8 @@ function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, weekFull
             <ArrowUpToLine aria-hidden="true" />
           </button>
         )}
-        <button type="button" title="Remove" aria-label={`Remove ${course.code} from plan`} onClick={onRemove} className="course-panel-close">
-          <X aria-hidden="true" />
+        <button type="button" title="Remove from plan" aria-label={`Remove ${course.code} from plan`} onClick={onRemove} className="course-panel-close">
+          <Trash2 aria-hidden="true" />
         </button>
       </div>
     </li>
