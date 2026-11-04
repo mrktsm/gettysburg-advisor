@@ -34,15 +34,16 @@ export function activityLabel(tool: ToolCall | null): string {
     return query ? `Checking ${query}` : 'Checking the semester';
   }
 
+  // Only a subject code is short enough to show; the model's search words can run to a phrase.
   if (tool.name === 'search_courses') {
-    const topic = argument(tool, 'subject') ?? argument(tool, 'query') ?? argument(tool, 'curriculum');
-    return topic ? `Searching ${topic} courses` : 'Searching courses';
+    const subject = argument(tool, 'subject');
+    return subject && subject.length <= 8 ? `Searching ${subject} courses` : 'Searching courses';
   }
 
   // The model's query is a sentence, too long and too repetitive for the line, so it isn't shown.
   if (tool.name === 'search_knowledge') return 'Reading the catalog';
 
-  if (tool.name === 'show_courses') return 'Putting your course list together';
+  if (tool.name === 'show_courses') return 'Making your list';
 
   return THINKING;
 }
