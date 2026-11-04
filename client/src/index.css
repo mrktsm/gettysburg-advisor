@@ -267,10 +267,6 @@
 .course-row { position: relative; /* Clear of the top fade and the composer floating over the bottom. */ scroll-margin: 96px 0 200px; }
 .course-row + .course-row::before { content: ''; position: absolute; top: 0; right: 24px; left: 24px; height: 1px; background: #ededeb; }
 .course-row-main { position: relative; padding: 8px 12px; }
-/* While its details card is open, the row is tinted like the plan's open row, so the card's course is plain. */
-.course-row-main { border-radius: 18px; transition: background-color 200ms; }
-.course-row-open .course-row-main { background: #eef2f9; }
-.course-row-open::before, .course-row-open + .course-row::before { opacity: 0; }
 
 /* The G sits beside the title and facts; the reason and links run the full width beneath. */
 .course-row-body {
