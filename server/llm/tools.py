@@ -7,6 +7,7 @@ from server.services.course_cards import MAX_CARDS, TAGS, build_course_cards
 from server.services.course_lookup import get_course_details
 from server.services.course_search import search_courses
 from server.services.knowledge_search import search_knowledge
+from server.services.schedule_check import check_schedule
 from server.services.term_lookup import get_term_matches
 
 logger = logging.getLogger(__name__)
@@ -111,9 +112,38 @@ SEARCH_KNOWLEDGE_DECLARATION = {
     },
 }
 
+MAX_CHECKED_SECTIONS = 8
+
+CHECK_SCHEDULE_DECLARATION = {
+    "name": "check_schedule",
+    "description": f"Check whether specific sections meet at the same time in a term. The answer is computed from the catalog's meeting times, not estimated: use it whenever the student asks if courses fit together or clash, or before you say a set of sections works. Give 2 to {MAX_CHECKED_SECTIONS} sections with their section letters from lookup_course.",
+    "parameters_json_schema": {
+        "type": "object",
+        "properties": {
+            "term": {"type": "string", "description": "Database term ID returned by lookup_term."},
+            "sections": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": MAX_CHECKED_SECTIONS,
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "code": {"type": "string", "description": "Course code, such as CS 221."},
+                        "section": {"type": "string", "description": "Section letter, such as A."},
+                    },
+                    "required": ["code", "section"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        "required": ["term", "sections"],
+        "additionalProperties": False,
+    },
+}
+
 TOOL_DECLARATIONS = [LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION,
                      SEARCH_COURSES_DECLARATION, SHOW_COURSES_DECLARATION,
-                     SEARCH_KNOWLEDGE_DECLARATION]
+                     SEARCH_KNOWLEDGE_DECLARATION, CHECK_SCHEDULE_DECLARATION]
 
 
 class TermArguments(BaseModel):
@@ -170,6 +200,25 @@ class ShowArguments(BaseModel):
     courses: list[CoursePick] = Field(min_length=1, max_length=MAX_CARDS)
 
 
+class SectionPick(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: StrictStr
+    section: StrictStr
+
+    @field_validator("code", "section")
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError("Must not be blank")
+        return value
+
+
+class CheckArguments(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    term: StrictStr
+    sections: list[SectionPick] = Field(min_length=2, max_length=MAX_CHECKED_SECTIONS)
+
+
 TOOLS = {
     "lookup_course": (LookupArguments, lambda a, db: get_course_details(a.code, a.term, db_path=db),
                       "Supply a term ID or semester name."),
@@ -183,6 +232,9 @@ TOOLS = {
         f"Supply a term ID and 1 to {MAX_CARDS} courses, each with a code and a reason."),
     "search_knowledge": (TermArguments, lambda a, db: search_knowledge(a.query),
         "Supply a nonblank query about programs, courses, or curriculum."),
+    "check_schedule": (CheckArguments, lambda a, db: check_schedule(
+        a.term, [pick.model_dump() for pick in a.sections], db_path=db),
+        f"Supply a term ID and 2 to {MAX_CHECKED_SECTIONS} sections, each with a course code and section letter."),
 }
 
 
