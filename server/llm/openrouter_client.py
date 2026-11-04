@@ -4,6 +4,7 @@ import os
 
 import httpx
 
+from server.llm.budget import BUDGET_SPENT, ToolBudget
 from server.llm.prompt import MAX_TOOL_CALLS, system_instruction
 from server.llm.tools import TOOL_DECLARATIONS, execute_tool, split_display
 
@@ -23,7 +24,7 @@ def stream_reply(messages, *, db_path):
     history = [{"role": "system", "content": system_instruction(db_path)}] + [
         {"role": message.role, "content": message.content} for message in messages
     ]
-    calls_used = 0
+    budget = ToolBudget(MAX_TOOL_CALLS)
     with httpx.Client(timeout=60) as client:
         while True:
             text_parts, reasoning_details, calls = [], [], {}
@@ -62,8 +63,6 @@ def stream_reply(messages, *, db_path):
                         for fragment in delta.get("tool_calls") or []:
                             index = fragment["index"]
                             if index not in calls:
-                                if calls_used + len(calls) >= MAX_TOOL_CALLS:
-                                    raise RuntimeError("Course tool call limit exceeded")
                                 calls[index] = {"id": "", "type": "function", "function": {
                                     "name": "", "arguments": "",
                                 }}
@@ -86,7 +85,6 @@ def stream_reply(messages, *, db_path):
             if reasoning_details:
                 assistant["reasoning_details"] = reasoning_details
             history.append(assistant)
-            calls_used += len(tool_calls)
             for call in tool_calls:
                 if not call["id"] or not call["function"]["name"]:
                     raise RuntimeError("OpenRouter returned an incomplete tool call")
@@ -94,9 +92,12 @@ def stream_reply(messages, *, db_path):
                 arguments = json.loads(function["arguments"])
                 if not isinstance(arguments, dict):
                     raise RuntimeError("OpenRouter returned invalid tool arguments")
-                yield {"type": "tool", "name": function["name"], "arguments": arguments}
-                result, display = split_display(function["name"], execute_tool(function["name"], arguments, db_path=db_path))
-                if display:
-                    yield display
+                if budget.allow(function["name"]):
+                    yield {"type": "tool", "name": function["name"], "arguments": arguments}
+                    result, display = split_display(function["name"], execute_tool(function["name"], arguments, db_path=db_path))
+                    if display:
+                        yield display
+                else:
+                    result = BUDGET_SPENT
                 history.append({"role": "tool", "tool_call_id": call["id"],
                                 "content": json.dumps(result)})
