@@ -139,10 +139,6 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
           </p>
         </div>
         <div className="course-panel-tools">
-          {/* Mock: will send the plan to the advisor once it can read it. */}
-          <button type="button" disabled={entries.length === 0} className="plan-ask">
-            Ask about this plan
-          </button>
           <button ref={closeRef} type="button" aria-label="Close plan" onClick={onClose} className="course-panel-close">
             <X aria-hidden="true" />
           </button>
