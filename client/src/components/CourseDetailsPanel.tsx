@@ -37,11 +37,8 @@ type ProviderProps = {
   /** Changes when the student sends a message; details close so the answer is in view. */
   closeKey: unknown;
   /** The chat, given how open details are laid out (null when closed). */
-  /**
-   * What's beside the chat (course details or the plan, which takes more room) and where, and whether
-   * course details are open in a window over the chat, which the composer stays above.
-   */
-  children: (layout: CoursePanelLayout | null, kind: 'course' | 'plan' | null, overChat: boolean) => ReactNode;
+  /** What's beside the chat (course details or the plan, which takes more room) and where. */
+  children: (layout: CoursePanelLayout | null, kind: 'course' | 'plan' | null) => ReactNode;
 };
 
 /**
@@ -136,7 +133,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
 
   return (
     <CoursePanelContext.Provider value={state}>
-      {children(detailsTakePanel ? layout : planOpen ? planLayout : null, detailsTakePanel ? 'course' : planOpen ? 'plan' : null, course !== null && layout === 'modal')}
+      {children(detailsTakePanel ? layout : planOpen ? planLayout : null, detailsTakePanel ? 'course' : planOpen ? 'plan' : null)}
       <AnimatePresence>
         {planOpen && !detailsTakePanel && (
           <PlanPanel

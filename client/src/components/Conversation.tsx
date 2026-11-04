@@ -109,7 +109,7 @@ export function Conversation({
       </button>}
 
       <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount}>
-        {(panel, kind, overChat) => (
+        {(panel, kind) => (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
           // Its width changes in one step, so the text rewraps once rather than every frame, and then
           // it slides from where it was to its new place alongside the panel (see useSlideOnResize).
@@ -159,8 +159,8 @@ export function Conversation({
               </div>
             </div>
 
-            {/* Over an open details modal the composer rises above the dim, without its white fade. */}
-            <div className={cn('pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-20', panel === 'side' ? 'md:px-6' : 'md:px-12', overChat ? 'z-[60]' : 'z-30 bg-gradient-to-t from-white via-white/95 to-transparent')}>
+            {/* The composer floats over the bottom of the chat, which fades out behind it. */}
+            <div className={cn('pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-white via-white/95 to-transparent px-4 pb-5 pt-20', panel === 'side' ? 'md:px-6' : 'md:px-12')}>
               <div className="pointer-events-auto mx-auto flex w-full max-w-3xl justify-center">{composer}</div>
             </div>
           </ChatColumn>
