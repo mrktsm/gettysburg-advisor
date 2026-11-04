@@ -677,11 +677,9 @@
 .plan-terms button { border-radius: 999px; padding: 0 8px; color: #747474; }
 .plan-terms button[aria-pressed='true'] { background: #e9f0fb; color: #043371; }
 
-/* On a wide screen the plan takes most of the window and the chat narrows to a rail beside it. */
-:root {
-  --plan-rail: clamp(360px, 30vw, 440px);
-  --plan-panel-width: calc(100vw - var(--plan-rail));
-}
+/* The plan is as wide as course details, beside a full-width chat. A wider plan with the chat as a
+   rail was tried and didn't work out; this variable is where to widen it again. */
+:root { --plan-panel-width: var(--course-panel-width); }
 .plan-panel-wide { width: var(--plan-panel-width); }
 .plan-sheet { height: 88dvh; }
 

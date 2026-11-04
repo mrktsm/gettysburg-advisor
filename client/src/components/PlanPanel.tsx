@@ -52,8 +52,8 @@ type PanelProps = {
   onClose: () => void;
 };
 
-/** Below this width the courses go under the week instead of beside it. */
-const SIDE_BY_SIDE = 720;
+/** Below this width the courses go under the week instead of beside it; only very wide screens have room. */
+const SIDE_BY_SIDE = 860;
 
 /**
  * The student's plan, with course details' header and footer. On a wide screen it takes most of the
