@@ -13,6 +13,17 @@ export type PlanEntry = { course: CourseCardData; section: string; slot: Slot };
 /** A usual full load at Gettysburg: four courses on the week, everything else an alternative. */
 export const WEEK_SIZE = 4;
 
+const SEASONS: Record<string, number> = { winter: 0, spring: 1, summer: 2, fall: 3 };
+
+/** Sorts terms by date, as "Fall 2026" before "Spring 2027"; a term it can't read goes last. */
+export function byTermDate(a: string, b: string) {
+  const key = (term: string) => {
+    const match = term.toLowerCase().match(/(winter|spring|summer|fall)\W*(\d{4})/);
+    return match ? Number(match[2]) * 10 + SEASONS[match[1]] : Number.MAX_SAFE_INTEGER;
+  };
+  return key(a) - key(b);
+}
+
 /** The courses on one term's week, in plan order. */
 export function weekOf(plan: PlanEntry[], term: string) {
   return plan.filter((entry) => entry.course.term === term && entry.slot === 'week');

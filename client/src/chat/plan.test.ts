@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { previewPlan } from './coursePreview';
-import { moveToSlot, slotForNew, WEEK_SIZE, weekOf, type PlanEntry } from './plan';
+import { byTermDate, moveToSlot, slotForNew, WEEK_SIZE, weekOf, type PlanEntry } from './plan';
 
 // Five sample Fall 2026 courses: four on the week, one alternative.
-const [cs216, econ103, math211, es196, psych101] = previewPlan.map((entry) => entry.course);
+const [cs216, econ103, math211, es196, psych101] = previewPlan.filter((entry) => entry.course.term === 'Fall 2026').map((entry) => entry.course);
 const fall = cs216.term;
 const entry = (course: PlanEntry['course'], slot: PlanEntry['slot']): PlanEntry => ({ course, section: 'A', slot });
 
@@ -46,5 +46,15 @@ describe('the week and its alternatives', () => {
     const plan = [entry(cs216, 'week')];
     expect(moveToSlot(plan, 'nope', 'alternative')).toBe(plan);
     expect(moveToSlot(plan, cs216.id, 'week')).toBe(plan);
+  });
+});
+
+describe('terms', () => {
+  it('sorts by date, whatever order they were added in', () => {
+    expect(['Spring 2027', 'Fall 2026', 'Summer 2027', 'Spring 2026'].sort(byTermDate)).toEqual(['Spring 2026', 'Fall 2026', 'Spring 2027', 'Summer 2027']);
+  });
+
+  it('reads the catalog spelling and puts unknown terms last', () => {
+    expect(['Fall, 2026', 'Someday', 'Spring, 2026'].sort(byTermDate)).toEqual(['Spring, 2026', 'Fall, 2026', 'Someday']);
   });
 });

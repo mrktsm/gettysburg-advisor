@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { AlignLeft, ArrowDownToLine, ArrowUpToLine, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
-import { conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, WEEK_SIZE, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
+import { byTermDate, conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, WEEK_SIZE, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
 import { shortSchedule, weekdays } from '../chat/schedule';
 import { availability } from '../chat/seats';
 import { cn } from '../lib/utils';
@@ -65,7 +65,7 @@ const SIDE_BY_SIDE = 640;
  * stays on top and the courses scroll under it.
  */
 export function PlanPanel({ layout, actions, onClose }: PanelProps) {
-  const { plan, removeFromPlan, chooseSection, moveInPlan } = useCoursePanel();
+  const { plan, planTerm, showPlanTerm, removeFromPlan, chooseSection, moveInPlan } = useCoursePanel();
   const closeRef = useRef<HTMLButtonElement>(null);
   const dragControls = useDragControls();
   const sheet = layout === 'sheet';
@@ -78,10 +78,10 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
   // Beside the courses the week fills the height. Above them it keeps a bit over half, and the list scrolls in the rest.
   const weekHeight = stacked ? Math.min(Math.round(body.height * 0.56), 440) : body.height - 24;
 
-  // A plan can span terms; it shows one at a time, the newest added first.
-  const terms = [...new Set(plan.map((entry) => entry.course.term))];
-  const [chosenTerm, setChosenTerm] = useState<string | null>(null);
-  const term = chosenTerm && terms.includes(chosenTerm) ? chosenTerm : terms[terms.length - 1];
+  // A plan can span terms, in date order; it shows one at a time: the one last added to or picked,
+  // else the latest.
+  const terms = [...new Set(plan.map((entry) => entry.course.term))].sort(byTermDate);
+  const term = planTerm && terms.includes(planTerm) ? planTerm : terms[terms.length - 1];
   const entries = plan.filter((entry) => entry.course.term === term);
   // The week is what goes on the calendar and what overlaps are checked against; alternatives wait below it.
   const week = entries.filter((entry) => entry.slot === 'week');
@@ -135,7 +135,7 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
             {terms.length > 1 ? (
               <span className="plan-terms" role="group" aria-label="Term">
                 {terms.map((item) => (
-                  <button key={item} type="button" aria-pressed={item === term} onClick={() => setChosenTerm(item)}>{item}</button>
+                  <button key={item} type="button" aria-pressed={item === term} onClick={() => showPlanTerm(item)}>{item}</button>
                 ))}
               </span>
             ) : (

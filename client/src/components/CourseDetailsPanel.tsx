@@ -55,6 +55,8 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
   // A mock for now: the plan lives in memory and is gone on reload.
   const [plan, setPlan] = useState<PlanEntry[]>(isPlanPreview ? previewPlan : []);
   const [planOpen, setPlanOpen] = useState(isPlanPreview);
+  // Follows the term of the latest course added, so adding a Spring course shows Spring.
+  const [planTerm, setPlanTerm] = useState<string | null>(null);
   // Each change to the plan says so for a moment, since the plan itself may be out of view.
   const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
   const wide = useMediaQuery(WIDE_QUERY);
@@ -90,6 +92,8 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
     saved,
     plan,
     planOpen,
+    planTerm,
+    showPlanTerm: setPlanTerm,
     open: (next, nextList, nextAnchor) => {
       if (document.activeElement instanceof HTMLElement) returnFocusRef.current = document.activeElement;
       setList(nextList);
@@ -110,6 +114,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
       const entry = { course: item, section: bestSection(item, week), slot };
       const clash = slot === 'week' ? conflictsFor(entry, week)[0] : undefined;
       setPlan((current) => [...current, entry]);
+      setPlanTerm(item.term);
       setNotice({
         key: Date.now(),
         text: slot === 'alternative'
