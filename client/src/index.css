@@ -735,6 +735,7 @@
 .plan-pop-note { display: block; margin-top: 4px; color: #747474; font-size: 13.5px; line-height: 1.45; }
 .plan-pop-rows .course-tag { margin-right: 6px; }
 .plan-pop-actions { display: flex; align-items: center; gap: 16px; margin-top: 22px; padding-right: 8px; }
+.plan-pop-actions > * { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .plan-pop { transition: none; } }
 /* A course's title opens its details card; the row stays marked while it's open. */
 .plan-row-open { display: block; text-align: left; cursor: pointer; }

@@ -16,6 +16,8 @@ const COMPOSER_ROOM = 140;
 type Props = {
   /** What opened the card: it sits beside this, and Escape returns focus to it. Without one it's centered. */
   anchor?: HTMLElement | null;
+  /** Space at the bottom of the window to keep clear, such as for the chat's composer. */
+  clearBottom?: number;
   labelledBy: string;
   onClose: () => void;
   children: ReactNode;
@@ -29,7 +31,7 @@ type Props = {
  * `data-autofocus`. A press elsewhere or Escape closes it, and Escape closes only the card, not a
  * panel underneath.
  */
-export function CoursePopover({ anchor, labelledBy, onClose, children }: Props) {
+export function CoursePopover({ anchor, clearBottom = EDGE, labelledBy, onClose, children }: Props) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; top: number; width: number } | null>(null);
 
@@ -63,7 +65,7 @@ export function CoursePopover({ anchor, labelledBy, onClose, children }: Props) 
       // Measured at its final width, since narrowing it makes it taller.
       card.style.width = `${width}px`;
       const height = card.offsetHeight;
-      const y = Math.min(Math.max(EDGE, box.top - 8), window.innerHeight - height - EDGE);
+      const y = Math.max(EDGE, Math.min(box.top - 8, window.innerHeight - height - clearBottom));
       setPlace({ left: x, top: y, width });
     };
     position();
@@ -73,7 +75,7 @@ export function CoursePopover({ anchor, labelledBy, onClose, children }: Props) 
       window.removeEventListener('resize', position);
       window.removeEventListener('scroll', position, true);
     };
-  }, [anchor]);
+  }, [anchor, clearBottom]);
 
   // Focus moves in once the card is placed; while it's still hidden for measuring, it can't take focus.
   const placed = place !== null;
@@ -117,7 +119,7 @@ export function CoursePopover({ anchor, labelledBy, onClose, children }: Props) 
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.16, ease: EASE }}
       className={cn('plan-pop soft-scroll', !anchor && 'plan-pop-centered')}
-      style={{ left: place?.left ?? 0, top: place?.top ?? 0, width: place?.width, visibility: place ? 'visible' : 'hidden' }}
+      style={{ left: place?.left ?? 0, top: place?.top ?? 0, width: place?.width, maxHeight: `calc(100dvh - ${EDGE + clearBottom}px)`, visibility: place ? 'visible' : 'hidden' }}
     >
       {children}
     </motion.div>

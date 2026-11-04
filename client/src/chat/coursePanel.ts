@@ -10,8 +10,8 @@ export type CoursePanelState = {
   saved: string[];
   plan: PlanEntry[];
   planOpen: boolean;
-  /** Opens a course from a list; the panel can step through the rest of that list. */
-  open: (course: CourseCardData, list: CourseCardData[]) => void;
+  /** Opens a course from a list; the panel can step through the rest of that list. `anchor` is what was clicked, which its card opens next to. */
+  open: (course: CourseCardData, list: CourseCardData[], anchor?: HTMLElement) => void;
   close: () => void;
   toggleSave: (course: CourseCardData) => void;
   togglePlan: () => void;

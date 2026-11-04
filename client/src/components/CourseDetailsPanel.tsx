@@ -15,7 +15,7 @@ import { availability } from '../chat/seats';
 /** Wide enough for the panel beside a full chat column. Narrower screens get a bottom sheet. */
 const WIDE_QUERY = '(min-width: 1024px)';
 
-/** Wide screens show details in a card centered over the chat; `?panel=side` brings back the side panel, to compare. */
+/** Wide screens show details in a card next to where the course was clicked; `?panel=side` brings back the side panel, to compare. */
 const WIDE_LAYOUT: 'side' | 'modal' = new URLSearchParams(window.location.search).get('panel') === 'side' ? 'side' : 'modal';
 
 function useMediaQuery(query: string) {
@@ -65,7 +65,9 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
   const planLayout: CoursePanelLayout = wide ? 'side' : 'sheet';
   const saved = plan.map((entry) => entry.course.id);
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  // The window over the chat leaves an open plan where it is; the side panel and phone sheet take its place.
+  // What was clicked to open details, which the card opens next to.
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  // The card leaves an open plan where it is; the side panel and phone sheet take its place.
   const detailsTakePanel = course !== null && layout !== 'modal';
 
   useEffect(() => {
@@ -90,9 +92,10 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
     saved,
     plan,
     planOpen,
-    open: (next, nextList) => {
+    open: (next, nextList, nextAnchor) => {
       if (document.activeElement instanceof HTMLElement) returnFocusRef.current = document.activeElement;
       setList(nextList);
+      setAnchor(nextAnchor ?? null);
       if (layout !== 'modal') setPlanOpen(false);
       setCourse((current) => (current?.id === next.id ? null : next));
     },
@@ -151,6 +154,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
           <CourseDetailsCard
             key={course.id}
             course={course}
+            anchor={anchor}
             saved={saved.includes(course.id)}
             onToggleSave={() => state.toggleSave(course)}
             onClose={close}
@@ -394,8 +398,12 @@ function CourseDetails({ course, position, onStep, layout, saved, onToggleSave, 
   );
 }
 
+/** Room kept clear at the bottom for the composer, which the card shouldn't cover. */
+const COMPOSER_ROOM = 140;
+
 type CardProps = {
   course: CourseCardData;
+  anchor: HTMLElement | null;
   saved: boolean;
   onToggleSave: () => void;
   onClose: () => void;
@@ -407,9 +415,9 @@ type CardProps = {
  * it's here, prerequisites, what it counts toward, and every section, with adding it to the plan
  * and asking about it at the bottom.
  */
-function CourseDetailsCard({ course, saved, onToggleSave, onClose, onAskAbout }: CardProps) {
+function CourseDetailsCard({ course, anchor, saved, onToggleSave, onClose, onAskAbout }: CardProps) {
   return (
-    <CoursePopover labelledBy={`course-pop-${course.id}`} onClose={onClose}>
+    <CoursePopover anchor={anchor} clearBottom={COMPOSER_ROOM} labelledBy={`course-pop-${course.id}`} onClose={onClose}>
       <div className="plan-pop-tools">
         <button data-autofocus type="button" title="Close" aria-label="Close course details" onClick={onClose} className="course-panel-close">
           <X aria-hidden="true" />
