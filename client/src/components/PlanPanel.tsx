@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { AlignLeft, ArrowDownToLine, ArrowUpToLine, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
+import { AlignLeft, ArrowDownToLine, Check, ArrowUpToLine, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
 import { byTermDate, conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, WEEK_SIZE, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
 import { shortSchedule, weekdays } from '../chat/schedule';
@@ -130,17 +130,20 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
         {sheet && <span aria-hidden="true" className="course-panel-grabber" />}
         <GettysburgLogo />
         <div className="min-w-0 flex-1">
-          <h2 id="plan-panel-title" className="course-panel-title">Your plan</h2>
-          <p className="course-panel-sub">
-            {terms.length > 1 ? (
-              <span className="plan-terms" role="group" aria-label="Term">
-                {terms.map((item) => (
-                  <button key={item} type="button" aria-pressed={item === term} onClick={() => showPlanTerm(item)}>{item}</button>
-                ))}
-              </span>
+          {/* The term is the heading; with more than one, it opens a menu of them. "Your plan" names it for screen readers. */}
+          <h2 id="plan-panel-title" className="course-panel-title plan-term-title">
+            <span className="sr-only">Your plan, </span>
+            {term && terms.length > 1 ? (
+              <TermMenu
+                terms={terms.map((item) => ({ term: item, count: plan.filter((entry) => entry.course.term === item).length }))}
+                current={term}
+                onPick={showPlanTerm}
+              />
             ) : (
-              <span>{term ?? 'No term yet'}</span>
+              term ?? 'Your plan'
             )}
+          </h2>
+          <p className="course-panel-sub">
             <span>{week.length} {week.length === 1 ? 'course' : 'courses'}</span>
             <span>{credits} {credits === 1 ? 'credit' : 'credits'}</span>
             {alternatives.length > 0 && <span>{alternatives.length} {alternatives.length === 1 ? 'alternative' : 'alternatives'}</span>}
@@ -575,5 +578,90 @@ function PlanCoursePopover({ entry, anchor, color, overlaps, weekFull, onMove, o
         {course.description && <li><AlignLeft aria-hidden="true" /><div className="plan-pop-desc">{course.description}</div></li>}
       </ul>
     </CoursePopover>
+  );
+}
+
+type TermMenuProps = {
+  terms: { term: string; count: number }[];
+  current: string;
+  onPick: (term: string) => void;
+};
+
+/**
+ * The plan's heading when it spans terms: the current term with a chevron, opening a menu of every
+ * term and how many courses each has. Arrow keys move through it, Enter picks, and Escape or a
+ * press elsewhere closes it without closing the plan.
+ */
+function TermMenu({ terms, current, onPick }: TermMenuProps) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLSpanElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    itemRefs.current[Math.max(0, terms.findIndex((item) => item.term === current))]?.focus();
+    const onPointerDown = (event: PointerEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [open, terms, current]);
+
+  const close = () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      // Stops here, so the plan's own Escape doesn't close the panel too.
+      event.stopPropagation();
+      close();
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const at = itemRefs.current.findIndex((item) => item === document.activeElement);
+    const next = (at + (event.key === 'ArrowDown' ? 1 : -1) + terms.length) % terms.length;
+    itemRefs.current[next]?.focus();
+  };
+
+  return (
+    <span ref={wrapRef} className="plan-term-wrap" onKeyDown={open ? onKeyDown : undefined}>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="plan-term-button"
+      >
+        {current}
+        <ChevronDown aria-hidden="true" />
+      </button>
+      {open && (
+        <span role="menu" aria-label="Semester" className="plan-term-menu">
+          {terms.map((item, index) => (
+            <button
+              key={item.term}
+              ref={(node) => { itemRefs.current[index] = node; }}
+              type="button"
+              role="menuitemradio"
+              aria-checked={item.term === current}
+              onClick={() => {
+                onPick(item.term);
+                close();
+              }}
+              className="plan-term-item"
+            >
+              <Check aria-hidden="true" className={cn(item.term !== current && 'invisible')} />
+              <span className="flex-1">{item.term}</span>
+              <span className="plan-term-count">{item.count} {item.count === 1 ? 'course' : 'courses'}</span>
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
   );
 }

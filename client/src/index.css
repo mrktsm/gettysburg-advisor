@@ -676,9 +676,31 @@
 }
 .plan-button-on, .plan-button-on:hover { background: #e9f0fb; box-shadow: none; color: #043371; }
 
-.plan-terms { display: inline-flex; gap: 2px; margin-left: -8px; }
-.plan-terms button { border-radius: 999px; padding: 0 8px; color: #747474; }
-.plan-terms button[aria-pressed='true'] { background: #e9f0fb; color: #043371; }
+/* The term as the plan's heading, and with more than one, a menu to switch between them. */
+.plan-term-title { position: relative; }
+.plan-term-wrap { position: relative; display: inline-block; }
+.plan-term-button { display: inline-flex; align-items: center; gap: 4px; margin: -2px 0 -2px -8px; border-radius: 10px; padding: 2px 6px 2px 8px; color: inherit; font: inherit; transition: background-color 150ms; }
+.plan-term-button:hover, .plan-term-button[aria-expanded='true'] { background: #f1f3f6; }
+.plan-term-button:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
+.plan-term-button svg { width: 20px; height: 20px; margin-top: 2px; color: #555; transition: transform 150ms; }
+.plan-term-button[aria-expanded='true'] svg { transform: rotate(180deg); }
+.plan-term-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: -8px;
+  z-index: 10;
+  display: flex;
+  min-width: 250px;
+  flex-direction: column;
+  border-radius: 16px;
+  background: #fff;
+  padding: 6px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 5%), 0 12px 32px -6px rgb(0 0 0 / 20%);
+}
+.plan-term-item { display: flex; align-items: center; gap: 10px; border-radius: 10px; padding: 9px 12px 9px 10px; color: #222; font-size: 15px; font-weight: 500; text-align: left; }
+.plan-term-item:hover, .plan-term-item:focus-visible { background: #f5f6f8; outline: none; }
+.plan-term-item svg { width: 16px; height: 16px; flex-shrink: 0; color: #043371; }
+.plan-term-count { color: #8a8a87; font-size: 13.5px; font-weight: 400; }
 
 /* Course details' width plus a column for the courses, always leaving the chat at least 520px. */
 :root { --plan-panel-width: min(calc(var(--course-panel-width) + 300px), calc(100vw - 520px)); }
