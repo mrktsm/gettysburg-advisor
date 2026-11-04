@@ -703,7 +703,7 @@
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   border-radius: 28px;
-  background: #f2f4f7;
+  background: #fff;
   padding: 12px 14px 22px 22px;
   color: #222;
   font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
