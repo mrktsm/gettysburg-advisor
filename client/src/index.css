@@ -719,7 +719,6 @@
    dashed hour lines, solid day dividers, and no frame around it. */
 /* The week sits on a soft rounded card, like Google Calendar's grid, so it reads as one object. */
 .plan-week { margin: 0; border-radius: 22px; background: #f5f6f8; padding: 14px 14px 12px 6px; }
-.plan-week-day { background: #fff; }
 .plan-week-days,
 .plan-week-grid { display: grid; grid-template-columns: 34px repeat(5, minmax(0, 1fr)); }
 .plan-week-days { height: 26px; color: #747474; font-size: 14.5px; text-align: center; }
@@ -727,9 +726,9 @@
 .plan-week-times { position: relative; }
 .plan-week-times span { position: absolute; right: 7px; transform: translateY(-50%); color: #9a9a97; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .plan-week-times small { margin-left: 1px; font-size: 9.5px; letter-spacing: 0.01em; }
-.plan-week-day { --plan-gap: 3px; position: relative; box-shadow: inset 1px 0 0 #ededeb; }
-.plan-week-day:last-child { box-shadow: inset 1px 0 0 #ededeb, inset -1px 0 0 #ededeb; }
-.plan-week-line { position: absolute; right: 0; left: 0; border-top: 1px dashed #e4e4e1; }
+.plan-week-day { --plan-gap: 3px; position: relative; box-shadow: inset 1px 0 0 #e3e5e9; }
+.plan-week-day:last-child { box-shadow: inset 1px 0 0 #e3e5e9, inset -1px 0 0 #e3e5e9; }
+.plan-week-line { position: absolute; right: 0; left: 0; border-top: 1px dashed #dcdfe4; }
 .plan-week-empty { position: absolute; inset: 0 0 0 34px; display: flex; align-items: center; justify-content: center; color: #9a9a97; font-size: 15px; }
 
 .plan-block {
