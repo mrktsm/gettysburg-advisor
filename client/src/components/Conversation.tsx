@@ -24,6 +24,8 @@ type ConversationProps = {
   onAttach: (course: CourseRef | null) => void;
   onFocusComposer: () => void;
   composer: ReactNode;
+  /** Buttons for the top right, beside the plan button (the summary). */
+  actions?: ReactNode;
   /** True whenever this session has no saved profile yet. */
   profileIncomplete?: boolean;
   onCompleteProfile?: () => void;
@@ -46,6 +48,7 @@ export function Conversation({
   onAttach,
   onFocusComposer,
   composer,
+  actions,
   profileIncomplete,
   onCompleteProfile,
   profilePanelOpen,
@@ -111,7 +114,10 @@ export function Conversation({
           // Its width changes in one step, so the text rewraps once rather than every frame, and then
           // it slides from where it was to its new place alongside the panel (see useSlideOnResize).
           <ChatColumn side={panel === 'side'}>
-            <PlanButton />
+            <div className="chat-actions">
+              <PlanButton />
+              {actions}
+            </div>
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom. */}
             <div

@@ -1,6 +1,5 @@
-/* Top right of the window; beside an open course panel it moves left to stay in view. */
-.summary-anchor { position: fixed; top: 16px; right: 16px; z-index: 60; }
-body:has(.course-panel-side) .summary-anchor { right: calc(var(--course-panel-width) + 16px); }
+/* Sits in the chat's top-right actions (.chat-actions), so its hint and error hang below it. */
+.summary-anchor { position: relative; }
 
 @media print {
   body * { visibility: hidden; }

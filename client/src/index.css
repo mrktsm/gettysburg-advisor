@@ -628,11 +628,18 @@
 }
 
 /* The plan: a button over the chat's top right, and a panel in the course panel's place. */
-.plan-button {
+/* Top right of the chat column: the plan button, then the summary. Both move with the column
+   when the course panel opens beside it. */
+.chat-actions {
   position: absolute;
   top: 16px;
   right: 16px;
   z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plan-button {
   display: inline-flex;
   height: 44px;
   align-items: center;
@@ -770,7 +777,7 @@
 .plan-fine { color: #747474; font-size: 14px; }
 
 @media (max-width: 520px) {
-  .plan-button { top: 12px; right: 12px; }
+  .chat-actions { top: 12px; right: 12px; }
 }
 
 /* A narrow panel (phones, smaller laptops) tightens the week: short labels, codes only, and

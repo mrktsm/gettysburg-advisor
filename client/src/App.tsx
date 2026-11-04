@@ -217,6 +217,15 @@ export default function App() {
                 onAttach={setAttachment}
                 onFocusComposer={() => setComposerFocus((n) => n + 1)}
                 composer={renderComposer('docked')}
+                actions={
+                  <SummaryButton
+                    enabled={status === 'idle' && canSummarize(messages)}
+                    loading={summarizing}
+                    hint={status === 'streaming' ? 'Wait for the reply to finish.' : TOO_LITTLE_MESSAGE}
+                    error={summaryError}
+                    onClick={summarize}
+                  />
+                }
                 profileIncomplete={!SKIP_INTAKE && profileLoaded && profile === null}
                 onCompleteProfile={() => setProfilePanelOpen(true)}
                 profilePanelOpen={profilePanelOpen}
@@ -239,15 +248,6 @@ export default function App() {
               />
             )}
           </AnimatePresence>
-          {screen === 'conversation' && (
-            <SummaryButton
-              enabled={status === 'idle' && canSummarize(messages)}
-              loading={summarizing}
-              hint={status === 'streaming' ? 'Wait for the reply to finish.' : TOO_LITTLE_MESSAGE}
-              error={summaryError}
-              onClick={summarize}
-            />
-          )}
           {summary && <SummaryPanel summary={summary} onClose={() => setSummary(null)} />}
         </main>
       </div>
