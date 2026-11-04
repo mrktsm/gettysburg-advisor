@@ -139,6 +139,10 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
           </p>
         </div>
         <div className="course-panel-tools">
+          {/* Mock: will send the plan to the advisor once it can read it. */}
+          <button type="button" disabled={entries.length === 0} className="plan-ask">
+            Ask about this plan
+          </button>
           <button ref={closeRef} type="button" aria-label="Close plan" onClick={onClose} className="course-panel-close">
             <X aria-hidden="true" />
           </button>
@@ -227,16 +231,10 @@ export function PlanPanel({ layout, onClose }: PanelProps) {
             </ul>
           </section>
         )}
+        {entries.length > 0 && <p className="plan-fine">For planning only. It doesn’t register you.</p>}
       </section>
       </div>
 
-      <footer className="course-panel-actions">
-        {/* Mock: will send the plan to the advisor once it can read it. */}
-        <button type="button" disabled={entries.length === 0} className="course-panel-primary plan-ask">
-          Ask about this plan
-        </button>
-        <p className="plan-fine">For planning only. It doesn’t register you.</p>
-      </footer>
     </>
   );
 

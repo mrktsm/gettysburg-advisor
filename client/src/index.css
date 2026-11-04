@@ -442,6 +442,9 @@
   .course-panel-head { flex-wrap: wrap; row-gap: 6px; }
   .course-panel-tools { order: -1; flex-basis: 100%; margin: 0 0 0 -8px; }
   .course-panel-head .course-panel-tools .course-panel-close:last-child { margin-left: auto; }
+  /* The plan's ask button rides on the right with close, rather than alone on the left. */
+  .course-panel-head .course-panel-tools .plan-ask { margin-left: auto; }
+  .course-panel-head .course-panel-tools .plan-ask + .course-panel-close:last-child { margin-left: 4px; }
 }
 .course-panel-grabber { position: absolute; top: 10px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 999px; background: #dcdcd9; }
 .course-panel-title { font-size: 20px; font-weight: 600; line-height: 1.3; }
@@ -805,9 +808,12 @@
 .plan-group-label span { color: #a3a3a0; font-weight: 500; font-variant-numeric: tabular-nums; }
 .plan-group-hint { margin: 2px 0 4px; color: #747474; font-size: 14px; }
 
-.plan-ask:disabled { background: rgb(4 51 113 / 10%); cursor: default; }
-.plan-ask { flex-shrink: 0; white-space: nowrap; }
-.plan-fine { color: #747474; font-size: 14px; }
+/* In the header beside close: a small pill rather than a footer of its own. */
+.plan-ask { height: 36px; flex-shrink: 0; margin-right: 4px; border-radius: 999px; background: #043371; padding: 0 16px; color: #fff; font-size: 14.5px; font-weight: 500; white-space: nowrap; transition: background-color 150ms; }
+.plan-ask:hover { background: #0a3f87; }
+.plan-ask:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
+.plan-ask:disabled { background: rgb(4 51 113 / 10%); color: #043371; cursor: default; }
+.plan-fine { margin-top: 18px; color: #9a9a97; font-size: 13px; }
 
 @media (max-width: 520px) {
   .chat-actions { top: 12px; right: 12px; }
