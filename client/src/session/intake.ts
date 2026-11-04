@@ -47,6 +47,10 @@ export type CatalogCourse = { course_id: string; code: string; title: string; su
 
 export type Profile = {
   profile_id: number;
+  /** Optional, free-typed, collected once at intake only — never editable
+   * via the My Profile panel; used to customize the "My Profile" trigger
+   * pill to "{name}'s Profile" when set. */
+  name: string | null;
   class_year: string;
   captured_at: string;
   interests: string[];
@@ -71,6 +75,7 @@ export type Catalogs = {
  * on resume so the student doesn't have to retype it. */
 export type ProfileSeed = Pick<Profile, 'class_year' | 'interests' | 'majors' | 'minors' | 'courses'> & {
   email?: string;
+  name?: string | null;
 };
 
 function fail(message: string): never {
@@ -123,7 +128,7 @@ export function parseIntakeExport(text: string): ProfileSeed {
   }
   const record = parsed as Record<string, unknown>;
 
-  const { class_year, interests, majors, minors, courses, email } = record;
+  const { class_year, interests, majors, minors, courses, email, name } = record;
 
   if (typeof class_year !== 'string' || class_year.trim() === '') {
     fail("That file isn't valid — it's missing a class year.");
@@ -147,10 +152,11 @@ export function parseIntakeExport(text: string): ProfileSeed {
     majors: majors as ProgramSelection[],
     minors: minors as ProgramSelection[],
     courses: courses as CourseSelection[],
-    // Lenient: an older export predating this field simply omits it, and
-    // that's fine — `email` is a pre-fill convenience, not a required part
-    // of the shape.
+    // Lenient: an older export predating either field simply omits it, and
+    // that's fine — both are pre-fill convenience, not a required part of
+    // the shape.
     ...(typeof email === 'string' && email.trim() ? { email: email.trim() } : {}),
+    ...(typeof name === 'string' && name.trim() ? { name: name.trim() } : {}),
   };
 }
 
@@ -160,6 +166,10 @@ type ProfileEnvelope =
 
 export type IntakeSubmission = {
   classYear: string;
+  /** Optional, only ever meaningfully set by `IntakeBoard`'s own Name
+   * field; `ProfilePanel`'s later saves forward whatever the already-
+   * loaded profile's `name` was, never exposing it as editable there. */
+  name?: string | null;
   interests: string[];
   majors: ProgramSelection[];
   minors: ProgramSelection[];
@@ -200,6 +210,7 @@ export async function submitProfile(submission: IntakeSubmission): Promise<Profi
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       class_year: submission.classYear,
+      name: submission.name ?? null,
       interests: submission.interests,
       majors: submission.majors,
       minors: submission.minors,

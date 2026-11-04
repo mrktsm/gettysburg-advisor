@@ -159,6 +159,239 @@ class EvaluateRequirementLineTests(unittest.TestCase):
         self.assertEqual(result["status"], "not_met")
         self.assertEqual(result["satisfying_courses"], ["LANG 101"])
 
+    def test_resolution_kind_is_passed_through(self):
+        result = evaluate_requirement_line(
+            _line(resolution_kind="subject_range"), resolved_satisfying_codes=["ENG 211"],
+            completed_courses=[], in_progress_courses=[],
+        )
+        self.assertEqual(result["resolution_kind"], "subject_range")
+
+    def test_all_courses_is_none_for_attribute_subject_and_subject_range_kinds(self):
+        for kind in ("attribute", "subject", "subject_range", "same_subject"):
+            result = evaluate_requirement_line(
+                _line(resolution_kind=kind), resolved_satisfying_codes=["ARTH 101"],
+                completed_courses=["ARTH 101"], in_progress_courses=[],
+            )
+            self.assertIsNone(result["all_courses"])
+
+    def test_same_subject_met_when_min_count_reached_within_one_subject(self):
+        # spec-4-8's real reported bug: JPN 301 has no catalog attribute of
+        # its own, but subject membership alone makes it eligible here.
+        result = evaluate_requirement_line(
+            _line(resolution_kind="same_subject", min_count=2),
+            resolved_satisfying_codes=["JPN 101", "JPN 202", "JPN 301", "SPAN 101", "SPAN 202"],
+            completed_courses=["JPN 202", "JPN 301"], in_progress_courses=[],
+        )
+        self.assertEqual(result["status"], "met")
+        self.assertEqual(result["satisfying_courses"], ["JPN 202", "JPN 301"])
+
+    def test_same_subject_matches_across_different_subjects_do_not_combine(self):
+        # One Spanish + one French match must NOT add up to min_count=2 --
+        # the whole point of this resolution_kind over a plain attribute
+        # tag, which never enforced "same language" at all.
+        result = evaluate_requirement_line(
+            _line(resolution_kind="same_subject", min_count=2),
+            resolved_satisfying_codes=["SPAN 101", "FREN 101"],
+            completed_courses=["SPAN 101", "FREN 101"], in_progress_courses=[],
+        )
+        self.assertEqual(result["status"], "not_met")
+        # Reports partial progress on the "winning" (alphabetically-first
+        # among ties) subject only, never a cross-subject blend.
+        self.assertEqual(result["satisfying_courses"], ["FREN 101"])
+
+    def test_same_subject_in_progress_mix_within_one_subject(self):
+        result = evaluate_requirement_line(
+            _line(resolution_kind="same_subject", min_count=2),
+            resolved_satisfying_codes=["JPN 202", "JPN 301"],
+            completed_courses=["JPN 202"], in_progress_courses=["JPN 301"],
+        )
+        self.assertEqual(result["status"], "in_progress")
+        self.assertEqual(result["satisfying_courses"], ["JPN 202", "JPN 301"])
+
+    def test_same_subject_no_matches_at_all_is_not_met_with_empty_list(self):
+        result = evaluate_requirement_line(
+            _line(resolution_kind="same_subject", min_count=2),
+            resolved_satisfying_codes=["JPN 202", "SPAN 101"],
+            completed_courses=[], in_progress_courses=[],
+        )
+        self.assertEqual(result["status"], "not_met")
+        self.assertEqual(result["satisfying_courses"], [])
+
+    def test_same_subject_picks_the_subject_with_the_most_partial_progress(self):
+        # Two subjects with partial progress, neither reaching min_count --
+        # the one with MORE matches wins, not just the alphabetically-first.
+        result = evaluate_requirement_line(
+            _line(resolution_kind="same_subject", min_count=3),
+            resolved_satisfying_codes=["JPN 101", "JPN 202", "SPAN 101"],
+            completed_courses=["JPN 101", "JPN 202", "SPAN 101"], in_progress_courses=[],
+        )
+        self.assertEqual(result["status"], "not_met")
+        self.assertEqual(result["satisfying_courses"], ["JPN 101", "JPN 202"])
+
+    def test_courses_kind_all_courses_shows_every_named_course_when_every_one_is_mandatory(self):
+        # Core (spec-4-9): min_count equals the full pool size (all 4 named
+        # courses individually mandatory) -- all 4 show up even though the
+        # line isn't yet met (only 3 of the required 4 are done), not just
+        # the 3 actually completed.
+        result = evaluate_requirement_line(
+            _line(resolution_kind="courses", min_count=4),
+            resolved_satisfying_codes=["A", "B", "C", "D"],
+            completed_courses=["A", "B", "C"], in_progress_courses=[],
+        )
+        self.assertEqual(result["status"], "not_met")
+        self.assertEqual(result["satisfying_courses"], ["A", "B", "C"])
+        self.assertEqual(
+            result["all_courses"],
+            [
+                {"code": "A", "status": "completed"},
+                {"code": "B", "status": "completed"},
+                {"code": "C", "status": "completed"},
+                {"code": "D", "status": "not_taken"},
+            ],
+        )
+
+    def test_courses_kind_pick_n_of_m_gets_no_all_courses_even_though_it_is_courses_kind(self):
+        # spec-4-9's real reported bug: min_count (2) LESS than the pool
+        # size (4) means this is really a pick-2-of-4 elective list (or an
+        # either/or alternative embedded in an otherwise-mandatory list,
+        # e.g. CS major's "CS 201 or MATH 215") -- showing every name with
+        # its own status would wrongly imply the untaken ones are still
+        # needed even once the line is already met via the others.
+        # `all_courses` must be `None` here, same as attribute/subject
+        # kinds, so the client falls through to the count-bar rendering.
+        result = evaluate_requirement_line(
+            _line(resolution_kind="courses", min_count=2),
+            resolved_satisfying_codes=["A", "B", "C", "D"],
+            completed_courses=["A", "B", "C"], in_progress_courses=[],
+        )
+        self.assertEqual(result["status"], "met")
+        self.assertEqual(result["satisfying_courses"], ["A", "B"])
+        self.assertIsNone(result["all_courses"])
+
+    def test_courses_kind_all_courses_marks_an_in_progress_named_course(self):
+        result = evaluate_requirement_line(
+            _line(resolution_kind="courses", min_count=3),
+            resolved_satisfying_codes=["A", "B", "C"],
+            completed_courses=["A"], in_progress_courses=["B"],
+        )
+        self.assertEqual(
+            result["all_courses"],
+            [
+                {"code": "A", "status": "completed"},
+                {"code": "B", "status": "in_progress"},
+                {"code": "C", "status": "not_taken"},
+            ],
+        )
+
+    def test_courses_kind_all_courses_preserves_authored_order_not_alphabetical(self):
+        result = evaluate_requirement_line(
+            _line(resolution_kind="courses", min_count=2),
+            resolved_satisfying_codes=["Z 999", "A 1"],
+            completed_courses=[], in_progress_courses=[],
+        )
+        self.assertEqual([entry["code"] for entry in result["all_courses"]], ["Z 999", "A 1"])
+
+    def test_either_or_group_slot_is_met_by_either_alternative_shown_as_one_row(self):
+        # The real reported bug, reproduced with the real CS major shape
+        # (spec-4-9): computer-science-ba:core has 7 slots (min_count=7),
+        # one of which is the group `["CS 201", "MATH 215"]` -- a student
+        # who took CS 201 (not MATH 215) should see this line fully met,
+        # with ONE "CS 201 or MATH 215" row marked completed, never two
+        # conflicting rows (one "completed", one wrongly "not_taken").
+        result = evaluate_requirement_line(
+            _line(resolution_kind="courses", min_count=7),
+            resolved_satisfying_codes=[
+                "CS 111", "CS 112", ["CS 201", "MATH 215"], "CS 216", "CS 221", "CS 301", "CS 440",
+            ],
+            completed_courses=["CS 111", "CS 112", "CS 201", "CS 216", "CS 221", "CS 301", "CS 440"],
+            in_progress_courses=[],
+        )
+        self.assertEqual(result["status"], "met")
+        self.assertIn("CS 201", result["satisfying_courses"])
+        self.assertNotIn("MATH 215", result["satisfying_courses"])
+        self.assertEqual(
+            result["all_courses"],
+            [
+                {"code": "CS 111", "status": "completed"},
+                {"code": "CS 112", "status": "completed"},
+                {"code": "CS 201 or MATH 215", "status": "completed"},
+                {"code": "CS 216", "status": "completed"},
+                {"code": "CS 221", "status": "completed"},
+                {"code": "CS 301", "status": "completed"},
+                {"code": "CS 440", "status": "completed"},
+            ],
+        )
+
+    def test_three_way_group_slot_label_uses_a_serial_comma(self):
+        # anthropology-minor:core's real shape: "One from: ANTH 300, 323,
+        # or 324" -- a 3-way group, not just a pair.
+        result = evaluate_requirement_line(
+            _line(resolution_kind="courses", min_count=1),
+            resolved_satisfying_codes=[["ANTH 300", "ANTH 323", "ANTH 324"]],
+            completed_courses=["ANTH 323"], in_progress_courses=[],
+        )
+        self.assertEqual(result["status"], "met")
+        self.assertEqual(
+            result["all_courses"],
+            [{"code": "ANTH 300, ANTH 323, or ANTH 324", "status": "completed"}],
+        )
+
+    def test_either_or_group_slot_not_yet_taken_shows_one_not_taken_row(self):
+        result = evaluate_requirement_line(
+            _line(resolution_kind="courses", min_count=2),
+            resolved_satisfying_codes=["CS 111", ["CS 201", "MATH 215"]],
+            completed_courses=["CS 111"], in_progress_courses=[],
+        )
+        self.assertEqual(result["status"], "not_met")
+        self.assertEqual(
+            result["all_courses"],
+            [
+                {"code": "CS 111", "status": "completed"},
+                {"code": "CS 201 or MATH 215", "status": "not_taken"},
+            ],
+        )
+
+    def test_either_or_group_slot_in_progress_via_one_alternative(self):
+        result = evaluate_requirement_line(
+            _line(resolution_kind="courses", min_count=2),
+            resolved_satisfying_codes=["CS 111", ["CS 201", "MATH 215"]],
+            completed_courses=["CS 111"], in_progress_courses=["MATH 215"],
+        )
+        self.assertEqual(result["status"], "in_progress")
+        self.assertIn("MATH 215", result["satisfying_courses"])
+        self.assertEqual(
+            result["all_courses"],
+            [
+                {"code": "CS 111", "status": "completed"},
+                {"code": "CS 201 or MATH 215", "status": "in_progress"},
+            ],
+        )
+
+    def test_either_or_group_completing_both_alternatives_only_claims_one(self):
+        # A student who happens to take BOTH CS 201 and MATH 215 only
+        # "uses" one of them for this slot -- the other stays unclaimed,
+        # available for compute_program_progress's cross-line dedupe to
+        # hand to some other line that might also reference it.
+        result = evaluate_requirement_line(
+            _line(resolution_kind="courses", min_count=1),
+            resolved_satisfying_codes=[["CS 201", "MATH 215"]],
+            completed_courses=["CS 201", "MATH 215"], in_progress_courses=[],
+        )
+        self.assertEqual(result["status"], "met")
+        self.assertEqual(result["satisfying_courses"], ["CS 201"])
+
+    def test_courses_kind_pick_n_of_m_with_a_group_still_falls_back_to_elective_if_min_count_is_less_than_slot_count(self):
+        # Defensive: grouping is only ever authored inside a fully-core
+        # (min_count == slot count) line, but the elective fallback path
+        # must still never crash if it somehow saw a group anyway.
+        result = evaluate_requirement_line(
+            _line(resolution_kind="courses", min_count=1),
+            resolved_satisfying_codes=["A", ["B", "C"]],
+            completed_courses=["B"], in_progress_courses=[],
+        )
+        self.assertEqual(result["status"], "met")
+        self.assertIsNone(result["all_courses"])
+
     def test_surplus_matches_beyond_min_count_are_not_all_claimed(self):
         # Two completed matches but only one is required -- only one should
         # be named, so the other stays available for compute_program_progress's
@@ -394,14 +627,21 @@ class GetMajorProgressForSessionTests(DegreeProgressServiceFixture, unittest.Tes
     def test_no_major_declared_is_not_applicable(self):
         self._create_session_with_profile("tok-undecided", majors=[])
         result = self.get_major_progress("tok-undecided")
-        self.assertEqual(result, {"status": "not_applicable", "lines": []})
+        self.assertEqual(result, {"status": "not_applicable", "programs": []})
 
-    def test_major_with_no_authored_checklist_is_unavailable(self):
+    def test_major_with_no_authored_checklist_is_its_own_unavailable_program_entry(self):
         self._create_session_with_profile(
             "tok-unavailable", majors=[{"program": "Globalization Studies", "status": "declared"}],
         )
         result = self.get_major_progress("tok-unavailable")
-        self.assertEqual(result, {"status": "unavailable", "lines": []})
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(len(result["programs"]), 1)
+        entry = result["programs"][0]
+        self.assertEqual(entry["program"], "Globalization Studies")
+        self.assertEqual(entry["program_status"], "declared")
+        self.assertFalse(entry["available"])
+        self.assertIsNone(entry["program_id"])
+        self.assertEqual(entry["lines"], [])
 
     def test_declared_major_with_authored_checklist_returns_ok_with_evaluated_lines(self):
         self._create_session_with_profile(
@@ -410,12 +650,33 @@ class GetMajorProgressForSessionTests(DegreeProgressServiceFixture, unittest.Tes
         )
         result = self.get_major_progress("tok-ok")
         self.assertEqual(result["status"], "ok")
-        self.assertEqual(result["program_id"], "curriculum")
-        self.assertEqual(result["title"], "Computer Science - BA")
-        by_id = {line["requirement_line_id"]: line for line in result["lines"]}
+        entry = result["programs"][0]
+        self.assertTrue(entry["available"])
+        self.assertEqual(entry["program_id"], "curriculum")
+        self.assertEqual(entry["title"], "Computer Science - BA")
+        by_id = {line["requirement_line_id"]: line for line in entry["lines"]}
         self.assertEqual(by_id["curriculum:humanities"]["status"], "met")
 
-    def test_declared_major_wins_over_intended_regardless_of_list_position(self):
+    def test_two_declared_majors_both_appear_in_list_order(self):
+        self._create_session_with_profile(
+            "tok-double",
+            majors=[
+                {"program": "Globalization Studies", "status": "declared"},
+                {"program": "Computer Science - BA", "status": "declared"},
+            ],
+        )
+        result = self.get_major_progress("tok-double")
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(len(result["programs"]), 2)
+        # List order mirrors the profile's own order, not reordered by
+        # declared/intended priority (spec-4-7).
+        self.assertEqual(result["programs"][0]["program"], "Globalization Studies")
+        self.assertFalse(result["programs"][0]["available"])
+        self.assertEqual(result["programs"][1]["program"], "Computer Science - BA")
+        self.assertTrue(result["programs"][1]["available"])
+        self.assertEqual(result["programs"][1]["program_id"], "curriculum")
+
+    def test_both_declared_and_intended_majors_each_get_their_own_entry(self):
         self._create_session_with_profile(
             "tok-priority",
             majors=[
@@ -425,7 +686,10 @@ class GetMajorProgressForSessionTests(DegreeProgressServiceFixture, unittest.Tes
         )
         result = self.get_major_progress("tok-priority")
         self.assertEqual(result["status"], "ok")
-        self.assertEqual(result["program_id"], "curriculum")
+        self.assertEqual(len(result["programs"]), 2)
+        self.assertEqual(result["programs"][0]["program_status"], "intended")
+        self.assertEqual(result["programs"][1]["program_status"], "declared")
+        self.assertEqual(result["programs"][1]["program_id"], "curriculum")
 
 
 class GetMinorProgressForSessionTests(DegreeProgressServiceFixture, unittest.TestCase):
@@ -476,14 +740,20 @@ class GetMinorProgressForSessionTests(DegreeProgressServiceFixture, unittest.Tes
     def test_no_minor_declared_is_not_applicable(self):
         self._create_session_with_profile("tok-undecided-m", minors=[])
         result = self.get_minor_progress("tok-undecided-m")
-        self.assertEqual(result, {"status": "not_applicable", "lines": []})
+        self.assertEqual(result, {"status": "not_applicable", "programs": []})
 
-    def test_minor_with_no_authored_checklist_is_unavailable(self):
+    def test_minor_with_no_authored_checklist_is_its_own_unavailable_program_entry(self):
         self._create_session_with_profile(
             "tok-unavailable-m", minors=[{"program": "Classics-M", "status": "declared"}],
         )
         result = self.get_minor_progress("tok-unavailable-m")
-        self.assertEqual(result, {"status": "unavailable", "lines": []})
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(len(result["programs"]), 1)
+        entry = result["programs"][0]
+        self.assertEqual(entry["program"], "Classics-M")
+        self.assertFalse(entry["available"])
+        self.assertIsNone(entry["program_id"])
+        self.assertEqual(entry["lines"], [])
 
     def test_declared_minor_with_authored_checklist_returns_ok_with_evaluated_lines(self):
         self._create_session_with_profile(
@@ -492,22 +762,28 @@ class GetMinorProgressForSessionTests(DegreeProgressServiceFixture, unittest.Tes
         )
         result = self.get_minor_progress("tok-ok-m")
         self.assertEqual(result["status"], "ok")
-        self.assertEqual(result["program_id"], "curriculum")
-        self.assertEqual(result["title"], "Computer Science-M")
-        by_id = {line["requirement_line_id"]: line for line in result["lines"]}
+        entry = result["programs"][0]
+        self.assertTrue(entry["available"])
+        self.assertEqual(entry["program_id"], "curriculum")
+        self.assertEqual(entry["title"], "Computer Science-M")
+        by_id = {line["requirement_line_id"]: line for line in entry["lines"]}
         self.assertEqual(by_id["curriculum:humanities"]["status"], "met")
 
-    def test_declared_minor_wins_over_intended_regardless_of_list_position(self):
+    def test_two_declared_minors_both_appear_in_list_order(self):
         self._create_session_with_profile(
-            "tok-priority-m",
+            "tok-double-m",
             minors=[
-                {"program": "Classics-M", "status": "intended"},
+                {"program": "Classics-M", "status": "declared"},
                 {"program": "Computer Science-M", "status": "declared"},
             ],
         )
-        result = self.get_minor_progress("tok-priority-m")
+        result = self.get_minor_progress("tok-double-m")
         self.assertEqual(result["status"], "ok")
-        self.assertEqual(result["program_id"], "curriculum")
+        self.assertEqual(len(result["programs"]), 2)
+        self.assertEqual(result["programs"][0]["program"], "Classics-M")
+        self.assertFalse(result["programs"][0]["available"])
+        self.assertEqual(result["programs"][1]["program"], "Computer Science-M")
+        self.assertTrue(result["programs"][1]["available"])
 
 
 class ResolveSatisfyingCodesTests(unittest.TestCase):
@@ -537,6 +813,16 @@ class ResolveSatisfyingCodesTests(unittest.TestCase):
 
         self.assertEqual(result, ["ENG 211", "ENG 289"])
         resolve.assert_called_once_with("ENG", 210, 289, "fake-catalog-path")
+
+    def test_same_subject_dispatches_to_resolve_same_subject_courses(self):
+        line = {"resolution_kind": "same_subject", "satisfying_subjects": ["JPN", "SPAN"]}
+        with patch.object(
+            requirement_store, "resolve_same_subject_courses", return_value=["JPN 202", "SPAN 101"],
+        ) as resolve:
+            result = _resolve_satisfying_codes(line, catalog_db_path="fake-catalog-path")
+
+        self.assertEqual(result, ["JPN 202", "SPAN 101"])
+        resolve.assert_called_once_with(["JPN", "SPAN"], "fake-catalog-path")
 
 
 if __name__ == "__main__":

@@ -39,6 +39,11 @@ type IntakeBoardProps = {
  * filter, and dedupe-on-add logic live in one place, not two. */
 export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProps) {
   const [catalogs, setCatalogs] = useState<Catalogs | null>(null);
+  // Optional, free-typed, collected only here — never shown or editable in
+  // "My Profile" (a later profile edit there just forwards whatever was
+  // saved here, unchanged). Used to customize the "My Profile" trigger
+  // pill to "{name}'s Profile" once set (see App.tsx/Conversation.tsx).
+  const [name, setName] = useState(initialProfile?.name ?? '');
   const [classYear, setClassYear] = useState<string | null>(initialProfile?.class_year ?? null);
   const [interests, setInterests] = useState<string[]>(initialProfile?.interests ?? []);
   const [majors, setMajors] = useState<ProgramSelection[]>(initialProfile?.majors ?? []);
@@ -101,7 +106,7 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
     setSaving(true);
     setError(null);
     try {
-      const profile = await submitProfile({ classYear, interests, majors, minors, courses });
+      const profile = await submitProfile({ classYear, name: name.trim() || null, interests, majors, minors, courses });
       // The save succeeded — the popup below asks about emailing a copy
       // next, rather than sending it automatically.
       setSavedProfile(profile);
@@ -144,6 +149,23 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
         )}
 
         <p className="mb-8 font-ui text-[14px] font-medium text-gburg-gray">A few quick questions</p>
+
+        <div className="mb-9">
+          <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
+            What's your name?
+          </h2>
+          <p className="mb-4 font-ui text-[13px] text-gburg-gray">
+            Optional — just used to personalize things like the "My Profile" button.
+          </p>
+          <input
+            type="text"
+            aria-label="Your name"
+            value={name}
+            disabled={saving}
+            onChange={(event) => setName(event.target.value)}
+            className="max-w-sm rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5 font-ui text-[16px] text-gburg-ink outline-none disabled:cursor-not-allowed disabled:opacity-60"
+          />
+        </div>
 
         <div className="mb-9">
           <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">

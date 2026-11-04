@@ -99,8 +99,13 @@ class InitRequirementsDbTests(unittest.TestCase):
         self.assertEqual(humanities["satisfying_value"], "GHUM")
 
         language = lines["curriculum:non-native-language"]
-        self.assertEqual(language["satisfying_attribute"], "GBC")
-        self.assertEqual(language["satisfying_value"], "GSL")
+        self.assertEqual(language["resolution_kind"], "same_subject")
+        self.assertIsNone(language["satisfying_attribute"])
+        self.assertIsNone(language["satisfying_value"])
+        self.assertEqual(
+            json.loads(language["satisfying_subjects"]),
+            ["ARB", "CHN", "FREN", "GER", "ITAL", "JPN", "LAT", "PORT", "SPAN"],
+        )
         self.assertEqual(language["min_count"], 2)
 
         for line in lines.values():
@@ -390,6 +395,118 @@ class MigrateRequirementLinesSchemaTests(unittest.TestCase):
         self.assertEqual(len(lines), 12)
 
 
+class MigrateNonNativeLanguageResolutionTests(unittest.TestCase):
+    """spec-4-8: the real, already-live `curriculum:non-native-language`
+    row (previously `resolution_kind='attribute'`, GBC='GSL') must migrate
+    in place to `same_subject` -- `_seed()`'s `INSERT OR IGNORE` alone
+    would never touch an already-existing row, so this is its own
+    dedicated, idempotent migration step.
+    """
+
+    # The post-spec-4-1 shape (has satisfying_min_number/max_number, not
+    # yet satisfying_subjects) -- the realistic "existing db from before
+    # this fix" starting point.
+    POST_4_1_REQUIREMENT_LINES_SQL = """
+        CREATE TABLE requirement_lines (
+            id                      TEXT PRIMARY KEY,
+            program_id              TEXT NOT NULL REFERENCES programs(program_id),
+            requirement_name        TEXT NOT NULL,
+            resolution_kind         TEXT NOT NULL CHECK (resolution_kind IN ('courses', 'attribute', 'subject', 'subject_range')),
+            satisfying_courses      TEXT,
+            satisfying_attribute    TEXT,
+            satisfying_value        TEXT,
+            satisfying_subject      TEXT,
+            satisfying_min_number   INTEGER,
+            satisfying_max_number   INTEGER,
+            min_count               INTEGER NOT NULL DEFAULT 1 CHECK (min_count > 0),
+            official_text           TEXT,
+            source_url              TEXT
+        )
+    """
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.db_path = Path(self.directory.name) / "requirements_test.db"
+
+        con = sqlite3.connect(self.db_path)
+        try:
+            con.execute("PRAGMA foreign_keys = ON")
+            con.execute(
+                """CREATE TABLE programs (
+                    program_id TEXT PRIMARY KEY,
+                    program_type TEXT NOT NULL CHECK (program_type IN ('major', 'minor', 'curriculum')),
+                    title TEXT NOT NULL,
+                    source_url TEXT
+                )"""
+            )
+            con.execute(self.POST_4_1_REQUIREMENT_LINES_SQL)
+            con.execute(
+                "INSERT INTO programs (program_id, program_type, title, source_url) "
+                "VALUES ('curriculum', 'curriculum', 'Gettysburg Curriculum', 'https://example.edu/checksheet')"
+            )
+            con.execute(
+                """INSERT INTO requirement_lines
+                   (id, program_id, requirement_name, resolution_kind,
+                    satisfying_attribute, satisfying_value, min_count)
+                   VALUES ('curriculum:non-native-language', 'curriculum', 'Non-Native Language',
+                           'attribute', 'GBC', 'GSL', 2)"""
+            )
+            con.commit()
+        finally:
+            con.close()
+
+    def _row(self):
+        con = sqlite3.connect(self.db_path)
+        try:
+            con.row_factory = sqlite3.Row
+            return dict(con.execute(
+                "SELECT * FROM requirement_lines WHERE id = 'curriculum:non-native-language'"
+            ).fetchone())
+        finally:
+            con.close()
+
+    def test_old_attribute_row_migrates_to_same_subject(self):
+        main(db_path=self.db_path, schema_path=SCHEMA_PATH)
+        row = self._row()
+        self.assertEqual(row["resolution_kind"], "same_subject")
+        self.assertIsNone(row["satisfying_attribute"])
+        self.assertIsNone(row["satisfying_value"])
+        self.assertEqual(
+            json.loads(row["satisfying_subjects"]),
+            ["ARB", "CHN", "FREN", "GER", "ITAL", "JPN", "LAT", "PORT", "SPAN"],
+        )
+        self.assertEqual(row["min_count"], 2)
+
+    def test_second_run_is_a_no_op(self):
+        main(db_path=self.db_path, schema_path=SCHEMA_PATH)
+        first = self._row()
+        main(db_path=self.db_path, schema_path=SCHEMA_PATH)
+        second = self._row()
+        self.assertEqual(first, second)
+
+    def test_fresh_seed_already_matches_the_migrated_shape(self):
+        # A brand-new db (no pre-existing row to migrate) must still end up
+        # with the identical, already-fixed shape straight from
+        # requirement_seeds.json -- confirms the migration and the seed
+        # data don't drift apart from each other.
+        fresh_path = Path(self.directory.name) / "fresh.db"
+        main(db_path=fresh_path, schema_path=SCHEMA_PATH)
+        con = sqlite3.connect(fresh_path)
+        try:
+            con.row_factory = sqlite3.Row
+            row = dict(con.execute(
+                "SELECT * FROM requirement_lines WHERE id = 'curriculum:non-native-language'"
+            ).fetchone())
+        finally:
+            con.close()
+        self.assertEqual(row["resolution_kind"], "same_subject")
+        self.assertEqual(
+            json.loads(row["satisfying_subjects"]),
+            ["ARB", "CHN", "FREN", "GER", "ITAL", "JPN", "LAT", "PORT", "SPAN"],
+        )
+
+
 class RequirementLinesCheckConstraintTests(unittest.TestCase):
     """A malformed row (two resolution mechanisms set, or none) must fail
     loudly at the DB level -- SQLite IntegrityError, not a silent partial
@@ -467,6 +584,35 @@ class RequirementLinesCheckConstraintTests(unittest.TestCase):
                     satisfying_min_number, satisfying_max_number)
                    VALUES ('bad:row', 'curriculum', 'Bad Row', 'subject_range', 210, 289)"""
             )
+
+    def test_same_subject_missing_satisfying_subjects_is_rejected(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.conn.execute(
+                """INSERT INTO requirement_lines
+                   (id, program_id, requirement_name, resolution_kind)
+                   VALUES ('bad:row', 'curriculum', 'Bad Row', 'same_subject')"""
+            )
+
+    def test_same_subject_with_an_attribute_also_set_is_rejected(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.conn.execute(
+                """INSERT INTO requirement_lines
+                   (id, program_id, requirement_name, resolution_kind,
+                    satisfying_subjects, satisfying_attribute, satisfying_value)
+                   VALUES ('bad:row', 'curriculum', 'Bad Row', 'same_subject', '["JPN"]', 'GBC', 'GSL')"""
+            )
+
+    def test_valid_same_subject_row_is_accepted(self):
+        self.conn.execute(
+            """INSERT INTO requirement_lines
+               (id, program_id, requirement_name, resolution_kind, satisfying_subjects, min_count)
+               VALUES ('good:row', 'curriculum', 'Good Row', 'same_subject', '["JPN", "SPAN"]', 2)"""
+        )
+        row = dict(zip(
+            [c[0] for c in self.conn.execute("SELECT * FROM requirement_lines WHERE id='good:row'").description],
+            self.conn.execute("SELECT * FROM requirement_lines WHERE id='good:row'").fetchone(),
+        ))
+        self.assertEqual(row["satisfying_subjects"], '["JPN", "SPAN"]')
 
 
 if __name__ == "__main__":

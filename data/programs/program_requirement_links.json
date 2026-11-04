@@ -347,6 +347,12 @@
       "note": "The scraped page (academics-all-programs-interdisciplinary-studies-civil-war-era-studies.json) has no requirements section at all -- only descriptive program/Fellows-program/internship/learning-outcomes prose -- so there is no required-course-count or course-list text to author a line from."
     },
     {
+      "code": "DS-M",
+      "program_type": "minor",
+      "program_id": "data-science-minor",
+      "note": null
+    },
+    {
       "code": "EAS-M",
       "program_type": "minor",
       "program_id": null,

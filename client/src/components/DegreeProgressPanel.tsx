@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, X } from 'lucide-react';
-import type { ProgressFetchResult, RequirementLine } from '../session/degreeProgress';
+import type { ProgramProgress, ProgressFetchResult, RequirementLine } from '../session/degreeProgress';
 
 /** Matches `ProfilePanel`'s breakpoint exactly: side panel beside the chat
  * on wide screens, modal bottom sheet on narrow. */
@@ -26,6 +26,21 @@ const STATUS_LABEL: Record<RequirementLine['status'], string> = {
   not_met: 'Not met',
 };
 
+const ALL_COURSES_LABEL: Record<'completed' | 'in_progress' | 'not_taken', string> = {
+  completed: 'Completed',
+  in_progress: 'In progress',
+  not_taken: 'Not taken',
+};
+
+/** Q1 (spec-4-7, resolved): default to the first entry with `status:
+ * "declared"` in the profile's own list order if any exist, else the
+ * first entry overall -- mirrors the *old* priority-pick logic, but now
+ * only picks which tab starts active, never which ones exist. */
+function defaultActiveIndex(programs: ProgramProgress[]): number {
+  const declaredIndex = programs.findIndex((program) => program.programStatus === 'declared');
+  return declaredIndex !== -1 ? declaredIndex : 0;
+}
+
 type DegreeProgressPanelProps = {
   /** Used only for element keys/`aria` ids -- no longer drives the fetch
    * itself (`fetchProgress` does, see below). This story's second
@@ -45,6 +60,12 @@ type DegreeProgressPanelProps = {
    * the curriculum panel passes `() => fetchDegreeProgress('curriculum')`,
    * the major panel passes `fetchMajorProgress` directly. */
   fetchProgress: () => Promise<ProgressFetchResult>;
+  /** Shown for a `'not_applicable'` result (an empty `majors`/`minors`
+   * list) -- the curriculum instantiation never produces this status, so
+   * it can omit this prop; the major/minor instantiations each pass their
+   * own noun so the message never says "major" while showing the Minor
+   * Progress panel, or vice versa. */
+  emptyMessage?: string;
   /** Fires exactly once, the first time this mount's fetch settles --
    * `true` only for a real `status: "ok"` response, `false` for every
    * other terminal state (`not_applicable`/`unavailable`/`failed`).
@@ -76,11 +97,16 @@ export function DegreeProgressPanel({
   open,
   onClose,
   fetchProgress,
+  emptyMessage = "You haven't declared or indicated an intended selection yet.",
   onFirstLoadResolved,
 }: DegreeProgressPanelProps) {
   const layout: 'side' | 'sheet' = useMediaQuery(WIDE_QUERY) ? 'side' : 'sheet';
 
   const [result, setResult] = useState<ProgressFetchResult | null>(null);
+  // Which program's tab is showing -- only rendered as a visible tab strip
+  // when `result.programs.length > 1` (spec-4-7), but always indexes into
+  // `result.programs` for the content below, single-entry case included.
+  const [activeIndex, setActiveIndex] = useState(0);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   // Two independent aria-live regions (EXPERIENCE.md): one announces the
   // panel having opened, the other announces its content having loaded or
@@ -112,6 +138,7 @@ export function DegreeProgressPanel({
     fetchProgressRef.current().then((next) => {
       if (cancelled) return;
       setResult(next);
+      if (next.status === 'ok') setActiveIndex(defaultActiveIndex(next.programs));
       if (!resolvedOnceRef.current) {
         resolvedOnceRef.current = true;
         onFirstLoadResolved(next.status === 'ok');
@@ -138,6 +165,7 @@ export function DegreeProgressPanel({
     fetchProgressRef.current().then((next) => {
       if (cancelled) return;
       setResult(next);
+      if (next.status === 'ok') setActiveIndex(defaultActiveIndex(next.programs));
     });
     return () => {
       cancelled = true;
@@ -210,63 +238,179 @@ export function DegreeProgressPanel({
           </p>
         )}
         {result?.status === 'not_applicable' && (
-          <p className="mt-2 font-ui text-[15px] text-gburg-gray">
-            You haven't declared or indicated an intended major yet.
-          </p>
+          <p className="mt-2 font-ui text-[15px] text-gburg-gray">{emptyMessage}</p>
         )}
-        {result?.status === 'unavailable' && (
-          <p className="mt-2 font-ui text-[15px] text-gburg-gray">
-            A checklist isn't available yet for your declared/intended major. Please check with your advisor.
-          </p>
-        )}
-        {result?.status === 'ok' && (
-          <ul className="flex flex-col gap-2">
-            {result.lines.map((line) => {
-              const isExpanded = Boolean(expanded[line.requirement_line_id]);
-              return (
-                <li key={line.requirement_line_id} className="rounded-xl border border-black/5 bg-black/[0.02]">
-                  <button
-                    type="button"
-                    aria-expanded={isExpanded}
-                    onClick={() => toggleExpanded(line.requirement_line_id)}
-                    className="flex w-full items-center gap-3 px-3 py-3 text-left"
-                  >
-                    <ChevronDown
-                      aria-hidden="true"
-                      className={`h-4 w-4 shrink-0 transition-transform ${isExpanded ? '' : '-rotate-90'}`}
-                    />
-                    <span className="flex-1 font-ui text-[15px] text-gburg-ink">{line.requirement_name}</span>
-                    <span
-                      className={
-                        'shrink-0 rounded-full px-2 py-0.5 font-ui text-[12px] font-medium ' +
-                        (line.status === 'met'
-                          ? 'bg-green-100 text-green-800'
-                          : line.status === 'in_progress'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-gburg-gray/15 text-gburg-gray')
-                      }
-                    >
-                      {STATUS_LABEL[line.status]}
-                    </span>
-                  </button>
-                  {isExpanded && (
-                    <ul className="flex flex-col gap-1 px-3 pb-3 pl-10 font-ui text-[13px] text-gburg-gray">
-                      {line.satisfying_courses.length === 0 && (
-                        <li>No courses applied yet.</li>
-                      )}
-                      {line.satisfying_courses.map((code) => (
-                        // `term` is always null here (Story 3.1's accepted
-                        // v1 limitation) -- the course name alone, never a
-                        // placeholder implying a term exists.
-                        <li key={code}>{code}</li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        {result?.status === 'ok' && (() => {
+          const programs = result.programs;
+          const active = programs[activeIndex] ?? programs[0];
+          return (
+            <>
+              {programs.length > 1 && (
+                <div role="tablist" aria-label={`${title} selections`} className="mb-3 flex flex-wrap gap-1.5">
+                  {programs.map((program, index) => {
+                    const isActive = program === active;
+                    return (
+                      <button
+                        key={`${program.program}-${index}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setActiveIndex(index)}
+                        className={
+                          'flex items-center gap-1.5 rounded-full px-3 py-1.5 font-ui text-[13px] font-medium transition-colors ' +
+                          (isActive
+                            ? 'bg-gburg-ink text-white'
+                            : 'bg-black/[0.04] text-gburg-gray hover:bg-black/[0.08]')
+                        }
+                      >
+                        {program.title}
+                        <span
+                          className={
+                            'rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase ' +
+                            (isActive ? 'bg-white/20 text-white' : 'bg-black/10 text-gburg-gray')
+                          }
+                        >
+                          {program.programStatus === 'declared' ? 'Declared' : 'Intended'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {!active.available && (
+                <p className="mt-2 font-ui text-[15px] text-gburg-gray">
+                  A checklist isn't available yet for {active.title}. Please check with your advisor.
+                </p>
+              )}
+
+              {active.available && (
+                <ul className="flex flex-col gap-2">
+                  {active.lines.map((line) => {
+                    const isExpanded = Boolean(expanded[line.requirement_line_id]);
+                    return (
+                      <li key={line.requirement_line_id} className="rounded-xl border border-black/5 bg-black/[0.02]">
+                        <button
+                          type="button"
+                          aria-expanded={isExpanded}
+                          onClick={() => toggleExpanded(line.requirement_line_id)}
+                          className="flex w-full items-center gap-3 px-3 py-3 text-left"
+                        >
+                          <ChevronDown
+                            aria-hidden="true"
+                            className={`h-4 w-4 shrink-0 transition-transform ${isExpanded ? '' : '-rotate-90'}`}
+                          />
+                          <span className="flex-1 font-ui text-[15px] text-gburg-ink">{line.requirement_name}</span>
+                          <span
+                            className={
+                              'shrink-0 rounded-full px-2 py-0.5 font-ui text-[12px] font-medium ' +
+                              (line.status === 'met'
+                                ? 'bg-green-100 text-green-800'
+                                : line.status === 'in_progress'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-gburg-gray/15 text-gburg-gray')
+                            }
+                          >
+                            {STATUS_LABEL[line.status]}
+                          </span>
+                        </button>
+                        {isExpanded && line.all_courses && (
+                          // Core: every one of this line's named courses is
+                          // individually mandatory -- shows its own real
+                          // status, uncapped by min_count (spec-4-7).
+                          // `all_courses` (not `resolution_kind`) is the
+                          // signal: the backend only populates it when
+                          // min_count equals the line's full pool size
+                          // (spec-4-9) -- a 'courses'-kind pick-N-of-M line
+                          // (an elective bank, or an either/or alternative
+                          // like "CS 201 or MATH 215") gets `null` here and
+                          // falls through to the elective branch below.
+                          <ul className="flex flex-col gap-1 px-3 pb-3 pl-10 font-ui text-[13px] text-gburg-gray">
+                            {line.all_courses.length === 0 && (
+                              <li>No courses listed.</li>
+                            )}
+                            {line.all_courses.map((course) => (
+                              // `term` is always null here (Story 3.1's
+                              // accepted v1 limitation) -- the course name
+                              // alone, never a placeholder implying a term
+                              // exists.
+                              <li key={course.code} className="flex items-center justify-between gap-2">
+                                <span>{course.code}</span>
+                                <span
+                                  className={
+                                    'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ' +
+                                    (course.status === 'completed'
+                                      ? 'bg-green-100 text-green-800'
+                                      : course.status === 'in_progress'
+                                        ? 'bg-amber-100 text-amber-800'
+                                        : 'bg-gburg-gray/15 text-gburg-gray')
+                                  }
+                                >
+                                  {ALL_COURSES_LABEL[course.status]}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {isExpanded && !line.all_courses && (
+                          // Elective: a pool, potentially large (an
+                          // attribute/subject/subject_range/same_subject
+                          // match, or a 'courses'-kind pick-N-of-M list) --
+                          // the full eligible pool is never materialized
+                          // client-side here, so there's no "list every
+                          // option" view the way core lines get.
+                          // But the courses actually counted so far
+                          // (`satisfying_courses`, already resolved by the
+                          // backend) are a short, known list, so they're
+                          // still named here, alongside the count bar, not
+                          // instead of it.
+                          <div className="flex flex-col gap-1.5 px-3 pb-3 pl-10 font-ui text-[13px] text-gburg-gray">
+                            <div className="flex items-center justify-between gap-2">
+                              <span>
+                                {line.satisfying_courses.length} of {line.min_count} course
+                                {line.min_count === 1 ? '' : 's'}
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-gburg-gray/15">
+                              <div
+                                className={
+                                  'h-full rounded-full ' +
+                                  (line.status === 'met'
+                                    ? 'bg-green-500'
+                                    : line.status === 'in_progress'
+                                      ? 'bg-amber-500'
+                                      : 'bg-gburg-gray/40')
+                                }
+                                style={{
+                                  width: `${Math.min(
+                                    100,
+                                    (line.satisfying_courses.length / Math.max(1, line.min_count)) * 100,
+                                  )}%`,
+                                }}
+                              />
+                            </div>
+                            <ul className="flex flex-col gap-1">
+                              {line.satisfying_courses.length === 0 && (
+                                <li>No courses applied yet.</li>
+                              )}
+                              {line.satisfying_courses.map((code) => (
+                                // `term` is always null here (Story 3.1's
+                                // accepted v1 limitation) -- the course code
+                                // alone, never a placeholder implying a term
+                                // exists.
+                                <li key={code}>{code}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </>
+          );
+        })()}
       </div>
     </>
   );

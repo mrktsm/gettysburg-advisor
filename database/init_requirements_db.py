@@ -106,6 +106,11 @@ def _seed(conn):
             "satisfying_subject": line.get("satisfying_subject"),
             "satisfying_min_number": line.get("satisfying_min_number"),
             "satisfying_max_number": line.get("satisfying_max_number"),
+            "satisfying_subjects": (
+                json.dumps(line["satisfying_subjects"])
+                if line.get("satisfying_subjects") is not None
+                else None
+            ),
             "min_count": line.get("min_count", 1),
             "official_text": line.get("official_text"),
             "source_url": line.get("source_url"),
@@ -116,12 +121,12 @@ def _seed(conn):
                    (id, program_id, requirement_name, resolution_kind,
                     satisfying_courses, satisfying_attribute, satisfying_value,
                     satisfying_subject, satisfying_min_number, satisfying_max_number,
-                    min_count, official_text, source_url)
+                    satisfying_subjects, min_count, official_text, source_url)
                    VALUES
                    (:id, :program_id, :requirement_name, :resolution_kind,
                     :satisfying_courses, :satisfying_attribute, :satisfying_value,
                     :satisfying_subject, :satisfying_min_number, :satisfying_max_number,
-                    :min_count, :official_text, :source_url)""",
+                    :satisfying_subjects, :min_count, :official_text, :source_url)""",
                 params,
             )
         except (sqlite3.IntegrityError, KeyError) as exc:
@@ -167,30 +172,34 @@ def _ensure_schema(conn, schema_sql):
 
 
 def _migrate_requirement_lines_schema(conn, schema_sql):
-    """Rebuild an old-shape `requirement_lines` table (pre-'subject_range',
-    missing `satisfying_min_number`/`satisfying_max_number`) into the
-    current shape, preserving every existing row unchanged.
+    """Rebuild an old-shape `requirement_lines` table into the current
+    shape, preserving every existing row unchanged -- generalized (spec-4-8)
+    to diff the live table's own columns against the canonical schema's
+    column list, rather than checking for one hardcoded column name, so
+    this same function keeps working for the *next* added column too, not
+    just 'satisfying_min_number'/'satisfying_max_number' (spec-4-1) or
+    'satisfying_subjects' (spec-4-8).
 
     SQLite can't add or modify a table-level CHECK constraint on an
-    existing table via `ALTER TABLE` -- the CHECK extended with the new
-    `'subject_range'` OR-branch means a plain `ADD COLUMN` (the pattern
-    init_user_db.py's own `_migrate_chat_sessions` uses for columns with
-    no table-level CHECK) won't do here. Instead: build the new table
-    under a scratch name using the canonical `CREATE TABLE` text read back
-    from a throwaway in-memory connection (never hand-duplicated here),
-    copy the 11 old columns across, drop the old table, and rename the
-    new one into place. A `PRAGMA foreign_key_check` right after the swap
-    guards against the rebuild silently breaking `requirement_lines`'s own
-    `program_id` FK -- nothing today references `requirement_lines` itself,
-    but the check is cheap insurance against that changing later.
+    existing table via `ALTER TABLE` -- every one of this table's added
+    columns so far has come with a wider CHECK, so a plain `ADD COLUMN`
+    (the pattern init_user_db.py's own `_migrate_chat_sessions` uses for
+    columns with no table-level CHECK) never applies here. Instead: build
+    the new table under a scratch name using the canonical `CREATE TABLE`
+    text read back from a throwaway in-memory connection (never
+    hand-duplicated here), copy forward only the columns the *live* table
+    already has (by name, so this works whether upgrading from any prior
+    shape), drop the old table, and rename the new one into place. A
+    `PRAGMA foreign_key_check` right after the swap guards against the
+    rebuild silently breaking `requirement_lines`'s own `program_id` FK --
+    nothing today references `requirement_lines` itself, but the check is
+    cheap insurance against that changing later.
 
     Returns False (a no-op) if the table is already current shape.
     """
-    columns = {row[1] for row in conn.execute("PRAGMA table_info(requirement_lines)")}
-    if not columns or "satisfying_min_number" in columns:
+    live_columns = [row[1] for row in conn.execute("PRAGMA table_info(requirement_lines)")]
+    if not live_columns:
         return False
-
-    print("  requirement_lines: migrating to the 4-kind schema (adding subject_range support)...")
 
     scratch = sqlite3.connect(":memory:")
     try:
@@ -198,22 +207,24 @@ def _migrate_requirement_lines_schema(conn, schema_sql):
         row = scratch.execute(
             "SELECT sql FROM sqlite_master WHERE type='table' AND name='requirement_lines'"
         ).fetchone()
+        canonical_columns = [r[1] for r in scratch.execute("PRAGMA table_info(requirement_lines)")]
     finally:
         scratch.close()
     if row is None:
         raise RuntimeError("requirement_lines not found in schema_sql")
     new_create_sql = row[0]
 
+    if set(live_columns) >= set(canonical_columns):
+        return False
+
+    print("  requirement_lines: migrating to the current schema (new columns added)...")
+
+    carried_columns = [c for c in canonical_columns if c in live_columns]
+    column_list = ", ".join(carried_columns)
     conn.execute(new_create_sql.replace("requirement_lines", "requirement_lines_new", 1))
     conn.execute(
-        """INSERT INTO requirement_lines_new
-           (id, program_id, requirement_name, resolution_kind,
-            satisfying_courses, satisfying_attribute, satisfying_value,
-            satisfying_subject, min_count, official_text, source_url)
-           SELECT id, program_id, requirement_name, resolution_kind,
-                  satisfying_courses, satisfying_attribute, satisfying_value,
-                  satisfying_subject, min_count, official_text, source_url
-           FROM requirement_lines"""
+        f"INSERT INTO requirement_lines_new ({column_list}) "
+        f"SELECT {column_list} FROM requirement_lines"
     )
     conn.execute("DROP TABLE requirement_lines")
     conn.execute("ALTER TABLE requirement_lines_new RENAME TO requirement_lines")
@@ -224,6 +235,40 @@ def _migrate_requirement_lines_schema(conn, schema_sql):
             f"requirement_lines migration left {len(bad_fk_rows)} foreign-key violation(s): {bad_fk_rows}"
         )
 
+    return True
+
+
+def _migrate_non_native_language_resolution(conn):
+    """Targeted, idempotent data fix (spec-4-8): the real Gettysburg
+    Curriculum rule for Non-Native Language is "2 courses in sequence in
+    the same language," not "any 2 courses carrying the GBC=GSL catalog
+    attribute" -- that attribute tag turned out to be incomplete (e.g. a
+    real JPN 301 has zero catalog attributes at all in the scraped source)
+    and never enforced "same language" in the first place. `_seed()`'s
+    `INSERT OR IGNORE` never touches an already-existing row, so a student
+    who already has `requirements.db` from before this fix needs this row
+    updated in place, not just reseeded.
+
+    A no-op once the row is already migrated (or doesn't exist, e.g. a
+    fresh `requirements.db` seeded straight from the already-fixed
+    `requirement_seeds.json`) -- safe to call every run.
+    """
+    row = conn.execute(
+        "SELECT resolution_kind FROM requirement_lines WHERE id = 'curriculum:non-native-language'"
+    ).fetchone()
+    if row is None or row[0] != "attribute":
+        return False
+
+    print("  curriculum:non-native-language: migrating from GBC='GSL' attribute matching to same_subject...")
+    conn.execute(
+        """UPDATE requirement_lines
+           SET resolution_kind = 'same_subject',
+               satisfying_attribute = NULL,
+               satisfying_value = NULL,
+               satisfying_subjects = ?
+           WHERE id = 'curriculum:non-native-language'""",
+        (json.dumps(["ARB", "CHN", "FREN", "GER", "ITAL", "JPN", "LAT", "PORT", "SPAN"]),),
+    )
     return True
 
 
@@ -243,6 +288,10 @@ def main(db_path=DB_PATH, schema_path=SCHEMA_PATH):
         if _migrate_requirement_lines_schema(conn, schema_sql):
             conn.commit()
             print("Migration complete.")
+
+        if _migrate_non_native_language_resolution(conn):
+            conn.commit()
+            print("curriculum:non-native-language migrated.")
 
         if _seed(conn):
             conn.commit()

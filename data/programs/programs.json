@@ -305,6 +305,11 @@
     "type": "minor"
   },
   {
+    "code": "DS-M",
+    "name": "Data Science-M",
+    "type": "minor"
+  },
+  {
     "code": "EAS-M",
     "name": "East Asian Studies-M",
     "type": "minor"

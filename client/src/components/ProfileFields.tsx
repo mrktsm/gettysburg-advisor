@@ -39,15 +39,36 @@ type DepartmentDropdownProps = {
   disabled?: boolean;
 };
 
-/** A plain custom dropdown, not a native `<select>` — a native select's
- * open direction is the browser's own call based on viewport space, and
- * this field sits low enough in a long scrollable form that browsers
- * reliably flip it upward, which reads as inconsistent next to the rest of
- * the board. This one is a positioned `<div>` under our own CSS, so it
- * always opens downward, never upward, regardless of where it sits. */
+/** Hard cap on rendered rows — matches `CatalogSearch`'s own
+ * `MAX_VISIBLE_OPTIONS` convention, though the real department list (~65
+ * subject codes) never gets close to it. */
+const MAX_VISIBLE_DEPARTMENTS = 50;
+
+/** A type-to-filter combobox, not a plain click-to-open list and not a
+ * native `<select>` — a native select's open direction is the browser's
+ * own call based on viewport space, and this field sits low enough in a
+ * long scrollable form that browsers reliably flip it upward, which reads
+ * as inconsistent next to the rest of the board. This one is a positioned
+ * `<div>` under our own CSS, so it always opens downward, never upward,
+ * regardless of where it sits — and, since the department list runs into
+ * the dozens, typing narrows it instead of only scrolling through it. */
 function DepartmentDropdown({ value, onChange, options, disabled }: DepartmentDropdownProps) {
   const [open, setOpen] = useState(false);
+  // What's been typed since the input was last focused — cleared on every
+  // focus so the full list is always browsable from a fresh click, not
+  // pre-filtered to whatever was typed last time. Shown in the input only
+  // while `open`; closed, the input shows the committed `value` instead
+  // (see the `value={...}` prop below), so a blur without picking anything
+  // reverts to the last real selection rather than leaving stray text.
+  const [query, setQuery] = useState('');
+  // Which row (0 = "All departments…", 1..n = `visible[0..n-1]`) the
+  // keyboard is currently on — Enter picks this one, same pattern as
+  // `CatalogSearch`'s own `highlightedIndex`. Reset whenever the query (and
+  // so the row list) changes, so it never points at a row that's since
+  // scrolled out of the list.
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const closeSoon = () => {
     closeTimer.current = setTimeout(() => setOpen(false), DEPARTMENT_BLUR_CLOSE_MS);
@@ -58,28 +79,85 @@ function DepartmentDropdown({ value, onChange, options, disabled }: DepartmentDr
 
   const pick = (next: string) => {
     onChange(next);
+    setQuery('');
+    setHighlightedIndex(0);
     setOpen(false);
+    inputRef.current?.blur();
+  };
+
+  const trimmed = query.trim().toLowerCase();
+  const matched = trimmed ? options.filter((code) => code.toLowerCase().includes(trimmed)) : options;
+  const visible = matched.slice(0, MAX_VISIBLE_DEPARTMENTS);
+  const truncated = matched.length > MAX_VISIBLE_DEPARTMENTS;
+  // Row 0 is always "All departments…"; rows 1..n are `visible`.
+  const rowCount = 1 + visible.length;
+
+  const moveHighlight = (delta: 1 | -1) => {
+    setOpen(true);
+    setHighlightedIndex((current) => Math.min(Math.max(current + delta, 0), rowCount - 1));
+  };
+
+  const handleEnter = () => {
+    if (highlightedIndex === 0) {
+      pick('');
+      return;
+    }
+    const option = visible[highlightedIndex - 1];
+    if (option) pick(option);
   };
 
   return (
     <div className="relative shrink-0">
-      <button
-        type="button"
-        aria-label="Department"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        disabled={disabled}
-        onClick={() => setOpen((current) => !current)}
-        onFocus={cancelClose}
-        onBlur={closeSoon}
-        className="flex items-center gap-1.5 rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5 font-ui text-[15px] text-gburg-ink outline-none disabled:opacity-50"
-      >
-        {value || 'All departments…'}
-        <ChevronDown aria-hidden="true" className="h-4 w-4 text-gburg-gray" />
-      </button>
+      <div className="flex items-center gap-1.5 rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5">
+        <input
+          ref={inputRef}
+          type="text"
+          aria-label="Department"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          disabled={disabled}
+          placeholder="All departments…"
+          value={open ? query : value}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setHighlightedIndex(0);
+            setOpen(true);
+          }}
+          onFocus={() => {
+            cancelClose();
+            setQuery('');
+            setHighlightedIndex(0);
+            setOpen(true);
+          }}
+          onBlur={closeSoon}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              moveHighlight(1);
+              return;
+            }
+            if (event.key === 'ArrowUp') {
+              event.preventDefault();
+              moveHighlight(-1);
+              return;
+            }
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              handleEnter();
+              return;
+            }
+            if (event.key === 'Escape') {
+              setOpen(false);
+              inputRef.current?.blur();
+            }
+          }}
+          className="w-28 border-none bg-transparent font-ui text-[15px] text-gburg-ink outline-none placeholder:text-gburg-ink disabled:opacity-50"
+        />
+        <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-gburg-gray" />
+      </div>
       {open && (
         <div
-          // onMouseDown (not onClick) fires before the trigger's onBlur, so a
+          // onMouseDown (not onClick) fires before the input's onBlur, so a
           // row click registers before the blur-close timer hides the list.
           onMouseDown={(event) => event.preventDefault()}
           role="listbox"
@@ -91,28 +169,38 @@ function DepartmentDropdown({ value, onChange, options, disabled }: DepartmentDr
             role="option"
             aria-selected={value === ''}
             onClick={() => pick('')}
+            onMouseEnter={() => setHighlightedIndex(0)}
             className={cn(
               'block w-full px-4 py-2.5 text-left font-ui text-[15px] text-gburg-ink hover:bg-gburg-sand',
-              value === '' && 'bg-gburg-sand',
+              (value === '' || highlightedIndex === 0) && 'bg-gburg-sand',
             )}
           >
             All departments…
           </button>
-          {options.map((code) => (
+          {visible.length === 0 && (
+            <div className="px-4 py-2.5 font-ui text-[15px] text-gburg-gray">No matching department</div>
+          )}
+          {visible.map((code, index) => (
             <button
               key={code}
               type="button"
               role="option"
               aria-selected={value === code}
               onClick={() => pick(code)}
+              onMouseEnter={() => setHighlightedIndex(index + 1)}
               className={cn(
                 'block w-full px-4 py-2.5 text-left font-ui text-[15px] text-gburg-ink hover:bg-gburg-sand',
-                value === code && 'bg-gburg-sand',
+                (value === code || highlightedIndex === index + 1) && 'bg-gburg-sand',
               )}
             >
               {code}
             </button>
           ))}
+          {truncated && (
+            <div className="border-t border-black/[0.08] px-4 py-2 font-ui text-[13px] text-gburg-gray">
+              Showing first {MAX_VISIBLE_DEPARTMENTS} of {matched.length} — type more to narrow
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -443,6 +443,12 @@
       "program_type": "minor",
       "title": "Peace and Justice Studies Minor",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/interdisciplinary-studies/peace-justice-studies"
+    },
+    {
+      "program_id": "data-science-minor",
+      "program_type": "minor",
+      "title": "Data Science Minor",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/interdisciplinary-studies/data-science"
     }
   ],
   "requirement_lines": [
@@ -615,9 +621,20 @@
       "id": "curriculum:non-native-language",
       "program_id": "curriculum",
       "requirement_name": "Non-Native Language",
-      "resolution_kind": "attribute",
-      "satisfying_attribute": "GBC",
-      "satisfying_value": "GSL",
+      "resolution_kind": "same_subject",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subjects": [
+        "ARB",
+        "CHN",
+        "FREN",
+        "GER",
+        "ITAL",
+        "JPN",
+        "LAT",
+        "PORT",
+        "SPAN"
+      ],
       "min_count": 2,
       "official_text": "Non-Native Language (2 courses in sequence in the same language)",
       "source_url": "https://www.gettysburg.edu/academics/curriculum/checksheet",
@@ -660,10 +677,10 @@
         "HIST 371",
         "HIST 373",
         "HIST 376",
-        "ECON 212"
+        "ECON 256"
       ],
       "min_count": 1,
-      "official_text": "One course on Sub-Saharan Africa from the following: AFS 233, 262, 321, 376, HIST 271, 272, 371, 373, 376, ECON 212 or other approved Africa-Specific course.",
+      "official_text": "One course on Sub-Saharan Africa from the following: AFS 233, 262, 321, 376, HIST 271, 272, 371, 373, 376, ECON 212 or other approved Africa-Specific course. (ECON 212 is now ECON 256, African Economic History and Development -- renumbered since this text was last updated, confirmed by exact course-title match. AFS 233 could not be independently verified against Gettysburg's current course catalog; flagging as a known gap rather than silently guessing.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/africana-studies",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -691,7 +708,7 @@
         "LAS 223"
       ],
       "min_count": 1,
-      "official_text": "One course on the Caribbean from the following: AFS 225, 236, 238, 246, 251, 270, 274, 325, 346, 370, 374, LAS 223 or other approved Caribbean-specific course.",
+      "official_text": "One course on the Caribbean from the following: AFS 225, 236, 238, 246, 251, 270, 274, 325, 346, 370, 374, LAS 223 or other approved Caribbean-specific course. (AFS 238 could not be independently verified against Gettysburg's current course catalog; flagging as a known gap rather than silently guessing.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/africana-studies",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -745,9 +762,7 @@
       "requirement_name": "Capstone",
       "resolution_kind": "courses",
       "satisfying_courses": [
-        "AFS 450",
-        "AFS 460",
-        "AFS 470"
+        "AFS 450-475"
       ],
       "min_count": 1,
       "official_text": "Senior Seminar/ Capstone: AFS 450, 460, 470",
@@ -970,7 +985,7 @@
         "FYS 197"
       ],
       "min_count": 1,
-      "official_text": "One course in Renaissance or Baroque fields: ARTH 203, 245, 284, 303, 306, 307, 308, or FYS 188-1, FYS 197",
+      "official_text": "One course in Renaissance or Baroque fields: ARTH 203, 245, 284, 303, 306, 307, 308, or FYS 188-1, FYS 197 (ARTH 306, Michelangelo and the Age of Mannerism per old transfer-equivalency records, and ARTH 308 could not be independently verified against Gettysburg's current course catalog; flagging as known gaps rather than silently guessing.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/art-and-art-history",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -994,7 +1009,7 @@
         "ARTH 322"
       ],
       "min_count": 1,
-      "official_text": "One course in 19th century or modern fields: ARTH 206, 210, 217, 221, 240, 270, 318, 322.",
+      "official_text": "One course in 19th century or modern fields: ARTH 206, 210, 217, 221, 240, 270, 318, 322. (ARTH 217 could not be independently verified against Gettysburg's current course catalog -- the only matching record found was an abroad-equivalency listing for an Italian Renaissance architecture course, which doesn't fit this line's 19th-century/modern category; flagging as a known gap rather than silently guessing.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/art-and-art-history",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -1014,7 +1029,7 @@
         "ARTH 236"
       ],
       "min_count": 1,
-      "official_text": "One course in a non-western field: ARTH 131, 234, 235, 236.",
+      "official_text": "One course in a non-western field: ARTH 131, 234, 235, 236. (ARTH 236 could not be independently verified against Gettysburg's current course catalog; flagging as a known gap rather than silently guessing.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/art-and-art-history",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -1305,7 +1320,7 @@
         "ARTH 236"
       ],
       "min_count": 1,
-      "official_text": "One from ARTH 131, 234, 235, 236",
+      "official_text": "One from ARTH 131, 234, 235, 236 (ARTH 236 could not be independently verified against Gettysburg's current course catalog; flagging as a known gap rather than silently guessing.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/art-and-art-history",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -1337,8 +1352,10 @@
         "ANTH 103",
         "ANTH 106",
         "ANTH 300",
-        "ANTH 323",
-        "ANTH 324",
+        [
+          "ANTH 323",
+          "ANTH 324"
+        ],
         "ANTH 400"
       ],
       "min_count": 5,
@@ -1373,9 +1390,11 @@
       "satisfying_courses": [
         "ANTH 103",
         "ANTH 106",
-        "ANTH 300",
-        "ANTH 323",
-        "ANTH 324"
+        [
+          "ANTH 300",
+          "ANTH 323",
+          "ANTH 324"
+        ]
       ],
       "min_count": 3,
       "official_text": "Three Core Courses: ANTH 103 Intro to Cultural Anthropology; ANTH 106 Intro to Archaeology and Physical Anthropology; One from: ANTH 300, ANTH 323, or ANTH 324",
@@ -1410,8 +1429,10 @@
         "BIO 111",
         "BIO 112",
         "BIO 211",
-        "BIO 212",
-        "BIO 213"
+        [
+          "BIO 212",
+          "BIO 213"
+        ]
       ],
       "min_count": 4,
       "official_text": "Four Biology Core Courses: BIO 111 Introduction to Ecology and Evolution; BIO 112 Form and Function in Living Organisms; BIO 211 Genetics; BIO 212 Cell Biology or BIO 213 Evolutionary Ecology",
@@ -1457,7 +1478,7 @@
         "BIO 359",
         "BIO 361",
         "BIO 460",
-        "BIO 461"
+        "BIO 450-475"
       ],
       "min_count": 5,
       "official_text": "Five Biology Elective Courses: Select from BIO 204, 206, 214, 221, 223, 224, 225, 227, 228, 229, 230, 240, 250, 251, 256, 260, 306, 307, 314, 315, 320, 332, 334, 335, 340, 351, 359, 361, 460, and/or 461.",
@@ -1548,9 +1569,9 @@
         "PSYCH 236",
         "PSYCH 237",
         "PSYCH 238",
-        "PSYCH 336"
+        "PSYCH 436"
       ],
-      "official_text": "One elective, selected from: Chem 203, 204; CHEM/PHY 246; CS 107, 111, ES 223, PHY 103, 104, 109, 110, 111, 112, PSYCH 236, 237, 238, 336",
+      "official_text": "One elective, selected from: Chem 203, 204; CHEM/PHY 246; CS 107, 111, ES 223, PHY 103, 104, 109, 110, 111, 112, PSYCH 236, 237, 238, 336 (PSYCH 336 is now PSYCH 436, Laboratory in Behavioral Neuroscience -- renumbered since this text was last updated, confirmed by exact course-title match.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/biology",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -1574,7 +1595,7 @@
         "BIO 351",
         "BIO 359",
         "BIO 460",
-        "BIO 461"
+        "BIO 450-475"
       ],
       "min_count": 1,
       "official_text": "Capstone Experience: Fulfilled by BIO 307, 314, 320, 334 (prior to Fall, 2025), 335 (prior to Spring, 2026), 336, 340, 351, 359, 460, or 461.",
@@ -1594,8 +1615,10 @@
         "BIO 111",
         "BIO 112",
         "BIO 211",
-        "BIO 212",
-        "BIO 213"
+        [
+          "BIO 212",
+          "BIO 213"
+        ]
       ],
       "min_count": 4,
       "official_text": "Four Biology Core Courses: BIO 111 Introduction to Ecology and Evolution; BIO 112 Form and Function in Living Organisms; BIO 211 Genetics; BIO 212 Cell Biology or BIO 213 Evolutionary Ecology",
@@ -1641,7 +1664,7 @@
         "BIO 359",
         "BIO 361",
         "BIO 460",
-        "BIO 461"
+        "BIO 450-475"
       ],
       "min_count": 6,
       "official_text": "Six Biology Elective Courses: Select from BIO 204, 206, 214, 221, 223, 224, 225, 227, 228, 229, 230, 240, 250, 251, 256, 260, 306, 307, 314, 315, 320, 332, 334 (prior to Fall, 2025), 335, 340, 351, 359, 361, 460, 461.",
@@ -1733,9 +1756,9 @@
         "PSYCH 236",
         "PSYCH 237",
         "PSYCH 238",
-        "PSYCH 336"
+        "PSYCH 436"
       ],
-      "official_text": "Two electives, selected from: Chem 203, 204; CHEM/PHY 246; CS 107 or 111 (not both), ES 223, HS 326, PHY 103, 104, 109, 110, 111, 112, PSYCH 236, 237, 238, 336",
+      "official_text": "Two electives, selected from: Chem 203, 204; CHEM/PHY 246; CS 107 or 111 (not both), ES 223, HS 326, PHY 103, 104, 109, 110, 111, 112, PSYCH 236, 237, 238, 336 (PSYCH 336 is now PSYCH 436, Laboratory in Behavioral Neuroscience -- renumbered since this text was last updated, confirmed by exact course-title match.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/biology",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -1759,7 +1782,7 @@
         "BIO 351",
         "BIO 359",
         "BIO 460",
-        "BIO 461"
+        "BIO 450-475"
       ],
       "min_count": 1,
       "official_text": "Capstone Experience: Fulfilled by BIO 307, 314, 320, 334 (prior to Fall, 2025), 335 (prior to Spring, 2026), 336, 340, 351, 359, 460, or 461.",
@@ -1819,8 +1842,10 @@
         "CHEM 108",
         "CHEM 203",
         "CHEM 204",
-        "CHEM 305",
-        "BMB 307",
+        [
+          "CHEM 305",
+          "BMB 307"
+        ],
         "BMB 333",
         "BIO 334"
       ],
@@ -2743,8 +2768,10 @@
         "ES 223",
         "ES 225",
         "ES 230",
-        "ES 400",
-        "ES 460"
+        [
+          "ES 400",
+          "ES 460"
+        ]
       ],
       "min_count": 6,
       "official_text": "Six Environmental Studies Core Courses: ES 196 Environmental Science and Society; ES 211 Principles of Ecology; ES 223 Earth System Science; ES 225 Environmental Humanities; ES 230 Intro to Geographic Information Systems; ES 400 Seminar or ES 460",
@@ -2766,8 +2793,10 @@
         "ES 223",
         "ES 225",
         "ES 230",
-        "ES 400",
-        "ES 460"
+        [
+          "ES 400",
+          "ES 460"
+        ]
       ],
       "min_count": 6,
       "official_text": "Six Environmental Science Core Courses: ES 196, 211, 223, 225, 230; ES 400 Seminar or ES 460",
@@ -2859,8 +2888,10 @@
       "resolution_kind": "courses",
       "satisfying_courses": [
         "ES 196",
-        "ES 211",
-        "ES 223",
+        [
+          "ES 211",
+          "ES 223"
+        ],
         "ES 225",
         "ES 230"
       ],
@@ -3284,9 +3315,11 @@
         "HS 120",
         "HS 209",
         "HS 210",
-        "HS 478",
-        "HS 488",
-        "HS 460"
+        [
+          "HS 478",
+          "HS 488",
+          "HS 450-475"
+        ]
       ],
       "min_count": 4,
       "official_text": "Four HS Core Courses: HS 120 Public Health; HS 209 Human Anatomy and Physiology I; HS 210 Human Anatomy and Physiology II; HS Capstone (HS 478, HS 488, or HS 460).",
@@ -3408,7 +3441,7 @@
       "satisfying_courses": [
         "HS 478",
         "HS 488",
-        "HS 460"
+        "HS 450-475"
       ],
       "min_count": 1,
       "official_text": "HS Capstone. Choose one from HS 478 Capstone Summer Internship, HS 488 Capstone Seminar Class, or HS 460 Independent Capstone Research.",
@@ -3498,10 +3531,14 @@
       "satisfying_courses": [
         "ANTH 103",
         "ECON 104",
-        "POL 103",
-        "POL 104",
-        "HIST 103",
-        "HIST 110"
+        [
+          "POL 103",
+          "POL 104"
+        ],
+        [
+          "HIST 103",
+          "HIST 110"
+        ]
       ],
       "min_count": 4,
       "official_text": "Four Foundation Courses: ANTH 103 Intro to Cultural Anthropology; ECON 104 Macroeconomics; POL 103 Intro to International Relations or POL 104 Intro to Comparative Politics; HIST 103 Europe Africa and Asia 1750-1900 or HIST 110 The Twentieth Century World.",
@@ -3572,7 +3609,7 @@
       "requirement_name": "Capstone",
       "resolution_kind": "courses",
       "satisfying_courses": [
-        "IDS 464"
+        "IDS 450-475"
       ],
       "min_count": 1,
       "official_text": "a 400-level capstone (IDS 464) taken during the senior year.",
@@ -3936,7 +3973,7 @@
         "PHIL 366"
       ],
       "min_count": 3,
-      "official_text": "Three Courses from the \u201ctexts in context\u201d series: PHIL 205, 206, 207, 208, 225; PHIL 215, 216, 240, 251, 255, 355, 366.",
+      "official_text": "Three Courses from the \u201ctexts in context\u201d series: PHIL 205, 206, 207, 208, 225; PHIL 215, 216, 240, 251, 255, 355, 366. (PHIL 255 is still named in the Philosophy department's own current major-requirements page but does not appear in Gettysburg's live course catalog or its own \u201cAvailable Courses\u201d list; flagging as a known gap rather than silently guessing.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/philosophy",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -4158,9 +4195,8 @@
       "requirement_name": "Capstone Course",
       "resolution_kind": "courses",
       "satisfying_courses": [
-        "PHY 420A",
-        "PHY 420B",
-        "PHY 460"
+        "PHY 420",
+        "PHY 450-475"
       ],
       "min_count": 1,
       "official_text": "PHY 420a or PHY 420b (or PHY 460 with approval of department)",
@@ -4290,9 +4326,8 @@
       "requirement_name": "Capstone Course",
       "resolution_kind": "courses",
       "satisfying_courses": [
-        "PHY 420A",
-        "PHY 420B",
-        "PHY 460"
+        "PHY 420",
+        "PHY 450-475"
       ],
       "min_count": 1,
       "official_text": "PHY 420a or PHY 420b (or PHY 460 with approval of department)",
@@ -4607,7 +4642,7 @@
       "satisfying_courses": [
         "PP 227",
         "PP 230",
-        "PP 237",
+        "PP 239",
         "PP 247",
         "PP 301",
         "PP 327",
@@ -4615,7 +4650,7 @@
         "PHIL 232",
         "MGT 396"
       ],
-      "official_text": "One Ethics and Values Course: Choose one course from PP 227, 230, 237, 247, PP 301 Topic: The Worlds of Woodie Guthrie, PP 327, 362, PHIL 232, MGT 396, or a course approved by the Public Policy Ethics and Values Committee",
+      "official_text": "One Ethics and Values Course: Choose one course from PP 227, 230, 237, 247, PP 301 Topic: The Worlds of Woodie Guthrie, PP 327, 362, PHIL 232, MGT 396, or a course approved by the Public Policy Ethics and Values Committee (PP 237 is now PP 239, Health, Medicine and Society -- renumbered since the check sheet text was last updated, confirmed by exact course-title match.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/public-policy",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -4681,8 +4716,10 @@
       "satisfying_courses": [
         "CS 111",
         "CS 112",
-        "CS 201",
-        "MATH 215",
+        [
+          "CS 201",
+          "MATH 215"
+        ],
         "CS 216",
         "CS 221",
         "CS 301",
@@ -4735,8 +4772,10 @@
       "satisfying_courses": [
         "CS 111",
         "CS 112",
-        "CS 201",
-        "MATH 215",
+        [
+          "CS 201",
+          "MATH 215"
+        ],
         "CS 216",
         "CS 221",
         "CS 301",
@@ -4981,10 +5020,10 @@
         "PSYCH 215",
         "PSYCH 216",
         "PSYCH 237",
-        "PSYCH 336",
-        "PSYCH 338"
+        "PSYCH 436",
+        "PSYCH 438"
       ],
-      "official_text": "Two courses from the following: BIO 211, 212, 227, 251, 334, 340, 351, CHEM 203, 204, 334, HS 209, 311, PHIL 131, 221, PHY 240, PSYCH 215, 216, 237, 336, and/ or 338.",
+      "official_text": "Two courses from the following: BIO 211, 212, 227, 251, 334, 340, 351, CHEM 203, 204, 334, HS 209, 311, PHIL 131, 221, PHY 240, PSYCH 215, 216, 237, 336, and/ or 338. (PSYCH 336 and 338 are now PSYCH 436 and PSYCH 438, Laboratory in Behavioral Neuroscience and Laboratory in Cognitive Neuroscience -- renumbered since this text was last updated, confirmed by exact course-title match.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/psychology",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -4999,7 +5038,7 @@
       "resolution_kind": "courses",
       "satisfying_courses": [
         "REL 400",
-        "REL 460"
+        "REL 450-475"
       ],
       "min_count": 1,
       "official_text": "REL 400 Capstone Experience or REL 460 Individualized Study - Capstone is required.",
@@ -5453,7 +5492,7 @@
         "ENG 319"
       ],
       "min_count": 1,
-      "official_text": "One course focused on the works of Shakespeare. Choose from ENG 210 (topic: Shakespeare), ENG 211, 317, 318, or 319",
+      "official_text": "One course focused on the works of Shakespeare. Choose from ENG 210 (topic: Shakespeare), ENG 211, 317, 318, or 319 (ENG 319 could not be independently verified against Gettysburg's current course catalog; flagging as a known gap rather than silently guessing.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/theatre-arts",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -5509,11 +5548,11 @@
       "satisfying_courses": [
         "THA 212",
         "THA 262",
-        "THA 282",
+        "THA 312",
         "THA 382"
       ],
       "min_count": 1,
-      "official_text": "Directing or Playwriting: THA 212, 262, 282, or 382",
+      "official_text": "Directing or Playwriting: THA 212, 262, 282, or 382 (THA 282 is now THA 312, Advanced Directing -- renumbered since the major checklist text was last updated, confirmed by exact course-title match. THA 382 could not be independently verified against Gettysburg's current course catalog; flagging as a known gap rather than silently guessing.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/theatre-arts",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -5638,8 +5677,10 @@
       "satisfying_courses": [
         "WGS 120",
         "WGS 300",
-        "SYS 208",
-        "WGS 320",
+        [
+          "SYS 208",
+          "WGS 320"
+        ],
         "WGS 400"
       ],
       "min_count": 4,
@@ -5680,8 +5721,10 @@
         "ECON 103",
         "MGT 155",
         "MGT 270",
-        "MGT 267",
-        "ECON 267",
+        [
+          "MGT 267",
+          "ECON 267"
+        ],
         "MGT 361"
       ],
       "official_text": "Five Core Courses: ECON 103 Principles of Microeconomics; MGT 155 Accounting for Management Decisions; MGT 270 Organization Behavior; MGT or ECON 267 Finance; MGT 361 Marketing Management",
@@ -5703,7 +5746,7 @@
         "MGT 335",
         "MGT 338",
         "MGT 350",
-        "MGT 360",
+        "MGT 265",
         "MGT 363",
         "MGT 364",
         "MGT 365",
@@ -5721,7 +5764,7 @@
         "ECON 344",
         "ECON 367"
       ],
-      "official_text": "Elective Course: Choose one of the following: MGT 321, 335, 338, 350, 360, 363, 364, 365, 368, 370, 376, 381, 385, 395, 399, ECON 303, 309, 341, 342, 344, 367.",
+      "official_text": "Elective Course: Choose one of the following: MGT 321, 335, 338, 350, 360, 363, 364, 365, 368, 370, 376, 381, 385, 395, 399, ECON 303, 309, 341, 342, 344, 367. (MGT 360 is now MGT 265, Financial Regulation Policy, cross-listed as PP 265/ECON 265/BUS 360 -- renumbered/mis-prefixed since this text was last updated, confirmed by exact course-title match.)",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/business-organizations-and-management",
       "satisfying_attribute": null,
       "satisfying_value": null,
@@ -5803,6 +5846,105 @@
       "satisfying_subject": null,
       "satisfying_min_number": null,
       "satisfying_max_number": null
+    },
+    {
+      "id": "data-science-minor:0-statistics",
+      "program_id": "data-science-minor",
+      "requirement_name": "Statistics Course",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        "BIO 260",
+        "ECON 241",
+        "HS 232",
+        "MATH 207",
+        "MATH 353",
+        "MGT 235",
+        "POL 215",
+        "PSYCH 205",
+        "SOC 303"
+      ],
+      "min_count": 1,
+      "official_text": "One course in statistics: BIO 260, ECON 241, HS 232, MATH 207, MATH 353, MGT 235, POL 215, PSYCH 205, or SOC 299 (now SOC 303, Data Analysis and Statistics -- renumbered since the checksheet text was last updated, confirmed by exact course-title match). MATH 353 may count as the statistics course or an elective, never both -- handled by this line's '0-' id prefix processing before the 'z-electives' line below, so whichever line needs it first claims it.",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/interdisciplinary-studies/data-science",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null,
+      "satisfying_subjects": null
+    },
+    {
+      "id": "data-science-minor:1-core",
+      "program_id": "data-science-minor",
+      "requirement_name": "Core Courses",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        "DS 256",
+        "DS 325"
+      ],
+      "min_count": 2,
+      "official_text": "DS 256 Data Science Programming and DS 325 Applied Data Science",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/interdisciplinary-studies/data-science",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null,
+      "satisfying_subjects": null
+    },
+    {
+      "id": "data-science-minor:z-electives",
+      "program_id": "data-science-minor",
+      "requirement_name": "Elective Courses",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        "ARTS 160",
+        "BIO 251",
+        "BIO 315",
+        "CIMS 230",
+        "CS 360",
+        "CS 371",
+        "DS 150",
+        "DS 220",
+        "DS 245",
+        "SOC 245",
+        "DS 265",
+        "DS 311",
+        "ECON 344",
+        "ECON 350",
+        "ECON 352",
+        "ECON 369",
+        "ES 230",
+        "ES 309",
+        "ES 312",
+        "ES 363",
+        "FYS 162",
+        "MATH 342",
+        "MATH 353",
+        "MATH 362",
+        "MATH 363",
+        "MGT 301",
+        "MGT 303",
+        "MGT 321",
+        "MGT 395",
+        "PHIL 109",
+        "PHIL 153",
+        "PHIL 211",
+        "PHIL 233",
+        "PHIL 253",
+        "PHY 335",
+        "PHY 350",
+        "PSYCH 305"
+      ],
+      "min_count": 3,
+      "official_text": "Three approved elective courses (at least one outside the student's major, and at most one at the 100-level -- these two sub-constraints aren't individually enforced, an accepted v1 simplification matching this codebase's existing approach to other multi-constraint elective pools). Catalog codes fixed from the scraped text's stale/misprefixed ones: PHYS 335/350 -> PHY 335/350 (this catalog's real subject code is 'PHY', not 'PHYS'); CS 251 dropped (BIO 251, its cross-listed pair, is the one that exists as its own catalog code).",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/interdisciplinary-studies/data-science",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null,
+      "satisfying_subjects": null
     }
   ],
   "ambiguous_programs": [

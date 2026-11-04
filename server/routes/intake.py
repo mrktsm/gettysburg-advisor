@@ -28,6 +28,7 @@ class CourseSelection(BaseModel):
 
 class IntakeSubmission(BaseModel):
     class_year: str
+    name: str | None = None
     interests: list[str] = Field(default_factory=list)
     majors: list[ProgramSelection] = Field(default_factory=list)
     minors: list[ProgramSelection] = Field(default_factory=list)
@@ -78,6 +79,7 @@ def _send_export_email(to_address, profile):
             return "failed", "Email could not be sent: the email relay isn't configured."
         export_payload = {
             "email": to_address,
+            "name": profile.get("name"),
             "class_year": profile["class_year"],
             "interests": profile["interests"],
             "majors": profile["majors"],
@@ -106,6 +108,7 @@ def submit_profile(payload: IntakeSubmission, request: Request, session=Depends(
         db_path=request.app.state.user_database_path,
         token=session["token"],
         class_year=payload.class_year,
+        name=payload.name,
         interests=payload.interests,
         majors=[selection.model_dump() for selection in payload.majors],
         minors=[selection.model_dump() for selection in payload.minors],

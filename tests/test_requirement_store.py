@@ -12,6 +12,7 @@ from pathlib import Path
 from server.stores.requirement_store import (
     list_requirement_lines,
     resolve_attribute_courses,
+    resolve_same_subject_courses,
     resolve_subject_courses,
     resolve_subject_range_courses,
 )
@@ -192,6 +193,30 @@ class ResolveSubjectRangeCoursesTests(RequirementStoreFixture, unittest.TestCase
 
     def test_distinct_subject_not_pulled_in(self):
         self.assertEqual(resolve_subject_range_courses("ARTH", 210, 289, self.catalog_db), [])
+
+
+class ResolveSameSubjectCoursesTests(RequirementStoreFixture, unittest.TestCase):
+    """spec-4-8: returns the flat union pool across every named subject --
+    the "min_count from the same one subject" constraint is an evaluator
+    concern (tests/test_degree_progress.py), not this resolver's job."""
+
+    def test_returns_the_union_of_every_named_subject_sorted(self):
+        codes = resolve_same_subject_courses(["ARTH", "ENG"], self.catalog_db)
+        self.assertEqual(codes, ["ARTH 101", "ARTH 322", "ENG 101", "ENG 211", "ENG 289", "ENG 310"])
+
+    def test_single_subject_behaves_like_resolve_subject_courses(self):
+        self.assertEqual(resolve_same_subject_courses(["FYS"], self.catalog_db), ["FYS 101"])
+
+    def test_administrative_placeholder_course_is_excluded(self):
+        self.assertNotIn("ARTH 999", resolve_same_subject_courses(["ARTH", "ENG"], self.catalog_db))
+
+    def test_distinct_subject_not_included(self):
+        # 'FYS-W' is a real, distinct subject in the fixture catalog --
+        # confirms the query doesn't accidentally prefix-match 'FYS'.
+        self.assertNotIn("FYS-W 101", resolve_same_subject_courses(["FYS"], self.catalog_db))
+
+    def test_no_matching_subjects_returns_empty_list(self):
+        self.assertEqual(resolve_same_subject_courses(["ZZZ"], self.catalog_db), [])
 
 
 if __name__ == "__main__":

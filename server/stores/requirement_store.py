@@ -27,10 +27,10 @@ def list_requirement_lines(program_id, db_path):
     ascending -- the fixed processing order
     services/degree_progress.py's within-program dedupe depends on.
 
-    `satisfying_courses` is parsed back from its JSON-array-of-codes
-    storage into a Python list (None when the row doesn't use that
-    resolution_kind); every other column is passed through as a plain
-    dict.
+    `satisfying_courses`/`satisfying_subjects` are each parsed back from
+    their JSON-array storage into a Python list (None when the row doesn't
+    use that resolution_kind); every other column is passed through as a
+    plain dict.
     """
     connection = connect_readonly(db_path)
     try:
@@ -43,6 +43,8 @@ def list_requirement_lines(program_id, db_path):
             line = dict(row)
             if line["satisfying_courses"] is not None:
                 line["satisfying_courses"] = json.loads(line["satisfying_courses"])
+            if line["satisfying_subjects"] is not None:
+                line["satisfying_subjects"] = json.loads(line["satisfying_subjects"])
             lines.append(line)
         return lines
     finally:
@@ -116,6 +118,36 @@ def resolve_subject_range_courses(subject, min_number, max_number, catalog_db_pa
             "AND CAST(catalog_number AS INTEGER) BETWEEN ? AND ? "
             "ORDER BY code",
             (subject, min_number, max_number),
+        ).fetchall()
+        return [row["code"] for row in rows]
+    finally:
+        connection.close()
+
+
+def resolve_same_subject_courses(subjects, catalog_db_path):
+    """Every distinct course code under any of these exact subject codes
+    in course_advising.db's courses table, e.g. `["JPN", "SPAN", ...]` ->
+    every real course code in any of those departments. Sorted for
+    determinism.
+
+    Returns the flat union pool only -- "`min_count` matches must come
+    from the *same one* of these subjects" (spec-4-8, e.g. "2 courses in
+    sequence in the same language") is an evaluation-time constraint, not
+    a resolution-time one, since which subject "wins" depends on the
+    student's own completed/in-progress courses; see
+    `server/rules/degree_progress.py:evaluate_requirement_line`'s
+    `same_subject` branch.
+
+    Excludes administrative (placeholder, non-real-class) listings, same
+    as every other catalog-reading query in this codebase.
+    """
+    connection = connect_readonly(catalog_db_path)
+    try:
+        placeholders = ", ".join("?" for _ in subjects)
+        rows = connection.execute(
+            f"SELECT DISTINCT code FROM courses WHERE subject IN ({placeholders}) AND administrative = 0 "
+            "ORDER BY code",
+            tuple(subjects),
         ).fetchall()
         return [row["code"] for row in rows]
     finally:

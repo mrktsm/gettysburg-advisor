@@ -43,6 +43,10 @@ type ConversationProps = {
   /** True whenever this session has no saved profile yet. */
   profileIncomplete?: boolean;
   onCompleteProfile?: () => void;
+  /** The student's optional, intake-only name (`Profile.name`) — when set,
+   * customizes the "My Profile" trigger pill to "{name}'s Profile" instead
+   * of the generic default. */
+  profileName?: string | null;
   /** The "My Profile" panel (spec-1-4) — an independent overlay hosted here
    * alongside the course panel, not nested inside it. */
   profilePanelOpen: boolean;
@@ -92,6 +96,7 @@ export function Conversation({
   composer,
   profileIncomplete,
   onCompleteProfile,
+  profileName,
   profilePanelOpen,
   onOpenProfilePanel,
   onCloseProfilePanel,
@@ -180,7 +185,7 @@ export function Conversation({
         className="profile-trigger"
       >
         <UserRound aria-hidden="true" />
-        My Profile
+        {profileName ? `${profileName}'s Profile` : 'My Profile'}
       </button>
 
       {/* A second, independent trigger (spec-3-2) — same `aria-expanded`
@@ -228,21 +233,41 @@ export function Conversation({
       </button>
 
       <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount}>
-        {(panel) => (
+        {(panel) => {
+          // True exactly when `ChatColumn`'s own `side` prop below is -- the
+          // chat column is actually narrowed by an open panel (either the
+          // course-details side panel, or a right-edge one on a wide
+          // layout). Only in that case does the centered column's left edge
+          // sit close enough to x=0 to risk running under the four stacked
+          // top-left trigger pills (`position: fixed`, ~220px wide, up to
+          // 204px tall) -- at full width (nothing open), the centered
+          // column already starts well clear of them on its own, so adding
+          // this same reservation unconditionally only threw its normal
+          // centering off for no reason.
+          const narrowed = panel === 'side' || (rightPanelOpen && isWideLayout);
+          return (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
           // So does either right-edge panel ("My Profile"/"Gettysburg Curriculum") once open on a wide
           // layout (spec-3-2 amendment — real push-layout, not a fixed overlay floating on top).
           // Its width changes in one step, so the text rewraps once rather than every frame, and then
           // it slides from where it was to its new place alongside the panel (see useSlideOnResize).
           <ChatColumn
-            side={panel === 'side' || (rightPanelOpen && isWideLayout)}
+            side={narrowed}
             widthVar={panel === 'side' ? '--course-panel-width' : '--profile-panel-width'}
           >
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
-                anchor, and clear of the fade; pb leaves room for the composer floating over the bottom. */}
+                anchor, and clear of the fade; pb leaves room for the composer floating over the bottom.
+                md:pl-60 only while narrowed, reserving extra room on the LEFT only (never shifting the
+                inner max-w-3xl block right via margin -- that would push its RIGHT edge right too,
+                into whichever panel is open); unnarrowed keeps the original symmetric px, centered. */}
             <div
               // Beside the course panel the chat is already narrow, so its side margins shrink.
-              className={cn('soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-20', panel === 'side' ? 'md:px-6' : 'md:px-12')}
+              className={cn(
+                'soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-20',
+                panel === 'side'
+                  ? 'md:pl-60 md:pr-6'
+                  : narrowed ? 'md:pl-60 md:pr-12' : 'md:px-12',
+              )}
             >
               {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the composer's 30px
                   left padding, so message text lines up with the input text. Beside the course panel
@@ -258,6 +283,7 @@ export function Conversation({
                     onAsk={onAsk}
                     profileIncomplete={profileIncomplete}
                     onCompleteProfile={onCompleteProfile}
+                    onProfileSaved={onProfileSaved}
                   />
                 ))}
 
@@ -280,21 +306,25 @@ export function Conversation({
             </div>
 
             {/* Over an open details modal the composer rises above the dim, without its white fade.
-                When a right-edge panel pushes the chat column in (rightPanelOpen && isWideLayout), the
-                centered composer shifts toward the screen's true left edge and can creep under the
-                bottom-left Summarize button — reserve clearance for it on that side only here. */}
+                Mirrors the messages container's own padding exactly (same clearance reasoning, same
+                `narrowed` gate) — the composer and the messages above it must share the same left
+                edge, or they visibly stop lining up. While narrowed, 240px already comfortably clears
+                the bottom-left Summarize button too (more than the 176px a now-removed, narrower,
+                panel-only reservation used to set aside for just that). */}
             <div
               className={cn(
                 'pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-20',
-                panel === 'side' ? 'md:px-6' : 'md:px-12',
-                rightPanelOpen && isWideLayout && 'md:pl-44',
+                panel === 'side'
+                  ? 'md:pl-60 md:pr-6'
+                  : narrowed ? 'md:pl-60 md:pr-12' : 'md:px-12',
                 panel === 'modal' ? 'z-[60]' : 'z-30 bg-gradient-to-t from-white via-white/95 to-transparent',
               )}
             >
               <div className="pointer-events-auto mx-auto flex w-full max-w-3xl justify-center">{composer}</div>
             </div>
           </ChatColumn>
-        )}
+          );
+        }}
       </CoursePanelProvider>
 
       {/* Never nested inside the course panel's provider, so neither depends
@@ -326,6 +356,7 @@ export function Conversation({
         open={majorPanelOpen}
         onClose={closeMajorPanel}
         fetchProgress={fetchMajorProgress}
+        emptyMessage="You haven't declared or indicated an intended major yet."
         onFirstLoadResolved={onMajorFirstLoadResolved}
       />
 
@@ -339,6 +370,7 @@ export function Conversation({
         open={minorPanelOpen}
         onClose={closeMinorPanel}
         fetchProgress={fetchMinorProgress}
+        emptyMessage="You haven't declared or indicated an intended minor yet."
         onFirstLoadResolved={onMinorFirstLoadResolved}
       />
     </motion.section>

@@ -81,10 +81,16 @@ def _validate_courses(courses, catalog_db_path):
     return None
 
 
-def update_profile(db_path, token, *, class_year, now, interests=None, majors=None, minors=None,
+def update_profile(db_path, token, *, class_year, now, name=None, interests=None, majors=None, minors=None,
                     courses=None, catalog_db_path=None):
     """Validate and save one intake submission — the one function every
     intake-saving entry point calls (AD-4).
+
+    `name` is optional free-typed text, unvalidated beyond trimming
+    whitespace (an empty/whitespace-only value is stored as `None`, never
+    an empty string) — collected once at intake, with no dedicated edit
+    path of its own; a later edit to any other field via the My Profile
+    panel re-saves whatever `name` that save call happens to carry.
 
     `majors`/`minors` are each a list of `{"program": str, "status": str}`
     pairs; a missing/omitted `status` defaults to `'declared'`. Interests are
@@ -104,6 +110,7 @@ def update_profile(db_path, token, *, class_year, now, interests=None, majors=No
     410, matching `require_session`'s own convention) and `"invalid"` for a
     payload-validation error (422).
     """
+    name = (name or "").strip() or None
     interests = list(interests or [])
     majors = [{"program": m.get("program"), "status": m.get("status") or DEFAULT_STATUS} for m in (majors or [])]
     minors = [{"program": m.get("program"), "status": m.get("status") or DEFAULT_STATUS} for m in (minors or [])]
@@ -132,6 +139,7 @@ def update_profile(db_path, token, *, class_year, now, interests=None, majors=No
     profile = session_store.save_profile(
         db_path, token,
         class_year=class_year, interests=interests, majors=majors, minors=minors, courses=courses, now=now,
+        name=name,
     )
     if profile is None:
         return {"status": "error", "reason": "session_not_found", "message": "Session not found."}

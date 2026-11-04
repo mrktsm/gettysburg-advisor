@@ -11,18 +11,22 @@ def _status_code(result):
     """200 on success, including the defensive `no_profile` race (empty
     `lines`, not an error -- the client never calls this route unless it
     already knows a profile exists) and, since spec-4-4 (mirrored unchanged
-    by spec-4-5), the two `/degree-progress/major`/`/degree-progress/minor`-
-    only terminal states `not_applicable` (undecided) and `unavailable` (a
-    declared/intended selection with no authored checklist yet, FR-8a) --
-    neither is an error, both are 200 with an empty `lines` list; 410 for a
-    session problem, matching `require_session`'s own convention elsewhere.
+    by spec-4-5), the `/degree-progress/major`/`/degree-progress/minor`-only
+    terminal state `not_applicable` (undecided) -- not an error, 200 with an
+    empty `programs` list; 410 for a session problem, matching
+    `require_session`'s own convention elsewhere.
+
+    As of spec-4-7, a declared/intended selection with no authored
+    checklist yet (FR-8a) is no longer a top-level status -- it's that
+    selection's own `available: false` entry inside a 200 `"ok"` `programs`
+    list, so there's no longer a top-level `"unavailable"` branch here.
 
     Unlike `intake.py`'s own `_status_code`, this route has no payload to
     validate (the only input is the path's `program_id`), so there is no
-    422 case here -- anything besides those four statuses is a session
+    422 case here -- anything besides those three statuses is a session
     problem.
     """
-    if result["status"] in ("ok", "no_profile", "not_applicable", "unavailable"):
+    if result["status"] in ("ok", "no_profile", "not_applicable"):
         return 200
     return 410
 

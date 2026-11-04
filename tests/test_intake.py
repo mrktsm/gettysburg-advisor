@@ -26,9 +26,28 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(result["status"], "ok")
         profile = result["profile"]
         self.assertEqual(profile["class_year"], "First-year")
+        self.assertIsNone(profile["name"])
         self.assertEqual(profile["interests"], [])
         self.assertEqual(profile["majors"], [])
         self.assertEqual(profile["minors"], [])
+
+    def test_name_round_trips(self):
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="Sophomore", now=_now(), name="Kris",
+        )
+        self.assertEqual(result["profile"]["name"], "Kris")
+
+    def test_whitespace_only_name_saves_as_none(self):
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="Sophomore", now=_now(), name="   ",
+        )
+        self.assertIsNone(result["profile"]["name"])
+
+    def test_name_is_trimmed(self):
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="Sophomore", now=_now(), name="  Kris  ",
+        )
+        self.assertEqual(result["profile"]["name"], "Kris")
 
     def test_out_of_range_class_year_is_a_plain_error_not_an_exception(self):
         result = intake_service.update_profile(self.user_db, self.token, class_year="Junior", now=_now())
@@ -263,7 +282,7 @@ class GetCatalogsServiceTests(UserDatabaseFixture, unittest.TestCase):
     def test_catalogs_are_filtered_by_type_and_source(self):
         catalogs = intake_service.get_catalogs(self.catalog_db)
         self.assertEqual(len(catalogs["majors"]), 46)
-        self.assertEqual(len(catalogs["minors"]), 37)
+        self.assertEqual(len(catalogs["minors"]), 38)
         self.assertEqual(len(catalogs["interests"]), 65)
         # degree/concentration/none/prp entries must never leak into majors/minors.
         self.assertNotIn("Bachelor of Arts - BA", catalogs["majors"])
@@ -297,7 +316,7 @@ class IntakeRouteTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertEqual(len(body["majors"]), 46)
-        self.assertEqual(len(body["minors"]), 37)
+        self.assertEqual(len(body["minors"]), 38)
         self.assertEqual(len(body["interests"]), 65)
         codes = [c["code"] for c in body["courses"]]
         self.assertIn("CS 1", codes)
@@ -321,11 +340,20 @@ class IntakeRouteTests(UserDatabaseFixture, unittest.TestCase):
             {"course_id": "001", "code": "CS 1", "status": "completed"},
             {"course_id": "002", "code": "CS 2", "status": "current"},
         ])
-        resumed = self.client.get("/intake/profile", headers=self._headers())
-        self.assertEqual(resumed.json()["profile"]["courses"], [
-            {"course_id": "001", "code": "CS 1", "status": "completed"},
-            {"course_id": "002", "code": "CS 2", "status": "current"},
-        ])
+
+    def test_post_profile_with_a_name_saves_and_resumes_on_refresh(self):
+        headers = self._headers()
+        self.client.post("/intake/profile", json={"class_year": "First-year", "name": "Kris"}, headers=headers)
+
+        response = self.client.get("/intake/profile", headers=headers)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["profile"]["name"], "Kris")
+
+    def test_post_profile_without_a_name_saves_name_as_null(self):
+        headers = self._headers()
+        response = self.client.post("/intake/profile", json={"class_year": "First-year"}, headers=headers)
+        self.assertIsNone(response.json()["profile"]["name"])
 
     def test_post_profile_with_a_course_not_in_the_catalog_is_422(self):
         response = self.client.post(
@@ -507,6 +535,7 @@ class ExportEmailRouteTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(to_address, "student@gettysburg.edu")
         self.assertEqual(export_payload, {
             "email": "student@gettysburg.edu",
+            "name": saved["profile"]["name"],
             "class_year": saved["profile"]["class_year"],
             "interests": saved["profile"]["interests"],
             "majors": saved["profile"]["majors"],

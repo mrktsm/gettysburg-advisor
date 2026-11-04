@@ -135,14 +135,14 @@ class MajorProgressRouteTests(DegreeProgressRouteFixture, unittest.TestCase):
         response = self.client.get("/degree-progress/major", headers=self._headers(token))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"status": "not_applicable", "lines": []})
+        self.assertEqual(response.json(), {"status": "not_applicable", "programs": []})
         # Confirms no route-ordering shadowing: a shadowed request would hit
-        # read_progress(program_id="major") instead, which has no 'lines'
-        # for a nonexistent program_id but still answers "ok", never
-        # "not_applicable" -- a status only this route's own handler can
-        # ever produce.
+        # read_progress(program_id="major") instead, which has no
+        # 'programs' for a nonexistent program_id but still answers "ok",
+        # never "not_applicable" -- a status only this route's own handler
+        # can ever produce.
 
-    def test_major_with_no_authored_checklist_is_200_unavailable(self):
+    def test_major_with_no_authored_checklist_is_200_ok_with_an_unavailable_entry(self):
         # 'Globalization Studies' is one of program_requirement_links.json's
         # real needs_review codes (GS) -- no requirement_seeds.json program
         # was ever authored for it.
@@ -156,7 +156,14 @@ class MajorProgressRouteTests(DegreeProgressRouteFixture, unittest.TestCase):
         response = self.client.get("/degree-progress/major", headers=self._headers(token))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"status": "unavailable", "lines": []})
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(len(body["programs"]), 1)
+        entry = body["programs"][0]
+        self.assertEqual(entry["program"], "Globalization Studies")
+        self.assertFalse(entry["available"])
+        self.assertIsNone(entry["program_id"])
+        self.assertEqual(entry["lines"], [])
 
     def test_declared_major_with_an_authored_program_id_is_ok(self):
         # 'Computer Science - BA' resolves (via the real programs.json +
@@ -164,7 +171,7 @@ class MajorProgressRouteTests(DegreeProgressRouteFixture, unittest.TestCase):
         # 'computer-science-ba' -- this fixture's requirements_db has no
         # lines seeded for it, so 'lines' is empty, but the envelope must
         # still be 'ok' with the resolved program_id/title, unlike the
-        # not_applicable/unavailable cases above.
+        # not_applicable case above.
         token = self._new_session_token()
         self.client.post(
             "/intake/profile",
@@ -177,9 +184,44 @@ class MajorProgressRouteTests(DegreeProgressRouteFixture, unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertEqual(body["status"], "ok")
-        self.assertEqual(body["program_id"], "computer-science-ba")
-        self.assertEqual(body["title"], "Computer Science - BA")
-        self.assertEqual(body["lines"], [])
+        self.assertEqual(len(body["programs"]), 1)
+        entry = body["programs"][0]
+        self.assertTrue(entry["available"])
+        self.assertEqual(entry["program_id"], "computer-science-ba")
+        self.assertEqual(entry["title"], "Computer Science - BA")
+        self.assertEqual(entry["lines"], [])
+
+    def test_two_real_declared_majors_both_appear_in_programs(self):
+        # Covers the spec-4-7 multi-major case over real HTTP: one authored
+        # major ('Computer Science - BA' -> 'computer-science-ba') and one
+        # needs_review major ('Globalization Studies' -> no program_id),
+        # both declared, both showing up in 'programs', in list order.
+        token = self._new_session_token()
+        self.client.post(
+            "/intake/profile",
+            json={
+                "class_year": "First-year",
+                "majors": [
+                    {"program": "Computer Science - BA", "status": "declared"},
+                    {"program": "Globalization Studies", "status": "declared"},
+                ],
+            },
+            headers=self._headers(token),
+        )
+
+        response = self.client.get("/degree-progress/major", headers=self._headers(token))
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(len(body["programs"]), 2)
+        first, second = body["programs"]
+        self.assertEqual(first["program"], "Computer Science - BA")
+        self.assertTrue(first["available"])
+        self.assertEqual(first["program_id"], "computer-science-ba")
+        self.assertEqual(second["program"], "Globalization Studies")
+        self.assertFalse(second["available"])
+        self.assertIsNone(second["program_id"])
 
     def test_live_session_with_no_saved_profile_is_200_with_empty_lines(self):
         token = self._new_session_token()
@@ -208,7 +250,7 @@ class MajorProgressRouteTests(DegreeProgressRouteFixture, unittest.TestCase):
         major_response = self.client.get("/degree-progress/major", headers=self._headers(token))
         generic_response = self.client.get("/degree-progress/major-literal-check", headers=self._headers(token))
 
-        self.assertEqual(major_response.json(), {"status": "not_applicable", "lines": []})
+        self.assertEqual(major_response.json(), {"status": "not_applicable", "programs": []})
         self.assertEqual(generic_response.json(), {"status": "ok", "lines": []})
         self.assertNotEqual(major_response.json(), generic_response.json())
 
@@ -226,9 +268,9 @@ class MinorProgressRouteTests(DegreeProgressRouteFixture, unittest.TestCase):
         response = self.client.get("/degree-progress/minor", headers=self._headers(token))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"status": "not_applicable", "lines": []})
+        self.assertEqual(response.json(), {"status": "not_applicable", "programs": []})
 
-    def test_minor_with_no_authored_checklist_is_200_unavailable(self):
+    def test_minor_with_no_authored_checklist_is_200_ok_with_an_unavailable_entry(self):
         # 'Classics-M' is one of program_requirement_links.json's real
         # ambiguous_programs codes (CLA-M) -- no requirement_seeds.json
         # program was ever authored for it.
@@ -242,7 +284,14 @@ class MinorProgressRouteTests(DegreeProgressRouteFixture, unittest.TestCase):
         response = self.client.get("/degree-progress/minor", headers=self._headers(token))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"status": "unavailable", "lines": []})
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(len(body["programs"]), 1)
+        entry = body["programs"][0]
+        self.assertEqual(entry["program"], "Classics-M")
+        self.assertFalse(entry["available"])
+        self.assertIsNone(entry["program_id"])
+        self.assertEqual(entry["lines"], [])
 
     def test_declared_minor_with_an_authored_program_id_is_ok(self):
         # 'Computer Science-M' resolves (via the real programs.json +
@@ -262,9 +311,12 @@ class MinorProgressRouteTests(DegreeProgressRouteFixture, unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertEqual(body["status"], "ok")
-        self.assertEqual(body["program_id"], "computer-science-minor")
-        self.assertEqual(body["title"], "Computer Science-M")
-        self.assertEqual(body["lines"], [])
+        self.assertEqual(len(body["programs"]), 1)
+        entry = body["programs"][0]
+        self.assertTrue(entry["available"])
+        self.assertEqual(entry["program_id"], "computer-science-minor")
+        self.assertEqual(entry["title"], "Computer Science-M")
+        self.assertEqual(entry["lines"], [])
 
     def test_live_session_with_no_saved_profile_is_200_with_empty_lines(self):
         token = self._new_session_token()
@@ -289,7 +341,7 @@ class MinorProgressRouteTests(DegreeProgressRouteFixture, unittest.TestCase):
         minor_response = self.client.get("/degree-progress/minor", headers=self._headers(token))
         generic_response = self.client.get("/degree-progress/minor-literal-check", headers=self._headers(token))
 
-        self.assertEqual(minor_response.json(), {"status": "not_applicable", "lines": []})
+        self.assertEqual(minor_response.json(), {"status": "not_applicable", "programs": []})
         self.assertEqual(generic_response.json(), {"status": "ok", "lines": []})
         self.assertNotEqual(minor_response.json(), generic_response.json())
 
@@ -351,7 +403,7 @@ class CrossPanelDoubleCountingTests(DegreeProgressRouteFixture, unittest.TestCas
         self.assertEqual(curriculum_lines["curriculum:humanities"]["satisfying_courses"], ["CS 1"])
 
         self.assertEqual(major["status"], "ok")
-        major_lines = {line["requirement_line_id"]: line for line in major["lines"]}
+        major_lines = {line["requirement_line_id"]: line for line in major["programs"][0]["lines"]}
         self.assertEqual(major_lines["cs-ba:intro"]["status"], "met")
         self.assertEqual(major_lines["cs-ba:intro"]["satisfying_courses"], ["CS 1"])
         # Same course ("CS 1"), two independent panels, both "met" -- neither
@@ -374,12 +426,12 @@ class CrossPanelDoubleCountingTests(DegreeProgressRouteFixture, unittest.TestCas
         minor = self.client.get("/degree-progress/minor", headers=self._headers(token)).json()
 
         self.assertEqual(major["status"], "ok")
-        major_lines = {line["requirement_line_id"]: line for line in major["lines"]}
+        major_lines = {line["requirement_line_id"]: line for line in major["programs"][0]["lines"]}
         self.assertEqual(major_lines["cs-ba:intro"]["status"], "met")
         self.assertEqual(major_lines["cs-ba:intro"]["satisfying_courses"], ["CS 2"])
 
         self.assertEqual(minor["status"], "ok")
-        minor_lines = {line["requirement_line_id"]: line for line in minor["lines"]}
+        minor_lines = {line["requirement_line_id"]: line for line in minor["programs"][0]["lines"]}
         self.assertEqual(minor_lines["cs-minor:intro"]["status"], "met")
         self.assertEqual(minor_lines["cs-minor:intro"]["satisfying_courses"], ["CS 2"])
         # Same course ("CS 2"), major and minor panels, both "met".

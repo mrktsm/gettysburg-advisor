@@ -95,15 +95,18 @@ def _get_declared_program_progress_for_session(
     programs_path, catalog_links_path,
 ):
     """Shared read-side logic behind `get_major_progress_for_session` and
-    `get_minor_progress_for_session` (spec-4-4, spec-4-5) -- identical in
-    every way except which profile field (`selections_key`, `"majors"` or
-    `"minors"`) and which `program_catalog` resolver function is used.
+    `get_minor_progress_for_session` (spec-4-4, spec-4-5, spec-4-7) --
+    identical in every way except which profile field (`selections_key`,
+    `"majors"` or `"minors"`) and which `program_catalog` resolver function
+    is used.
 
     Same session/profile checks as `get_progress_for_session`, then resolves
-    the session's saved profile's declared/intended selection via `resolver`
-    before ever touching `compute_program_progress` -- this is entirely
-    about *which* program_id to call that unchanged function with, never
-    about how progress itself is computed.
+    *every* one of the session's saved profile's selections via `resolver`
+    (spec-4-7 -- a student can double/triple major or minor, so this no
+    longer picks a single winner) before ever touching
+    `compute_program_progress` -- this is entirely about *which*
+    program_id(s) to call that unchanged function with, never about how
+    progress itself is computed.
 
     Returns a status envelope:
       - `{"status": "error", "reason": "session_not_found"}` if `token`
@@ -112,13 +115,15 @@ def _get_declared_program_progress_for_session(
       - `{"status": "no_profile", "lines": []}` if the session is live but
         has no saved profile yet -- defensive only, mirroring
         `get_progress_for_session`'s own convention.
-      - `{"status": "not_applicable", "lines": []}` if the profile's
+      - `{"status": "not_applicable", "programs": []}` if the profile's
         selection list is empty (undecided).
-      - `{"status": "unavailable", "lines": []}` if a selection was chosen
-        but it has no authored `requirement_seeds.json` checklist yet
-        (FR-8a).
-      - `{"status": "ok", "program_id": str, "title": str, "lines": [...]}`
-        on a fully resolved selection.
+      - `{"status": "ok", "programs": [...]}` otherwise -- one entry per
+        selection, in the profile's own list order, each
+        `{"program": str, "program_status": str, "available": bool,
+        "program_id": str | None, "title": str, "lines": [...]}`.
+        `available` is `False` (and `lines` is `[]`) for a selection with no
+        authored `requirement_seeds.json` checklist yet (FR-8a) -- that
+        selection still gets its own entry/tab, never hidden.
     """
     if session_store.get_by_token(user_db_path, token) is None:
         return {"status": "error", "reason": "session_not_found"}
@@ -132,19 +137,33 @@ def _get_declared_program_progress_for_session(
         resolve_kwargs["programs_path"] = programs_path
     if catalog_links_path is not None:
         resolve_kwargs["catalog_links_path"] = catalog_links_path
-    resolved = resolver(profile[selections_key], **resolve_kwargs)
-    if resolved is None:
-        return {"status": "not_applicable", "lines": []}
-    if resolved.get("program_id") is None:
-        return {"status": "unavailable", "lines": []}
+    resolved_programs = resolver(profile[selections_key], **resolve_kwargs)
+    if not resolved_programs:
+        return {"status": "not_applicable", "programs": []}
 
     completed_courses = [course["code"] for course in profile["courses"] if course["status"] == "completed"]
     in_progress_courses = [course["code"] for course in profile["courses"] if course["status"] == "current"]
 
-    lines = compute_program_progress(
-        resolved["program_id"], completed_courses, in_progress_courses, requirements_db_path, catalog_db_path,
-    )
-    return {"status": "ok", "program_id": resolved["program_id"], "title": resolved["title"], "lines": lines}
+    programs = []
+    for resolved in resolved_programs:
+        available = resolved["program_id"] is not None
+        lines = (
+            compute_program_progress(
+                resolved["program_id"], completed_courses, in_progress_courses,
+                requirements_db_path, catalog_db_path,
+            )
+            if available else []
+        )
+        programs.append({
+            "program": resolved["program"],
+            "program_status": resolved["program_status"],
+            "available": available,
+            "program_id": resolved["program_id"],
+            "title": resolved["title"],
+            "lines": lines,
+        })
+
+    return {"status": "ok", "programs": programs}
 
 
 def get_major_progress_for_session(
@@ -175,11 +194,16 @@ def get_minor_progress_for_session(
 
 def _resolve_satisfying_codes(line, catalog_db_path):
     """Resolve one requirement_lines row's real satisfying-course codes,
-    dispatching on `resolution_kind` -- the one place this story's four
+    dispatching on `resolution_kind` -- the one place this story's five
     resolution mechanisms are chosen between.
     """
     kind = line["resolution_kind"]
     if kind == "courses":
+        # May contain slot groups (spec-4-9, e.g. `["CS 201", "MATH 215"]`
+        # meaning "CS 201 or MATH 215" fills one slot) as well as plain
+        # code strings -- `evaluate_requirement_line` is the one place
+        # that structure is interpreted; this function just passes it
+        # through unchanged, same as every other kind's resolver.
         return list(line["satisfying_courses"])
     if kind == "attribute":
         return requirement_store.resolve_attribute_courses(
@@ -192,4 +216,6 @@ def _resolve_satisfying_codes(line, catalog_db_path):
             line["satisfying_subject"], line["satisfying_min_number"], line["satisfying_max_number"],
             catalog_db_path,
         )
+    if kind == "same_subject":
+        return requirement_store.resolve_same_subject_courses(line["satisfying_subjects"], catalog_db_path)
     raise ValueError(f"Unknown resolution_kind: {kind!r}")

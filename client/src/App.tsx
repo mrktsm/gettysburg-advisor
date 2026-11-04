@@ -278,6 +278,7 @@ export default function App() {
                 composer={renderComposer('docked')}
                 profileIncomplete={profileLoaded && profile === null}
                 onCompleteProfile={() => setActiveRightPanel('profile')}
+                profileName={profile?.name ?? null}
                 profilePanelOpen={profilePanelOpen}
                 // Toggles: clicking the trigger while its own panel is already
                 // open closes it, same as the close button would — clicking

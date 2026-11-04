@@ -36,3 +36,6 @@ _bmad-output/
 /knowledge/cache/
 /knowledge/experiments/
 /knowledge/sources/*.html
+/knowledge/chroma/
+/knowledge/checksheet.jsonl
+/knowledge/programs/

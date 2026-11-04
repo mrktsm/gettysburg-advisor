@@ -514,6 +514,15 @@
       "note": "Matched via the Interdisciplinary Studies parent page's related_program_pages entry naming \"Civil War Era Studies\", not the parent page itself, and not the redirect-duplicate top-level file for this slug (its requested_url resolves to and duplicates the Interdisciplinary Studies parent page content rather than distinct program content)."
     },
     {
+      "code": "DS-M",
+      "name": "Data Science-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-interdisciplinary-studies-data-science.json",
+      "scraped_program_name": "Data Science Minor",
+      "status": "matched",
+      "note": "Was entirely absent from programs.json (not merely unmatched) until this fix -- a real scraped page exists and titles itself \"Data Science Minor\" exactly; added to programs.json and authored here rather than left missing."
+    },
+    {
       "code": "EAS-M",
       "name": "East Asian Studies-M",
       "type": "minor",
