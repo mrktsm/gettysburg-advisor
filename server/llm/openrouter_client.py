@@ -4,7 +4,7 @@ import os
 
 import httpx
 
-from server.llm.prompt import MAX_TOOL_CALLS, SYSTEM_INSTRUCTION
+from server.llm.prompt import MAX_TOOL_CALLS, system_instruction
 from server.llm.tools import TOOL_DECLARATIONS, execute_tool, split_display
 
 CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -20,7 +20,7 @@ TOOLS = [
 
 def stream_reply(messages, *, db_path):
     """Yield text, tool activity, and course cards, retaining signatures in tool round trips."""
-    history = [{"role": "system", "content": SYSTEM_INSTRUCTION}] + [
+    history = [{"role": "system", "content": system_instruction(db_path)}] + [
         {"role": message.role, "content": message.content} for message in messages
     ]
     calls_used = 0

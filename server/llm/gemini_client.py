@@ -3,7 +3,7 @@ import os
 from google.genai import Client, types
 from server.llm.tools import TOOL_DECLARATIONS, execute_tool, split_display
 
-from server.llm.prompt import MAX_TOOL_CALLS, SYSTEM_INSTRUCTION
+from server.llm.prompt import MAX_TOOL_CALLS, system_instruction
 
 _ROLE_MAP = {"user": "user", "assistant": "model"}
 
@@ -25,7 +25,7 @@ def stream_reply(messages, *, db_path):
     """
     contents = _to_contents(messages)
     config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_INSTRUCTION,
+        system_instruction=system_instruction(db_path),
         tools=[types.Tool(function_declarations=[
             types.FunctionDeclaration(**declaration) for declaration in TOOL_DECLARATIONS
         ])],
