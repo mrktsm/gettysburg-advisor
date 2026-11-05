@@ -1,13 +1,31 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { UserRound } from 'lucide-react';
+import { Award, BookMarked, GraduationCap, UserRound } from 'lucide-react';
 import type { Turn } from '../types';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
 import { cn } from '../lib/utils';
+import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../session/degreeProgress';
 import { ConversationTurn } from './ConversationTurn';
 import { CoursePanelProvider } from './CourseDetailsPanel';
 import { ProfilePanel } from './ProfilePanel';
+import { DegreeProgressPanel } from './DegreeProgressPanel';
+
+/** Matches `ProfilePanel`/`DegreeProgressPanel`'s own breakpoint: only on a
+ * wide-enough screen does a side panel sit beside the chat (and so need to
+ * push it) rather than cover it as a bottom sheet. */
+const WIDE_QUERY = '(min-width: 1024px)';
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const list = window.matchMedia(query);
+    const update = () => setMatches(list.matches);
+    list.addEventListener('change', update);
+    return () => list.removeEventListener('change', update);
+  }, [query]);
+  return matches;
+}
 
 type ConversationProps = {
   turns: Turn[];
@@ -25,12 +43,44 @@ type ConversationProps = {
   /** True whenever this session has no saved profile yet. */
   profileIncomplete?: boolean;
   onCompleteProfile?: () => void;
+  /** The student's optional, intake-only name (`Profile.name`) — when set,
+   * customizes the "My Profile" trigger pill to "{name}'s Profile" instead
+   * of the generic default. */
+  profileName?: string | null;
   /** The "My Profile" panel (spec-1-4) — an independent overlay hosted here
    * alongside the course panel, not nested inside it. */
   profilePanelOpen: boolean;
   onOpenProfilePanel: () => void;
   onCloseProfilePanel: () => void;
   onProfileSaved: (profile: Profile) => void;
+  /** The "Gettysburg Curriculum" panel (spec-3-2) — the first instantiation
+   * of the shared `DegreeProgressPanel` shell (Epic 4's Major Requirement
+   * panel reuses it with a different `programId`/`title`). Mutually
+   * exclusive with `profilePanelOpen` by construction upstream in
+   * `App.tsx`'s single `activeRightPanel` state — never both `true`. */
+  curriculumPanelOpen: boolean;
+  onOpenCurriculumPanel: () => void;
+  onCloseCurriculumPanel: () => void;
+  /** Forwarded straight to `DegreeProgressPanel`'s `onFirstLoadResolved` —
+   * `App.tsx` owns the once-per-session auto-open bookkeeping. */
+  onCurriculumFirstLoadResolved: (success: boolean) => void;
+  /** The "Major Progress" panel (spec-4-4) — the second instantiation of
+   * the shared `DegreeProgressPanel` shell, mirroring the curriculum
+   * panel's props exactly. Mutually exclusive with every other right-edge
+   * panel via `App.tsx`'s single `activeRightPanel` state. */
+  majorPanelOpen: boolean;
+  onOpenMajorPanel: () => void;
+  onCloseMajorPanel: () => void;
+  onMajorFirstLoadResolved: (success: boolean) => void;
+  /** The "Minor Progress" panel (spec-4-5) — the third instantiation of the
+   * shared `DegreeProgressPanel` shell, mirroring the major panel's props
+   * exactly ("same mechanism, mirrored, not a second implementation" --
+   * epics.md Story 4.5). Mutually exclusive with every other right-edge
+   * panel via `App.tsx`'s single `activeRightPanel` state. */
+  minorPanelOpen: boolean;
+  onOpenMinorPanel: () => void;
+  onCloseMinorPanel: () => void;
+  onMinorFirstLoadResolved: (success: boolean) => void;
 };
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
@@ -46,14 +96,35 @@ export function Conversation({
   composer,
   profileIncomplete,
   onCompleteProfile,
+  profileName,
   profilePanelOpen,
   onOpenProfilePanel,
   onCloseProfilePanel,
   onProfileSaved,
+  curriculumPanelOpen,
+  onOpenCurriculumPanel,
+  onCloseCurriculumPanel,
+  onCurriculumFirstLoadResolved,
+  majorPanelOpen,
+  onOpenMajorPanel,
+  onCloseMajorPanel,
+  onMajorFirstLoadResolved,
+  minorPanelOpen,
+  onOpenMinorPanel,
+  onCloseMinorPanel,
+  onMinorFirstLoadResolved,
 }: ConversationProps) {
   const lastTurnRef = useRef<HTMLElement>(null);
   const profileTriggerRef = useRef<HTMLButtonElement>(null);
+  const curriculumTriggerRef = useRef<HTMLButtonElement>(null);
+  const majorTriggerRef = useRef<HTMLButtonElement>(null);
+  const minorTriggerRef = useRef<HTMLButtonElement>(null);
   const turnCount = turns.length;
+  const isWideLayout = useMediaQuery(WIDE_QUERY);
+  // Any right-edge panel being open narrows the conversation column on a
+  // wide layout (spec-3-2 amendment) — mutually exclusive upstream, so only
+  // one of these is ever true at once.
+  const rightPanelOpen = profilePanelOpen || curriculumPanelOpen || majorPanelOpen || minorPanelOpen;
 
   // However the panel closes (Escape, scrim click, or its own X button —
   // all three route through `ProfilePanel`'s single `onClose` prop), focus
@@ -61,6 +132,21 @@ export function Conversation({
   const closeProfilePanel = () => {
     onCloseProfilePanel();
     profileTriggerRef.current?.focus({ preventScroll: true });
+  };
+
+  const closeCurriculumPanel = () => {
+    onCloseCurriculumPanel();
+    curriculumTriggerRef.current?.focus({ preventScroll: true });
+  };
+
+  const closeMajorPanel = () => {
+    onCloseMajorPanel();
+    majorTriggerRef.current?.focus({ preventScroll: true });
+  };
+
+  const closeMinorPanel = () => {
+    onCloseMinorPanel();
+    minorTriggerRef.current?.focus({ preventScroll: true });
   };
 
   // Put each new question at the top of the view, with room below it for the reply. The view
@@ -99,20 +185,89 @@ export function Conversation({
         className="profile-trigger"
       >
         <UserRound aria-hidden="true" />
-        My Profile
+        {profileName ? `${profileName}'s Profile` : 'My Profile'}
+      </button>
+
+      {/* A second, independent trigger (spec-3-2) — same `aria-expanded`
+          pattern as the "My Profile" button above, its own panel. */}
+      <button
+        ref={curriculumTriggerRef}
+        type="button"
+        onClick={onOpenCurriculumPanel}
+        aria-expanded={curriculumPanelOpen}
+        className="profile-trigger"
+        style={{ top: 'calc(68px + env(safe-area-inset-top))' }}
+      >
+        <GraduationCap aria-hidden="true" />
+        Gettysburg Curriculum
+      </button>
+
+      {/* A third, independent trigger (spec-4-4) — same `aria-expanded`
+          pattern as the two buttons above, its own panel, stacked below
+          them. */}
+      <button
+        ref={majorTriggerRef}
+        type="button"
+        onClick={onOpenMajorPanel}
+        aria-expanded={majorPanelOpen}
+        className="profile-trigger"
+        style={{ top: 'calc(116px + env(safe-area-inset-top))' }}
+      >
+        <Award aria-hidden="true" />
+        Major Progress
+      </button>
+
+      {/* A fourth, independent trigger (spec-4-5) — same `aria-expanded`
+          pattern as the three buttons above, its own panel, stacked below
+          them. */}
+      <button
+        ref={minorTriggerRef}
+        type="button"
+        onClick={onOpenMinorPanel}
+        aria-expanded={minorPanelOpen}
+        className="profile-trigger"
+        style={{ top: 'calc(164px + env(safe-area-inset-top))' }}
+      >
+        <BookMarked aria-hidden="true" />
+        Minor Progress
       </button>
 
       <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount}>
-        {(panel) => (
+        {(panel) => {
+          // True exactly when `ChatColumn`'s own `side` prop below is -- the
+          // chat column is actually narrowed by an open panel (either the
+          // course-details side panel, or a right-edge one on a wide
+          // layout). Only in that case does the centered column's left edge
+          // sit close enough to x=0 to risk running under the four stacked
+          // top-left trigger pills (`position: fixed`, ~220px wide, up to
+          // 204px tall) -- at full width (nothing open), the centered
+          // column already starts well clear of them on its own, so adding
+          // this same reservation unconditionally only threw its normal
+          // centering off for no reason.
+          const narrowed = panel === 'side' || (rightPanelOpen && isWideLayout);
+          return (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
+          // So does either right-edge panel ("My Profile"/"Gettysburg Curriculum") once open on a wide
+          // layout (spec-3-2 amendment — real push-layout, not a fixed overlay floating on top).
           // Its width changes in one step, so the text rewraps once rather than every frame, and then
           // it slides from where it was to its new place alongside the panel (see useSlideOnResize).
-          <ChatColumn side={panel === 'side'}>
+          <ChatColumn
+            side={narrowed}
+            widthVar={panel === 'side' ? '--course-panel-width' : '--profile-panel-width'}
+          >
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
-                anchor, and clear of the fade; pb leaves room for the composer floating over the bottom. */}
+                anchor, and clear of the fade; pb leaves room for the composer floating over the bottom.
+                md:pl-60 only while narrowed, reserving extra room on the LEFT only (never shifting the
+                inner max-w-3xl block right via margin -- that would push its RIGHT edge right too,
+                into whichever panel is open); unnarrowed keeps the original symmetric px, centered. */}
             <div
               // Beside the course panel the chat is already narrow, so its side margins shrink.
-              className={cn('soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-20', panel === 'side' ? 'md:px-6' : 'md:px-12')}
+              className={cn(
+                'soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-20',
+                panel === 'side'
+                  ? 'md:pl-60 md:pr-6'
+                  : narrowed ? 'md:pl-60 md:pr-12' : 'md:px-12',
+              )}
             >
               {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the composer's 30px
                   left padding, so message text lines up with the input text. Beside the course panel
@@ -128,6 +283,7 @@ export function Conversation({
                     onAsk={onAsk}
                     profileIncomplete={profileIncomplete}
                     onCompleteProfile={onCompleteProfile}
+                    onProfileSaved={onProfileSaved}
                   />
                 ))}
 
@@ -149,28 +305,96 @@ export function Conversation({
               </div>
             </div>
 
-            {/* Over an open details modal the composer rises above the dim, without its white fade. */}
-            <div className={cn('pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-20', panel === 'side' ? 'md:px-6' : 'md:px-12', panel === 'modal' ? 'z-[60]' : 'z-30 bg-gradient-to-t from-white via-white/95 to-transparent')}>
+            {/* Over an open details modal the composer rises above the dim, without its white fade.
+                Mirrors the messages container's own padding exactly (same clearance reasoning, same
+                `narrowed` gate) — the composer and the messages above it must share the same left
+                edge, or they visibly stop lining up. While narrowed, 240px already comfortably clears
+                the bottom-left Summarize button too (more than the 176px a now-removed, narrower,
+                panel-only reservation used to set aside for just that). */}
+            <div
+              className={cn(
+                'pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-20',
+                panel === 'side'
+                  ? 'md:pl-60 md:pr-6'
+                  : narrowed ? 'md:pl-60 md:pr-12' : 'md:px-12',
+                panel === 'modal' ? 'z-[60]' : 'z-30 bg-gradient-to-t from-white via-white/95 to-transparent',
+              )}
+            >
               <div className="pointer-events-auto mx-auto flex w-full max-w-3xl justify-center">{composer}</div>
             </div>
           </ChatColumn>
-        )}
+          );
+        }}
       </CoursePanelProvider>
 
-      {/* A second, independent overlay — never nested inside the course
-          panel's provider, so the two coexist without either depending on
-          the other's state. */}
+      {/* Never nested inside the course panel's provider, so neither depends
+          on its state. Mutually exclusive with `DegreeProgressPanel` below
+          via `App.tsx`'s single `activeRightPanel` state (spec-3-2
+          amendment) — opening one closes the other, so these are never both
+          open at once. */}
       <ProfilePanel open={profilePanelOpen} onClose={closeProfilePanel} onProfileSaved={onProfileSaved} />
+
+      {/* The first instantiation of the shared `DegreeProgressPanel` shell
+          (spec-3-2). */}
+      <DegreeProgressPanel
+        programId="curriculum"
+        title="Gettysburg Curriculum"
+        enabled={!profileIncomplete}
+        open={curriculumPanelOpen}
+        onClose={closeCurriculumPanel}
+        fetchProgress={() => fetchDegreeProgress('curriculum')}
+        onFirstLoadResolved={onCurriculumFirstLoadResolved}
+      />
+
+      {/* The second instantiation of the shared `DegreeProgressPanel` shell
+          (spec-4-4) — the "Major Progress" panel, resolving its own
+          program_id server-side rather than being handed one. */}
+      <DegreeProgressPanel
+        programId="major"
+        title="Major Progress"
+        enabled={!profileIncomplete}
+        open={majorPanelOpen}
+        onClose={closeMajorPanel}
+        fetchProgress={fetchMajorProgress}
+        emptyMessage="You haven't declared or indicated an intended major yet."
+        onFirstLoadResolved={onMajorFirstLoadResolved}
+      />
+
+      {/* The third instantiation of the shared `DegreeProgressPanel` shell
+          (spec-4-5) — the "Minor Progress" panel, same mechanism as the
+          major panel above, mirrored. */}
+      <DegreeProgressPanel
+        programId="minor"
+        title="Minor Progress"
+        enabled={!profileIncomplete}
+        open={minorPanelOpen}
+        onClose={closeMinorPanel}
+        fetchProgress={fetchMinorProgress}
+        emptyMessage="You haven't declared or indicated an intended minor yet."
+        onFirstLoadResolved={onMinorFirstLoadResolved}
+      />
     </motion.section>
   );
 }
 
 /**
- * The chat's area, which gives up the right edge to the course panel. Its width changes in one
- * step; to move with the panel instead of jumping, it then slides from its old center to its new
- * one with the panel's timing. Only a transform animates, so nothing rewraps mid-slide.
+ * The chat's area, which gives up the right edge to whichever panel is open. Its width changes in
+ * one step; to move with the panel instead of jumping, it then slides from its old center to its
+ * new one with the panel's timing. Only a transform animates, so nothing rewraps mid-slide.
  */
-function ChatColumn({ side, children }: { side: boolean; children: ReactNode }) {
+function ChatColumn({
+  side,
+  widthVar = '--course-panel-width',
+  children,
+}: {
+  side: boolean;
+  /** Which CSS width variable to narrow by — the course panel (400–800px)
+   * and the profile/curriculum panel (380–480px) are different widths, so
+   * the caller must say which one is actually open; defaulting to the
+   * course panel's own var preserves its existing, unrelated behavior. */
+  widthVar?: '--course-panel-width' | '--profile-panel-width';
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const widthRef = useRef<number | null>(null);
 
@@ -186,10 +410,14 @@ function ChatColumn({ side, children }: { side: boolean; children: ReactNode }) 
       [{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }],
       { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     );
-  }, [side]);
+  }, [side, widthVar]);
 
   return (
-    <div ref={ref} className={cn('absolute inset-y-0 left-0', side ? 'right-[var(--course-panel-width)]' : 'right-0')}>
+    <div
+      ref={ref}
+      className="absolute inset-y-0 left-0"
+      style={{ right: side ? `var(${widthVar})` : 0 }}
+    >
       {children}
     </div>
   );

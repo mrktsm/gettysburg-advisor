@@ -47,10 +47,14 @@ def get_by_token(db_path, token):
         connection.close()
 
 
-def save_profile(db_path, token, class_year, interests, majors, minors, now, courses=None):
+def save_profile(db_path, token, class_year, interests, majors, minors, now, courses=None, name=None):
     """Create a new intake_profiles row (+ child rows) for the student behind
     `token`, and point chat_sessions.profile_id at it — the newest row for a
     student is always the current profile, older rows are history.
+
+    `name` is optional free-typed text, collected once at intake -- never
+    edited later via the My Profile panel (a fresh value only arrives via a
+    brand-new `save_profile` call, same as every other intake field).
 
     `majors`/`minors` are each a list of `{"program": str, "status": str}`
     dicts, written into profile_majors/profile_minors verbatim. `courses` is
@@ -74,8 +78,8 @@ def save_profile(db_path, token, class_year, interests, majors, minors, now, cou
             return None
 
         profile_id = connection.execute(
-            "INSERT INTO intake_profiles (student_id, class_year, captured_at) VALUES (?, ?, ?)",
-            (session_row["student_id"], class_year, now),
+            "INSERT INTO intake_profiles (student_id, name, class_year, captured_at) VALUES (?, ?, ?, ?)",
+            (session_row["student_id"], name, class_year, now),
         ).lastrowid
         for interest in interests:
             connection.execute(
@@ -155,6 +159,7 @@ def get_profile_by_token(db_path, token):
         ]
         return {
             "profile_id": profile_id,
+            "name": row["name"],
             "class_year": row["class_year"],
             "captured_at": row["captured_at"],
             "interests": interests,

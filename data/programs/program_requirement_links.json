@@ -1,0 +1,518 @@
+{
+  "_meta": {
+    "description": "Maps every data/programs/programs.json major/minor entry to the database/requirement_seeds.json program_id (if any) whose authored requirement checklist backs it. Written for spec-4-4-major-progress-panel; server/services/program_catalog.py:resolve_major_program reads this file alongside programs.json to turn a profile's declared/intended major name into a program_id. Built for both majors and minors in one authoring pass (Story 4.5's Minor Progress panel reuses the minor rows unused by this story).",
+    "built_from": [
+      "data/programs/programs.json",
+      "data/programs/program_sources.json",
+      "database/requirement_seeds.json"
+    ],
+    "null_program_id_codes": "The 6 needs_review codes from program_sources.json (GS, ITAL-LANG, SPAN-LING, EAS-M, EDST-M, WRIT-M) and the 4 ambiguous_programs codes from requirement_seeds.json (ITAL, CLA-M, CWES-M, MEIS-M) that Story 4.2/4.3 already flagged as never authored -- their notes are carried forward verbatim here rather than re-investigated.",
+    "researched_at": "2026-11-03"
+  },
+  "programs": [
+    {
+      "code": "AFS",
+      "program_type": "major",
+      "program_id": "africana-studies-ba",
+      "note": null
+    },
+    {
+      "code": "AHMS",
+      "program_type": "major",
+      "program_id": "art-history-and-museum-studies-ba",
+      "note": null
+    },
+    {
+      "code": "ANTH",
+      "program_type": "major",
+      "program_id": "anthropology-ba",
+      "note": null
+    },
+    {
+      "code": "ARTH",
+      "program_type": "major",
+      "program_id": "art-history-ba",
+      "note": null
+    },
+    {
+      "code": "ARTS",
+      "program_type": "major",
+      "program_id": "art-studio-ba",
+      "note": null
+    },
+    {
+      "code": "BIO",
+      "program_type": "major",
+      "program_id": "biology-ba",
+      "note": null
+    },
+    {
+      "code": "BIO-S",
+      "program_type": "major",
+      "program_id": "biology-bs",
+      "note": null
+    },
+    {
+      "code": "BMB-S",
+      "program_type": "major",
+      "program_id": "biochemistry-molecular-biology-bs",
+      "note": null
+    },
+    {
+      "code": "CHEM",
+      "program_type": "major",
+      "program_id": "chemistry-ba",
+      "note": null
+    },
+    {
+      "code": "CHEM-S",
+      "program_type": "major",
+      "program_id": "chemistry-bs",
+      "note": null
+    },
+    {
+      "code": "CLA",
+      "program_type": "major",
+      "program_id": "classical-studies-ba",
+      "note": null
+    },
+    {
+      "code": "CS",
+      "program_type": "major",
+      "program_id": "computer-science-ba",
+      "note": null
+    },
+    {
+      "code": "CS-S",
+      "program_type": "major",
+      "program_id": "computer-science-bs",
+      "note": null
+    },
+    {
+      "code": "ECON",
+      "program_type": "major",
+      "program_id": "economics-ba",
+      "note": null
+    },
+    {
+      "code": "ECON-S",
+      "program_type": "major",
+      "program_id": "mathematical-economics-bs",
+      "note": null
+    },
+    {
+      "code": "ENG",
+      "program_type": "major",
+      "program_id": "english-ba",
+      "note": null
+    },
+    {
+      "code": "ENGC",
+      "program_type": "major",
+      "program_id": "english-writing-concentration-ba",
+      "note": null
+    },
+    {
+      "code": "ES",
+      "program_type": "major",
+      "program_id": "environmental-studies-ba",
+      "note": null
+    },
+    {
+      "code": "ES-S",
+      "program_type": "major",
+      "program_id": "environmental-studies-bs",
+      "note": null
+    },
+    {
+      "code": "FREN",
+      "program_type": "major",
+      "program_id": "french-ba",
+      "note": null
+    },
+    {
+      "code": "GER",
+      "program_type": "major",
+      "program_id": "german-studies-ba",
+      "note": null
+    },
+    {
+      "code": "GRK",
+      "program_type": "major",
+      "program_id": "greek",
+      "note": null
+    },
+    {
+      "code": "GS",
+      "program_type": "major",
+      "program_id": null,
+      "note": "Confirmed via external research (gettysburg.edu/academic-programs/globalization-studies/) that Globalization Studies is a real, distinct, application-based major at Gettysburg, separate from \"International and Global Studies\". The scraped knowledge/sources/program-curricula set has no page or related_program_pages cross-reference for it (index.json's 56-program list has no corresponding entry) -- this is a gap in the scrape itself, not a naming mismatch this story's matching could resolve."
+    },
+    {
+      "code": "HIST",
+      "program_type": "major",
+      "program_id": "history-ba",
+      "note": null
+    },
+    {
+      "code": "HS",
+      "program_type": "major",
+      "program_id": "health-sciences-ba",
+      "note": null
+    },
+    {
+      "code": "HS-S",
+      "program_type": "major",
+      "program_id": "health-sciences-bs",
+      "note": null
+    },
+    {
+      "code": "IA",
+      "program_type": "major",
+      "program_id": "international-affairs",
+      "note": null
+    },
+    {
+      "code": "IND",
+      "program_type": "major",
+      "program_id": "individual-ba",
+      "note": null
+    },
+    {
+      "code": "ITAL",
+      "program_type": "major",
+      "program_id": null,
+      "note": "ITAL's only confirmed scraped source (academics-all-programs-italian-studies.json, per program_sources.json's own note) contains no Italian Studies Major section at all -- only the Italian Studies Minor curriculum is present, so there is no major-specific official_text to author a major-level line from."
+    },
+    {
+      "code": "ITAL-LANG",
+      "program_type": "major",
+      "program_id": null,
+      "note": "No scraped page or related_program_pages cross-reference names an \"Italian Language\" program distinct from \"Italian Studies\" (academics-all-programs-italian-studies.json), and that page's own labeled sections cover only \"Italian Studies Minor\" content -- no major or language-specific track is separately labeled. External research found Peterson's listing \"Italian Language and Literature\" as an alternate name for the same Italian Studies major, not a separate program. Flagged rather than guessing whether ITAL-LANG is a duplicate/legacy code for the same major as ITAL or a genuinely distinct, discontinued program."
+    },
+    {
+      "code": "JPN",
+      "program_type": "major",
+      "program_id": "japanese-studies",
+      "note": null
+    },
+    {
+      "code": "LAT",
+      "program_type": "major",
+      "program_id": "latin",
+      "note": null
+    },
+    {
+      "code": "MATH",
+      "program_type": "major",
+      "program_id": "mathematics-ba",
+      "note": null
+    },
+    {
+      "code": "MUS",
+      "program_type": "major",
+      "program_id": "music-ba",
+      "note": null
+    },
+    {
+      "code": "PHIL",
+      "program_type": "major",
+      "program_id": "philosophy-ba",
+      "note": null
+    },
+    {
+      "code": "PHY",
+      "program_type": "major",
+      "program_id": "physics-ba",
+      "note": null
+    },
+    {
+      "code": "PHY-S",
+      "program_type": "major",
+      "program_id": "physics-bs",
+      "note": null
+    },
+    {
+      "code": "POL",
+      "program_type": "major",
+      "program_id": "political-science-ba",
+      "note": null
+    },
+    {
+      "code": "PP",
+      "program_type": "major",
+      "program_id": "public-policy-ba",
+      "note": null
+    },
+    {
+      "code": "PSYCH",
+      "program_type": "major",
+      "program_id": "psychology-ba",
+      "note": null
+    },
+    {
+      "code": "REL",
+      "program_type": "major",
+      "program_id": "religious-studies-ba",
+      "note": null
+    },
+    {
+      "code": "SOC",
+      "program_type": "major",
+      "program_id": "sociology-ba",
+      "note": null
+    },
+    {
+      "code": "SPAN",
+      "program_type": "major",
+      "program_id": "spanish-ba",
+      "note": null
+    },
+    {
+      "code": "SPAN-LING",
+      "program_type": "major",
+      "program_id": null,
+      "note": "No scraped page or related_program_pages cross-reference names a \"Spanish Linguistics\" major. The Spanish department's own scraped page (academics-all-programs-spanish.json) labels only \"Spanish Major\" and \"Spanish Minor\" sections, describing linguistics as one topic studied within the regular Spanish major rather than a separate track. External research found no current distinct \"Spanish Linguistics\" major at Gettysburg. Flagged rather than guessing whether this is a folded-in legacy code or a genuinely discontinued separate major."
+    },
+    {
+      "code": "THA",
+      "program_type": "major",
+      "program_id": "theatre-arts-ba",
+      "note": null
+    },
+    {
+      "code": "WGS",
+      "program_type": "major",
+      "program_id": "women-gender-and-sexuality-studies-ba",
+      "note": null
+    },
+    {
+      "code": "AFS-M",
+      "program_type": "minor",
+      "program_id": "africana-studies-minor",
+      "note": null
+    },
+    {
+      "code": "ANTH-M",
+      "program_type": "minor",
+      "program_id": "anthropology-minor",
+      "note": null
+    },
+    {
+      "code": "ARTH-M",
+      "program_type": "minor",
+      "program_id": "art-history-minor",
+      "note": null
+    },
+    {
+      "code": "ARTS-M",
+      "program_type": "minor",
+      "program_id": "studio-art-minor",
+      "note": null
+    },
+    {
+      "code": "BIO-M",
+      "program_type": "minor",
+      "program_id": "biology-minor",
+      "note": null
+    },
+    {
+      "code": "BUS-M",
+      "program_type": "minor",
+      "program_id": "business-minor",
+      "note": null
+    },
+    {
+      "code": "CHEM-M",
+      "program_type": "minor",
+      "program_id": "chemistry-minor",
+      "note": null
+    },
+    {
+      "code": "CLA-M",
+      "program_type": "minor",
+      "program_id": null,
+      "note": "The minor's 6-course pool spans three subjects (Classics beyond 100-level, Greek at any level, Latin at any level) plus a capped intro-course allowance from a specific list -- no single resolution_kind captures a multi-subject OR'd pool without misrepresenting it as an AND across subjects or silently excluding valid subjects."
+    },
+    {
+      "code": "CS-M",
+      "program_type": "minor",
+      "program_id": "computer-science-minor",
+      "note": null
+    },
+    {
+      "code": "CWES-M",
+      "program_type": "minor",
+      "program_id": null,
+      "note": "The scraped page (academics-all-programs-interdisciplinary-studies-civil-war-era-studies.json) has no requirements section at all -- only descriptive program/Fellows-program/internship/learning-outcomes prose -- so there is no required-course-count or course-list text to author a line from."
+    },
+    {
+      "code": "DS-M",
+      "program_type": "minor",
+      "program_id": "data-science-minor",
+      "note": null
+    },
+    {
+      "code": "EAS-M",
+      "program_type": "minor",
+      "program_id": null,
+      "note": "Confirmed via external research that Gettysburg offers a real East Asian Studies minor/major with Chinese Language, Chinese Culture, and Japanese Culture tracks (gettysburg.edu/academic-programs/east-asian-studies/), but the scraped set has no \"East Asian Studies\" page or related_program_pages cross-reference -- only the separate single-language \"Chinese Studies\" and \"Japanese Studies\" pages exist in the 56-program index. This is a gap in the scrape, not a naming mismatch this story's matching could resolve."
+    },
+    {
+      "code": "ECON-M",
+      "program_type": "minor",
+      "program_id": "economics-minor",
+      "note": null
+    },
+    {
+      "code": "EDST-M",
+      "program_type": "minor",
+      "program_id": null,
+      "note": "Confirmed via external research (The Gettysburgian, 2023) that Gettysburg still offers a real Educational Studies minor, now administered by the Office of Teacher Education and Certification following the 2023 dissolution of the Education department. No scraped page or related_program_pages cross-reference names \"Educational Studies\" or \"Education\"; the scraped \"Educational Design and Inquiry\" and \"Teacher Certification\" pages were checked and confirmed to be distinct programs, not renames of this minor. Gap in the scrape, not a naming mismatch."
+    },
+    {
+      "code": "ENG-M",
+      "program_type": "minor",
+      "program_id": "english-minor",
+      "note": null
+    },
+    {
+      "code": "ES-M",
+      "program_type": "minor",
+      "program_id": "environmental-studies-minor",
+      "note": null
+    },
+    {
+      "code": "FREN-M",
+      "program_type": "minor",
+      "program_id": "french-minor",
+      "note": null
+    },
+    {
+      "code": "GER-M",
+      "program_type": "minor",
+      "program_id": "german-minor",
+      "note": null
+    },
+    {
+      "code": "GRK-M",
+      "program_type": "minor",
+      "program_id": "greek-minor",
+      "note": null
+    },
+    {
+      "code": "HIST-M",
+      "program_type": "minor",
+      "program_id": "history-minor",
+      "note": null
+    },
+    {
+      "code": "ITAL-M",
+      "program_type": "minor",
+      "program_id": "italian-studies-minor",
+      "note": null
+    },
+    {
+      "code": "JPN-M",
+      "program_type": "minor",
+      "program_id": "japanese-studies-minor",
+      "note": null
+    },
+    {
+      "code": "JUDST-M",
+      "program_type": "minor",
+      "program_id": "judaic-studies-minor",
+      "note": null
+    },
+    {
+      "code": "LAT-M",
+      "program_type": "minor",
+      "program_id": "latin-minor",
+      "note": null
+    },
+    {
+      "code": "MATH-M",
+      "program_type": "minor",
+      "program_id": "mathematics-minor",
+      "note": null
+    },
+    {
+      "code": "MEIS-M",
+      "program_type": "minor",
+      "program_id": null,
+      "note": "The minor's requirement is tested language-proficiency-gated (not a fixed on-campus course sequence: 'these courses may be different for students at different language proficiency levels') plus five elective courses from an illustrative, explicitly non-exhaustive multi-department list, capped by overlapping sub-rules (no more than 3 language courses, no more than 2 from the student's major field, no more than 2 from off-campus study) -- no single resolution_kind captures a proficiency-gated, capped, non-exhaustive multi-subject pool without misrepresenting it."
+    },
+    {
+      "code": "MUS-M",
+      "program_type": "minor",
+      "program_id": "music-minor",
+      "note": null
+    },
+    {
+      "code": "NSCI-M",
+      "program_type": "minor",
+      "program_id": "neuroscience-minor",
+      "note": null
+    },
+    {
+      "code": "PHIL-M",
+      "program_type": "minor",
+      "program_id": "philosophy-minor",
+      "note": null
+    },
+    {
+      "code": "PHY-M",
+      "program_type": "minor",
+      "program_id": "physics-minor",
+      "note": null
+    },
+    {
+      "code": "PJS-M",
+      "program_type": "minor",
+      "program_id": "peace-and-justice-studies-minor",
+      "note": null
+    },
+    {
+      "code": "POL-M",
+      "program_type": "minor",
+      "program_id": "political-science-minor",
+      "note": null
+    },
+    {
+      "code": "REL-M",
+      "program_type": "minor",
+      "program_id": "religion-minor",
+      "note": null
+    },
+    {
+      "code": "SOC-M",
+      "program_type": "minor",
+      "program_id": "sociology-minor",
+      "note": null
+    },
+    {
+      "code": "SPAN-M",
+      "program_type": "minor",
+      "program_id": "spanish-minor",
+      "note": null
+    },
+    {
+      "code": "THA-M",
+      "program_type": "minor",
+      "program_id": "theatre-arts-minor",
+      "note": null
+    },
+    {
+      "code": "WGS-M",
+      "program_type": "minor",
+      "program_id": "women-gender-and-sexuality-studies-minor",
+      "note": null
+    },
+    {
+      "code": "WRIT-M",
+      "program_type": "minor",
+      "program_id": null,
+      "note": "Confirmed via external research (gettysburg.edu/academic-programs/english/student-opportunities) that Gettysburg offers a real Writing minor administered within the English department, but the scraped English page (academics-all-programs-english.json) labels only \"English Major\", \"English Major with Writing Concentration\", and \"English Minor\" sections -- no \"Writing Minor\" section. This minor is missing from the scrape, not a naming mismatch."
+    }
+  ]
+}
