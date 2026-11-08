@@ -199,6 +199,14 @@ function ChatColumn({ side, plan, children }: { side: boolean; plan: boolean; ch
       [{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }],
       timing,
     );
+    // While moving, the column is a layer of its own, so the buttons' z-index can't lift them over
+    // the panel sliding in, and its edge would cover them for a frame. Opening, the column sits just
+    // left of the panel, so it's raised for the slide; closing, it isn't, as its composer fade spans
+    // the panel's way out.
+    if (previous > width) {
+      element.style.zIndex = '55';
+      window.setTimeout(() => { element.style.zIndex = ''; }, timing.duration);
+    }
   }, [side, plan]);
 
   return (
