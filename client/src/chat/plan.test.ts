@@ -34,12 +34,11 @@ describe('the week and its alternatives', () => {
     expect(moved.find((item) => item.course.id === psych101.id)?.slot).toBe('alternative');
   });
 
-  it('adds an alternative to the week only while there is room', () => {
+  it('adds an alternative to the week even past a usual load', () => {
     const full = [cs216, econ103, math211, es196].map((course) => entry(course, 'week'));
     const plan = [...full, entry(psych101, 'alternative')];
-    expect(moveToSlot(plan, psych101.id, 'week')).toBe(plan);
-    const roomy = moveToSlot(plan, es196.id, 'alternative');
-    expect(weekOf(moveToSlot(roomy, psych101.id, 'week'), fall).map((item) => item.course.id)).toContain(psych101.id);
+    expect(slotForNew(full, fall)).toBe('alternative');
+    expect(weekOf(moveToSlot(plan, psych101.id, 'week'), fall).map((item) => item.course.id)).toEqual([cs216, econ103, math211, es196, psych101].map((course) => course.id));
   });
 
   it('leaves the plan alone for an unknown course or the same slot', () => {

@@ -812,7 +812,8 @@
 .plan-block > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plan-block-code { font-size: 13px; font-weight: 600; line-height: 1.3; }
 .plan-block-title { font-size: 13px; line-height: 1.3; }
-.plan-block-meta { margin-top: 2px; color: #6b6b68; font-size: 12px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+/* The time and room in the course's own color, a little lighter than its code and title. */
+.plan-block-meta { margin-top: 2px; opacity: 0.78; font-size: 12px; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .plan-block-room { display: none; margin-top: 0; }
 .plan-block-tall .plan-block-room { display: block; }
 /* Long classes, like labs, have room for the whole title on up to two lines. */
@@ -834,6 +835,42 @@
 .plan-rows li + li::before { content: ''; position: absolute; top: 0; right: 10px; left: 10px; height: 1px; background: #ededeb; }
 .plan-row { position: relative; display: flex; align-items: flex-start; gap: 14px; margin: 0 -10px; border-radius: 14px; padding: 12px 6px 12px 10px; scroll-margin: 16px; transition: background-color 300ms; }
 .plan-row-highlight { background: #eef2f9; }
+.plan-row { cursor: grab; touch-action: pan-y; -webkit-touch-callout: none; }
+.plan-row button, .plan-row select { cursor: pointer; }
+/* The row stays put as a faint placeholder while its card is dragged. */
+.plan-row-dragging { opacity: 0.35; }
+body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-select: none; }
+.plan-drag-card {
+  position: fixed; z-index: 80; margin: 0; padding: 0; list-style: none; pointer-events: none;
+  border-radius: 14px; background: #fff;
+  box-shadow: 0 1px 2px rgb(1 14 36 / 8%), 0 12px 32px rgb(1 14 36 / 16%);
+  transform: scale(1.02);
+}
+/* The row's own negative margins are already in the card's width. */
+.plan-drag-card .plan-drag-row { margin: 0; background: none; }
+/* A class picked up from the calendar keeps its own fill and corners, out of the grid's positioning. */
+.plan-drag-card-block { border-radius: 8px; background: none; }
+.plan-drag-card .plan-drag-block { position: static; width: 100%; height: 100%; opacity: 1; }
+/* Lifted off the calendar, the block becomes its row's card, growing in from the pointer. */
+.plan-drag-morph { animation: plan-drag-in 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes plan-drag-in { from { opacity: 0.6; transform: scale(0.9); } to { opacity: 1; transform: scale(1.02); } }
+/* Where a dragged course would land. */
+/* Only the list itself lights up, not its heading; the whole group still takes the drop. */
+.plan-drop .plan-rows { border-radius: 16px; transition: background-color 150ms, box-shadow 150ms; }
+.plan-drop-on .plan-rows { background: #f1f5fc; box-shadow: 0 0 0 8px #f1f5fc; }
+/* With no alternatives yet, an empty slot about a row tall to drop into. */
+.plan-drop-slot {
+  display: flex; align-items: center; justify-content: center; min-height: 84px; margin: 10px 0 2px;
+  border: 1.5px dashed #d4d7dc; border-radius: 14px; color: #8a8a87; font-size: 14.5px;
+  transition: border-color 150ms, background-color 150ms, color 150ms;
+}
+.plan-drop-on .plan-drop-slot { border-color: rgb(59 130 246 / 55%); background: #f1f5fc; color: #043371; }
+.plan-week { transition: box-shadow 150ms; }
+.plan-week-dropping .plan-week { box-shadow: inset 0 0 0 2px rgb(59 130 246 / 35%); }
+.plan-block.plan-block-preview { opacity: 0.8 !important; border-style: dashed; box-shadow: none; }
+.plan-block { touch-action: pan-y; -webkit-touch-callout: none; }
+/* Important, since the blocks' entrance animation leaves opacity set inline. */
+.plan-block.plan-block-faded { opacity: 0.4 !important; }
 .plan-row-swatch { width: 10px; height: 10px; flex-shrink: 0; margin-top: 8px; border-radius: 999px; }
 .plan-row-title { color: #222; font-size: 16px; font-weight: 500; line-height: 1.4; }
 .plan-row-sub { display: flex; flex-wrap: wrap; align-items: center; margin-top: 1px; font-variant-numeric: tabular-nums; }
@@ -846,7 +883,6 @@
 .plan-row-when-overlap span { color: #9a3412; font-weight: 500; }
 /* Alternatives aren't on the week, so their dot is an empty ring rather than a calendar color. */
 .plan-row-swatch-off { box-shadow: inset 0 0 0 1.5px #b9b9b4; }
-.plan-row-full { margin-top: 4px; color: #747474; font-size: 13.5px; line-height: 1.45; }
 /* Move and remove at the row's top right, beside the title only, so the lines under it get the full width. */
 .plan-row-tools { position: absolute; top: 8px; right: 0; display: flex; gap: 2px; }
 .plan-row-title { padding-right: 68px; }
@@ -864,7 +900,7 @@
 .plan-alternatives { margin-top: 18px; }
 .plan-group-label { display: flex; align-items: baseline; gap: 8px; color: #222; font-size: 15px; font-weight: 600; }
 .plan-group-label span { color: #a3a3a0; font-weight: 500; font-variant-numeric: tabular-nums; }
-.plan-group-hint { margin: 2px 0 4px; color: #747474; font-size: 14px; }
+.plan-group-hint { margin: 2px 0 4px; color: #747474; font-size: 14px; text-wrap: balance; }
 
 
 @media (max-width: 520px) {

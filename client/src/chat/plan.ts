@@ -10,7 +10,10 @@ export type Slot = 'week' | 'alternative';
 /** A course in the student's plan, with the section they'd take and where it sits. */
 export type PlanEntry = { course: CourseCardData; section: string; slot: Slot };
 
-/** A usual full load at Gettysburg: four courses on the week, everything else an alternative. */
+/**
+ * A usual full load at Gettysburg. New courses go on the week until it has four, then become
+ * alternatives; the student can still move more onto the week themselves, for a heavier term.
+ */
 export const WEEK_SIZE = 4;
 
 const SEASONS: Record<string, number> = { winter: 0, spring: 1, summer: 2, fall: 3 };
@@ -35,13 +38,12 @@ export function slotForNew(plan: PlanEntry[], term: string): Slot {
 }
 
 /**
- * Moves a course onto the week or off it. Onto a full week does nothing, so a course only comes off
- * the week when the student takes it off. The course moves to the end of its new group.
+ * Moves a course onto the week or off it, to the end of its new group. Nothing else moves, so a
+ * course only comes off the week when the student takes it off, and the week can go past four.
  */
 export function moveToSlot(plan: PlanEntry[], courseId: string, slot: Slot): PlanEntry[] {
   const entry = plan.find((item) => item.course.id === courseId);
   if (!entry || entry.slot === slot) return plan;
-  if (slot === 'week' && weekOf(plan, entry.course.term).length >= WEEK_SIZE) return plan;
   return [...plan.filter((item) => item !== entry), { ...entry, slot }];
 }
 
@@ -51,15 +53,17 @@ type Section = CourseCardData['sections'][number];
 export type Conflict = { with: PlanEntry; days: number[] };
 
 /**
- * Per-course block colors, after the SRS's sample schedule (Figure 6): a pale fill and a faint
- * border on the calendar, and the stronger color as the course's dot in the list.
+ * Per-course block colors, after the SRS's sample schedule (Figure 6): a pale fill, a faint border,
+ * and text in a deep shade of the same color on the calendar, and the stronger color as the course's
+ * dot in the list.
  */
 export const PLAN_COLORS = [
-  { fill: '#e7effc', border: 'rgb(59 130 246 / 26%)', bar: '#3b82f6' },
-  { fill: '#fdeedf', border: 'rgb(234 120 30 / 28%)', bar: '#f08c35' },
-  { fill: '#e5f4ea', border: 'rgb(34 160 80 / 26%)', bar: '#41ad66' },
-  { fill: '#efe8fc', border: 'rgb(139 92 246 / 26%)', bar: '#9466ee' },
-  { fill: '#fbe7eb', border: 'rgb(220 80 105 / 26%)', bar: '#e0657c' },
+  { fill: '#e7effc', border: 'rgb(59 130 246 / 26%)', bar: '#3b82f6', text: '#1d4689' },
+  { fill: '#fdeedf', border: 'rgb(234 120 30 / 28%)', bar: '#f08c35', text: '#8a4210' },
+  { fill: '#e5f4ea', border: 'rgb(34 160 80 / 26%)', bar: '#41ad66', text: '#1e6338' },
+  { fill: '#efe8fc', border: 'rgb(139 92 246 / 26%)', bar: '#9466ee', text: '#55339c' },
+  { fill: '#fbe7eb', border: 'rgb(220 80 105 / 26%)', bar: '#e0657c', text: '#962a43' },
+  { fill: '#e1f3f3', border: 'rgb(20 150 150 / 26%)', bar: '#1f9e9e', text: '#11615f' },
 ] as const;
 
 export function sectionOf(entry: PlanEntry): Section | undefined {

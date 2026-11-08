@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { AlignLeft, ArrowDownToLine, Check, ArrowUpToLine, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
@@ -70,6 +71,13 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
   const dragControls = useDragControls();
   const sheet = layout === 'sheet';
   const [highlight, setHighlight] = useState<string | null>(null);
+  // A course being dragged between the week and the alternatives (see usePlanDrag).
+  const { drag, grab } = usePlanDrag(() => setPopover(null), (entry, zone) => {
+    const slot: Slot = zone === 'alternative' ? 'alternative' : 'week';
+    if (entry.slot === slot) return;
+    moveInPlan(entry.course.id, slot);
+    setHighlight(entry.course.id);
+  });
   // The course whose details card is open, and what opened it (the card sits beside it, and focus returns to it).
   const [popover, setPopover] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -86,9 +94,24 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
   // The week is what goes on the calendar and what overlaps are checked against; alternatives wait below it.
   const week = entries.filter((entry) => entry.slot === 'week');
   const alternatives = entries.filter((entry) => entry.slot === 'alternative');
-  const weekFull = week.length >= WEEK_SIZE;
   // A color per place on the week, so the four never share one.
   const colorOf = (entry: PlanEntry) => PLAN_COLORS[Math.max(0, week.indexOf(entry)) % PLAN_COLORS.length];
+  // Where a dragged course would land, and so how the calendar shows it.
+  const dragTo = drag && drag.zone && drag.entry.course.term === term ? (drag.zone === 'alternative' ? 'alternative' : 'week') : null;
+  const dragged = drag && entries.find((entry) => entry.course.id === drag.entry.course.id);
+  // An alternative shows on the week as a dashed outline while it's dragged there or its card is open;
+  // a week course dragged to the alternatives fades from the week.
+  const outlined = dragged
+    ? (dragged.slot === 'alternative' && dragTo === 'week' ? dragged : undefined)
+    : popover && alternatives.find((entry) => entry.course.id === popover.id);
+  const preview = outlined ? { ...outlined, slot: 'week' as const } : undefined;
+  // A week course picked up from the calendar is off it until dropped. Picked up from the list, it
+  // stays on it faded, and leaves only while it's over the alternatives, previewing the week without it.
+  const lifted = dragged?.slot === 'week' ? dragged.course.id : undefined;
+  const hiddenId = lifted && (drag?.fromCalendar || dragTo === 'alternative') ? lifted : undefined;
+  const fadedId = lifted && !hiddenId ? lifted : undefined;
+  // The outline takes the color it would get on the week.
+  const shownColor = (entry: PlanEntry) => (entry === preview ? PLAN_COLORS[week.length % PLAN_COLORS.length] : colorOf(entry));
   const credits = week.reduce((sum, entry) => sum + entry.course.credits, 0);
   // Closes by itself if the course leaves the plan or the term changes.
   const opened = popover ? entries.find((entry) => entry.course.id === popover.id) ?? null : null;
@@ -158,11 +181,18 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
       </header>
 
       <div ref={bodyRef} className={cn('plan-body soft-scroll', stacked && 'plan-body-stacked')}>
-      <div className="plan-week-pane">
+      <div data-drop="calendar" className={cn('plan-week-pane', dragged?.slot === 'alternative' && dragTo === 'week' && 'plan-week-dropping')}>
         {body.height > 0 && (
           <WeekCalendar
-            entries={week}
-            colorOf={colorOf}
+            entries={preview ? [...week, preview] : week}
+            previewId={preview?.course.id}
+            hiddenId={hiddenId}
+            fadedId={fadedId}
+            onGrab={(event, courseId) => {
+              const entry = week.find((item) => item.course.id === courseId);
+              if (entry) grab(event, entry);
+            }}
+            colorOf={shownColor}
             onPick={(courseId, anchor) => {
               setHighlight(courseId);
               openCourse(courseId, anchor);
@@ -173,9 +203,11 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
       </div>
 
       <section aria-labelledby="plan-week-label" className="plan-list soft-scroll">
+        <div data-drop="week" className={cn('plan-drop', dragged?.slot === 'alternative' && dragTo === 'week' && 'plan-drop-on')}>
         <h3 id="plan-week-label" className="plan-pane-label">
           Your week
-          <span>{week.length} of {WEEK_SIZE}</span>
+          {/* Out of a usual load; past it, just the count, since more is allowed. */}
+          <span>{week.length > WEEK_SIZE ? `${week.length} courses` : `${week.length} of ${WEEK_SIZE}`}</span>
         </h3>
 
         {overlaps.map((overlap) => {
@@ -207,21 +239,39 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
                 highlighted={highlight === entry.course.id}
                 opened={popover?.id === entry.course.id}
                 onOpen={(anchor) => openCourse(entry.course.id, anchor)}
-                weekFull={weekFull}
                 onSection={(section) => chooseSection(entry.course.id, section)}
                 onMove={(slot) => moveInPlan(entry.course.id, slot)}
                 onRemove={() => removeFromPlan(entry.course.id)}
+                dragging={drag?.entry.course.id === entry.course.id}
+                onGrab={(event) => grab(event, entry)}
               />
             ))}
           </ul>
         )}
-        {alternatives.length > 0 && (
-          <section aria-labelledby="plan-alternatives" className="plan-alternatives">
+        </div>
+        {/* While a week course is dragged, the alternatives are there to drop it in even when empty. */}
+        <AnimatePresence initial={false}>
+        {(alternatives.length > 0 || dragged?.slot === 'week') && (
+          <motion.section
+            key="alternatives"
+            data-drop="alternative"
+            aria-labelledby="plan-alternatives"
+            // Its gap above opens with it, so the list under the week doesn't jump.
+            initial={{ opacity: 0, height: 0, marginTop: 0 }}
+            animate={{ opacity: 1, height: 'auto', marginTop: 18 }}
+            exit={{ opacity: 0, height: 0, marginTop: 0 }}
+            transition={{ duration: 0.22, ease: EASE }}
+            className={cn('plan-alternatives plan-drop', dragged?.slot === 'week' && dragTo === 'alternative' && 'plan-drop-on')}
+          >
             <h4 id="plan-alternatives" className="plan-group-label">
-              Alternatives <span>{alternatives.length}</span>
+              Alternatives {alternatives.length > 0 && <span>{alternatives.length}</span>}
             </h4>
-            <p className="plan-group-hint">Backups, kept off your week.</p>
-            <ul className="plan-rows">
+            {alternatives.length > 0 ? (
+              <p className="plan-group-hint">Drag one into your week to try it.</p>
+            ) : (
+              <p className="plan-drop-slot">Drop here to keep it as a backup</p>
+            )}
+            {alternatives.length > 0 && <ul className="plan-rows">
               {alternatives.map((entry) => (
                 <PlanRow
                   key={entry.course.id}
@@ -231,17 +281,21 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
                   highlighted={highlight === entry.course.id}
                   opened={popover?.id === entry.course.id}
                   onOpen={(anchor) => openCourse(entry.course.id, anchor)}
-                  weekFull={weekFull}
-                  onSection={(section) => chooseSection(entry.course.id, section)}
+                    onSection={(section) => chooseSection(entry.course.id, section)}
                   onMove={(slot) => moveInPlan(entry.course.id, slot)}
                   onRemove={() => removeFromPlan(entry.course.id)}
+                  dragging={drag?.entry.course.id === entry.course.id}
+                  onGrab={(event) => grab(event, entry)}
                 />
               ))}
-            </ul>
-          </section>
+            </ul>}
+          </motion.section>
         )}
+        </AnimatePresence>
       </section>
       </div>
+
+      {drag && createPortal(<DragCard drag={drag} />, document.body)}
 
       {opened && popover && (
         <PlanCoursePopover
@@ -250,7 +304,6 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
           anchor={popover.anchor}
           color={opened.slot === 'week' ? colorOf(opened) : undefined}
           overlaps={conflictsFor(opened, week).map((conflict) => conflict.with.course.code)}
-          weekFull={weekFull}
           onMove={(slot) => moveInPlan(opened.course.id, slot)}
           onRemove={() => {
             removeFromPlan(opened.course.id);
@@ -352,9 +405,24 @@ function clock(minutes: number, first: boolean) {
 }
 
 /** Mon–Fri with hours down the side, straight on the panel. Overlapping classes share their slot side by side. */
-function WeekCalendar({ entries, colorOf, onPick, fitHeight }: { entries: PlanEntry[]; colorOf: (entry: PlanEntry) => Block['color']; onPick: (courseId: string, anchor: HTMLElement) => void; fitHeight: number }) {
-  const days = weekBlocks(entries, colorOf);
-  const all = days.flat();
+type WeekProps = {
+  entries: PlanEntry[];
+  /** An alternative shown as a dashed outline of where it would go. */
+  previewId?: string;
+  /** A week course being dragged: off the calendar, or still on it but faded. */
+  hiddenId?: string;
+  fadedId?: string;
+  /** Pressing a class starts dragging it, so it can be dropped in the alternatives. */
+  onGrab: (event: React.PointerEvent<HTMLElement>, courseId: string) => void;
+  colorOf: (entry: PlanEntry) => Block['color'];
+  onPick: (courseId: string, anchor: HTMLElement) => void;
+  fitHeight: number;
+};
+
+function WeekCalendar({ entries, previewId, hiddenId, fadedId, onGrab, colorOf, onPick, fitHeight }: WeekProps) {
+  const days = weekBlocks(entries.filter((entry) => entry.course.id !== hiddenId), colorOf);
+  // The hours fit every course, a hidden one too, so the grid holds still while it's dragged.
+  const all = weekBlocks(entries, colorOf).flat();
   // Just the hours the classes use, so the week fits its pane without shrinking them: at least
   // six, widened evenly around the classes, and the usual 8 to 5 before there are any.
   let first = all.length > 0 ? Math.min(...all.map((block) => Math.floor(block.start / 60))) : 8;
@@ -398,10 +466,11 @@ function WeekCalendar({ entries, colorOf, onPick, fitHeight }: { entries: PlanEn
                   type="button"
                   tabIndex={-1}
                   onClick={(event) => onPick(block.entry.course.id, event.currentTarget)}
+                  onPointerDown={(event) => onGrab(event, block.entry.course.id)}
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, ease: EASE, delay: day * 0.04 }}
-                  className={cn('plan-block', block.columns > 1 && 'plan-block-split', height < 56 && 'plan-block-short', height >= 80 && 'plan-block-tall', height >= 120 && 'plan-block-long')}
+                  className={cn('plan-block', block.entry.course.id === previewId && 'plan-block-preview', block.entry.course.id === fadedId && 'plan-block-faded', block.columns > 1 && 'plan-block-split', height < 56 && 'plan-block-short', height >= 80 && 'plan-block-tall', height >= 120 && 'plan-block-long')}
                   // Position comes in as variables: side by side on wide screens, stacked on phones (see index.css).
                   style={{
                     ['--top' as string]: `${top(block.start)}px`,
@@ -412,6 +481,7 @@ function WeekCalendar({ entries, colorOf, onPick, fitHeight }: { entries: PlanEn
                     ['--columns' as string]: block.columns,
                     background: block.color.fill,
                     borderColor: block.color.border,
+                    color: block.color.text,
                   }}
                 >
                   <span className="plan-block-code">{block.entry.course.code}</span>
@@ -442,6 +512,173 @@ function WeekCalendar({ entries, colorOf, onPick, fitHeight }: { entries: PlanEn
   );
 }
 
+type DropZone = 'calendar' | 'week' | 'alternative';
+
+/** A course mid-drag: where the pointer is, where it grabbed the row, and what's under it. */
+/** What the card looks like: a copy of a row or class block, its size, and where the pointer holds it. */
+type Shape = { copy: HTMLElement; width: number; height: number; offsetX: number; offsetY: number };
+
+type Drag = {
+  entry: PlanEntry;
+  x: number;
+  y: number;
+  zone: DropZone | null;
+  /** The course's row, so the card wraps exactly like it, even when it was picked up by a class block. */
+  shape: Shape;
+  /** Picked up from the calendar: the block turns into the row's card as it lifts. */
+  fromCalendar: boolean;
+};
+
+/** Where the pointer holds a row-shaped card that started as a class block: by its dot, near the title. */
+const ROW_HOLD = { x: 24, y: 22 };
+
+function shapeOf(element: HTMLElement, origin?: { x: number; y: number }): Shape {
+  const box = element.getBoundingClientRect();
+  return {
+    copy: copyRow(element),
+    width: box.width,
+    height: box.height,
+    offsetX: origin ? origin.x - box.left : ROW_HOLD.x,
+    offsetY: origin ? origin.y - box.top : ROW_HOLD.y,
+  };
+}
+
+/** How far a mouse moves before a press becomes a drag, and how long a finger holds before it does. */
+const DRAG_DISTANCE = 4;
+const HOLD_MS = 300;
+
+function zoneAt(x: number, y: number): DropZone | null {
+  const target = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop]');
+  return (target?.dataset.drop as DropZone | undefined) ?? null;
+}
+
+/**
+ * Dragging plan rows by hand rather than with the browser's drag and drop, which only draws a
+ * see-through copy and doesn't work with touch. A mouse drag starts once the pointer moves; a finger
+ * holds still first, so a swipe still scrolls the list. Controls inside a row (the section menu and
+ * the buttons on its right) don't start one, and the click that ends a drag doesn't open the course.
+ */
+function usePlanDrag(onStart: () => void, onDrop: (entry: PlanEntry, zone: DropZone) => void) {
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const dropRef = useRef(onDrop);
+  dropRef.current = onDrop;
+  const startRef = useRef(onStart);
+  startRef.current = onStart;
+
+  const grab = (event: React.PointerEvent<HTMLElement>, entry: PlanEntry) => {
+    if (event.button !== 0 || (event.target as HTMLElement).closest('select, label, .plan-row-tools')) return;
+    // Keeps the browser from dragging the block's text or starting a selection.
+    if (event.pointerType === 'mouse') event.preventDefault();
+    const element = event.currentTarget;
+    const origin = { x: event.clientX, y: event.clientY };
+    const touch = event.pointerType === 'touch';
+    let started = false;
+    let last = origin;
+
+    const begin = () => {
+      started = true;
+      startRef.current();
+      document.body.classList.add('plan-dragging');
+      const fromCalendar = element.classList.contains('plan-block');
+      const row = fromCalendar ? document.getElementById(`plan-row-${entry.course.id}`) : element;
+      setDrag({
+        entry,
+        x: last.x,
+        y: last.y,
+        zone: zoneAt(last.x, last.y),
+        // The row's card, held by its dot when it came off the calendar; the block itself if there's no row.
+        shape: row ? shapeOf(row, fromCalendar ? undefined : origin) : shapeOf(element, origin),
+        fromCalendar,
+      });
+    };
+    const hold = touch ? window.setTimeout(begin, HOLD_MS) : 0;
+
+    const onMove = (move: PointerEvent) => {
+      last = { x: move.clientX, y: move.clientY };
+      if (!started) {
+        const far = Math.hypot(last.x - origin.x, last.y - origin.y) > (touch ? 8 : DRAG_DISTANCE);
+        // A finger that moves before the hold is scrolling.
+        if (touch && far) finish();
+        else if (far) begin();
+        return;
+      }
+      setDrag((current) => current && { ...current, x: last.x, y: last.y, zone: zoneAt(last.x, last.y) });
+    };
+    // Once a touch drag starts, the page mustn't scroll under it.
+    const onTouchMove = (touchEvent: TouchEvent) => {
+      if (started) touchEvent.preventDefault();
+    };
+    const onUp = (up: PointerEvent) => {
+      if (started) {
+        const zone = zoneAt(up.clientX, up.clientY);
+        if (zone) dropRef.current(entry, zone);
+        // The click that follows the release would open the course; it's swallowed once.
+        const swallow = (click: MouseEvent) => {
+          click.stopPropagation();
+          click.preventDefault();
+        };
+        window.addEventListener('click', swallow, { capture: true, once: true });
+        window.setTimeout(() => window.removeEventListener('click', swallow, true), 0);
+      }
+      finish();
+    };
+    const onKey = (key: KeyboardEvent) => {
+      if (key.key === 'Escape' && started) {
+        key.stopPropagation();
+        finish();
+      }
+    };
+    function finish() {
+      window.clearTimeout(hold);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', finish);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('keydown', onKey, true);
+      document.body.classList.remove('plan-dragging');
+      setDrag(null);
+    }
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', finish);
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('keydown', onKey, true);
+  };
+
+  return { drag, grab };
+}
+
+/** A row's or class block's copy for the drag card: its look without its id, state, or the section menu's default. */
+function copyRow(row: HTMLElement) {
+  const copy = row.cloneNode(true) as HTMLElement;
+  copy.removeAttribute('id');
+  copy.classList.remove('plan-row-highlight', 'plan-row-opened', 'plan-row-dragging');
+  copy.classList.add(copy.classList.contains('plan-block') ? 'plan-drag-block' : 'plan-drag-row');
+  // A copied menu shows its first option, not the chosen one.
+  const menus = row.querySelectorAll('select');
+  copy.querySelectorAll('select').forEach((menu, index) => { menu.value = menus[index].value; });
+  copy.querySelectorAll('button, select').forEach((control) => control.setAttribute('tabindex', '-1'));
+  return copy;
+}
+
+/** The course in hand, as a solid card under the pointer that looks just like its row. */
+function DragCard({ drag }: { drag: Drag }) {
+  const { shape } = drag;
+  const ref = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    ref.current?.replaceChildren(shape.copy);
+  }, [shape]);
+  const block = shape.copy.classList.contains('plan-block');
+  return (
+    <ul
+      ref={ref}
+      aria-hidden="true"
+      className={cn('plan-drag-card', block && 'plan-drag-card-block', drag.fromCalendar && 'plan-drag-morph')}
+      style={{ left: drag.x - shape.offsetX, top: drag.y - shape.offsetY, width: shape.width, height: block ? shape.height : undefined, transformOrigin: `${shape.offsetX}px ${shape.offsetY}px` }}
+    />
+  );
+}
+
 type RowProps = {
   entry: PlanEntry;
   /** The course's calendar color; alternatives have none, since they aren't on the week. */
@@ -452,14 +689,16 @@ type RowProps = {
   /** Its details card is open. */
   opened: boolean;
   onOpen: (anchor: HTMLElement) => void;
-  weekFull: boolean;
   onSection: (section: string) => void;
   onMove: (slot: Slot) => void;
   onRemove: () => void;
+  /** It's being dragged, and pressing it starts that (see usePlanDrag). */
+  dragging: boolean;
+  onGrab: (event: React.PointerEvent<HTMLElement>) => void;
 };
 
 /** One course in the plan, like a section row in course details, with its calendar color beside it. */
-function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, weekFull, onSection, onMove, onRemove }: RowProps) {
+function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, onSection, onMove, onRemove, dragging, onGrab }: RowProps) {
   const { course } = entry;
   const section = sectionOf(entry);
   const meetings = meetingsOf(entry);
@@ -467,7 +706,11 @@ function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, weekFull
   const onWeek = entry.slot === 'week';
 
   return (
-    <li id={`plan-row-${course.id}`} className={cn('plan-row', highlighted && 'plan-row-highlight', opened && 'plan-row-opened')}>
+    <li
+      id={`plan-row-${course.id}`}
+      className={cn('plan-row', highlighted && 'plan-row-highlight', opened && 'plan-row-opened', dragging && 'plan-row-dragging')}
+      onPointerDown={onGrab}
+    >
       <span aria-hidden="true" className={cn('plan-row-swatch', !color && 'plan-row-swatch-off')} style={color && { background: color.bar }} />
       <div className="min-w-0 flex-1">
         <button type="button" aria-expanded={opened} aria-haspopup="dialog" onClick={(event) => onOpen(event.currentTarget)} className="plan-row-title plan-row-open">{course.title}</button>
@@ -488,7 +731,6 @@ function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, weekFull
           {section ? (meetings.length > 0 ? shortSchedule(meetings) : 'Meeting time not listed') : 'Sections not yet listed'}
           {overlaps.length > 0 && <span> · Overlaps {overlaps.join(', ')}</span>}
         </p>
-        {!onWeek && weekFull && <p className="plan-row-full">Your week is full. Move a course off it to add this one.</p>}
       </div>
       <div className="plan-row-tools">
         {onWeek ? (
@@ -496,7 +738,7 @@ function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, weekFull
             <ArrowDownToLine aria-hidden="true" />
           </button>
         ) : (
-          <button type="button" title={weekFull ? 'Your week is full' : 'Add to your week'} aria-label={`Add ${course.code} to your week`} disabled={weekFull} onClick={() => onMove('week')} className="course-panel-close">
+          <button type="button" title="Add to your week" aria-label={`Add ${course.code} to your week`} onClick={() => onMove('week')} className="course-panel-close">
             <ArrowUpToLine aria-hidden="true" />
           </button>
         )}
@@ -513,7 +755,6 @@ type PopoverProps = {
   anchor: HTMLElement;
   color?: Block['color'];
   overlaps: string[];
-  weekFull: boolean;
   onMove: (slot: Slot) => void;
   onRemove: () => void;
   onClose: () => void;
@@ -523,7 +764,7 @@ type PopoverProps = {
  * A planned course's details in a card beside the title or block that opened it: when and where it
  * meets, who teaches it, seats, overlaps, and prerequisites, with moving and removing it at the top.
  */
-function PlanCoursePopover({ entry, anchor, color, overlaps, weekFull, onMove, onRemove, onClose }: PopoverProps) {
+function PlanCoursePopover({ entry, anchor, color, overlaps, onMove, onRemove, onClose }: PopoverProps) {
   const { course } = entry;
   const section = sectionOf(entry);
   const status = section && availability(section);
@@ -537,7 +778,7 @@ function PlanCoursePopover({ entry, anchor, color, overlaps, weekFull, onMove, o
             <ArrowDownToLine aria-hidden="true" />
           </button>
         ) : (
-          <button type="button" title={weekFull ? 'Your week is full' : 'Add to your week'} aria-label={`Add ${course.code} to your week`} disabled={weekFull} onClick={() => onMove('week')} className="course-panel-close">
+          <button type="button" title="Add to your week" aria-label={`Add ${course.code} to your week`} onClick={() => onMove('week')} className="course-panel-close">
             <ArrowUpToLine aria-hidden="true" />
           </button>
         )}
