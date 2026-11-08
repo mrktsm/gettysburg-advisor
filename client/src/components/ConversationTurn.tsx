@@ -2,6 +2,7 @@ import type { Ref } from 'react';
 import { CornerDownRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { Turn } from '../types';
+import type { Profile } from '../session/intake';
 import { ActivityLine } from './ActivityLine';
 import { StreamedText } from './StreamedText';
 import { CourseRecommendations } from './CourseRecommendations';
@@ -25,15 +26,18 @@ type ConversationTurnProps = {
    * disclosure + "Complete your profile" action under the latest turn. */
   profileIncomplete?: boolean;
   onCompleteProfile?: () => void;
+  /** Forwarded straight to `ProfileDisclosure`'s own upload button — see
+   * `Conversation.tsx`'s own prop of the same name. */
+  onProfileSaved?: (profile: Profile) => void;
   ref?: Ref<HTMLElement>;
 };
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
-export function ConversationTurn({ turn, activity, isLast, onAsk, profileIncomplete, onCompleteProfile, ref }: ConversationTurnProps) {
+export function ConversationTurn({ turn, activity, isLast, onAsk, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
   // Only under the latest turn, and only once it has actual reply content —
   // never the instant streaming starts, before any parts exist yet.
   const hasReplyContent = Boolean(turn.assistant?.parts?.length);
-  const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile;
+  const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile && onProfileSaved;
   return (
     <section ref={ref} className={cn('scroll-mt-20 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
       {turn.user.about && (
@@ -71,7 +75,7 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, profileIncompl
         </div>
       )}
 
-      {showDisclosure && <ProfileDisclosure onComplete={onCompleteProfile!} />}
+      {showDisclosure && <ProfileDisclosure onComplete={onCompleteProfile!} onProfileSaved={onProfileSaved!} />}
     </section>
   );
 }

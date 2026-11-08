@@ -56,7 +56,7 @@
   },
   {
     "code": "BIO-S",
-    "name": "Biology- BS - BS",
+    "name": "Biology - BS",
     "type": "major"
   },
   {
@@ -71,7 +71,7 @@
   },
   {
     "code": "CHEM-S",
-    "name": "Chemistry- BS - BS",
+    "name": "Chemistry - BS",
     "type": "major"
   },
   {
@@ -86,7 +86,7 @@
   },
   {
     "code": "CS-S",
-    "name": "Computer Science- BS - BS",
+    "name": "Computer Science - BS",
     "type": "major"
   },
   {
@@ -116,7 +116,7 @@
   },
   {
     "code": "ES-S",
-    "name": "Environmental Studies- BS - BS",
+    "name": "Environmental Studies - BS",
     "type": "major"
   },
   {
@@ -151,7 +151,7 @@
   },
   {
     "code": "HS-S",
-    "name": "Health Sciences- BS - BS",
+    "name": "Health Sciences - BS",
     "type": "major"
   },
   {
@@ -206,7 +206,7 @@
   },
   {
     "code": "PHY-S",
-    "name": "Physics- BS - BS",
+    "name": "Physics - BS",
     "type": "major"
   },
   {
@@ -302,6 +302,11 @@
   {
     "code": "CWES-M",
     "name": "Civil War Era Studies-M",
+    "type": "minor"
+  },
+  {
+    "code": "DS-M",
+    "name": "Data Science-M",
     "type": "minor"
   },
   {

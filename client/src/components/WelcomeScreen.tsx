@@ -1,12 +1,19 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { ADVANCE_EVERY_MS, SCENES, sceneFor } from '../chat/scenes';
+import { parseIntakeExport } from '../session/intake';
+import type { ProfileSeed } from '../session/intake';
 import { CampusPhotos, SLIDE_TRANSITION } from './CampusPhotos';
 import { useCarousel } from './useCarousel';
 
 /** Wait this long after the last keystroke before matching a photo to what's typed. */
 const TYPING_SETTLE_MS = 350;
+
+/** An exported intake file is always tiny (five short fields) — this is
+ * just a sanity cap so an unrelated, very large file can't cause a
+ * noticeable stall reading/parsing it. */
+const MAX_UPLOAD_BYTES = 256 * 1024;
 
 /**
  * The term students are planning for: spring registration runs in the fall semester,
@@ -31,6 +38,12 @@ type WelcomeScreenProps = {
    * composer asks.
    */
   renderComposer: (example: string) => ReactNode;
+  /** Called with the parsed seed once a picked file passes shape-checking
+   * (spec-1-7) — the caller opens the intake board pre-filled from it. */
+  onResumeFromFile: (seed: ProfileSeed) => void;
+  /** "Complete your profile" — opens the intake board directly, without
+   * requiring a typed question first. */
+  onStartIntake: () => void;
 };
 
 const controlClass =
@@ -40,12 +53,44 @@ const controlClass =
  * First screen: a big greeting, then a photo carousel with
  * the composer floating on top of it and playback controls underneath.
  */
-export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
+export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStartIntake }: WelcomeScreenProps) {
   const reduceMotion = useReducedMotion();
   const carousel = useCarousel(SCENES.length);
   const { current, goTo, step } = carousel;
   const [userPaused, setUserPaused] = useState(false);
   const scene = SCENES[current];
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  // True while a picked file is being read/parsed — disables the trigger so
+  // a rapid second pick can't race the first one's `await file.text()`.
+  const [parsing, setParsing] = useState(false);
+
+  // Picking a file parses it entirely client-side (AD-18 — no network
+  // request for this step) against the same shape Story 1.6 emails out. A
+  // bad file shows a plain-language rejection and leaves the student here;
+  // a good one hands the parsed seed up so the caller can open the intake
+  // board pre-filled from it.
+  const handleFileChosen = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Always clear the input's own value — otherwise picking the same
+    // (still-bad) file twice in a row wouldn't fire `onChange` again.
+    event.target.value = '';
+    if (!file) return;
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setUploadError("That file is too large to be an exported intake file — pick the one you were emailed.");
+      return;
+    }
+    setParsing(true);
+    try {
+      const seed = parseIntakeExport(await file.text());
+      setUploadError(null);
+      onResumeFromFile(seed);
+    } catch (cause) {
+      setUploadError(cause instanceof Error ? cause.message : 'That file could not be read.');
+    } finally {
+      setParsing(false);
+    }
+  };
 
   // Once typing settles, bring up the photo that matches the question, if any.
   useEffect(() => {
@@ -107,6 +152,35 @@ export function WelcomeScreen({ input, renderComposer }: WelcomeScreenProps) {
               <span className="sm:hidden">Plan your Gettysburg semester.</span>
               <span className="hidden sm:inline">Find courses. Plan your semester at Gettysburg.</span>
             </p>
+            <div className="animate-hero-fade flex flex-wrap items-center justify-center gap-2.5 [animation-delay:300ms]">
+              <button
+                type="button"
+                onClick={onStartIntake}
+                className="rounded-full border-[1.5px] border-gburg-blue bg-white px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand"
+              >
+                Complete your profile
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={handleFileChosen}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={parsing}
+                className="rounded-full border-[1.5px] border-gburg-blue bg-white px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {parsing ? 'Reading file…' : 'Upload your profile'}
+              </button>
+            </div>
+            {uploadError && (
+              <p role="alert" className="max-w-[320px] font-ui text-[13px] text-red-700">
+                {uploadError}
+              </p>
+            )}
           </div>
 
           <div className="relative w-full max-w-[688px]">

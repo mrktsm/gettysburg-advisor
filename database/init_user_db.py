@@ -90,6 +90,21 @@ def _migrate_chat_sessions(conn):
     return changed
 
 
+def _migrate_intake_profiles_name(conn):
+    """Add `intake_profiles.name` if an existing database predates it.
+
+    Nullable, no CHECK, no UNIQUE -- a plain `ALTER TABLE ADD COLUMN` is
+    the whole migration, no backfill dance needed (unlike
+    `_migrate_chat_sessions`'s token/last_active_at, which both needed a
+    real value on every existing row).
+    """
+    if "name" in _columns(conn, "intake_profiles"):
+        return False
+    print("  intake_profiles: adding name column...")
+    conn.execute("ALTER TABLE intake_profiles ADD COLUMN name TEXT")
+    return True
+
+
 def _migrate_profile_courses(conn):
     """Add the `profile_courses` table if an existing database predates it.
 
@@ -121,6 +136,8 @@ def _migrate(conn):
     changed = False
     if "chat_sessions" in tables:
         changed = _migrate_chat_sessions(conn) or changed
+    if "intake_profiles" in tables:
+        changed = _migrate_intake_profiles_name(conn) or changed
     if "profile_courses" not in tables:
         changed = _migrate_profile_courses(conn) or changed
     return changed

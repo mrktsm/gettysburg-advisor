@@ -4,11 +4,12 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI
-from server.config import database_path, session_idle_minutes, user_database_path
+from server.config import database_path, requirements_database_path, session_idle_minutes, user_database_path
 from server.routes.courses import router
 from server.routes.chat import router as chat_router
 from server.routes.sessions import router as sessions_router
 from server.routes.intake import router as intake_router
+from server.routes.degree_progress import router as degree_progress_router
 from server.routes.summary import router as summary_router
 from server.services.session import sweep_idle_sessions
 
@@ -41,7 +42,7 @@ def _warm_knowledge_search():
         logger.warning("Could not warm up knowledge search", exc_info=True)
 
 
-def create_app(db_path=None, user_db_path=None, start_sweep=False, warm_search=False):
+def create_app(db_path=None, user_db_path=None, requirements_db_path=None, start_sweep=False, warm_search=False):
     @asynccontextmanager
     async def lifespan(app):
         task = asyncio.create_task(_sweep_loop(app)) if start_sweep else None
@@ -61,10 +62,14 @@ def create_app(db_path=None, user_db_path=None, start_sweep=False, warm_search=F
     app = FastAPI(title="Course Advisor API", version="0.1.0", lifespan=lifespan)
     app.state.database_path = Path(db_path) if db_path is not None else database_path()
     app.state.user_database_path = Path(user_db_path) if user_db_path is not None else user_database_path()
+    app.state.requirements_database_path = (
+        Path(requirements_db_path) if requirements_db_path is not None else requirements_database_path()
+    )
     app.include_router(router)
     app.include_router(chat_router)
     app.include_router(sessions_router)
     app.include_router(intake_router)
+    app.include_router(degree_progress_router)
     app.include_router(summary_router)
 
     # Health check endpoint
