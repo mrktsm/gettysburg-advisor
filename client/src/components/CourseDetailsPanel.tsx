@@ -1,17 +1,22 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { Check, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
+import { AlignLeft, Ban, Check, ChevronLeft, ChevronRight, Clock, GraduationCap, ListChecks, Plus, Sparkles, X } from 'lucide-react';
 import type { CourseCardData, CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
-import { availability } from '../chat/seats';
 import { CoursePanelContext, type CoursePanelLayout, type CoursePanelState } from '../chat/coursePanel';
+import { bestSection, conflictsFor, moveToSlot, slotForNew, weekOf, type PlanEntry } from '../chat/plan';
+import { previewPlan } from '../chat/coursePreview';
 import { GettysburgLogo } from './GettysburgLogo';
+import { PlanPanel } from './PlanPanel';
+import { CourseInfo } from './CourseInfo';
+import { CoursePopover } from './CoursePopover';
+import { availability } from '../chat/seats';
 
 /** Wide enough for the panel beside a full chat column. Narrower screens get a bottom sheet. */
 const WIDE_QUERY = '(min-width: 1024px)';
 
-/** `?panel=modal` shows details in a centered window over the chat instead of a side panel, to compare the two. */
-const WIDE_LAYOUT: 'side' | 'modal' = new URLSearchParams(window.location.search).get('panel') === 'modal' ? 'modal' : 'side';
+/** Wide screens show details in a card next to where the course was clicked; `?panel=side` brings back the side panel, to compare. */
+const WIDE_LAYOUT: 'side' | 'modal' = new URLSearchParams(window.location.search).get('panel') === 'side' ? 'side' : 'modal';
 
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
@@ -31,32 +36,40 @@ type ProviderProps = {
   onFocusComposer: () => void;
   /** Changes when the student sends a message; details close so the answer is in view. */
   closeKey: unknown;
-  /** The chat, given how open details are laid out (null when closed). */
-  children: (layout: CoursePanelLayout | null) => ReactNode;
+  /** Buttons for the plan's header, beside close (the summary). */
+  planActions?: ReactNode;
+  /** The chat, given what's beside it (course details or the plan, which takes more room) and where. */
+  children: (layout: CoursePanelLayout | null, kind: 'course' | 'plan' | null) => ReactNode;
 };
 
 /**
  * Course details open beside the chat rather than inside the list, so the list keeps
  * its size and the conversation stays usable. The plan is shared by every list in the chat.
  */
-export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, children }: ProviderProps) {
+/** `?preview=plan` starts with a sample plan open, for working on its design. */
+const isPlanPreview = new URLSearchParams(window.location.search).get('preview') === 'plan';
+
+export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
-  const [saved, setSaved] = useState<string[]>([]);
-  // Plans aren't stored anywhere yet, so each change says so for a moment.
+  // A mock for now: the plan lives in memory and is gone on reload.
+  const [plan, setPlan] = useState<PlanEntry[]>(isPlanPreview ? previewPlan : []);
+  const [planOpen, setPlanOpen] = useState(isPlanPreview);
+  // Follows the term of the latest course added, so adding a Spring course shows Spring.
+  // The preview opens on its full Fall week.
+  const [planTerm, setPlanTerm] = useState<string | null>(isPlanPreview ? 'Fall 2026' : null);
+  // Each change to the plan says so for a moment, since the plan itself may be out of view.
   const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
-  const layout: CoursePanelLayout = useMediaQuery(WIDE_QUERY) ? WIDE_LAYOUT : 'sheet';
+  const wide = useMediaQuery(WIDE_QUERY);
+  const layout: CoursePanelLayout = wide ? WIDE_LAYOUT : 'sheet';
+  // The plan has room to be a panel whenever the screen is wide, even while details open as a modal.
+  const planLayout: CoursePanelLayout = wide ? 'side' : 'sheet';
+  const saved = plan.map((entry) => entry.course.id);
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  // "Ask about it" closes the sheet or modal on purpose, and the chip should outlive it.
-  const keepAttachmentRef = useRef(false);
-
-  // The open course rides along with whatever the student types next, as a chip they can remove.
-  useEffect(() => {
-    if (course) onAttach({ code: course.code, title: course.title, term: course.term });
-    else if (!keepAttachmentRef.current) onAttach(null);
-    keepAttachmentRef.current = false;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [course?.id]);
+  // What was clicked to open details, which the card opens next to.
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  // The card leaves an open plan where it is; the side panel and phone sheet take its place.
+  const detailsTakePanel = course !== null && layout !== 'modal';
 
   useEffect(() => {
     if (!notice) return;
@@ -64,8 +77,13 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
     return () => window.clearTimeout(timer);
   }, [notice]);
 
+  const closeKeyRef = useRef(closeKey);
   useEffect(() => {
+    // Only a new message closes things, not the first render.
+    if (closeKeyRef.current === closeKey) return;
+    closeKeyRef.current = closeKey;
     if (layout !== 'side') setCourse(null);
+    if (planLayout !== 'side') setPlanOpen(false);
     // Only a new message should close details, not a change of layout.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [closeKey]);
@@ -73,17 +91,46 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
   const state: CoursePanelState = {
     openId: course?.id ?? null,
     saved,
-    open: (next, nextList) => {
+    plan,
+    planOpen,
+    planTerm,
+    showPlanTerm: setPlanTerm,
+    open: (next, nextList, nextAnchor) => {
       if (document.activeElement instanceof HTMLElement) returnFocusRef.current = document.activeElement;
       setList(nextList);
+      setAnchor(nextAnchor ?? null);
+      if (layout !== 'modal') setPlanOpen(false);
       setCourse((current) => (current?.id === next.id ? null : next));
     },
     close: () => setCourse(null),
     toggleSave: (item) => {
-      const adding = !saved.includes(item.id);
-      setSaved((current) => (adding ? [...current, item.id] : current.filter((id) => id !== item.id)));
-      setNotice({ key: Date.now(), text: `${item.code} ${adding ? 'added' : 'removed'}. Saving your plan isn’t built yet.` });
+      if (saved.includes(item.id)) {
+        setPlan((current) => current.filter((entry) => entry.course.id !== item.id));
+        setNotice({ key: Date.now(), text: `${item.code} removed from your plan.` });
+        return;
+      }
+      // Only the week has times that matter: a section is picked to fit it, and only it can clash.
+      const week = weekOf(plan, item.term);
+      const slot = slotForNew(plan, item.term);
+      const entry = { course: item, section: bestSection(item, week), slot };
+      const clash = slot === 'week' ? conflictsFor(entry, week)[0] : undefined;
+      setPlan((current) => [...current, entry]);
+      setPlanTerm(item.term);
+      setNotice({
+        key: Date.now(),
+        text: slot === 'alternative'
+          ? `${item.code} added as an alternative. Your week is full.`
+          : clash ? `${item.code} added. It overlaps ${clash.with.course.code}.` : `${item.code} added to your plan.`,
+      });
     },
+    togglePlan: () => {
+      if (!planOpen && document.activeElement instanceof HTMLElement) returnFocusRef.current = document.activeElement;
+      setCourse(null);
+      setPlanOpen((current) => !current);
+    },
+    removeFromPlan: (courseId) => setPlan((current) => current.filter((entry) => entry.course.id !== courseId)),
+    chooseSection: (courseId, section) => setPlan((current) => current.map((entry) => (entry.course.id === courseId ? { ...entry, section } : entry))),
+    moveInPlan: (courseId, slot) => setPlan((current) => moveToSlot(current, courseId, slot)),
   };
 
   const close = () => {
@@ -93,9 +140,37 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
 
   return (
     <CoursePanelContext.Provider value={state}>
-      {children(course ? layout : null)}
+      {children(detailsTakePanel ? layout : planOpen ? planLayout : null, detailsTakePanel ? 'course' : planOpen ? 'plan' : null)}
       <AnimatePresence>
-        {course && (
+        {planOpen && !detailsTakePanel && (
+          <PlanPanel
+            key={`plan-${planLayout}`}
+            layout={planLayout}
+            actions={planActions}
+            onClose={() => {
+              setPlanOpen(false);
+              returnFocusRef.current?.focus();
+            }}
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {course && layout === 'modal' && (
+          <CourseDetailsCard
+            key={course.id}
+            course={course}
+            anchor={anchor}
+            saved={saved.includes(course.id)}
+            onToggleSave={() => state.toggleSave(course)}
+            onClose={close}
+            onAskAbout={() => {
+              onAttach({ code: course.code, title: course.title, term: course.term });
+              setCourse(null);
+              onFocusComposer();
+            }}
+          />
+        )}
+        {course && layout !== 'modal' && (
           <CourseDetails
             key={layout}
             course={course}
@@ -110,11 +185,8 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
             onClose={close}
             onAskAbout={() => {
               onAttach({ code: course.code, title: course.title, term: course.term });
-              // The modal and sheet cover the composer, so step aside and keep the chip.
-              if (layout !== 'side') {
-                keepAttachmentRef.current = true;
-                setCourse(null);
-              }
+              // The modal and sheet cover the composer, so step aside; the chip stays.
+              if (layout !== 'side') setCourse(null);
               onFocusComposer();
             }}
           />
@@ -124,7 +196,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, child
       <div
         role="status"
         className="course-plan-notice"
-        style={{ right: course && layout === 'side' ? 'var(--course-panel-width)' : 0 }}
+        style={{ right: detailsTakePanel && layout === 'side' ? 'var(--course-panel-width)' : !detailsTakePanel && planOpen && planLayout === 'side' ? 'var(--plan-panel-width)' : 0 }}
       >
         <AnimatePresence>
           {notice && (
@@ -182,15 +254,20 @@ function CourseDetails({ course, position, onStep, layout, saved, onToggleSave, 
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      // Caught on the way down, so an open plan underneath doesn't close with it.
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onClose();
+        return;
+      }
       // Arrow keys step through the list, except while typing.
       const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable="true"]');
       if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'ArrowLeft' && hasPrevious) onStep(-1);
       if (event.key === 'ArrowRight' && hasNext) onStep(1);
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [onClose, onStep, hasPrevious, hasNext]);
 
   const content = (
@@ -225,46 +302,7 @@ function CourseDetails({ course, position, onStep, layout, saved, onToggleSave, 
       </header>
 
       <div ref={bodyRef} className="course-panel-body soft-scroll">
-        <p className="course-panel-description">{course.description}</p>
-
-        {/* Label and value rows split by hairlines, like the rows of the course list. */}
-        <dl className="course-panel-rows">
-          {course.reason && (
-            <div>
-              <dt>Why it’s here</dt>
-              <dd>
-                {course.tag && <span className={cn('course-tag', `course-tag-${course.tag.replace(' ', '').toLowerCase()}`)}>{course.tag}</span>}
-                {course.reason}
-              </dd>
-            </div>
-          )}
-          <div><dt>Prerequisites</dt><dd>{course.prerequisites}</dd></div>
-          {course.restrictions && <div><dt>Restrictions</dt><dd>{course.restrictions}</dd></div>}
-          {course.curriculum && course.curriculum.length > 0 && (
-            <div><dt>Counts toward</dt><dd>{course.curriculum.join(', ')}</dd></div>
-          )}
-        </dl>
-
-        <h3 className="course-panel-label">{course.sections.length === 1 ? 'Section' : 'Sections'}</h3>
-        {course.sections.length > 0 ? (
-          <ul className="course-panel-sections">
-            {course.sections.map((section) => {
-              const status = availability(section);
-              return (
-                <li key={section.name}>
-                  <p className="course-panel-section-top">
-                    <span>{section.schedule.split('; ').map((part) => <span key={part} className="block">{part}</span>)}</span>
-                    <span className={`course-seats-${status.tone}`}>{status.label}</span>
-                  </p>
-                  <p className="course-panel-muted">Section {section.name} · {section.instructor} · {section.location}</p>
-                  {section.notes && <p className="course-panel-note">{section.notes}</p>}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="course-panel-muted">Sections are not listed yet.</p>
-        )}
+        <CourseInfo course={course} />
       </div>
 
       <footer className="course-panel-actions">
@@ -362,5 +400,88 @@ function CourseDetails({ course, position, onStep, layout, saved, onToggleSave, 
         {content}
       </motion.div>
     </>
+  );
+}
+
+/** Room kept clear at the bottom for the composer, which the card shouldn't cover. */
+const COMPOSER_ROOM = 140;
+
+type CardProps = {
+  course: CourseCardData;
+  anchor: HTMLElement | null;
+  saved: boolean;
+  onToggleSave: () => void;
+  onClose: () => void;
+  onAskAbout: () => void;
+};
+
+/**
+ * Course details in a card centered over the chat, like the plan's course cards: description, why
+ * it's here, prerequisites, what it counts toward, and every section, with adding it to the plan
+ * and asking about it at the bottom.
+ */
+function CourseDetailsCard({ course, anchor, saved, onToggleSave, onClose, onAskAbout }: CardProps) {
+  return (
+    <CoursePopover anchor={anchor} clearBottom={COMPOSER_ROOM} labelledBy={`course-pop-${course.id}`} onClose={onClose}>
+      <div className="plan-pop-tools">
+        <button data-autofocus type="button" title="Close" aria-label="Close course details" onClick={onClose} className="course-panel-close">
+          <X aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="plan-pop-head">
+        <GettysburgLogo />
+        <div className="min-w-0">
+          <h3 id={`course-pop-${course.id}`} className="plan-pop-title">{course.title}</h3>
+          <p className="plan-pop-sub">
+            {course.code} · {course.term} · {course.credits} {course.credits === 1 ? 'credit' : 'credits'}
+          </p>
+        </div>
+      </div>
+
+      <ul className="plan-pop-rows">
+        {course.description && <li><AlignLeft aria-hidden="true" /><div>{course.description}</div></li>}
+        {course.reason && (
+          <li>
+            <Sparkles aria-hidden="true" />
+            <div>
+              <span className="plan-pop-muted">Why it’s here</span>
+              {course.tag && <span className={cn('course-tag', `course-tag-${course.tag.replace(' ', '').toLowerCase()}`)}>{course.tag}</span>} {course.reason}
+            </div>
+          </li>
+        )}
+        <li><ListChecks aria-hidden="true" /><div><span className="plan-pop-muted">Prerequisites</span>{course.prerequisites}</div></li>
+        {course.restrictions && <li><Ban aria-hidden="true" /><div><span className="plan-pop-muted">Restrictions</span>{course.restrictions}</div></li>}
+        {course.curriculum && course.curriculum.length > 0 && (
+          <li><GraduationCap aria-hidden="true" /><div><span className="plan-pop-muted">Counts toward</span>{course.curriculum.join(', ')}</div></li>
+        )}
+        {course.sections.length > 0 ? course.sections.map((section) => {
+          const status = availability(section);
+          return (
+            <li key={section.name}>
+              <Clock aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="plan-pop-section">
+                  <span>{section.schedule.split('; ').map((part) => <span key={part} className="block">{part}</span>)}</span>
+                  <span className={`course-seats-${status.tone}`}>{status.label}</span>
+                </p>
+                <span className="plan-pop-muted">Section {section.name} · {section.instructor} · {section.location}</span>
+                {section.notes && <span className="plan-pop-note">{section.notes}</span>}
+              </div>
+            </li>
+          );
+        }) : <li><Clock aria-hidden="true" /><div>Sections are not listed yet.</div></li>}
+      </ul>
+
+      <div className="plan-pop-actions">
+        <button type="button" aria-pressed={saved} onClick={onToggleSave} className={cn('course-panel-primary', saved && 'course-panel-primary-on')}>
+          {saved ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+          {saved ? 'In your plan' : 'Add to plan'}
+        </button>
+        <button type="button" onClick={onAskAbout} className="course-row-link">
+          Ask about this course
+        </button>
+      </div>
+    </CoursePopover>
   );
 }

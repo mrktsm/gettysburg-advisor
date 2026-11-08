@@ -28,7 +28,6 @@ export const httpClient: ChatClient = {
         : parts?.flatMap((part) => part.type === 'text' ? [part.text] : []).join('') ?? content;
       return { role, content: text, ...(about && { about }) };
     }).filter((message) => message.role !== 'assistant' || message.content.trim());
-    const response = await fetch(`${API_URL}/chat`, {
     const response = await apiFetch('/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

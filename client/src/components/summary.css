@@ -1,14 +1,5 @@
-/* Bottom left of the window, aligned with the "My Profile"/"Gettysburg
-   Curriculum" triggers' own left offset (see .profile-trigger in index.css)
-   — same left edge, opposite corner. Panels push the chat in from the
-   right, never the left, so no course/profile-panel avoidance is needed
-   here the way the old top-right position needed it. */
-.summary-anchor {
-  position: fixed;
-  bottom: calc(20px + env(safe-area-inset-bottom));
-  left: calc(20px + env(safe-area-inset-left));
-  z-index: 60;
-}
+/* Sits in the chat's top-right actions (.chat-actions), so its hint and error hang below it. */
+.summary-anchor { position: relative; }
 
 @media print {
   body * { visibility: hidden; }

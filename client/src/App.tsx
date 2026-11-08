@@ -12,7 +12,7 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import { PrivacyGate } from './components/PrivacyNotice';
 import { mockClient } from './chat/mockClient';
 import { coursePreviewMessages } from './chat/coursePreview';
-import { USING_MOCK_BACKEND } from './config';
+import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
 import { ensureSession } from './session/session';
 import { onSessionExpired } from './session/sessionEvents';
 import { fetchProfile } from './session/intake';
@@ -22,8 +22,8 @@ import { SummaryButton } from './components/SummaryButton';
 import { SummaryPanel } from './components/SummaryPanel';
 import type { Summary } from './types/summary';
 
-/** `?preview=courses` opens a canned conversation with a course list, for working on its design. */
-const isCoursePreview = new URLSearchParams(window.location.search).get('preview') === 'courses';
+/** `?preview=courses` (or `plan`, with a sample plan open) opens a canned conversation with a course list, for working on its design. */
+const isCoursePreview = ['courses', 'plan'].includes(new URLSearchParams(window.location.search).get('preview') ?? '');
 // Neither a real backend to open a session against, so the privacy-notice gate is skipped.
 const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview;
 
@@ -46,7 +46,8 @@ export default function App() {
   // A course from the list attached to the next message (the chip in the composer).
   const [attachment, setAttachment] = useState<CourseRef | null>(null);
   const [composerFocus, setComposerFocus] = useState(0);
-  const [screen, setScreen] = useState<Screen>('welcome');
+  // A preview opens on its canned conversation, past the welcome screen.
+  const [screen, setScreen] = useState<Screen>(isCoursePreview ? 'conversation' : 'welcome');
   const [profile, setProfile] = useState<Profile | null>(null);
   // A client-side-parsed emailed-export file (spec-1-7), picked on the
   // Welcome screen — takes precedence over `profile` when `IntakeBoard`
@@ -180,9 +181,9 @@ export default function App() {
       return;
     }
 
-    if (isPreprompt) {
-      // The one path that skips intake entirely: the composer's existing
-      // submit-while-empty-sends-suggestion mechanism.
+    if (isPreprompt || SKIP_INTAKE) {
+      // Skips intake: the composer's submit-while-empty-sends-suggestion
+      // mechanism, or VITE_SKIP_INTAKE while developing.
       setScreen('conversation');
       send(text, courseContext);
       return;
@@ -260,7 +261,7 @@ export default function App() {
   );
 
   return (
-    <PrivacyGate enabled={privacyGateEnabled}>
+    <PrivacyGate enabled={privacyGateEnabled && !SKIP_INTAKE}>
       <div className="h-screen w-full overflow-hidden bg-white font-sans text-gburg-ink">
         <main className="relative h-full overflow-hidden bg-white">
           <AnimatePresence initial={false} mode="popLayout">
@@ -276,7 +277,16 @@ export default function App() {
                 onAttach={setAttachment}
                 onFocusComposer={() => setComposerFocus((n) => n + 1)}
                 composer={renderComposer('docked')}
-                profileIncomplete={profileLoaded && profile === null}
+                actions={
+                  <SummaryButton
+                    enabled={status === 'idle' && canSummarize(messages)}
+                    loading={summarizing}
+                    hint={status === 'streaming' ? 'Wait for the reply to finish.' : TOO_LITTLE_MESSAGE}
+                    error={summaryError}
+                    onClick={summarize}
+                  />
+                }
+                profileIncomplete={!SKIP_INTAKE && profileLoaded && profile === null}
                 onCompleteProfile={() => setActiveRightPanel('profile')}
                 profileName={profile?.name ?? null}
                 profilePanelOpen={profilePanelOpen}
@@ -317,15 +327,6 @@ export default function App() {
               />
             )}
           </AnimatePresence>
-          {screen === 'conversation' && (
-            <SummaryButton
-              enabled={status === 'idle' && canSummarize(messages)}
-              loading={summarizing}
-              hint={status === 'streaming' ? 'Wait for the reply to finish.' : TOO_LITTLE_MESSAGE}
-              error={summaryError}
-              onClick={summarize}
-            />
-          )}
           {summary && <SummaryPanel summary={summary} onClose={() => setSummary(null)} />}
         </main>
       </div>

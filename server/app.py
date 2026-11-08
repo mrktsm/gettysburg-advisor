@@ -28,10 +28,27 @@ async def _sweep_loop(app):
             # loop for the rest of the process's life — log and keep ticking.
             logger.exception("Session sweep tick failed")
 
-def create_app(db_path=None, user_db_path=None, requirements_db_path=None, start_sweep=False):
+def _warm_knowledge_search():
+    """Load the local embedding model and Chroma stores before the first student needs them.
+
+    The first search_knowledge call otherwise spends 4-6 seconds loading the model inside a reply;
+    later calls take a few hundredths of a second.
+    """
+    try:
+        from server.services.knowledge_search import search_knowledge
+        search_knowledge("major requirements")
+    except Exception:
+        # Missing index or model: the first real search reports it the usual way.
+        logger.warning("Could not warm up knowledge search", exc_info=True)
+
+
+def create_app(db_path=None, user_db_path=None, requirements_db_path=None, start_sweep=False, warm_search=False):
     @asynccontextmanager
     async def lifespan(app):
         task = asyncio.create_task(_sweep_loop(app)) if start_sweep else None
+        if warm_search:
+            # In the background, so the server answers requests while the model loads.
+            asyncio.get_running_loop().run_in_executor(None, _warm_knowledge_search)
         try:
             yield
         finally:
@@ -63,4 +80,4 @@ def create_app(db_path=None, user_db_path=None, requirements_db_path=None, start
 
     return app
 
-app = create_app(start_sweep=True)
+app = create_app(start_sweep=True, warm_search=True)

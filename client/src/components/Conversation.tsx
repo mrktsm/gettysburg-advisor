@@ -4,10 +4,12 @@ import { Award, BookMarked, GraduationCap, UserRound } from 'lucide-react';
 import type { Turn } from '../types';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
+import { SKIP_INTAKE } from '../config';
 import { cn } from '../lib/utils';
 import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../session/degreeProgress';
 import { ConversationTurn } from './ConversationTurn';
 import { CoursePanelProvider } from './CourseDetailsPanel';
+import { PlanButton } from './PlanPanel';
 import { ProfilePanel } from './ProfilePanel';
 import { DegreeProgressPanel } from './DegreeProgressPanel';
 
@@ -40,6 +42,8 @@ type ConversationProps = {
   onAttach: (course: CourseRef | null) => void;
   onFocusComposer: () => void;
   composer: ReactNode;
+  /** Buttons for the plan panel's header (the summary). */
+  actions?: ReactNode;
   /** True whenever this session has no saved profile yet. */
   profileIncomplete?: boolean;
   onCompleteProfile?: () => void;
@@ -94,6 +98,7 @@ export function Conversation({
   onAttach,
   onFocusComposer,
   composer,
+  actions,
   profileIncomplete,
   onCompleteProfile,
   profileName,
@@ -177,7 +182,8 @@ export function Conversation({
       {/* Always visible whenever the conversation is on screen, regardless of
           whether a profile exists yet — the one persistent entry point into
           the profile panel. */}
-      <button
+      {/* Hidden along with intake while developing (VITE_SKIP_INTAKE). */}
+      {!SKIP_INTAKE && <button
         ref={profileTriggerRef}
         type="button"
         onClick={onOpenProfilePanel}
@@ -186,10 +192,12 @@ export function Conversation({
       >
         <UserRound aria-hidden="true" />
         {profileName ? `${profileName}'s Profile` : 'My Profile'}
-      </button>
+      </button>}
 
       {/* A second, independent trigger (spec-3-2) — same `aria-expanded`
-          pattern as the "My Profile" button above, its own panel. */}
+          pattern as the "My Profile" button above, its own panel. The progress triggers are
+          hidden with intake too (VITE_SKIP_INTAKE), since they need a profile. */}
+      {!SKIP_INTAKE && <>
       <button
         ref={curriculumTriggerRef}
         type="button"
@@ -231,9 +239,10 @@ export function Conversation({
         <BookMarked aria-hidden="true" />
         Minor Progress
       </button>
+      </>}
 
-      <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount}>
-        {(panel) => {
+      <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount} planActions={actions}>
+        {(panel, kind) => {
           // True exactly when `ChatColumn`'s own `side` prop below is -- the
           // chat column is actually narrowed by an open panel (either the
           // course-details side panel, or a right-edge one on a wide
@@ -245,6 +254,8 @@ export function Conversation({
           // this same reservation unconditionally only threw its normal
           // centering off for no reason.
           const narrowed = panel === 'side' || (rightPanelOpen && isWideLayout);
+          // The room on the left is for the top-left triggers, so it goes when they're hidden.
+          const clearTriggers = narrowed && !SKIP_INTAKE;
           return (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
           // So does either right-edge panel ("My Profile"/"Gettysburg Curriculum") once open on a wide
@@ -253,8 +264,12 @@ export function Conversation({
           // it slides from where it was to its new place alongside the panel (see useSlideOnResize).
           <ChatColumn
             side={narrowed}
-            widthVar={panel === 'side' ? '--course-panel-width' : '--profile-panel-width'}
+            // The plan is wider than course details, since it holds the week beside its courses.
+            widthVar={panel === 'side' ? (kind === 'plan' ? '--plan-panel-width' : '--course-panel-width') : '--profile-panel-width'}
           >
+            <div className="chat-actions">
+              <PlanButton />
+            </div>
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom.
                 md:pl-60 only while narrowed, reserving extra room on the LEFT only (never shifting the
@@ -265,8 +280,8 @@ export function Conversation({
               className={cn(
                 'soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-20',
                 panel === 'side'
-                  ? 'md:pl-60 md:pr-6'
-                  : narrowed ? 'md:pl-60 md:pr-12' : 'md:px-12',
+                  ? (clearTriggers ? 'md:pl-60 md:pr-6' : 'md:px-6')
+                  : clearTriggers ? 'md:pl-60 md:pr-12' : 'md:px-12',
               )}
             >
               {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the composer's 30px
@@ -305,19 +320,15 @@ export function Conversation({
               </div>
             </div>
 
-            {/* Over an open details modal the composer rises above the dim, without its white fade.
-                Mirrors the messages container's own padding exactly (same clearance reasoning, same
-                `narrowed` gate) — the composer and the messages above it must share the same left
-                edge, or they visibly stop lining up. While narrowed, 240px already comfortably clears
-                the bottom-left Summarize button too (more than the 176px a now-removed, narrower,
-                panel-only reservation used to set aside for just that). */}
+            {/* The composer floats over the bottom of the chat, which fades out behind it. Mirrors the
+                messages container's own padding exactly (same `narrowed` gate), so the composer and the
+                messages above it share the same left edge. */}
             <div
               className={cn(
-                'pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-20',
+                'pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-white via-white/95 to-transparent px-4 pb-5 pt-20',
                 panel === 'side'
-                  ? 'md:pl-60 md:pr-6'
-                  : narrowed ? 'md:pl-60 md:pr-12' : 'md:px-12',
-                panel === 'modal' ? 'z-[60]' : 'z-30 bg-gradient-to-t from-white via-white/95 to-transparent',
+                  ? (clearTriggers ? 'md:pl-60 md:pr-6' : 'md:px-6')
+                  : clearTriggers ? 'md:pl-60 md:pr-12' : 'md:px-12',
               )}
             >
               <div className="pointer-events-auto mx-auto flex w-full max-w-3xl justify-center">{composer}</div>
@@ -388,11 +399,10 @@ function ChatColumn({
   children,
 }: {
   side: boolean;
-  /** Which CSS width variable to narrow by — the course panel (400–800px)
-   * and the profile/curriculum panel (380–480px) are different widths, so
-   * the caller must say which one is actually open; defaulting to the
-   * course panel's own var preserves its existing, unrelated behavior. */
-  widthVar?: '--course-panel-width' | '--profile-panel-width';
+  /** Which CSS width variable to narrow by — the course panel (400–800px), the plan (wider, for
+   * its week), and the profile/curriculum panel (380–480px) are different widths, so the caller
+   * must say which one is actually open. */
+  widthVar?: '--course-panel-width' | '--plan-panel-width' | '--profile-panel-width';
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -405,11 +415,23 @@ function ChatColumn({
     const previous = widthRef.current;
     widthRef.current = width;
     if (previous === null || previous === width || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timing = { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
     // Centered content moves by half the change in width.
-    element.animate(
+    element.animate([{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }], timing);
+    // The top-right buttons hug the right edge, which moves by the whole change, so they get the
+    // other half on top: they glide with the panel's edge instead of jumping under it.
+    element.querySelector<HTMLElement>('.chat-actions')?.animate(
       [{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }],
-      { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      timing,
     );
+    // While moving, the column is a layer of its own, so the buttons' z-index can't lift them over
+    // the panel sliding in, and its edge would cover them for a frame. Opening, the column sits just
+    // left of the panel, so it's raised for the slide; closing, it isn't, as its composer fade spans
+    // the panel's way out.
+    if (previous > width) {
+      element.style.zIndex = '55';
+      window.setTimeout(() => { element.style.zIndex = ''; }, timing.duration);
+    }
   }, [side, widthVar]);
 
   return (

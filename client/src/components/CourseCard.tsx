@@ -10,7 +10,8 @@ type CourseCardProps = {
   saved: boolean;
   open: boolean;
   onToggleSave: () => void;
-  onToggleOpen: () => void;
+  /** Opens or closes the course's details; `anchor` is what was clicked, which a details card opens next to. */
+  onToggleOpen: (anchor: HTMLElement) => void;
   onAsk: (text: string) => void;
 };
 
@@ -30,7 +31,7 @@ export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, on
           <span className="course-row-head">
             <h3 className="course-row-title">
               {/* The title opens the details too, since it's where people click first. */}
-              <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={onToggleOpen} className="course-row-name">
+              <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={(event) => onToggleOpen(event.currentTarget)} className="course-row-name">
                 {course.title}
               </button>
               {course.tag && <span className={cn('course-tag', `course-tag-${course.tag.replace(' ', '').toLowerCase()}`)}>{course.tag}</span>}
@@ -45,7 +46,7 @@ export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, on
           {section && <p aria-hidden="true" className="course-row-when-full">{meetings.length > 0 ? shortSchedule(meetings) : section.schedule}</p>}
           <p className="course-row-reason">{course.reason ?? course.summary}</p>
           <div className="course-row-actions">
-            <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={onToggleOpen} className="course-row-link">
+            <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={(event) => onToggleOpen(event.currentTarget)} className="course-row-link">
               {open ? 'Hide details' : 'Details'}
               <ChevronRight aria-hidden="true" />
             </button>
