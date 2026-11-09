@@ -1,0 +1,80 @@
+import { useEffect, useRef, useState } from 'react';
+import { FileText, Loader2 } from 'lucide-react';
+import { useCoursePanel } from '../chat/coursePanel';
+import { savePdf } from '../pdf/savePdf';
+import { PlanPdfPreview } from './PlanPdfPreview';
+
+type PlanPdfButtonProps = {
+  /** Printed on the PDF's header when the student has given a name. */
+  studentName?: string | null;
+};
+
+type Preview = { url: string; filename: string };
+
+/**
+ * In the plan's header: builds the plan as a PDF, shows it for review, and saves it when the student
+ * chooses to. The PDF library is large, so it loads on the first press rather than with the app.
+ */
+export function PlanPdfButton({ studentName = null }: PlanPdfButtonProps) {
+  const { plan } = useCoursePanel();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const mounted = useRef(true);
+  const previewRef = useRef<Preview | null>(null);
+  previewRef.current = preview;
+  useEffect(() => {
+    // Set again on every mount: in development React mounts, unmounts, and remounts once
+    // (StrictMode), and without this the flag would stay false and every update below would be skipped.
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current.url);
+    };
+  }, []);
+
+  const summarize = async () => {
+    if (busy || plan.length === 0) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const { createPlanPdf } = await import('../pdf/createPlanPdf');
+      const { blob, filename } = await createPlanPdf(plan, studentName);
+      const url = URL.createObjectURL(blob);
+      if (mounted.current) setPreview({ url, filename });
+      else URL.revokeObjectURL(url);
+    } catch {
+      if (mounted.current) setError('Unable to generate a summary. Please try again.');
+    } finally {
+      if (mounted.current) setBusy(false);
+    }
+  };
+
+  const closePreview = () => {
+    if (preview) URL.revokeObjectURL(preview.url);
+    setPreview(null);
+    buttonRef.current?.focus({ preventScroll: true });
+  };
+
+  return (
+    <div className="plan-pdf-anchor">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-disabled={busy}
+        onClick={summarize}
+        className="flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 font-sans text-[14px] text-gburg-blue transition-colors hover:bg-[#f5f6f8] aria-disabled:cursor-wait aria-disabled:text-gburg-gray"
+      >
+        {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <FileText className="size-4" aria-hidden="true" />}
+        {busy ? 'Summarizing…' : 'Summarize'}
+      </button>
+      {error && (
+        <p role="alert" className="absolute right-0 top-full z-10 mt-2 w-60 rounded-xl border border-red-200 bg-red-50 px-3 py-2 font-sans text-[13px] text-red-800">
+          {error}
+        </p>
+      )}
+      {preview && <PlanPdfPreview url={preview.url} onDownload={() => savePdf(preview.url, preview.filename)} onClose={closePreview} />}
+    </div>
+  );
+}

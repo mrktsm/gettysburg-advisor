@@ -23,10 +23,15 @@ export const httpClient: ChatClient = {
     // Keep course-card-only replies meaningful in the model's text history too.
     const history = messages.map(({ role, content, about, parts }) => {
       const courses = parts?.flatMap((part) => part.type === 'courses' ? part.courses : []) ?? [];
-      const text = content.trim() ? content : courses.length
-        ? `Courses shown: ${courses.map((course) => `${course.code}: ${course.title} (${course.term})`).join('; ')}`
-        : parts?.flatMap((part) => part.type === 'text' ? [part.text] : []).join('') ?? content;
-      return { role, content: text, ...(about && { about }) };
+      const planned = parts?.flatMap((part) => part.type === 'plan' ? part.courses : []) ?? [];
+      const list = (items: typeof courses) => items.map((course) => `${course.code}: ${course.title} (${course.term})`).join('; ');
+      // The cards are what "these" and "the second one" point at, so the model is told which they were
+      // even when the reply also had words, which don't name them.
+      const notes = [courses.length ? `Courses shown: ${list(courses)}` : '', planned.length ? `Added to the student's plan: ${list(planned)}` : '']
+        .filter(Boolean).join('\n');
+      const spoken = content.trim() ? content : parts?.flatMap((part) => part.type === 'text' ? [part.text] : []).join('') ?? content;
+      const text = [spoken.trim(), notes].filter(Boolean).join('\n\n');
+      return { role, content: text || spoken, ...(about && { about }) };
     }).filter((message) => message.role !== 'assistant' || message.content.trim());
     const response = await apiFetch('/chat', {
       method: 'POST',
@@ -104,10 +109,10 @@ function parseLine(line: string): ChatEvent | null {
       arguments: typeof args === 'object' && args !== null ? (args as Record<string, unknown>) : {},
     };
   }
-  if (event.type === 'courses') {
+  if (event.type === 'courses' || event.type === 'plan') {
     // The server builds these from the database; anything else is dropped rather than half-rendered.
     return Array.isArray(event.courses) && event.courses.length > 0
-      ? { type: 'courses', courses: event.courses as CourseCardData[] }
+      ? { type: event.type, courses: event.courses as CourseCardData[] }
       : null;
   }
   return event.text ? { type: 'text', text: event.text } : null;
