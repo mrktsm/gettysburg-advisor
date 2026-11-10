@@ -1,5 +1,6 @@
 """OpenRouter transport, tool round trips, and failure handling without credentials."""
 import json
+from datetime import datetime
 from unittest.mock import patch
 
 import httpx
@@ -80,13 +81,30 @@ def test_failures(monkeypatch, status, body, message):
         execute.assert_not_called()
 
 
-def test_tool_budget_blocks_excess_calls(monkeypatch):
+def test_spent_budget_refuses_lookups_and_still_answers(monkeypatch):
     monkeypatch.setattr(openrouter_client, "MAX_TOOL_CALLS", 1)
-    body = sse({"tool_calls": [tool(0, "lookup_term", "{}", "one"),
-                               tool(1, "lookup_term", "{}", "two")]})
+    calls = sse({"tool_calls": [tool(0, "lookup_term", "{}", "one"),
+                                tool(1, "lookup_term", "{}", "two")]})
+    answer = sse({"content": "Here is what I found."})
+    with patch.object(openrouter_client, "execute_tool", return_value={"status": "ok"}) as execute:
+        output, requests = run_stream(monkeypatch, [(200, calls), (200, answer)])
+    assert execute.call_count == 1
+    assert [item["name"] for item in output if isinstance(item, dict)] == ["lookup_term"]
+    assert output[-1] == "Here is what I found."
+    results = {m["tool_call_id"]: json.loads(m["content"]) for m in requests[1]["messages"] if m["role"] == "tool"}
+    retrieved_at = datetime.fromisoformat(results["one"].pop("retrieved_at"))
+    assert retrieved_at.utcoffset().total_seconds() == 0
+    assert results["one"] == {"status": "ok"}
+    assert "retrieved_at" not in results["two"]
+    assert results["two"]["status"] == "tool_budget_spent"
+
+
+def test_model_that_keeps_asking_ends_the_reply(monkeypatch):
+    monkeypatch.setattr(openrouter_client, "MAX_TOOL_CALLS", 0)
+    call = sse({"tool_calls": [tool(0, "lookup_term", "{}", "again")]})
     with patch.object(openrouter_client, "execute_tool") as execute:
         with pytest.raises(RuntimeError, match="limit exceeded"):
-            run_stream(monkeypatch, [(200, body)])
+            run_stream(monkeypatch, [(200, call)] * 4)
         execute.assert_not_called()
 
 

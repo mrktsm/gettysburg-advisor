@@ -1,10 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { Upload, X } from 'lucide-react';
+import { cn } from '../lib/utils';
 import { ClassYearField, CoursesField, InterestsField, MajorsMinorsField } from './ProfileFields';
 import { apiFetch } from '../lib/apiFetch';
-import { fetchCatalogs, submitProfile } from '../session/intake';
+import {
+  fetchCatalogs,
+  getRememberedEmailUsername,
+  parseIntakeExport,
+  rememberEmailUsername,
+  sendIntakeExportEmail,
+  submitProfile,
+} from '../session/intake';
 import type { Catalogs, CourseSelection, Profile, ProgramSelection } from '../session/intake';
+
+/** Same cap as `WelcomeScreen.tsx`'s own upload picker -- an exported
+ * intake file is tiny text, so anything past this is clearly not one. */
+const MAX_UPLOAD_BYTES = 256 * 1024;
+
+/** Strips a trailing "@gettysburg.edu" (case-insensitively), matching
+ * `IntakeBoard.tsx`'s own helper of the same name -- not shared from there
+ * since it's a one-line regex, not worth a cross-file import for. */
+function usernameFromEmail(email: string | undefined): string {
+  if (!email) return '';
+  return email.replace(/@gettysburg\.edu$/i, '');
+}
 
 /**
  * Unlike the shared `fetchProfile()` (used as-is by `App.tsx` — its
@@ -20,6 +40,7 @@ async function loadProfileOrThrow(): Promise<Profile | null> {
   if (body.status !== 'ok') throw new Error(body.message || 'Could not load your profile. Try reopening the panel.');
   return body.profile;
 }
+
 
 /** Matches `CourseDetailsPanel`'s breakpoint exactly: side panel beside the
  * chat on wide screens, modal bottom sheet on narrow. A separate
@@ -43,6 +64,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 type ProfilePayload = {
   classYear: string | null;
+  name: string | null;
   interests: string[];
   majors: ProgramSelection[];
   minors: ProgramSelection[];
@@ -82,6 +104,26 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // "Send profile to email": sends the currently-saved profile to a
+  // Gettysburg address via the same `POST /intake/export-email` the
+  // intake board's post-save popup calls. The username is shared with the
+  // intake board via `getRememberedEmailUsername`/`rememberEmailUsername`
+  // (session/intake.ts) — type it once anywhere, never retype it this tab.
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportUsername, setExportUsername] = useState(getRememberedEmailUsername);
+  const [exportStep, setExportStep] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
+  const exportingRef = useRef(false);
+
+  // "Upload profile": resumes from a previously-emailed export file,
+  // entirely client-side (AD-18, same parser `WelcomeScreen.tsx`'s own
+  // upload picker uses) -- replaces every field below with the file's own
+  // values, which the existing autosave effect then persists immediately,
+  // same as any other edit in this panel (no separate review/confirm step).
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   // Guards overlapping autosaves the same way `IntakeBoard`'s `savingRef`
@@ -99,6 +141,23 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
   // not apply its result once it resolves, since it's answering for a
   // profile view that's no longer current.
   const aliveRef = useRef(false);
+  // The profile's `name`. Editable here, but only shown at all when it was
+  // still missing the moment this panel opened (`showNameField`, captured
+  // once per open into its own state so the field never vanishes out from
+  // under a student actively typing into it the instant it stops being
+  // empty) — a student who already has one set still can't edit it here
+  // (it's intake-only once set); one who doesn't can fill the gap without
+  // having to go back through intake.
+  //
+  // Split into a live `nameDraft` (every keystroke, like `exportUsername`'s
+  // own draft/committed split) and the committed `name` (only updated on
+  // blur) -- `name`, not `nameDraft`, is what's in the autosave effect's
+  // dependency array below, so typing a name doesn't save on every
+  // keystroke the way every other field here deliberately never does
+  // either ("never a keystroke", per that effect's own comment).
+  const [name, setName] = useState<string | null>(null);
+  const [nameDraft, setNameDraft] = useState('');
+  const [showNameField, setShowNameField] = useState(false);
 
   useEffect(() => {
     if (!open) {
@@ -109,21 +168,39 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
       // data while the fresh fetch is still in flight — the loading gate
       // below is keyed on `catalogs === null`, which must be true again.
       setCatalogs(null);
+      setName(null);
+      setNameDraft('');
+      setShowNameField(false);
       setClassYear(null);
       setInterests([]);
       setMajors([]);
       setMinors([]);
       setCourses([]);
       setDepartment('');
+      // The username itself is intentionally NOT reset here — it's
+      // remembered across opens (sessionStorage), unlike every other field
+      // above, which must never carry over a stale profile view.
+      setExportOpen(false);
+      setExportStep('idle');
+      setExportMessage(null);
+      setUploadError(null);
       return;
     }
     aliveRef.current = true;
     let cancelled = false;
     setError(null);
+    // Re-read on every open, not just the first mount — `ProfilePanel`
+    // itself stays mounted for the whole conversation (only `open` toggles
+    // its visible render), so a `useState` initializer alone would only
+    // ever see whatever was remembered at that one first mount.
+    setExportUsername(getRememberedEmailUsername());
     Promise.all([fetchCatalogs(), loadProfileOrThrow()])
       .then(([loadedCatalogs, profile]) => {
         if (cancelled) return;
         setCatalogs(loadedCatalogs);
+        setName(profile?.name ?? null);
+        setNameDraft(profile?.name ?? '');
+        setShowNameField(!profile?.name);
         setClassYear(profile?.class_year ?? null);
         setInterests(profile?.interests ?? []);
         setMajors(profile?.majors ?? []);
@@ -152,6 +229,7 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
     try {
       const saved = await submitProfile({
         classYear: payload.classYear,
+        name: payload.name,
         interests: payload.interests,
         majors: payload.majors,
         minors: payload.minors,
@@ -181,7 +259,7 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
   // semantics; omitting a field would silently wipe it).
   useEffect(() => {
     if (!loaded) return;
-    payloadRef.current = { classYear, interests, majors, minors, courses };
+    payloadRef.current = { classYear, name, interests, majors, minors, courses };
     if (skipNextSaveRef.current) {
       skipNextSaveRef.current = false;
       return;
@@ -192,7 +270,7 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
     }
     runSave();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, classYear, interests, majors, minors, courses]);
+  }, [loaded, classYear, name, interests, majors, minors, courses]);
 
   useEffect(() => {
     if (open) closeRef.current?.focus({ preventScroll: true });
@@ -228,6 +306,80 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose, layout]);
 
+  const exportTrimmed = exportUsername.trim();
+  // Same check as `IntakeBoard`'s — catches a full external address pasted
+  // into the username field before it becomes a malformed double-domain one.
+  const exportUsernameInvalid = /[\s@]/.test(exportTrimmed);
+  const exportEmail = exportTrimmed ? `${exportTrimmed}@gettysburg.edu` : '';
+
+  const handleSendExport = async () => {
+    if (exportingRef.current || !exportTrimmed || exportUsernameInvalid) return;
+    exportingRef.current = true;
+    setExportStep('sending');
+    try {
+      const result = await sendIntakeExportEmail(exportEmail);
+      setExportStep(result.status);
+      setExportMessage(result.message ?? null);
+    } catch (cause) {
+      setExportStep('failed');
+      setExportMessage(cause instanceof Error ? cause.message : 'Could not send the email.');
+    } finally {
+      exportingRef.current = false;
+    }
+  };
+
+  const handleFileChosen = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Always clear the input's own value — otherwise picking the same
+    // (still-bad) file twice in a row wouldn't fire `onChange` again.
+    event.target.value = '';
+    if (!file) return;
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setUploadError("That file is too large to be an exported intake file — pick the one you were emailed.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const seed = parseIntakeExport(await file.text());
+      setUploadError(null);
+      // Full replace, same semantics as every field below already has —
+      // the autosave effect persists this the instant these states change,
+      // no separate review/confirm step (consistent with every other edit
+      // in this panel never having one either). A whole-file replace is a
+      // batch commit, not a keystroke, so `name` (not just `nameDraft`)
+      // updates directly here, same as `handleNameBlur` does.
+      setName(seed.name ?? null);
+      setNameDraft(seed.name ?? '');
+      setShowNameField(!seed.name);
+      setClassYear(seed.class_year);
+      setInterests(seed.interests);
+      setMajors(seed.majors);
+      setMinors(seed.minors);
+      setCourses(seed.courses);
+      setDepartment('');
+      if (seed.email) {
+        const username = usernameFromEmail(seed.email);
+        if (username) {
+          setExportUsername(username);
+          rememberEmailUsername(username);
+        }
+      }
+    } catch (cause) {
+      setUploadError(cause instanceof Error ? cause.message : 'That file could not be read.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // Commits `nameDraft` into the tracked `name` state on blur, not on
+  // every keystroke -- `name` (not `nameDraft`) is what's in the autosave
+  // effect's own dependency array, so this is the one point a typed name
+  // actually triggers a save.
+  const handleNameBlur = () => {
+    const trimmed = nameDraft.trim();
+    setName(trimmed || null);
+  };
+
   const unsavedWithoutClassYear =
     classYear === null && (interests.length > 0 || majors.length > 0 || minors.length > 0 || courses.length > 0);
 
@@ -246,6 +398,47 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
         )}
         {catalogs !== null && (
           <>
+            <div className="mb-6 flex flex-col items-start gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                className="sr-only"
+                onChange={handleFileChosen}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                className="flex items-center gap-1.5 rounded-full border-[1.5px] border-gburg-blue px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <Upload aria-hidden="true" className="h-4 w-4" />
+                {uploading ? 'Reading file…' : 'Upload profile'}
+              </button>
+              {uploadError && (
+                <p role="alert" className="font-ui text-[13px] text-red-700">{uploadError}</p>
+              )}
+            </div>
+
+            {showNameField && (
+              <div className="mb-9">
+                <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
+                  What's your name?
+                </h2>
+                <p className="mb-4 font-ui text-[13px] text-gburg-gray">
+                  Optional — just used to personalize things like the "My Profile" button.
+                </p>
+                <input
+                  type="text"
+                  aria-label="Your name"
+                  value={nameDraft}
+                  onChange={(event) => setNameDraft(event.target.value)}
+                  onBlur={handleNameBlur}
+                  className="max-w-sm rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5 font-ui text-[16px] text-gburg-ink outline-none"
+                />
+              </div>
+            )}
+
             <ClassYearField classYear={classYear} onSelect={setClassYear} />
             {unsavedWithoutClassYear && (
               <p role="status" className="mb-9 font-ui text-[13px] text-gburg-orange">
@@ -255,6 +448,75 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
             <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} />
             <InterestsField catalogs={catalogs} interests={interests} setInterests={setInterests} />
             <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} />
+
+            <div className="mt-2 border-t border-black/[0.06] pt-6">
+              {!exportOpen ? (
+                <button
+                  type="button"
+                  onClick={() => setExportOpen(true)}
+                  className="rounded-full border-[1.5px] border-gburg-blue px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand"
+                >
+                  Send profile to email
+                </button>
+              ) : (
+                <div>
+                  <p className="mb-2 font-ui text-[13px] text-gburg-gray">
+                    Email a copy of this profile to your Gettysburg address.
+                  </p>
+                  <div className="flex max-w-sm items-center overflow-hidden rounded-2xl border-[1.5px] border-gburg-blue bg-white">
+                    <input
+                      type="text"
+                      inputMode="email"
+                      aria-label="Gettysburg email username — your address will be this plus @gettysburg.edu"
+                      placeholder="username"
+                      value={exportUsername}
+                      disabled={exportStep === 'sending'}
+                      onChange={(event) => {
+                        setExportUsername(event.target.value);
+                        rememberEmailUsername(event.target.value);
+                      }}
+                      className="min-w-0 flex-1 bg-transparent px-4 py-2.5 font-ui text-[16px] text-gburg-blue placeholder:text-gburg-gray/70 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                    />
+                    <span className="shrink-0 pr-4 font-ui text-[16px] text-gburg-gray">@gettysburg.edu</span>
+                  </div>
+                  {exportUsernameInvalid && (
+                    <p role="alert" className="mt-2 font-ui text-[13px] text-red-700">
+                      Enter just your username, not a full email address.
+                    </p>
+                  )}
+                  {(exportStep === 'sent' || exportStep === 'failed') && exportMessage && (
+                    <p role="alert" className="mt-2 font-ui text-[13px] text-red-700">
+                      {exportMessage}
+                    </p>
+                  )}
+                  {exportStep === 'sent' && !exportMessage && (
+                    <p role="status" className="mt-2 font-ui text-[13px] text-gburg-gray">Sent!</p>
+                  )}
+                  <div className="mt-3 flex gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleSendExport}
+                      disabled={!exportTrimmed || exportUsernameInvalid || exportStep === 'sending'}
+                      className={cn(
+                        'rounded-full px-5 py-2.5 font-ui text-[15px] font-medium text-white transition-colors',
+                        exportTrimmed && !exportUsernameInvalid && exportStep !== 'sending'
+                          ? 'bg-gburg-blue hover:bg-[#0a3f87]'
+                          : 'cursor-not-allowed bg-gburg-blue/40',
+                      )}
+                    >
+                      {exportStep === 'sending' ? 'Sending…' : 'Send'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setExportOpen(false)}
+                      className="rounded-full px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue hover:bg-gburg-sand"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </>
         )}
 

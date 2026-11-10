@@ -74,6 +74,18 @@ def list_terms(db_path):
         connection.close()
 
 
+def list_term_dates(db_path):
+    """Every scraped term with the first and last day any of its sections meet, oldest first."""
+    connection = connect_readonly(db_path)
+    try:
+        return [dict(row) for row in connection.execute(
+            """SELECT t.term, t.term_name, MIN(s.start_date) AS first_day, MAX(s.end_date) AS last_day
+               FROM terms t LEFT JOIN sections s ON s.term = t.term
+               GROUP BY t.term ORDER BY t.term""")]
+    finally:
+        connection.close()
+
+
 def course_row(course_id, code, db_path):
     """The `(course_id, code)` listing if it exists and isn't an
     administrative placeholder, else None — used to validate an intake

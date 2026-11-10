@@ -109,9 +109,17 @@ class ToolTests(CourseDatabaseFixture, unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no reply"):
             self.run_stream([[]])
 
+    def test_spent_budget_refuses_lookups_and_still_answers(self):
+        call = types.Part(function_call=types.FunctionCall(name="lookup_course", args={"code": "CS 1", "term": "fall"}))
+        with patch("server.llm.gemini_client.MAX_TOOL_CALLS", 1), patch("server.llm.gemini_client.execute_tool", return_value={"status": "ok"}) as execute:
+            result, history, _ = self.run_stream([[chunk(call)], [chunk(call)], [chunk(types.Part(text="Here is what I found."))]])
+        self.assertEqual(execute.call_count, 1)
+        self.assertEqual(result[-1], "Here is what I found.")
+        self.assertEqual(history[2][-1].parts[0].function_response.response["status"], "tool_budget_spent")
+
     def test_call_limit_prevents_database_access(self):
         call = types.Part(function_call=types.FunctionCall(name="lookup_course", args={"code": "CS 1", "term": "fall"}))
         with patch("server.llm.gemini_client.MAX_TOOL_CALLS", 1), patch("server.llm.gemini_client.execute_tool", return_value={"status": "ok"}) as execute:
             with self.assertRaisesRegex(RuntimeError, "limit exceeded"):
-                self.run_stream([[chunk(call)], [chunk(call)]])
+                self.run_stream([[chunk(call)]] * 5)
             self.assertEqual(execute.call_count, 1)

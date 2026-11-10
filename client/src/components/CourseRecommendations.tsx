@@ -17,7 +17,7 @@ export function CourseRecommendations({ courses, onAsk }: { courses: CourseCardD
             saved={saved.includes(course.id)}
             open={course.id === openId}
             onAsk={onAsk}
-            onToggleOpen={() => open(course, courses)}
+            onToggleOpen={(anchor) => open(course, courses, anchor)}
             onToggleSave={() => toggleSave(course)}
           />
         ))}

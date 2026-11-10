@@ -7,7 +7,8 @@ from typing import Any, Callable, TypedDict
 
 import httpx
 
-from server.llm.prompt import MAX_TOOL_CALLS, SYSTEM_INSTRUCTION
+from server.llm.budget import BUDGET_SPENT, ToolBudget
+from server.llm.prompt import MAX_TOOL_CALLS, system_instruction
 from server.llm.tools import TOOL_DECLARATIONS, execute_tool, split_display
 
 CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -39,14 +40,14 @@ def stream_reply(
 ):
     """Yield text, tool activity, and course cards, retaining signatures in tool round trips."""
     provider_history: list[dict[str, Any]] = [
-        {"role": "system", "content": SYSTEM_INSTRUCTION},
+        {"role": "system", "content": system_instruction(db_path)},
         *deepcopy(history or []),
     ]
     start = len(provider_history)
     provider_history.extend([
         {"role": message.role, "content": message.content} for message in messages
     ])
-    calls_used = 0
+    budget = ToolBudget(MAX_TOOL_CALLS)
     with httpx.Client(timeout=60) as client:
         while True:
             text_parts: list[str] = []
@@ -87,8 +88,6 @@ def stream_reply(
                         for fragment in delta.get("tool_calls") or []:
                             index = fragment["index"]
                             if index not in calls:
-                                if calls_used + len(calls) >= MAX_TOOL_CALLS:
-                                    raise RuntimeError("Course tool call limit exceeded")
                                 calls[index] = {"id": "", "type": "function", "function": {
                                     "name": "", "arguments": "",
                                 }}
@@ -112,26 +111,29 @@ def stream_reply(
                 return
 
             tool_calls = [calls[index] for index in sorted(calls)]
-            assistant: dict[str, Any] = {
-                "role": "assistant",
-                "content": "".join(text_parts) or None,
-                "tool_calls": tool_calls,
-            }
+            for call in tool_calls:
+                # The model sometimes streams a name with stray whitespace, e.g. " lookup_term".
+                call["function"]["name"] = call["function"]["name"].strip()
+            assistant: dict[str, Any] = {"role": "assistant", "content": "".join(text_parts) or None,
+                         "tool_calls": tool_calls}
             if reasoning_details:
                 assistant["reasoning_details"] = reasoning_details
             provider_history.append(assistant)
-            calls_used += len(tool_calls)
-            for call in tool_calls:
+            allowed = budget.plan_round([call["function"]["name"] for call in tool_calls])
+            for call, may_run in zip(tool_calls, allowed):
                 if not call["id"] or not call["function"]["name"]:
                     raise RuntimeError("OpenRouter returned an incomplete tool call")
                 function = call["function"]
                 arguments = json.loads(function["arguments"])
                 if not isinstance(arguments, dict):
                     raise RuntimeError("OpenRouter returned invalid tool arguments")
-                yield {"type": "tool", "name": function["name"], "arguments": arguments}
-                result, display = split_display(function["name"], execute_tool(function["name"], arguments, db_path=db_path))
-                if display:
-                    yield display
-                result = {**result, "retrieved_at": datetime.now(timezone.utc).isoformat()}
+                if may_run:
+                    yield {"type": "tool", "name": function["name"], "arguments": arguments}
+                    result, display = split_display(function["name"], execute_tool(function["name"], arguments, db_path=db_path))
+                    if display:
+                        yield display
+                    result = {**result, "retrieved_at": datetime.now(timezone.utc).isoformat()}
+                else:
+                    result = BUDGET_SPENT
                 provider_history.append({"role": "tool", "tool_call_id": call["id"],
                                 "content": json.dumps(result)})

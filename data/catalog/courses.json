@@ -137712,5 +137712,278 @@
     ],
     "catalog_effective_date": "1901-01-01",
     "listing_effective_date": "1901-01-01"
+  },
+  {
+    "code": "ARTH 284",
+    "course_id": "013736",
+    "subject": "ARTH",
+    "catalog_number": "284",
+    "title": "Wonders of Nature and Artifice: The Renaissance Quest for Knowledge",
+    "description": "Team-taught, interdisciplinary exploration of the Renaissance curiosity cabinet and chamber of wonders, examining the intellectual and aesthetic motivations of Renaissance naturalists and collectors. Students research and build their own curiosity-cabinet exhibit, exploring the interdisciplinary nature of knowledge and the dynamics behind scientific inquiry in the early modern period. ARTH 284 and IDS 284 are cross-listed.",
+    "credits_min": 1,
+    "credits_max": 1,
+    "grading_basis": "Graded",
+    "components": [
+      {
+        "type": "Seminar",
+        "optional": false
+      }
+    ],
+    "attributes": [
+      {
+        "attribute": "GBC",
+        "attribute_descr": "Gettysburg Curriculum",
+        "value": "GID",
+        "value_descr": "Interdisciplinary"
+      },
+      {
+        "attribute": "GBC",
+        "attribute_descr": "Gettysburg Curriculum",
+        "value": "GSTS",
+        "value_descr": "Science, Tech & Society"
+      }
+    ],
+    "prerequisites": {
+      "enforced_text": null,
+      "enforced_type": null,
+      "catalog_prerequisite_text": null,
+      "catalog_corequisite_text": null,
+      "catalog_exclusion_text": null,
+      "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
+      "corequisite_course_codes": [],
+      "credit_exclusion_course_codes": [],
+      "unresolved_course_codes": []
+    },
+    "cross_listings": [
+      "IDS 284"
+    ],
+    "administrative": false,
+    "offerings": [
+      {
+        "code": "ARTH 284",
+        "subject": "ARTH",
+        "catalog_number": "284",
+        "offer_number": 1,
+        "academic_org": "Art and Art History",
+        "academic_group": "Arts & Sciences",
+        "career": "Undergraduate",
+        "campus": "Gettysburg College",
+        "enrollment_requirement": null,
+        "terms_open": []
+      }
+    ],
+    "catalog_effective_date": "2026-11-03",
+    "listing_effective_date": "2026-11-03"
+  },
+  {
+    "code": "REL 204",
+    "course_id": "013737",
+    "subject": "REL",
+    "catalog_number": "204",
+    "title": "History, Literature, and Religion of the Hebrew Scriptures",
+    "description": "Introduction to the writings of the Hebrew Scriptures (Old Testament) as they originated within their ancient Near Eastern milieu. Emphasis is on the distinctive purposes and main content of each writing. Use of source, form, and redaction criticism as tools for the academic study of the Hebrew Scriptures is demonstrated.",
+    "credits_min": 1,
+    "credits_max": 1,
+    "grading_basis": "Graded",
+    "components": [
+      {
+        "type": "Lecture",
+        "optional": false
+      }
+    ],
+    "attributes": [
+      {
+        "attribute": "GBC",
+        "attribute_descr": "Gettysburg Curriculum",
+        "value": "GHUM",
+        "value_descr": "MI-Humanities"
+      }
+    ],
+    "prerequisites": {
+      "enforced_text": null,
+      "enforced_type": null,
+      "catalog_prerequisite_text": null,
+      "catalog_corequisite_text": null,
+      "catalog_exclusion_text": null,
+      "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
+      "corequisite_course_codes": [],
+      "credit_exclusion_course_codes": [],
+      "unresolved_course_codes": []
+    },
+    "cross_listings": [],
+    "administrative": false,
+    "offerings": [
+      {
+        "code": "REL 204",
+        "subject": "REL",
+        "catalog_number": "204",
+        "offer_number": 1,
+        "academic_org": "Religious Studies",
+        "academic_group": "Arts & Sciences",
+        "career": "Undergraduate",
+        "campus": "Gettysburg College",
+        "enrollment_requirement": null,
+        "terms_open": []
+      }
+    ],
+    "catalog_effective_date": "2026-11-03",
+    "listing_effective_date": "2026-11-03"
+  },
+  {
+    "code": "ES 460",
+    "course_id": "013738",
+    "subject": "ES",
+    "catalog_number": "460",
+    "title": "Individualized Study-Research",
+    "description": "Honors thesis project in environmental studies, involving independent research culminating in a written thesis and a public oral presentation. Serves as an alternative to the ES 400 Seminar for students completing departmental honors. Open only to ES majors or minors with department permission.",
+    "credits_min": 1,
+    "credits_max": 1,
+    "grading_basis": "Graded",
+    "components": [
+      {
+        "type": "Individualized Study",
+        "optional": false
+      }
+    ],
+    "attributes": [],
+    "prerequisites": {
+      "enforced_text": null,
+      "enforced_type": null,
+      "catalog_prerequisite_text": null,
+      "catalog_corequisite_text": null,
+      "catalog_exclusion_text": null,
+      "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
+      "corequisite_course_codes": [],
+      "credit_exclusion_course_codes": [],
+      "unresolved_course_codes": []
+    },
+    "cross_listings": [],
+    "administrative": false,
+    "offerings": [
+      {
+        "code": "ES 460",
+        "subject": "ES",
+        "catalog_number": "460",
+        "offer_number": 1,
+        "academic_org": "Environmental Studies",
+        "academic_group": "Arts & Sciences",
+        "career": "Undergraduate",
+        "campus": "Gettysburg College",
+        "enrollment_requirement": null,
+        "terms_open": []
+      }
+    ],
+    "catalog_effective_date": "2026-11-03",
+    "listing_effective_date": "2026-11-03"
+  },
+  {
+    "code": "PP 470",
+    "course_id": "013739",
+    "subject": "PP",
+    "catalog_number": "470",
+    "title": "Internship",
+    "description": "Supervised policy-related internship, governmental or nongovernmental, connected to the student's area of concentration, accompanied by a Policy Concept Paper. Prerequisite: PP 221 and attendance at a Public Policy internship information session.",
+    "credits_min": 1,
+    "credits_max": 1,
+    "grading_basis": "Graded",
+    "components": [
+      {
+        "type": "Individualized Study",
+        "optional": false
+      }
+    ],
+    "attributes": [],
+    "prerequisites": {
+      "enforced_text": "Prerequisite: PP 221",
+      "enforced_type": "prerequisite",
+      "catalog_prerequisite_text": "PP 221 and attendance at a Public Policy internship information session",
+      "catalog_corequisite_text": null,
+      "catalog_exclusion_text": null,
+      "prerequisite_course_codes": [
+        "PP 221"
+      ],
+      "recommended_course_codes": [],
+      "corequisite_course_codes": [],
+      "credit_exclusion_course_codes": [],
+      "unresolved_course_codes": []
+    },
+    "cross_listings": [],
+    "administrative": false,
+    "offerings": [
+      {
+        "code": "PP 470",
+        "subject": "PP",
+        "catalog_number": "470",
+        "offer_number": 1,
+        "academic_org": "Public Policy",
+        "academic_group": "Arts & Sciences",
+        "career": "Undergraduate",
+        "campus": "Gettysburg College",
+        "enrollment_requirement": "Prerequisite: PP 221",
+        "terms_open": []
+      }
+    ],
+    "catalog_effective_date": "2026-11-03",
+    "listing_effective_date": "2026-11-03"
+  },
+  {
+    "code": "IDS 338",
+    "course_id": "013740",
+    "subject": "IDS",
+    "catalog_number": "338",
+    "title": "Ethics after the Holocaust",
+    "description": "An exploration of Jewish responses to the holocaust, looking at Jewish religious, literary, ethical, and philosophical responses to the Holocaust. The theme of the course will be how the Holocaust threatens traditional understandings of Judaism, and monotheism, social ethics, spirituality, and community. IDS 338 and REL 338 are cross-listed.",
+    "credits_min": 1,
+    "credits_max": 1,
+    "grading_basis": "Graded",
+    "components": [
+      {
+        "type": "Seminar",
+        "optional": false
+      }
+    ],
+    "attributes": [
+      {
+        "attribute": "GBC",
+        "attribute_descr": "Gettysburg Curriculum",
+        "value": "GHUM",
+        "value_descr": "MI-Humanities"
+      }
+    ],
+    "prerequisites": {
+      "enforced_text": null,
+      "enforced_type": null,
+      "catalog_prerequisite_text": null,
+      "catalog_corequisite_text": null,
+      "catalog_exclusion_text": null,
+      "prerequisite_course_codes": [],
+      "recommended_course_codes": [],
+      "corequisite_course_codes": [],
+      "credit_exclusion_course_codes": [],
+      "unresolved_course_codes": []
+    },
+    "cross_listings": [
+      "REL 338"
+    ],
+    "administrative": false,
+    "offerings": [
+      {
+        "code": "IDS 338",
+        "subject": "IDS",
+        "catalog_number": "338",
+        "offer_number": 1,
+        "academic_org": "Interdisciplinary Studies",
+        "academic_group": "Arts & Sciences",
+        "career": "Undergraduate",
+        "campus": "Gettysburg College",
+        "enrollment_requirement": null,
+        "terms_open": []
+      }
+    ],
+    "catalog_effective_date": "2026-11-03",
+    "listing_effective_date": "2026-11-03"
   }
 ]

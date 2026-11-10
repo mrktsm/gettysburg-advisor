@@ -39,3 +39,10 @@ Domains stay separate on disk for independent indexing; the model only sees
 `search_knowledge`. Retrieval still embeds child chunks; for programs, matched
 children are expanded to unique parent sections so the model gets complete
 requirement text.
+
+General-curriculum preparation produces `checksheet.jsonl` (compact checklist)
+and `degree-requirements.jsonl` (detailed policies) under
+`passages/general-curriculum/`. Embedding and indexing load both into the same
+domain. Each passage retains its source and cohort metadata; the degree page's
+explicit pre-Fall 2025 sections stay separate from inferred newer curriculum
+sections and general policies with unspecified entry cohorts.

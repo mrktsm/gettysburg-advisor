@@ -52,3 +52,11 @@ class PromptRoutingContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PolicyGuessingTests(unittest.TestCase):
+    def test_prompt_forbids_filling_college_policy_from_general_knowledge(self):
+        text = SYSTEM_INSTRUCTION
+        self.assertIn("college-wide policy", text)
+        self.assertIn("Never fill a policy in from general knowledge", text)
+        self.assertIn("Registrar's Office", text)

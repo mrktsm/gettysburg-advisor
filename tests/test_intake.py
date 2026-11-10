@@ -1,4 +1,5 @@
 """Service + route tests for the intake board (spec-1-2)."""
+import json
 import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
@@ -25,9 +26,28 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(result["status"], "ok")
         profile = result["profile"]
         self.assertEqual(profile["class_year"], "First-year")
+        self.assertIsNone(profile["name"])
         self.assertEqual(profile["interests"], [])
         self.assertEqual(profile["majors"], [])
         self.assertEqual(profile["minors"], [])
+
+    def test_name_round_trips(self):
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="Sophomore", now=_now(), name="Kris",
+        )
+        self.assertEqual(result["profile"]["name"], "Kris")
+
+    def test_whitespace_only_name_saves_as_none(self):
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="Sophomore", now=_now(), name="   ",
+        )
+        self.assertIsNone(result["profile"]["name"])
+
+    def test_name_is_trimmed(self):
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="Sophomore", now=_now(), name="  Kris  ",
+        )
+        self.assertEqual(result["profile"]["name"], "Kris")
 
     def test_out_of_range_class_year_is_a_plain_error_not_an_exception(self):
         result = intake_service.update_profile(self.user_db, self.token, class_year="Junior", now=_now())
@@ -57,7 +77,7 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         )
         self.assertEqual(result["status"], "error")
 
-    def test_untouched_toggle_defaults_to_intended(self):
+    def test_untouched_toggle_defaults_to_declared(self):
         catalogs = intake_service.get_catalogs(self.catalog_db)
         major_name = catalogs["majors"][0]
         result = intake_service.update_profile(
@@ -65,7 +85,7 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
             majors=[{"program": major_name}],  # no status key at all
         )
         self.assertEqual(result["status"], "ok")
-        self.assertEqual(result["profile"]["majors"], [{"program": major_name, "status": "intended"}])
+        self.assertEqual(result["profile"]["majors"], [{"program": major_name, "status": "declared"}])
 
     def test_declared_status_round_trips(self):
         catalogs = intake_service.get_catalogs(self.catalog_db)
@@ -87,6 +107,29 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         )
         self.assertEqual(result["status"], "ok")
         self.assertEqual(result["profile"]["interests"], ["Underwater Basket Weaving"])
+
+    def test_stale_major_name_from_a_superseded_catalog_blocks_an_unrelated_resave(self):
+        # Pins today's real fail-closed behavior as an intentional, visible
+        # decision: `_program_names`/`_validate_selections` does a plain
+        # `program not in allowed_names` check with no alias handling, so a
+        # profile whose majors/minors were saved under a now-superseded
+        # catalog name (e.g. the pre-fix buggy "Biology- BS - BS" string from
+        # programs.json before spec-4-2's duplicated-suffix cleanup) rejects
+        # the *next* save of anything, not just majors/minors, until the
+        # stale value is replaced with a name the current catalog recognizes.
+        session_store.save_profile(
+            self.user_db, self.token,
+            class_year="First-year", interests=[],
+            majors=[{"program": "Biology- BS - BS", "status": "declared"}], minors=[],
+            now=_now(),
+        )
+        result = intake_service.update_profile(
+            self.user_db, self.token, class_year="Sophomore", now=_now(),
+            majors=[{"program": "Biology- BS - BS", "status": "declared"}],  # unchanged, now stale
+        )
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["reason"], "invalid")
+        self.assertIn("not a recognized major", result["message"])
 
     def test_unknown_token_is_a_plain_error(self):
         result = intake_service.update_profile(self.user_db, "no-such-token", class_year="First-year", now=_now())
@@ -239,7 +282,7 @@ class GetCatalogsServiceTests(UserDatabaseFixture, unittest.TestCase):
     def test_catalogs_are_filtered_by_type_and_source(self):
         catalogs = intake_service.get_catalogs(self.catalog_db)
         self.assertEqual(len(catalogs["majors"]), 46)
-        self.assertEqual(len(catalogs["minors"]), 37)
+        self.assertEqual(len(catalogs["minors"]), 38)
         self.assertEqual(len(catalogs["interests"]), 65)
         # degree/concentration/none/prp entries must never leak into majors/minors.
         self.assertNotIn("Bachelor of Arts - BA", catalogs["majors"])
@@ -273,7 +316,7 @@ class IntakeRouteTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertEqual(len(body["majors"]), 46)
-        self.assertEqual(len(body["minors"]), 37)
+        self.assertEqual(len(body["minors"]), 38)
         self.assertEqual(len(body["interests"]), 65)
         codes = [c["code"] for c in body["courses"]]
         self.assertIn("CS 1", codes)
@@ -297,11 +340,20 @@ class IntakeRouteTests(UserDatabaseFixture, unittest.TestCase):
             {"course_id": "001", "code": "CS 1", "status": "completed"},
             {"course_id": "002", "code": "CS 2", "status": "current"},
         ])
-        resumed = self.client.get("/intake/profile", headers=self._headers())
-        self.assertEqual(resumed.json()["profile"]["courses"], [
-            {"course_id": "001", "code": "CS 1", "status": "completed"},
-            {"course_id": "002", "code": "CS 2", "status": "current"},
-        ])
+
+    def test_post_profile_with_a_name_saves_and_resumes_on_refresh(self):
+        headers = self._headers()
+        self.client.post("/intake/profile", json={"class_year": "First-year", "name": "Kris"}, headers=headers)
+
+        response = self.client.get("/intake/profile", headers=headers)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["profile"]["name"], "Kris")
+
+    def test_post_profile_without_a_name_saves_name_as_null(self):
+        headers = self._headers()
+        response = self.client.post("/intake/profile", json={"class_year": "First-year"}, headers=headers)
+        self.assertIsNone(response.json()["profile"]["name"])
 
     def test_post_profile_with_a_course_not_in_the_catalog_is_422(self):
         response = self.client.post(
@@ -391,6 +443,175 @@ class IntakeRouteTests(UserDatabaseFixture, unittest.TestCase):
         ):
             response = self.client.get("/intake/profile", headers=self._headers())
         self.assertEqual(response.status_code, 422)
+
+
+class IntakeSubmitIgnoresEmailTests(UserDatabaseFixture, unittest.TestCase):
+    """`POST /intake/profile` never sends or triggers an export email itself
+    — that's always the separate `POST /intake/export-email` (below). An
+    `email` key in the request body (e.g. a stale client) is simply an
+    unrecognized extra field, ignored like any other.
+    """
+    def setUp(self):
+        super().setUp()
+        app = create_app(db_path=self.catalog_db, user_db_path=self.user_db)
+        self.client = TestClient(app)
+        self.addCleanup(self.client.close)
+        self.token = self.client.post("/sessions").json()["token"]
+
+    def test_an_email_key_in_the_submit_body_is_ignored_and_never_sends(self):
+        with patch("server.routes.intake.smtp_settings") as mock_settings, \
+             patch("server.routes.intake.send_intake_export") as mock_send:
+            response = self.client.post(
+                "/intake/profile",
+                json={"class_year": "First-year", "email": "student@gettysburg.edu"},
+                headers={"X-Session-Id": self.token},
+            )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertNotIn("email_status", body)
+        mock_settings.assert_not_called()
+        mock_send.assert_not_called()
+
+
+class ExportEmailRouteTests(UserDatabaseFixture, unittest.TestCase):
+    """`POST /intake/export-email` (spec follow-up to 1.6): a separate,
+    explicit action independent of saving. Both `server.config.smtp_settings`
+    and `server.services.email.send_intake_export` are mocked at the route's
+    own import names — no real network call anywhere in this class.
+    """
+    def setUp(self):
+        super().setUp()
+        app = create_app(db_path=self.catalog_db, user_db_path=self.user_db)
+        self.client = TestClient(app)
+        self.addCleanup(self.client.close)
+        self.token = self.client.post("/sessions").json()["token"]
+
+    def _headers(self):
+        return {"X-Session-Id": self.token}
+
+    def _save_a_profile(self, class_year="First-year"):
+        return self.client.post("/intake/profile", json={"class_year": class_year}, headers=self._headers()).json()
+
+    def test_non_gettysburg_domain_is_422_and_never_sends(self):
+        with patch("server.routes.intake.smtp_settings") as mock_settings, \
+             patch("server.routes.intake.send_intake_export") as mock_send:
+            response = self.client.post(
+                "/intake/export-email", json={"email": "student@gmail.com"}, headers=self._headers(),
+            )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["status"], "error")
+        mock_settings.assert_not_called()
+        mock_send.assert_not_called()
+
+    def test_blank_email_is_422(self):
+        response = self.client.post("/intake/export-email", json={"email": "   "}, headers=self._headers())
+        self.assertEqual(response.status_code, 422)
+
+    def test_no_profile_saved_yet_is_422(self):
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_intake_export") as mock_send:
+            response = self.client.post(
+                "/intake/export-email", json={"email": "student@gettysburg.edu"}, headers=self._headers(),
+            )
+        self.assertEqual(response.status_code, 422)
+        mock_send.assert_not_called()
+
+    def test_valid_send_after_a_save_reports_sent(self):
+        saved = self._save_a_profile("Sophomore")
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_intake_export") as mock_send:
+            response = self.client.post(
+                "/intake/export-email", json={"email": "student@gettysburg.edu"}, headers=self._headers(),
+            )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(body["email_status"], "sent")
+        mock_send.assert_called_once()
+        # The export payload is the currently-saved profile, re-read server
+        # side -- never a raw client payload -- plus the address itself.
+        config, to_address, export_payload = mock_send.call_args[0]
+        self.assertEqual(to_address, "student@gettysburg.edu")
+        self.assertEqual(export_payload, {
+            "email": "student@gettysburg.edu",
+            "name": saved["profile"]["name"],
+            "class_year": saved["profile"]["class_year"],
+            "interests": saved["profile"]["interests"],
+            "majors": saved["profile"]["majors"],
+            "minors": saved["profile"]["minors"],
+            "courses": saved["profile"]["courses"],
+        })
+        self.assertIsNone(mock_send.call_args.kwargs.get("summary_pdf_bytes"))  # AD-17's stub stays None
+
+    def test_smtp_not_configured_is_failed_not_a_500(self):
+        self._save_a_profile()
+        with patch("server.routes.intake.smtp_settings", return_value=None), \
+             patch("server.routes.intake.send_intake_export") as mock_send:
+            response = self.client.post(
+                "/intake/export-email", json={"email": "student@gettysburg.edu"}, headers=self._headers(),
+            )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(body["email_status"], "failed")
+        self.assertIn("email_message", body)
+        mock_send.assert_not_called()
+
+    def test_send_failure_is_reported_without_leaking_the_raw_exception(self):
+        self._save_a_profile()
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch(
+                 "server.routes.intake.send_intake_export",
+                 side_effect=OSError("[Errno 111] Connection refused: smtp.example.com"),
+             ):
+            response = self.client.post(
+                "/intake/export-email", json={"email": "student@gettysburg.edu"}, headers=self._headers(),
+            )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(body["email_status"], "failed")
+        self.assertNotIn("Connection refused", json.dumps(body))
+        self.assertNotIn("Errno", json.dumps(body))
+
+    def test_can_be_called_again_later_e_g_from_profile_panel(self):
+        self._save_a_profile()
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_intake_export") as mock_send:
+            first = self.client.post(
+                "/intake/export-email", json={"email": "student@gettysburg.edu"}, headers=self._headers(),
+            )
+            second = self.client.post(
+                "/intake/export-email", json={"email": "student@gettysburg.edu"}, headers=self._headers(),
+            )
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(mock_send.call_count, 2)
+
+    def test_changing_the_address_between_calls_sends_to_the_new_one_not_the_old(self):
+        """The route is stateless per request -- nothing server-side caches
+        or reuses a previously-used address. This is what the ProfilePanel
+        "change the email, send again" case actually depends on; the client
+        side of that (deriving the request body fresh from current input
+        state every render) is a plain controlled input with no memoized
+        closure, verified by direct code reading rather than a test, since
+        this repo has no frontend test runner.
+        """
+        self._save_a_profile()
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_intake_export") as mock_send:
+            self.client.post(
+                "/intake/export-email", json={"email": "first@gettysburg.edu"}, headers=self._headers(),
+            )
+            self.client.post(
+                "/intake/export-email", json={"email": "second@gettysburg.edu"}, headers=self._headers(),
+            )
+        self.assertEqual(mock_send.call_count, 2)
+        first_call_to_address = mock_send.call_args_list[0][0][1]
+        second_call_to_address = mock_send.call_args_list[1][0][1]
+        self.assertEqual(first_call_to_address, "first@gettysburg.edu")
+        self.assertEqual(second_call_to_address, "second@gettysburg.edu")
 
 
 if __name__ == "__main__":

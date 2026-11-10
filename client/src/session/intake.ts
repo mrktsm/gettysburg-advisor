@@ -1,7 +1,34 @@
 import { apiFetch } from '../lib/apiFetch';
 
-/** Declared means already on the student's record; intended is the default
- * for a first-year/sophomore who hasn't formally declared yet. */
+/** Remembers the Gettysburg email username across every place that asks
+ * for it — the intake board and "My Profile"'s export button both read and
+ * write this same key — so typing it once (anywhere) means never retyping
+ * it again this browser tab. `sessionStorage` only: never sent anywhere,
+ * never server-side, and cleared the moment the tab closes (matches
+ * NFR-3's "nothing survives beyond the session" in spirit). Wrapped in
+ * try/catch: a private-browsing/storage-disabled edge case degrades to
+ * "just type it," never a crash. */
+const EMAIL_USERNAME_STORAGE_KEY = 'gettysburg-email-username';
+
+export function getRememberedEmailUsername(): string {
+  try {
+    return sessionStorage.getItem(EMAIL_USERNAME_STORAGE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function rememberEmailUsername(value: string) {
+  try {
+    sessionStorage.setItem(EMAIL_USERNAME_STORAGE_KEY, value);
+  } catch {
+    // Best-effort convenience only.
+  }
+}
+
+/** Declared means already on the student's record; intended means the
+ * student has it in mind but hasn't formally declared yet. A newly-added
+ * pick defaults to declared; the per-pill dropdown toggles it to intended. */
 export type ProgramStatus = 'declared' | 'intended';
 
 export type ProgramSelection = { program: string; status: ProgramStatus };
@@ -20,6 +47,10 @@ export type CatalogCourse = { course_id: string; code: string; title: string; su
 
 export type Profile = {
   profile_id: number;
+  /** Optional, free-typed, collected once at intake only — never editable
+   * via the My Profile panel; used to customize the "My Profile" trigger
+   * pill to "{name}'s Profile" when set. */
+  name: string | null;
   class_year: string;
   captured_at: string;
   interests: string[];
@@ -35,15 +66,120 @@ export type Catalogs = {
   courses: CatalogCourse[];
 };
 
-type ProfileEnvelope = { status: 'ok'; profile: Profile | null } | { status: 'error'; message: string };
+/** The fields `IntakeBoard` pre-fills from — the five `Profile` fields,
+ * shared by both a freshly-fetched profile and a client-side-parsed
+ * emailed-export file (spec-1-7), plus the optional `email` the export file
+ * now also carries (the address it was sent to) — present only on an
+ * uploaded file, never on a freshly-fetched `Profile` (email is never
+ * persisted server-side), used only to pre-fill `IntakeBoard`'s email field
+ * on resume so the student doesn't have to retype it. */
+export type ProfileSeed = Pick<Profile, 'class_year' | 'interests' | 'majors' | 'minors' | 'courses'> & {
+  email?: string;
+  name?: string | null;
+};
+
+function fail(message: string): never {
+  throw new Error(message);
+}
+
+function isProgramStatus(value: unknown): value is ProgramStatus {
+  return value === 'declared' || value === 'intended';
+}
+
+function isCourseStatus(value: unknown): value is CourseStatus {
+  return value === 'completed' || value === 'current';
+}
+
+function isProgramSelection(value: unknown): value is ProgramSelection {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as Record<string, unknown>).program === 'string' &&
+    isProgramStatus((value as Record<string, unknown>).status)
+  );
+}
+
+function isCourseSelection(value: unknown): value is CourseSelection {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as Record<string, unknown>).course_id === 'string' &&
+    typeof (value as Record<string, unknown>).code === 'string' &&
+    isCourseStatus((value as Record<string, unknown>).status)
+  );
+}
+
+/** Parses the JSON `text` of a file the student picked on the Welcome
+ * screen — the same shape Story 1.6 emails out — into a `ProfileSeed`.
+ * Entirely client-side (AD-18): no network request. Shape-checking only,
+ * not a re-implementation of server-side validation (see Design Notes in
+ * spec-1-7) — throws a plain `Error` with a readable message on the first
+ * thing that's wrong, and never partially returns a malformed object. */
+export function parseIntakeExport(text: string): ProfileSeed {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    fail("That file isn't valid — it doesn't look like an exported intake file.");
+  }
+
+  if (typeof parsed !== 'object' || parsed === null) {
+    fail("That file isn't valid — it doesn't look like an exported intake file.");
+  }
+  const record = parsed as Record<string, unknown>;
+
+  const { class_year, interests, majors, minors, courses, email, name } = record;
+
+  if (typeof class_year !== 'string' || class_year.trim() === '') {
+    fail("That file isn't valid — it's missing a class year.");
+  }
+  if (!Array.isArray(interests) || !interests.every((item) => typeof item === 'string')) {
+    fail("That file isn't valid — its interests aren't formatted as expected.");
+  }
+  if (!Array.isArray(majors) || !majors.every(isProgramSelection)) {
+    fail("That file isn't valid — its majors aren't formatted as expected.");
+  }
+  if (!Array.isArray(minors) || !minors.every(isProgramSelection)) {
+    fail("That file isn't valid — its minors aren't formatted as expected.");
+  }
+  if (!Array.isArray(courses) || !courses.every(isCourseSelection)) {
+    fail("That file isn't valid — its courses aren't formatted as expected.");
+  }
+
+  return {
+    class_year: class_year as string,
+    interests: interests as string[],
+    majors: majors as ProgramSelection[],
+    minors: minors as ProgramSelection[],
+    courses: courses as CourseSelection[],
+    // Lenient: an older export predating either field simply omits it, and
+    // that's fine — both are pre-fill convenience, not a required part of
+    // the shape.
+    ...(typeof email === 'string' && email.trim() ? { email: email.trim() } : {}),
+    ...(typeof name === 'string' && name.trim() ? { name: name.trim() } : {}),
+  };
+}
+
+type ProfileEnvelope =
+  | { status: 'ok'; profile: Profile | null }
+  | { status: 'error'; message: string };
 
 export type IntakeSubmission = {
   classYear: string;
+  /** Optional, only ever meaningfully set by `IntakeBoard`'s own Name
+   * field; `ProfilePanel`'s later saves forward whatever the already-
+   * loaded profile's `name` was, never exposing it as editable there. */
+  name?: string | null;
   interests: string[];
   majors: ProgramSelection[];
   minors: ProgramSelection[];
   courses: CourseSelection[];
 };
+
+/** The result of an explicit "email me a copy" action (`sendIntakeExportEmail`)
+ * — a send failure is a normal, expected outcome, never thrown, so the
+ * caller can show it inline next to whatever triggered the send. */
+export type ExportEmailResult = { status: 'sent' | 'failed'; message?: string };
 
 /** The catalog-search option lists (interests/majors/minors read from JSON,
  * courses read from the course catalog database), server-side. */
@@ -65,13 +201,16 @@ export async function fetchProfile(): Promise<Profile | null> {
 
 /** Saves one intake submission via `POST /intake/profile` (the single
  * `update_profile` mutation path, AD-4). Throws with a readable message on
- * any validation error or request failure. */
+ * any validation error or request failure. Never sends or triggers an
+ * export email itself — that's always a separate, explicit action
+ * (`sendIntakeExportEmail`), never a side effect of saving. */
 export async function submitProfile(submission: IntakeSubmission): Promise<Profile> {
   const response = await apiFetch('/intake/profile', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       class_year: submission.classYear,
+      name: submission.name ?? null,
       interests: submission.interests,
       majors: submission.majors,
       minors: submission.minors,
@@ -83,4 +222,23 @@ export async function submitProfile(submission: IntakeSubmission): Promise<Profi
     throw new Error(body.status === 'error' ? body.message : 'Could not save your answers.');
   }
   return body.profile as Profile;
+}
+
+/** Emails the student's already-saved profile as a structured JSON export
+ * to `email` (a `@gettysburg.edu` address) via `POST /intake/export-email`
+ * — an explicit action, never automatic. Throws only on a validation error
+ * (e.g. a non-`@gettysburg.edu` address, or no profile saved yet); an SMTP
+ * delivery failure is a normal `{status: 'failed'}` result, not a throw. */
+export async function sendIntakeExportEmail(email: string): Promise<ExportEmailResult> {
+  const response = await apiFetch('/intake/export-email', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  const body: { status: 'ok'; email_status: 'sent' | 'failed'; email_message?: string } | { status: 'error'; message: string } =
+    await response.json();
+  if (!response.ok || body.status !== 'ok') {
+    throw new Error(body.status === 'error' ? body.message : 'Could not send the email.');
+  }
+  return { status: body.email_status, message: body.email_message };
 }
