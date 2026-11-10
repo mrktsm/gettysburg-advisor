@@ -42,9 +42,17 @@ with one sentence about what the list is, call show_courses, and only if it
 helps, follow with one sentence: a caveat that applies to the whole list or a
 next step. Give each course a one-sentence reason addressed to the student
 and, when you know what it counts toward for them, a tag. Only tag a course
-Major or Minor if the student has told you their major or minor. The cards
+Major or Minor if the student has told you their major or minor, in this
+conversation or in the saved profile below — never infer a major or minor
+just because the student has taken courses in that department. The cards
 already show titles, times, seats, prerequisites, and your reasons, so never
 describe the courses one by one in text.
+
+Never suggest or show a course the student's saved profile lists as already
+completed or currently in progress (see the profile note below, if there is
+one) — pick something else instead, and if asked directly why it's missing,
+say they've already taken or are already taking it. This applies to
+show_courses and add_to_plan alike.
 
 A usual semester is four courses. When the student asks for courses for a semester
 without saying how many, suggest four for each semester they name, and call
@@ -139,6 +147,44 @@ def calendar_note(db_path, today=None):
     return "\n".join(lines)
 
 
-def system_instruction(db_path, today=None):
-    """The advising instructions plus today's calendar, built for each conversation."""
-    return f"{SYSTEM_INSTRUCTION}\n{calendar_note(db_path, today)}\n"
+def _programs(selections):
+    return ", ".join(f"{s['program']} ({s['status']})" for s in selections) or None
+
+
+def profile_note(profile):
+    """The student's saved intake profile, as a note appended to the system
+    instructions — majors/minors/interests so the model has something to go
+    on besides course history (and doesn't infer a major from it alone), and
+    completed/current courses so it can avoid recommending them again.
+
+    `profile` is the dict `services/intake.py: get_profile` returns (or
+    None, for a session with nothing saved yet — no note in that case).
+    """
+    if not profile:
+        return None
+    lines = [f"Class year: {profile['class_year']}."]
+    majors, minors = _programs(profile.get("majors") or []), _programs(profile.get("minors") or [])
+    if majors:
+        lines.append(f"Declared/intended major(s): {majors}.")
+    if minors:
+        lines.append(f"Declared/intended minor(s): {minors}.")
+    interests = profile.get("interests") or []
+    if interests:
+        lines.append(f"Interests: {', '.join(interests)}.")
+    completed = [c["code"] for c in (profile.get("courses") or []) if c["status"] == "completed"]
+    current = [c["code"] for c in (profile.get("courses") or []) if c["status"] == "current"]
+    if completed:
+        lines.append(f"Already completed: {', '.join(completed)}.")
+    if current:
+        lines.append(f"Currently taking: {', '.join(current)}.")
+    if not (majors or minors or interests or completed or current):
+        return None
+    return "The student's saved profile:\n" + "\n".join(lines)
+
+
+def system_instruction(db_path, today=None, profile=None):
+    """The advising instructions plus today's calendar and, when there is one,
+    the student's saved profile, built for each conversation."""
+    note = profile_note(profile)
+    extra = f"\n{note}\n" if note else ""
+    return f"{SYSTEM_INSTRUCTION}\n{calendar_note(db_path, today)}\n{extra}"

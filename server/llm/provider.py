@@ -2,7 +2,7 @@
 import os
 
 
-def stream_reply(messages, *, db_path):
+def stream_reply(messages, *, db_path, profile=None):
     provider = os.environ.get("LLM_PROVIDER", "gemini").strip().lower()
     if provider == "gemini":
         from server.llm.gemini_client import stream_reply as generate
@@ -10,4 +10,4 @@ def stream_reply(messages, *, db_path):
         from server.llm.openrouter_client import stream_reply as generate
     else:
         raise ValueError("LLM_PROVIDER must be gemini or openrouter")
-    yield from generate(messages, db_path=db_path)
+    yield from generate(messages, db_path=db_path, profile=profile)

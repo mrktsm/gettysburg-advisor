@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FileText, Loader2 } from 'lucide-react';
 import { useCoursePanel } from '../chat/coursePanel';
 import { savePdf } from '../pdf/savePdf';
+import { sendPlanPdfEmail } from '../session/intake';
 import { PlanPdfPreview } from './PlanPdfPreview';
 
 type PlanPdfButtonProps = {
@@ -9,7 +10,7 @@ type PlanPdfButtonProps = {
   studentName?: string | null;
 };
 
-type Preview = { url: string; filename: string };
+type Preview = { url: string; filename: string; blob: Blob };
 
 /**
  * In the plan's header: builds the plan as a PDF, shows it for review, and saves it when the student
@@ -42,7 +43,7 @@ export function PlanPdfButton({ studentName = null }: PlanPdfButtonProps) {
       const { createPlanPdf } = await import('../pdf/createPlanPdf');
       const { blob, filename } = await createPlanPdf(plan, studentName);
       const url = URL.createObjectURL(blob);
-      if (mounted.current) setPreview({ url, filename });
+      if (mounted.current) setPreview({ url, filename, blob });
       else URL.revokeObjectURL(url);
     } catch {
       if (mounted.current) setError('Unable to generate a summary. Please try again.');
@@ -74,7 +75,14 @@ export function PlanPdfButton({ studentName = null }: PlanPdfButtonProps) {
           {error}
         </p>
       )}
-      {preview && <PlanPdfPreview url={preview.url} onDownload={() => savePdf(preview.url, preview.filename)} onClose={closePreview} />}
+      {preview && (
+        <PlanPdfPreview
+          url={preview.url}
+          onDownload={() => savePdf(preview.url, preview.filename)}
+          onSendEmail={(email) => sendPlanPdfEmail(email, preview.blob, preview.filename)}
+          onClose={closePreview}
+        />
+      )}
     </div>
   );
 }

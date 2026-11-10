@@ -27,10 +27,6 @@ const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview;
 /** Welcome → Intake → Conversation, replacing the old two-state toggle. */
 type Screen = 'welcome' | 'intake' | 'conversation';
 
-/** A real question typed before intake was known to be needed, held onto
- * while the student completes it so it can be sent once they're done. */
-type PendingSubmission = { text: string; attachment?: CourseRef };
-
 /** Which of the right-edge panels is open, if any — mutually exclusive by
  * construction (spec-3-2 amendment): opening one sets this to that value,
  * which by itself closes whichever the other was. `'major'` (spec-4-4) and
@@ -71,7 +67,6 @@ export default function App() {
   // handleSubmit's intake-skip check must not run before this, or a
   // submission landing mid-fetch could be misrouted.
   const [profileLoaded, setProfileLoaded] = useState(false);
-  const [pendingSubmission, setPendingSubmission] = useState<PendingSubmission | null>(null);
   const { messages, status, tool, error, send, stop, retry } = useChat(
     isCoursePreview ? mockClient : chatClient,
     isCoursePreview ? coursePreviewMessages : undefined,
@@ -121,7 +116,6 @@ export default function App() {
       setProfile(null);
       setProfileLoaded(true);
       setScreen('welcome');
-      setPendingSubmission(null);
       // Otherwise either panel can silently reappear next time the
       // conversation screen remounts, without the student having clicked
       // its trigger.
@@ -130,46 +124,16 @@ export default function App() {
     });
   }, []);
 
-  // Resolves a submission that arrived before the profile fetch settled, or
-  // one made while still on the welcome screen generally: once the fetch is
-  // in, either send straight into conversation (profile already exists) or
-  // detour through intake first.
-  useEffect(() => {
-    if (!profileLoaded || !pendingSubmission || screen !== 'welcome') return;
-    if (profile) {
-      const { text, attachment: pendingAttachment } = pendingSubmission;
-      setPendingSubmission(null);
-      setScreen('conversation');
-      send(text, pendingAttachment);
-    } else {
-      setScreen('intake');
-    }
-  }, [profileLoaded, pendingSubmission, screen, profile, send]);
-
+  // Typed or clicked-suggestion, with a profile or without one: every
+  // submission goes straight to the conversation. Intake is reached only
+  // through an explicit "Complete your profile" action (or resuming from an
+  // uploaded file), never as a detour forced on a typed question.
   const handleSubmit = (text: string) => {
-    const isPreprompt = !input.trim();
     const courseContext = attachment ?? undefined;
     setInput('');
     setAttachment(null);
-
-    if (screen === 'conversation') {
-      send(text, courseContext);
-      return;
-    }
-
-    if (isPreprompt || SKIP_INTAKE) {
-      // Skips intake: the composer's submit-while-empty-sends-suggestion
-      // mechanism, or VITE_SKIP_INTAKE while developing.
-      setScreen('conversation');
-      send(text, courseContext);
-      return;
-    }
-
-    // A real typed question with no profile decision made yet. Routing
-    // happens in the effect above, once the mount-time fetch has settled.
-    // Don't clobber one already queued — a second submission landing before
-    // the first has routed is ignored rather than silently losing the first.
-    setPendingSubmission((current) => current ?? { text, attachment: courseContext });
+    setScreen('conversation');
+    send(text, courseContext);
   };
 
   // Picking a valid emailed-export file on the Welcome screen opens the
@@ -191,13 +155,6 @@ export default function App() {
     setProfile(saved);
     setUploadSeed(null);
     setScreen('conversation');
-    if (pendingSubmission) {
-      const { text, attachment: pendingAttachment } = pendingSubmission;
-      setPendingSubmission(null);
-      send(text, pendingAttachment);
-    }
-    // Else: reached via the mid-conversation "Complete your profile" action —
-    // returns to the same conversation thread, not a new one.
   };
 
   // `DegreeProgressPanel`'s fetch-on-mount settling, forwarded up from
@@ -226,10 +183,6 @@ export default function App() {
       attachment={variant === 'docked' ? attachment : null}
       onRemoveAttachment={() => setAttachment(null)}
       focusKey={composerFocus}
-      // A real question is queued, waiting on the mount-time profile fetch
-      // to settle before it can be routed — keep the composer visibly busy
-      // rather than silently accepting more input meanwhile.
-      busy={screen === 'welcome' && pendingSubmission !== null}
       onChange={setInput}
       onSubmit={handleSubmit}
       onStop={stop}

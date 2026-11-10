@@ -1,11 +1,25 @@
 import json
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Header, Request
 from fastapi.responses import StreamingResponse
 from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
+from server.services import intake as intake_service
 from server.services.chat import stream_chat
 
 router = APIRouter(tags=["chat"])
+
+
+def _profile_for(token, user_db_path):
+    """The session's saved profile, so the model can see it this turn — or
+    None for an unknown/missing token, a session with no profile yet, or no
+    token at all (no X-Session-Id, e.g. the course-list preview). Never
+    raises: a profile-less chat is still a normal chat, just without the
+    note `prompt.py: profile_note` would otherwise add.
+    """
+    if not token:
+        return None
+    result = intake_service.get_profile(db_path=user_db_path, token=token)
+    return result["profile"] if result["status"] == "ok" else None
 
 class CourseContext(BaseModel):
     """The course a student attached to their message from the course list."""
@@ -43,9 +57,11 @@ class ChatRequest(BaseModel):
         return self
 
 @router.post("/chat")
-def chat(request: ChatRequest, http_request: Request):
+def chat(request: ChatRequest, http_request: Request, x_session_id: str | None = Header(default=None)):
+    profile = _profile_for(x_session_id, http_request.app.state.user_database_path)
+
     def generate():
-        for event in stream_chat(request.messages, db_path=http_request.app.state.database_path):
+        for event in stream_chat(request.messages, db_path=http_request.app.state.database_path, profile=profile):
             yield json.dumps(event) + "\n"
 
     return StreamingResponse(generate(), media_type="application/x-ndjson")

@@ -19,9 +19,9 @@ TOOLS = [
 ]
 
 
-def stream_reply(messages, *, db_path):
+def stream_reply(messages, *, db_path, profile=None):
     """Yield text, tool activity, and course cards, retaining signatures in tool round trips."""
-    history = [{"role": "system", "content": system_instruction(db_path)}] + [
+    history = [{"role": "system", "content": system_instruction(db_path, profile=profile)}] + [
         {"role": message.role, "content": message.content} for message in messages
     ]
     budget = ToolBudget(MAX_TOOL_CALLS)

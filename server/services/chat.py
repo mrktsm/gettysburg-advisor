@@ -15,11 +15,11 @@ def _with_course_context(message):
     return message.model_copy(update={"content": f"{note}\n{message.content}"})
 
 
-def stream_chat(messages, *, db_path):
+def stream_chat(messages, *, db_path, profile=None):
     """Yield frontend events; keep provider failure details in server logs."""
     try:
         prepared = [_with_course_context(m) for m in messages]
-        for item in stream_reply(prepared, db_path=db_path):
+        for item in stream_reply(prepared, db_path=db_path, profile=profile):
             if isinstance(item, str):
                 if item:
                     yield {"type": "text", "text": item}

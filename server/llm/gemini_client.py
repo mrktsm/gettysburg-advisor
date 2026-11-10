@@ -17,7 +17,7 @@ def _to_contents(messages) -> list[types.Content]:
         for message in messages
     ]
 
-def stream_reply(messages, *, db_path):
+def stream_reply(messages, *, db_path, profile=None):
     """Stream reply text as plain strings, and each tool call as an event dict.
 
     A tool event is yielded before the call runs, so the UI can say what it is
@@ -26,7 +26,7 @@ def stream_reply(messages, *, db_path):
     """
     contents = _to_contents(messages)
     config = types.GenerateContentConfig(
-        system_instruction=system_instruction(db_path),
+        system_instruction=system_instruction(db_path, profile=profile),
         tools=[types.Tool(function_declarations=[
             types.FunctionDeclaration(**declaration) for declaration in TOOL_DECLARATIONS
         ])],

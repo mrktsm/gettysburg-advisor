@@ -1,16 +1,20 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlanPdfPreview } from './PlanPdfPreview';
 
 afterEach(cleanup);
 
 describe('PlanPdfPreview', () => {
-  const setup = () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  const setup = (onSendEmail = vi.fn().mockResolvedValue({ status: 'sent' })) => {
     const onDownload = vi.fn();
     const onClose = vi.fn();
-    render(<PlanPdfPreview url="blob:test-pdf" onDownload={onDownload} onClose={onClose} />);
-    return { onDownload, onClose };
+    render(<PlanPdfPreview url="blob:test-pdf" onDownload={onDownload} onSendEmail={onSendEmail} onClose={onClose} />);
+    return { onDownload, onClose, onSendEmail };
   };
 
   it('shows the PDF before anything is downloaded', () => {
@@ -44,5 +48,46 @@ describe('PlanPdfPreview', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     window.removeEventListener('keydown', panelListener);
     expect(panelListener).not.toHaveBeenCalled();
+  });
+
+  it('asks for an email the first time, then sends straight away once remembered', async () => {
+    const { onSendEmail } = setup();
+    fireEvent.click(screen.getByRole('button', { name: /send to email/i }));
+    expect(screen.getByRole('dialog', { name: 'Send plan summary by email' })).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText('username'), { target: { value: 'jdoe' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(onSendEmail).toHaveBeenCalledWith('jdoe@gettysburg.edu'));
+    await waitFor(() => expect(screen.getByText(/sent to jdoe@gettysburg\.edu/i)).toBeTruthy());
+
+    cleanup();
+    const second = setup(vi.fn().mockResolvedValue({ status: 'sent' }));
+    fireEvent.click(screen.getByRole('button', { name: /send to email/i }));
+    expect(screen.queryByRole('dialog', { name: 'Send plan summary by email' })).toBeNull();
+    await waitFor(() => expect(second.onSendEmail).toHaveBeenCalledWith('jdoe@gettysburg.edu'));
+  });
+
+  it('rejects a full address pasted into the username field', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: /send to email/i }));
+    fireEvent.change(screen.getByPlaceholderText('username'), { target: { value: 'jdoe@gmail.com' } });
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('cancelling the popup does not send anything', () => {
+    const { onSendEmail } = setup();
+    fireEvent.click(screen.getByRole('button', { name: /send to email/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'Send plan summary by email' })).toBeNull();
+    expect(onSendEmail).not.toHaveBeenCalled();
+  });
+
+  it('shows a failure message without throwing', async () => {
+    const onSendEmail = vi.fn().mockResolvedValue({ status: 'failed', message: 'SMTP is down.' });
+    setup(onSendEmail);
+    fireEvent.click(screen.getByRole('button', { name: /send to email/i }));
+    fireEvent.change(screen.getByPlaceholderText('username'), { target: { value: 'jdoe' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(screen.getByText('SMTP is down.')).toBeTruthy());
   });
 });

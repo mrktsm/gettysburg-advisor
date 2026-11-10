@@ -111,7 +111,7 @@ def test_provider_selection(monkeypatch, setting, module):
         monkeypatch.setenv("LLM_PROVIDER", setting)
     with patch(f"server.llm.{module}.stream_reply", return_value=iter(["Hello"])) as generate:
         assert list(provider.stream_reply([], db_path="test.db")) == ["Hello"]
-        generate.assert_called_once_with([], db_path="test.db")
+        generate.assert_called_once_with([], db_path="test.db", profile=None)
 
 
 def test_unknown_provider(monkeypatch):

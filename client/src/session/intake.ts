@@ -242,3 +242,22 @@ export async function sendIntakeExportEmail(email: string): Promise<ExportEmailR
   }
   return { status: body.email_status, message: body.email_message };
 }
+
+/** Emails the plan-summary PDF the browser just built (the "Send to Email"
+ * button beside "Download PDF" on the preview) to `email` — a
+ * `@gettysburg.edu` address, independent of intake or any saved profile.
+ * Sent as multipart form data, not JSON, since `pdf` is binary. Throws only
+ * on a validation error (a non-`@gettysburg.edu` address); an SMTP delivery
+ * failure is a normal `{status: 'failed'}` result, not a throw. */
+export async function sendPlanPdfEmail(email: string, pdf: Blob, filename: string): Promise<ExportEmailResult> {
+  const formData = new FormData();
+  formData.append('email', email);
+  formData.append('pdf', pdf, filename);
+  const response = await apiFetch('/intake/send-plan-pdf', { method: 'POST', body: formData });
+  const body: { status: 'ok'; email_status: 'sent' | 'failed'; email_message?: string } | { status: 'error'; message: string } =
+    await response.json();
+  if (!response.ok || body.status !== 'ok') {
+    throw new Error(body.status === 'error' ? body.message : 'Could not send the email.');
+  }
+  return { status: body.email_status, message: body.email_message };
+}

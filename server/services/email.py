@@ -47,3 +47,25 @@ def send_intake_export(smtp_config, to_address, export_payload, summary_pdf_byte
         if smtp_config.get("user"):
             server.login(smtp_config["user"], smtp_config["password"])
         server.send_message(msg)
+
+
+def send_plan_pdf(smtp_config, to_address, pdf_bytes, filename):
+    """Email `to_address` the plan-summary PDF the client already built in
+    the browser (`client/src/pdf/createPlanPdf.tsx`) — the "Send to Email"
+    action beside "Download PDF" (spec: send-plan-pdf-email). Raises plainly
+    on any `smtplib`/network error, same as `send_intake_export`; the caller
+    (the route) turns that into the plain-language `email_message` the
+    client sees (NFR-6).
+    """
+    msg = EmailMessage()
+    msg["Subject"] = "Your plan summary"
+    msg["From"] = smtp_config["from_address"]
+    msg["To"] = to_address
+    msg.set_content("Attached is a PDF summary of the course plan you built.")
+    msg.add_attachment(pdf_bytes, maintype="application", subtype="pdf", filename=filename)
+
+    with smtplib.SMTP(smtp_config["host"], smtp_config["port"], timeout=10) as server:
+        server.starttls()
+        if smtp_config.get("user"):
+            server.login(smtp_config["user"], smtp_config["password"])
+        server.send_message(msg)

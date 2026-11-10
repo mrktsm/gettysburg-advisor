@@ -2,17 +2,21 @@ import logging
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from server.config import smtp_settings
 from server.routes.sessions import require_session
 from server.services import intake as intake_service
-from server.services.email import send_intake_export
+from server.services.email import send_intake_export, send_plan_pdf
 
 router = APIRouter(prefix="/intake", tags=["intake"])
 logger = logging.getLogger(__name__)
+
+# A generated plan PDF is a few pages of text — anything past this is not
+# one, so a request this large is rejected outright rather than attempted.
+MAX_PLAN_PDF_BYTES = 10 * 1024 * 1024
 
 
 class ProgramSelection(BaseModel):
@@ -93,6 +97,52 @@ def _send_export_email(to_address, profile):
         logger.exception("Intake export email failed to send")
         return "failed", "Email could not be sent. Your answers were still saved."
     return "sent", None
+
+
+def _invalid_email_response(message="Please use a Gettysburg email address (ending in @gettysburg.edu)."):
+    return JSONResponse(status_code=422, content={"status": "error", "reason": "invalid", "message": message})
+
+
+def _send_plan_pdf_email(to_address, pdf_bytes, filename):
+    """Mirrors `_send_export_email`'s never-raise-past-here contract (NFR-6),
+    for the "Send to Email" button beside "Download PDF" on the plan
+    summary preview — independent of any saved profile, since the plan
+    itself doesn't require one (spec: send-plan-pdf-email).
+    """
+    try:
+        config = smtp_settings()
+        if config is None:
+            return "failed", "Email could not be sent: the email relay isn't configured."
+        send_plan_pdf(config, to_address, pdf_bytes, filename)
+    except Exception:
+        logger.exception("Plan PDF email failed to send")
+        return "failed", "Email could not be sent. You can still download the PDF."
+    return "sent", None
+
+
+@router.post("/send-plan-pdf")
+async def send_plan_pdf_route(email: str = Form(...), pdf: UploadFile = File(...)):
+    """Emails the plan-summary PDF the client built in the browser to
+    `email` (a `@gettysburg.edu` address) — an explicit action from the
+    plan preview's "Send to Email" button, independent of intake (no
+    session or saved profile required). 200 with `email_status` either way
+    (NFR-6); 422 only for a bad address or an oversized/missing file.
+    """
+    email_address = email.strip()
+    if not email_address or not email_address.lower().endswith("@gettysburg.edu"):
+        return _invalid_email_response()
+
+    pdf_bytes = await pdf.read()
+    if not pdf_bytes:
+        return _invalid_email_response("No PDF was attached.")
+    if len(pdf_bytes) > MAX_PLAN_PDF_BYTES:
+        return _invalid_email_response("That PDF is too large to send.")
+
+    email_status, email_message = _send_plan_pdf_email(email_address, pdf_bytes, pdf.filename or "advising-summary.pdf")
+    result = {"status": "ok", "email_status": email_status}
+    if email_message is not None:
+        result["email_message"] = email_message
+    return JSONResponse(status_code=200, content=result)
 
 
 @router.post("/profile")

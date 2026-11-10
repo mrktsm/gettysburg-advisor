@@ -614,5 +614,88 @@ class ExportEmailRouteTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(second_call_to_address, "second@gettysburg.edu")
 
 
+class SendPlanPdfRouteTests(UserDatabaseFixture, unittest.TestCase):
+    """`POST /intake/send-plan-pdf`: the "Send to Email" button beside
+    "Download PDF" on the plan summary preview. No session or saved
+    profile required -- the PDF itself comes from the request, built
+    client-side. `smtp_settings`/`send_plan_pdf` are mocked at the route's
+    own import names, so no real network call anywhere in this class.
+    """
+    def setUp(self):
+        super().setUp()
+        app = create_app(db_path=self.catalog_db, user_db_path=self.user_db)
+        self.client = TestClient(app)
+        self.addCleanup(self.client.close)
+
+    def _post(self, email):
+        return self.client.post(
+            "/intake/send-plan-pdf",
+            data={"email": email},
+            files={"pdf": ("plan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+        )
+
+    def test_non_gettysburg_domain_is_422_and_never_sends(self):
+        with patch("server.routes.intake.smtp_settings") as mock_settings, \
+             patch("server.routes.intake.send_plan_pdf") as mock_send:
+            response = self._post("student@gmail.com")
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["status"], "error")
+        mock_settings.assert_not_called()
+        mock_send.assert_not_called()
+
+    def test_blank_email_is_422(self):
+        response = self.client.post(
+            "/intake/send-plan-pdf",
+            data={"email": "   "},
+            files={"pdf": ("plan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+        )
+        self.assertEqual(response.status_code, 422)
+
+    def test_empty_file_is_422(self):
+        response = self.client.post(
+            "/intake/send-plan-pdf",
+            data={"email": "student@gettysburg.edu"},
+            files={"pdf": ("plan.pdf", b"", "application/pdf")},
+        )
+        self.assertEqual(response.status_code, 422)
+
+    def test_valid_send_reports_sent(self):
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_plan_pdf") as mock_send:
+            response = self._post("student@gettysburg.edu")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(body["email_status"], "sent")
+        mock_send.assert_called_once()
+        config, to_address, pdf_bytes, filename = mock_send.call_args[0]
+        self.assertEqual(to_address, "student@gettysburg.edu")
+        self.assertEqual(pdf_bytes, b"%PDF-1.4 fake")
+        self.assertEqual(filename, "plan.pdf")
+
+    def test_smtp_not_configured_is_failed_not_a_500(self):
+        with patch("server.routes.intake.smtp_settings", return_value=None), \
+             patch("server.routes.intake.send_plan_pdf") as mock_send:
+            response = self._post("student@gettysburg.edu")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["email_status"], "failed")
+        self.assertIn("email_message", body)
+        mock_send.assert_not_called()
+
+    def test_send_failure_is_reported_without_leaking_the_raw_exception(self):
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch(
+                 "server.routes.intake.send_plan_pdf",
+                 side_effect=OSError("[Errno 111] Connection refused: smtp.example.com"),
+             ):
+            response = self._post("student@gettysburg.edu")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["email_status"], "failed")
+        self.assertNotIn("Connection refused", json.dumps(body))
+        self.assertNotIn("Errno", json.dumps(body))
+
+
 if __name__ == "__main__":
     unittest.main()
