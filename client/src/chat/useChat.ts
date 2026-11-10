@@ -20,7 +20,7 @@ const newId = () =>
 function appendToReply(message: Message, event: ReplyPart): Message {
   const parts = message.parts ?? [];
   const last = parts[parts.length - 1];
-  if (event.type === 'courses') return { ...message, parts: [...parts, event] };
+  if (event.type === 'courses' || event.type === 'plan') return { ...message, parts: [...parts, event] };
   return {
     ...message,
     content: message.content + event.text,

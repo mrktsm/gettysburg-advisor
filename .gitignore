@@ -30,9 +30,14 @@ personal-docs/
 # BMAD workflow output (PRD, architecture, epics/stories) — personal planning artifacts, not shared.
 _bmad-output/
 # Generated knowledge artifacts; readable sources under knowledge/sources/ are committed.
-/knowledge/passages/
+/knowledge/passages/*
+# Search expands program hits to full sections from this one file, so ship it.
+!/knowledge/passages/programs/
+/knowledge/passages/programs/*
+!/knowledge/passages/programs/programs-parents.jsonl
 /knowledge/embeddings/
-/knowledge/vector-database/
+# vector-database/ (the built Chroma stores) is committed so a fresh clone or
+# deploy can search without rebuilding. Rebuild with scripts/index_knowledge.py.
 /knowledge/cache/
 /knowledge/experiments/
 /knowledge/sources/*.html

@@ -1,7 +1,7 @@
 """How many lookups one reply may make, shared by both chat providers."""
 
 # Draws cards from courses already found rather than searching, so it never spends the budget.
-DISPLAY_TOOLS = frozenset({"show_courses"})
+DISPLAY_TOOLS = frozenset({"show_courses", "add_to_plan"})
 # Rounds in which every call was refused before the reply is given up on. Counted by round, not by
 # call, since one round can ask for several lookups at once.
 MAX_REFUSED_ROUNDS = 2
@@ -10,7 +10,7 @@ BUDGET_SPENT = {
     "status": "tool_budget_spent",
     "message": (
         "No more lookups this turn. Answer now from what you already found; you can still call "
-        "show_courses for courses you found. If something is missing, say briefly that you could "
+        "show_courses or add_to_plan for courses you found. If something is missing, say briefly that you could "
         "not check it, without mentioning tools or limits."
     ),
 }

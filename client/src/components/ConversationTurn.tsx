@@ -6,6 +6,7 @@ import type { Profile } from '../session/intake';
 import { ActivityLine } from './ActivityLine';
 import { StreamedText } from './StreamedText';
 import { CourseRecommendations } from './CourseRecommendations';
+import { PlanAddedNote } from './PlanAddedNote';
 import { ProfileDisclosure } from './ProfileDisclosure';
 
 type ConversationTurnProps = {
@@ -64,6 +65,8 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, profileIncompl
           <div key={index} className="mt-5">
             <StreamedText content={part.text} />
           </div>
+        ) : part.type === 'plan' ? (
+          <PlanAddedNote key={index} requestKey={`${turn.assistant?.id}:${index}`} courses={part.courses} />
         ) : (
           <CourseRecommendations key={index} courses={part.courses} onAsk={onAsk} />
         ),

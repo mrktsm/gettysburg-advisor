@@ -4,7 +4,7 @@ import { AlignLeft, Ban, Check, ChevronLeft, ChevronRight, Clock, GraduationCap,
 import type { CourseCardData, CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
 import { CoursePanelContext, type CoursePanelLayout, type CoursePanelState } from '../chat/coursePanel';
-import { bestSection, conflictsFor, moveToSlot, slotForNew, weekOf, type PlanEntry } from '../chat/plan';
+import { addCoursesToPlan, bestSection, conflictsFor, describeAddition, moveToSlot, outcomeOf, slotForNew, weekOf, type PlanEntry, type PlanOutcome } from '../chat/plan';
 import { previewPlan } from '../chat/coursePreview';
 import { GettysburgLogo } from './GettysburgLogo';
 import { PlanPanel } from './PlanPanel';
@@ -29,6 +29,9 @@ function useMediaQuery(query: string) {
   return matches;
 }
 
+/** Courses the advisor was asked to put in the plan. `key` names the reply they came in, so each is applied once. */
+export type PlanRequest = { key: string; courses: CourseCardData[] };
+
 type ProviderProps = {
   /** Attaches a course to the composer's next message, or clears it (null). */
   onAttach: (course: CourseRef | null) => void;
@@ -36,8 +39,10 @@ type ProviderProps = {
   onFocusComposer: () => void;
   /** Changes when the student sends a message; details close so the answer is in view. */
   closeKey: unknown;
-  /** Buttons for the plan's header, beside close (the summary). */
+  /** Buttons for the plan's header, beside close (the PDF download). */
   planActions?: ReactNode;
+  /** Courses the student asked the advisor to add to their plan, in the order asked. */
+  planRequests?: PlanRequest[];
   /** The chat, given what's beside it (course details or the plan, which takes more room) and where. */
   children: (layout: CoursePanelLayout | null, kind: 'course' | 'plan' | null) => ReactNode;
 };
@@ -49,7 +54,7 @@ type ProviderProps = {
 /** `?preview=plan` starts with a sample plan open, for working on its design. */
 const isPlanPreview = new URLSearchParams(window.location.search).get('preview') === 'plan';
 
-export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, children }: ProviderProps) {
+export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, planRequests = [], children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
   // A mock for now: the plan lives in memory and is gone on reload.
@@ -60,6 +65,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
   const [planTerm, setPlanTerm] = useState<string | null>(isPlanPreview ? 'Fall 2026' : null);
   // Each change to the plan says so for a moment, since the plan itself may be out of view.
   const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
+  const [planOutcomes, setPlanOutcomes] = useState<Record<string, PlanOutcome>>({});
   const wide = useMediaQuery(WIDE_QUERY);
   const layout: CoursePanelLayout = wide ? WIDE_LAYOUT : 'sheet';
   // The plan has room to be a panel whenever the screen is wide, even while details open as a modal.
@@ -70,6 +76,35 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   // The card leaves an open plan where it is; the side panel and phone sheet take its place.
   const detailsTakePanel = course !== null && layout !== 'modal';
+
+  // The plan as of the latest render, for the effect below to add to.
+  const planRef = useRef(plan);
+  planRef.current = plan;
+  // A request is applied once, so a course the student then removes doesn't come back with the next render.
+  const appliedRequests = useRef(new Set<string>());
+  useEffect(() => {
+    const fresh = planRequests.filter((request) => !appliedRequests.current.has(request.key));
+    if (fresh.length === 0) return;
+    fresh.forEach((request) => appliedRequests.current.add(request.key));
+    // Each request in turn, so a later one sees what an earlier one added.
+    const outcomes: Record<string, PlanOutcome> = {};
+    const texts: string[] = [];
+    let current = planRef.current;
+    let lastTerm: string | null = null;
+    for (const request of fresh) {
+      const result = addCoursesToPlan(current, request.courses);
+      current = result.plan;
+      outcomes[request.key] = outcomeOf(result);
+      const text = describeAddition(result);
+      if (text) texts.push(text);
+      const last = result.added[result.added.length - 1];
+      if (last) lastTerm = last.course.term;
+    }
+    if (current !== planRef.current) setPlan(current);
+    if (lastTerm) setPlanTerm(lastTerm);
+    setPlanOutcomes((existing) => ({ ...existing, ...outcomes }));
+    if (texts.length > 0) setNotice({ key: Date.now(), text: texts.join(' ') });
+  }, [planRequests]);
 
   useEffect(() => {
     if (!notice) return;
@@ -94,6 +129,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
     plan,
     planOpen,
     planTerm,
+    planOutcomes,
     showPlanTerm: setPlanTerm,
     open: (next, nextList, nextAnchor) => {
       if (document.activeElement instanceof HTMLElement) returnFocusRef.current = document.activeElement;

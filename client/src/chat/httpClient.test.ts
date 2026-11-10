@@ -99,3 +99,89 @@ describe('HTTP chat cancellation and history', () => {
     expect(t.body.locked).toBe(false);
   });
 });
+
+describe('HTTP chat plan events', () => {
+  const course: CourseCardData = {
+    id: 'cs216', code: 'CS 216', title: 'Data Structures', term: 'Fall 2026', credits: 1,
+    summary: '', description: '', prerequisites: '', sections: [],
+  };
+
+  async function events(lines: string[]) {
+    const t = transport();
+    t.source.enqueue(encoder.encode(lines.join('\n') + '\n'));
+    t.source.close();
+    const seen: ChatEvent[] = [];
+    for await (const event of httpClient.stream([question], t.signal.signal)) seen.push(event);
+    return seen;
+  }
+
+  it('turns a plan line into a plan event, apart from a courses line', async () => {
+    expect(await events([
+      JSON.stringify({ type: 'courses', courses: [course] }),
+      JSON.stringify({ type: 'plan', courses: [course] }),
+    ])).toEqual([
+      { type: 'courses', courses: [course] },
+      { type: 'plan', courses: [course] },
+    ]);
+  });
+
+  it('drops a plan line with no courses rather than showing it half-built', async () => {
+    expect(await events([
+      JSON.stringify({ type: 'plan', courses: [] }),
+      JSON.stringify({ type: 'plan' }),
+      JSON.stringify({ type: 'plan', courses: 'CS 216' }),
+    ])).toEqual([]);
+  });
+});
+
+describe('HTTP chat history keeps the cards the student can point at', () => {
+  const card = (code: string, term: string): CourseCardData => ({
+    id: code, code, title: `${code} title`, term, credits: 1, summary: '', description: '', prerequisites: '', sections: [],
+  });
+
+  async function sent(messages: Message[]) {
+    const t = transport();
+    t.source.close();
+    await t.iterator(messages).next();
+    return JSON.parse(t.fetch.mock.calls[0][1]?.body as string).messages;
+  }
+
+  it('names the courses shown even when the reply also had words', async () => {
+    const messages = await sent([
+      { id: 'u1', role: 'user', content: 'Suggest some courses' },
+      {
+        id: 'a1', role: 'assistant', content: 'Here are four for each semester.',
+        parts: [
+          { type: 'text', text: 'Here are four for each semester.' },
+          { type: 'courses', courses: [card('AFS 131', 'Fall 2026'), card('ANTH 103', 'Fall 2026')] },
+          { type: 'courses', courses: [card('ANTH 106', 'Spring 2027')] },
+        ],
+      },
+      { id: 'u2', role: 'user', content: 'Add these to my plan' },
+    ]);
+    expect(messages[1].content).toBe(
+      'Here are four for each semester.\n\nCourses shown: AFS 131: AFS 131 title (Fall 2026); ANTH 103: ANTH 103 title (Fall 2026); ANTH 106: ANTH 106 title (Spring 2027)',
+    );
+  });
+
+  it('names the courses that went into the plan', async () => {
+    const messages = await sent([
+      { id: 'u1', role: 'user', content: 'Add AFS 131' },
+      {
+        id: 'a1', role: 'assistant', content: 'Added it.',
+        parts: [{ type: 'plan', courses: [card('AFS 131', 'Fall 2026')] }, { type: 'text', text: 'Added it.' }],
+      },
+      { id: 'u2', role: 'user', content: 'Thanks' },
+    ]);
+    expect(messages[1].content).toBe("Added it.\n\nAdded to the student's plan: AFS 131: AFS 131 title (Fall 2026)");
+  });
+
+  it('leaves a plain text reply as it was', async () => {
+    const messages = await sent([
+      { id: 'u1', role: 'user', content: 'Hi' },
+      { id: 'a1', role: 'assistant', content: 'Hello!', parts: [{ type: 'text', text: 'Hello!' }] },
+      { id: 'u2', role: 'user', content: 'Thanks' },
+    ]);
+    expect(messages[1].content).toBe('Hello!');
+  });
+});

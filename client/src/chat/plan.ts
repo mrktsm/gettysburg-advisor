@@ -153,3 +153,76 @@ export function weekBlocks(plan: PlanEntry[], colorOf: (entry: PlanEntry) => Blo
     return blocks;
   });
 }
+
+/** What adding a student's chosen courses to the plan did. */
+export type PlanAddition = {
+  plan: PlanEntry[];
+  /** Courses that went in, each on the week or among the alternatives. */
+  added: PlanEntry[];
+  /**
+   * Courses that were already in the plan, which are left as they were, and the semester they are
+   * planned for. A course is taken once, so one planned for Fall is not added again for Spring.
+   */
+  already: { course: CourseCardData; planned: string }[];
+  /** Courses that went on the week but meet at the same time as another course on it. */
+  overlaps: { course: CourseCardData; with: string }[];
+};
+
+/**
+ * Adds courses to the plan one after another, as the student would from the list: each goes on its
+ * term's week while that has room, otherwise among the alternatives, in the section that best fits
+ * around the week. A course already in the plan, in any semester, is skipped, so asking twice
+ * changes nothing.
+ */
+export function addCoursesToPlan(plan: PlanEntry[], courses: CourseCardData[]): PlanAddition {
+  const result: PlanAddition = { plan, added: [], already: [], overlaps: [] };
+  for (const course of courses) {
+    const existing = result.plan.find((entry) => entry.course.id === course.id);
+    if (existing) {
+      if (!result.already.some((item) => item.course.id === course.id)) result.already.push({ course, planned: existing.course.term });
+      continue;
+    }
+    const week = weekOf(result.plan, course.term);
+    const entry: PlanEntry = { course, section: bestSection(course, week), slot: slotForNew(result.plan, course.term) };
+    const clash = entry.slot === 'week' ? conflictsFor(entry, week)[0] : undefined;
+    if (clash) result.overlaps.push({ course, with: clash.with.course.code });
+    result.plan = [...result.plan, entry];
+    result.added.push(entry);
+  }
+  return result;
+}
+
+function joinCodes(codes: string[]) {
+  return codes.length > 2 ? `${codes.slice(0, -1).join(', ')} and ${codes[codes.length - 1]}` : codes.join(' and ');
+}
+
+/** Words for a course that was already planned: "CS 216 was already in your plan", or for which semester. */
+function alreadyText(already: PlanAddition['already']) {
+  const sameTerm = already.filter((item) => item.planned === item.course.term).map((item) => item.course.code);
+  const otherTerm = already.filter((item) => item.planned !== item.course.term);
+  const parts: string[] = [];
+  if (sameTerm.length > 0) parts.push(`${joinCodes(sameTerm)} ${sameTerm.length === 1 ? 'was' : 'were'} already in your plan.`);
+  for (const item of otherTerm) parts.push(`${item.course.code} is already in your plan for ${item.planned}, so it was not added for ${item.course.term}.`);
+  return parts;
+}
+
+/** The few words the plan says about an addition: what went in, what was already there, and what to watch. */
+export function describeAddition({ added, already, overlaps }: PlanAddition): string {
+  const parts: string[] = [];
+  const onWeek = added.filter((entry) => entry.slot === 'week').map((entry) => entry.course.code);
+  const alternatives = added.filter((entry) => entry.slot === 'alternative').map((entry) => entry.course.code);
+  if (onWeek.length > 0) parts.push(`${joinCodes(onWeek)} added to your plan.`);
+  if (alternatives.length > 0) {
+    parts.push(`${joinCodes(alternatives)} added as ${alternatives.length === 1 ? 'an alternative' : 'alternatives'}. Your week is full.`);
+  }
+  parts.push(...alreadyText(already));
+  for (const overlap of overlaps) parts.push(`${overlap.course.code} overlaps ${overlap.with}.`);
+  return parts.join(' ');
+}
+
+/** What the chat says under a reply about a request: the courses that went in, and those that did not and why. */
+export type PlanOutcome = { added: string[]; notAdded: string[] };
+
+export function outcomeOf(result: PlanAddition): PlanOutcome {
+  return { added: result.added.map((entry) => entry.course.code), notAdded: alreadyText(result.already) };
+}
