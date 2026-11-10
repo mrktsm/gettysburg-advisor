@@ -42,6 +42,11 @@ class EmbedKnowledgeTests(unittest.TestCase):
             }],
         )
         write_jsonl(
+            root / "passages/general-curriculum/degree-requirements.jsonl",
+            [{"id": "curriculum:degree:1", "text": "32 course units",
+              "metadata": {"document_type": "graduation_requirement"}}],
+        )
+        write_jsonl(
             root / "passages/programs/programs-parents.jsonl",
             [{
                 "id": "parent:should-not-index",
@@ -96,13 +101,23 @@ class EmbedKnowledgeTests(unittest.TestCase):
                     record["id"]
                     for record in passages(root, domain="general-curriculum")
                 ],
-                ["curriculum:checksheet:1"],
+                ["curriculum:checksheet:1", "curriculum:degree:1"],
             )
 
     def test_unknown_domain_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaisesRegex(ValueError, "Unknown domain"):
                 passages(Path(folder), domain="alumni")
+
+    def test_general_curriculum_requires_both_sources(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_jsonl(
+                root / "passages/general-curriculum/checksheet.jsonl",
+                [{"id": "checksheet:1", "text": "First-year writing"}],
+            )
+            with self.assertRaisesRegex(ValueError, "degree-requirements.jsonl"):
+                passages(root, domain="general-curriculum")
 
     def test_passages_and_questions_use_different_task_types(self):
         embedded = embed_passages(
