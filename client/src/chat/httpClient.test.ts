@@ -1,12 +1,18 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChatEvent, Message } from '../types';
 import type { CourseCardData } from '../types/course';
 import { httpClient } from './httpClient';
+import { setToken } from '../session/tokenStorage';
 
 const question: Message = { id: 'user', role: 'user', content: 'What about this course?' };
 const encoder = new TextEncoder();
 
 function transport() {
+  // A token already in storage, so apiFetch's own ensureSession() check
+  // short-circuits without an extra POST /sessions competing for this
+  // single-response fetch mock.
+  setToken('tok-test');
   let source!: ReadableStreamDefaultController<Uint8Array>;
   const cancel = vi.fn();
   const body = new ReadableStream<Uint8Array>({ start(controller) { source = controller; }, cancel });
@@ -17,7 +23,11 @@ function transport() {
   return { body, source, cancel, fetch, signal, iterator };
 }
 
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => sessionStorage.clear());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  sessionStorage.clear();
+});
 
 describe('HTTP chat cancellation and history', () => {
   it('sends no empty assistant history and summarizes course-card-only replies', async () => {
