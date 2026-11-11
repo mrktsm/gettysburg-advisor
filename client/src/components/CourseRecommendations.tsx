@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Sparkles } from 'lucide-react';
 import type { CourseCardData } from '../types/course';
 import { CourseCard } from './CourseCard';
 import { useCoursePanel } from '../chat/coursePanel';
@@ -31,10 +31,21 @@ export function CourseRecommendations({ courses, onAsk }: { courses: CourseCardD
           />
         ))}
       </ul>
-      {hasMore && !expanded && (
+      {hasMore && !expanded ? (
         <button type="button" onClick={() => setExpanded(true)} className="course-list-more">
           Show more courses
           <ChevronDown aria-hidden="true" />
+        </button>
+      ) : (
+        // Once every card from this list is visible, offer to ask the advisor for a
+        // different, additional set rather than just re-revealing the same ones.
+        <button
+          type="button"
+          onClick={() => onAsk(`Can you suggest more courses${term ? ` for ${term}` : ''}?`)}
+          className="course-list-more"
+        >
+          Suggest more courses
+          <Sparkles aria-hidden="true" />
         </button>
       )}
     </section>

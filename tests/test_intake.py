@@ -696,6 +696,73 @@ class SendPlanPdfRouteTests(UserDatabaseFixture, unittest.TestCase):
         self.assertNotIn("Connection refused", json.dumps(body))
         self.assertNotIn("Errno", json.dumps(body))
 
+    def test_include_profile_without_a_session_falls_back_to_pdf_only(self):
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_plan_pdf") as mock_pdf, \
+             patch("server.routes.intake.send_intake_export") as mock_export:
+            response = self.client.post(
+                "/intake/send-plan-pdf",
+                data={"email": "student@gettysburg.edu", "include_profile": "true"},
+                files={"pdf": ("plan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["email_status"], "sent")
+        mock_pdf.assert_called_once()
+        mock_export.assert_not_called()
+
+    def test_include_profile_with_no_saved_profile_falls_back_to_pdf_only(self):
+        token = self.client.post("/sessions").json()["token"]
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_plan_pdf") as mock_pdf, \
+             patch("server.routes.intake.send_intake_export") as mock_export:
+            response = self.client.post(
+                "/intake/send-plan-pdf",
+                data={"email": "student@gettysburg.edu", "include_profile": "true"},
+                files={"pdf": ("plan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+                headers={"X-Session-Id": token},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["email_status"], "sent")
+        mock_pdf.assert_called_once()
+        mock_export.assert_not_called()
+
+    def test_include_profile_with_a_saved_profile_attaches_the_pdf_to_the_export(self):
+        token = self.client.post("/sessions").json()["token"]
+        self.client.post("/intake/profile", json={"class_year": "Sophomore"}, headers={"X-Session-Id": token})
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_plan_pdf") as mock_pdf, \
+             patch("server.routes.intake.send_intake_export") as mock_export:
+            response = self.client.post(
+                "/intake/send-plan-pdf",
+                data={"email": "student@gettysburg.edu", "include_profile": "true"},
+                files={"pdf": ("plan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+                headers={"X-Session-Id": token},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["email_status"], "sent")
+        mock_pdf.assert_not_called()
+        mock_export.assert_called_once()
+        config, to_address, export_payload = mock_export.call_args[0]
+        self.assertEqual(to_address, "student@gettysburg.edu")
+        self.assertEqual(export_payload["class_year"], "Sophomore")
+        self.assertEqual(mock_export.call_args.kwargs.get("summary_pdf_bytes"), b"%PDF-1.4 fake")
+
+    def test_include_profile_false_never_reads_the_session(self):
+        token = self.client.post("/sessions").json()["token"]
+        self.client.post("/intake/profile", json={"class_year": "Sophomore"}, headers={"X-Session-Id": token})
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_plan_pdf") as mock_pdf, \
+             patch("server.routes.intake.send_intake_export") as mock_export:
+            response = self.client.post(
+                "/intake/send-plan-pdf",
+                data={"email": "student@gettysburg.edu"},
+                files={"pdf": ("plan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+                headers={"X-Session-Id": token},
+            )
+        self.assertEqual(response.status_code, 200)
+        mock_pdf.assert_called_once()
+        mock_export.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

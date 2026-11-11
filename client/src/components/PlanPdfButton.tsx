@@ -8,6 +8,9 @@ import { PlanPdfPreview } from './PlanPdfPreview';
 type PlanPdfButtonProps = {
   /** Printed on the PDF's header when the student has given a name. */
   studentName?: string | null;
+  /** Whether this session has a saved profile — the "Send to Email" popup
+   * only offers to attach it when there's something to attach. */
+  hasProfile?: boolean;
 };
 
 type Preview = { url: string; filename: string; blob: Blob };
@@ -16,7 +19,7 @@ type Preview = { url: string; filename: string; blob: Blob };
  * In the plan's header: builds the plan as a PDF, shows it for review, and saves it when the student
  * chooses to. The PDF library is large, so it loads on the first press rather than with the app.
  */
-export function PlanPdfButton({ studentName = null }: PlanPdfButtonProps) {
+export function PlanPdfButton({ studentName = null, hasProfile = false }: PlanPdfButtonProps) {
   const { plan } = useCoursePanel();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,8 +81,9 @@ export function PlanPdfButton({ studentName = null }: PlanPdfButtonProps) {
       {preview && (
         <PlanPdfPreview
           url={preview.url}
+          hasProfile={hasProfile}
           onDownload={() => savePdf(preview.url, preview.filename)}
-          onSendEmail={(email) => sendPlanPdfEmail(email, preview.blob, preview.filename)}
+          onSendEmail={(email, includeProfile) => sendPlanPdfEmail(email, preview.blob, preview.filename, includeProfile)}
           onClose={closePreview}
         />
       )}

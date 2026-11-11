@@ -10,10 +10,10 @@ describe('PlanPdfPreview', () => {
     sessionStorage.clear();
   });
 
-  const setup = (onSendEmail = vi.fn().mockResolvedValue({ status: 'sent' })) => {
+  const setup = (onSendEmail = vi.fn().mockResolvedValue({ status: 'sent' }), hasProfile = false) => {
     const onDownload = vi.fn();
     const onClose = vi.fn();
-    render(<PlanPdfPreview url="blob:test-pdf" onDownload={onDownload} onSendEmail={onSendEmail} onClose={onClose} />);
+    render(<PlanPdfPreview url="blob:test-pdf" hasProfile={hasProfile} onDownload={onDownload} onSendEmail={onSendEmail} onClose={onClose} />);
     return { onDownload, onClose, onSendEmail };
   };
 
@@ -50,20 +50,40 @@ describe('PlanPdfPreview', () => {
     expect(panelListener).not.toHaveBeenCalled();
   });
 
-  it('asks for an email the first time, then sends straight away once remembered', async () => {
+  it('asks for an email the first time, then sends straight away once remembered (no profile to ask about)', async () => {
     const { onSendEmail } = setup();
     fireEvent.click(screen.getByRole('button', { name: /send to email/i }));
     expect(screen.getByRole('dialog', { name: 'Send plan summary by email' })).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText('username'), { target: { value: 'jdoe' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-    await waitFor(() => expect(onSendEmail).toHaveBeenCalledWith('jdoe@gettysburg.edu'));
+    await waitFor(() => expect(onSendEmail).toHaveBeenCalledWith('jdoe@gettysburg.edu', false));
     await waitFor(() => expect(screen.getByText(/sent to jdoe@gettysburg\.edu/i)).toBeTruthy());
 
     cleanup();
     const second = setup(vi.fn().mockResolvedValue({ status: 'sent' }));
     fireEvent.click(screen.getByRole('button', { name: /send to email/i }));
     expect(screen.queryByRole('dialog', { name: 'Send plan summary by email' })).toBeNull();
-    await waitFor(() => expect(second.onSendEmail).toHaveBeenCalledWith('jdoe@gettysburg.edu'));
+    await waitFor(() => expect(second.onSendEmail).toHaveBeenCalledWith('jdoe@gettysburg.edu', false));
+  });
+
+  it('asks whether to also attach the profile when there is one, before sending', async () => {
+    const { onSendEmail } = setup(vi.fn().mockResolvedValue({ status: 'sent' }), true);
+    fireEvent.click(screen.getByRole('button', { name: /send to email/i }));
+    fireEvent.change(screen.getByPlaceholderText('username'), { target: { value: 'jdoe' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onSendEmail).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Also send your profile?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Include my profile' }));
+    await waitFor(() => expect(onSendEmail).toHaveBeenCalledWith('jdoe@gettysburg.edu', true));
+  });
+
+  it('"Just the PDF" sends without the profile', async () => {
+    const { onSendEmail } = setup(vi.fn().mockResolvedValue({ status: 'sent' }), true);
+    fireEvent.click(screen.getByRole('button', { name: /send to email/i }));
+    fireEvent.change(screen.getByPlaceholderText('username'), { target: { value: 'jdoe' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Just the PDF' }));
+    await waitFor(() => expect(onSendEmail).toHaveBeenCalledWith('jdoe@gettysburg.edu', false));
   });
 
   it('rejects a full address pasted into the username field', () => {

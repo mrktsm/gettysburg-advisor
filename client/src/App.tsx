@@ -206,7 +206,7 @@ export default function App() {
                 onAttach={setAttachment}
                 onFocusComposer={() => setComposerFocus((n) => n + 1)}
                 composer={renderComposer('docked')}
-                actions={<PlanPdfButton studentName={profile?.name ?? null} />}
+                actions={<PlanPdfButton studentName={profile?.name ?? null} hasProfile={profile !== null} />}
                 profileIncomplete={!SKIP_INTAKE && profileLoaded && profile === null}
                 onCompleteProfile={() => setActiveRightPanel('profile')}
                 profileName={profile?.name ?? null}
@@ -230,6 +230,7 @@ export default function App() {
                 onOpenMinorPanel={() => setActiveRightPanel((current) => (current === 'minor' ? null : 'minor'))}
                 onCloseMinorPanel={() => setActiveRightPanel((current) => (current === 'minor' ? null : current))}
                 onMinorFirstLoadResolved={handleMinorFirstLoadResolved}
+                onCloseAnyRightPanel={() => setActiveRightPanel(null)}
               />
             ) : screen === 'intake' ? (
               <IntakeBoard

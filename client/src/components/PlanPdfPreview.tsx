@@ -7,27 +7,38 @@ import type { ExportEmailResult } from '../session/intake';
 type PlanPdfPreviewProps = {
   /** An object URL for the finished PDF. */
   url: string;
+  /** Whether this session has a saved profile — only then does the "also
+   * send my profile?" question make sense to ask. */
+  hasProfile?: boolean;
   onDownload: () => void;
-  /** Sends the PDF to a `@gettysburg.edu` address; throws only on a
-   * validation error, same contract as `sendPlanPdfEmail`. */
-  onSendEmail: (email: string) => Promise<ExportEmailResult>;
+  /** Sends the PDF to a `@gettysburg.edu` address, optionally with the
+   * saved profile attached too; throws only on a validation error, same
+   * contract as `sendPlanPdfEmail`. */
+  onSendEmail: (email: string, includeProfile: boolean) => Promise<ExportEmailResult>;
   onClose: () => void;
 };
 
 /** Where the "Send to Email" flow is: idle, asking for an address it
- * doesn't already have remembered, mid-send, or settled either way. */
-type SendStep = 'idle' | 'need-email' | 'sending' | 'sent' | 'failed';
+ * doesn't already have remembered, asking whether to also attach the
+ * profile, mid-send, or settled either way. */
+type SendStep = 'idle' | 'need-email' | 'confirm-include' | 'sending' | 'sent' | 'failed';
 
 /**
  * The PDF in a window over the chat, shown before anything is saved. It is drawn on the page body
  * rather than inside the plan panel, whose slide-in transform would otherwise trap and clip it.
  */
-export function PlanPdfPreview({ url, onDownload, onSendEmail, onClose }: PlanPdfPreviewProps) {
+export function PlanPdfPreview({ url, hasProfile = false, onDownload, onSendEmail, onClose }: PlanPdfPreviewProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [sendStep, setSendStep] = useState<SendStep>('idle');
   const [emailUsername, setEmailUsername] = useState(() => getRememberedEmailUsername());
+  // Set once the address is known (remembered, or just typed and
+  // confirmed), while `confirm-include` asks the follow-up question before
+  // the actual send fires.
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [sendMessage, setSendMessage] = useState<string | null>(null);
   const sendingRef = useRef(false);
+
+  const cancelSteps: SendStep[] = ['need-email', 'confirm-include'];
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -35,7 +46,7 @@ export function PlanPdfPreview({ url, onDownload, onSendEmail, onClose }: PlanPd
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
-      if (sendStep === 'need-email') {
+      if (cancelSteps.includes(sendStep)) {
         setSendStep('idle');
         return;
       }
@@ -43,6 +54,7 @@ export function PlanPdfPreview({ url, onDownload, onSendEmail, onClose }: PlanPd
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onClose, sendStep]);
 
   // "Sent"/"failed" settle back to idle on their own, so the button returns
@@ -53,13 +65,13 @@ export function PlanPdfPreview({ url, onDownload, onSendEmail, onClose }: PlanPd
     return () => window.clearTimeout(timer);
   }, [sendStep]);
 
-  const attemptSend = async (email: string) => {
+  const attemptSend = async (email: string, includeProfile: boolean) => {
     if (sendingRef.current) return;
     sendingRef.current = true;
     setSendStep('sending');
     setSendMessage(null);
     try {
-      const result = await onSendEmail(email);
+      const result = await onSendEmail(email, includeProfile);
       setSendStep(result.status);
       setSendMessage(result.message ?? (result.status === 'sent' ? `Sent to ${email}.` : null));
     } catch (cause) {
@@ -70,10 +82,19 @@ export function PlanPdfPreview({ url, onDownload, onSendEmail, onClose }: PlanPd
     }
   };
 
+  // Once the address is known, either way, ask whether to also attach the
+  // profile when there's one to attach — otherwise there's nothing to ask, so
+  // go straight to sending just the PDF.
+  const proceedWithEmail = (email: string) => {
+    setPendingEmail(email);
+    if (hasProfile) setSendStep('confirm-include');
+    else attemptSend(email, false);
+  };
+
   const handleSendClick = () => {
     const remembered = getRememberedEmailUsername();
     if (remembered) {
-      attemptSend(`${remembered}@gettysburg.edu`);
+      proceedWithEmail(`${remembered}@gettysburg.edu`);
       return;
     }
     setSendStep('need-email');
@@ -86,7 +107,7 @@ export function PlanPdfPreview({ url, onDownload, onSendEmail, onClose }: PlanPd
     event.preventDefault();
     if (!trimmedUsername || usernameInvalid) return;
     rememberEmailUsername(trimmedUsername);
-    attemptSend(`${trimmedUsername}@gettysburg.edu`);
+    proceedWithEmail(`${trimmedUsername}@gettysburg.edu`);
   };
 
   const sendLabel = sendStep === 'sending' ? 'Sending…' : sendStep === 'sent' ? 'Sent' : sendStep === 'failed' ? 'Try again' : 'Send to Email';
@@ -112,7 +133,7 @@ export function PlanPdfPreview({ url, onDownload, onSendEmail, onClose }: PlanPd
               type="button"
               onClick={handleSendClick}
               aria-disabled={sendStep === 'sending'}
-              className="flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 text-[14px] text-gburg-blue hover:bg-[#f5f6f8] aria-disabled:cursor-wait aria-disabled:text-gburg-gray"
+              className="flex items-center gap-2 rounded-full bg-gburg-blue px-4 py-2 text-[14px] text-white hover:opacity-90 aria-disabled:cursor-wait aria-disabled:opacity-60"
             >
               <Mail className="size-4" aria-hidden="true" /> {sendLabel}
             </button>
@@ -181,6 +202,43 @@ export function PlanPdfPreview({ url, onDownload, onSendEmail, onClose }: PlanPd
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Same pattern as the intake board's own post-save prompt: asks whether to
+          also attach the saved profile, so the student can resume from it later. */}
+      {sendStep === 'confirm-include' && pendingEmail && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Also send your profile?"
+          onClick={(event) => event.stopPropagation()}
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/30 px-4"
+        >
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-[0_20px_50px_rgb(1_14_36/0.2)]">
+            <h2 className="mb-1 font-serif text-[19px] font-normal tracking-[-0.01em] text-gburg-blue">
+              Also send a copy of your profile?
+            </h2>
+            <p className="mb-5 font-ui text-[13px] text-gburg-gray">
+              You can use it to pick up where you left off on a later visit.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => attemptSend(pendingEmail, false)}
+                className="rounded-full border-[1.5px] border-gburg-blue px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand"
+              >
+                Just the PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => attemptSend(pendingEmail, true)}
+                className="rounded-full bg-gburg-blue px-6 py-2.5 font-ui text-[15px] font-medium text-white transition-colors hover:bg-[#0a3f87]"
+              >
+                Include my profile
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>,

@@ -85,6 +85,9 @@ type ConversationProps = {
   onOpenMinorPanel: () => void;
   onCloseMinorPanel: () => void;
   onMinorFirstLoadResolved: (success: boolean) => void;
+  /** Closes whichever right-edge panel is open — called when course details
+   * or the plan opens, so only one panel is ever open at a time. */
+  onCloseAnyRightPanel: () => void;
 };
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
@@ -118,6 +121,7 @@ export function Conversation({
   onOpenMinorPanel,
   onCloseMinorPanel,
   onMinorFirstLoadResolved,
+  onCloseAnyRightPanel,
 }: ConversationProps) {
   const lastTurnRef = useRef<HTMLElement>(null);
   const profileTriggerRef = useRef<HTMLButtonElement>(null);
@@ -244,7 +248,15 @@ export function Conversation({
       </button>
       </>}
 
-      <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount} planActions={actions} planRequests={planRequests}>
+      <CoursePanelProvider
+        onAttach={onAttach}
+        onFocusComposer={onFocusComposer}
+        closeKey={turnCount}
+        planActions={actions}
+        planRequests={planRequests}
+        rightPanelOpen={rightPanelOpen}
+        onPanelOpen={onCloseAnyRightPanel}
+      >
         {(panel, kind) => {
           // True exactly when `ChatColumn`'s own `side` prop below is -- the
           // chat column is actually narrowed by an open panel (either the
