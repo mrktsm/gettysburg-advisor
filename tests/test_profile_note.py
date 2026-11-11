@@ -151,10 +151,10 @@ class SystemInstructionRequirementsIntegrationTests(unittest.TestCase):
 
     def test_without_requirements_db_path_the_section_is_simply_omitted(self):
         text = system_instruction(self.catalog_db, profile=_profile())
-        self.assertNotIn("Still needed", text)
+        self.assertNotIn("toward graduation (prioritize a course", text)
 
     def test_a_requirements_db_error_does_not_break_the_rest_of_the_instructions(self):
         missing_db = Path(self.directory.name) / "absent.db"
         text = system_instruction(self.catalog_db, profile=_profile(interests=["Art"]), requirements_db_path=missing_db)
-        self.assertNotIn("Still needed", text)
+        self.assertNotIn("toward graduation (prioritize a course", text)
         self.assertIn("Interests: Art.", text)

@@ -17,7 +17,8 @@ def _to_contents(messages) -> list[types.Content]:
         for message in messages
     ]
 
-def stream_reply(messages, *, db_path, profile=None, user_db_path=None, session_token=None, requirements_db_path=None):
+def stream_reply(messages, *, db_path, profile=None, user_db_path=None, session_token=None,
+                  requirements_db_path=None, already_shown=None):
     """Stream reply text as plain strings, and each tool call as an event dict.
 
     A tool event is yielded before the call runs, so the UI can say what it is
@@ -33,7 +34,12 @@ def stream_reply(messages, *, db_path, profile=None, user_db_path=None, session_
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
     )
     budget = ToolBudget(MAX_TOOL_CALLS)
-    shown_ids = set()
+    # Seeded with every course the client already showed earlier in the
+    # conversation (not just this reply) — split_display's own dedup then
+    # strips a repeat from show_courses's cards no matter how far back it was
+    # first shown, a hard backstop on top of the "(Courses shown: ...)" note
+    # the model is merely told to read.
+    shown_ids = set(already_shown or ())
     # Whether the student has been given anything yet: words, or cards. A closing message may be empty.
     delivered = False
     with Client(api_key=os.environ["API_KEY"], http_options=types.HttpOptions(timeout=60000)) as client:

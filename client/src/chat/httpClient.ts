@@ -55,11 +55,26 @@ export const httpClient: ChatClient = {
     });
 
     const payload = history.filter((message) => message.role !== 'assistant' || message.content.trim());
+
+    // Every course shown anywhere earlier in this conversation (not just the
+    // immediately preceding reply) — a hard, server-enforced "don't show this
+    // again" list, on top of the "(Courses shown: ...)" note above. That note
+    // is only a hint the model reads; this is checked in the tool dispatch
+    // itself, so a repeat is stripped even if the model tries anyway.
+    const alreadyShown = [
+      ...new Set(
+        messages.flatMap((message) => message.parts ?? [])
+          .flatMap((part) => (part.type === 'courses' ? part.courses : []))
+          .map((course) => course.id || course.code),
+      ),
+    ];
+
     const response = await apiFetch('/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         messages: payload,
+        ...(alreadyShown.length > 0 && { already_shown: alreadyShown }),
       }),
       signal,
     });

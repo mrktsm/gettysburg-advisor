@@ -171,11 +171,15 @@ describe('HTTP chat history keeps the cards the student can point at', () => {
     id: code, code, title: `${code} title`, term, credits: 1, summary: '', description: '', prerequisites: '', sections: [],
   });
 
-  async function sent(messages: Message[]) {
+  async function body(messages: Message[]) {
     const t = transport();
     t.source.close();
     await t.iterator(messages).next();
-    return JSON.parse(t.fetch.mock.calls[0][1]?.body as string).messages;
+    return JSON.parse(t.fetch.mock.calls[0][1]?.body as string);
+  }
+
+  async function sent(messages: Message[]) {
+    return (await body(messages)).messages;
   }
 
   it('names the courses shown, attached to the NEXT message rather than the reply itself', async () => {
@@ -232,5 +236,44 @@ describe('HTTP chat history keeps the cards the student can point at', () => {
       },
     ]);
     expect(messages[1].content).toBe('Here you go.\n\nCourses shown: AFS 131: AFS 131 title (Fall 2026)');
+  });
+});
+
+describe('HTTP chat already_shown — a hard, server-checked dedup list', () => {
+  const card = (code: string, term: string, id = code): CourseCardData => ({
+    id, code, title: `${code} title`, term, credits: 1, summary: '', description: '', prerequisites: '', sections: [],
+  });
+
+  async function body(messages: Message[]) {
+    const t = transport();
+    t.source.close();
+    await t.iterator(messages).next();
+    return JSON.parse(t.fetch.mock.calls[0][1]?.body as string);
+  }
+
+  it('omits already_shown entirely when nothing has been shown yet', async () => {
+    const payload = await body([{ id: 'u1', role: 'user', content: 'Suggest some courses' }]);
+    expect(payload.already_shown).toBeUndefined();
+  });
+
+  it('collects every course id shown anywhere earlier in the conversation, not just the last reply', async () => {
+    const payload = await body([
+      { id: 'u1', role: 'user', content: 'Suggest some courses' },
+      { id: 'a1', role: 'assistant', content: '', parts: [{ type: 'courses', courses: [card('AFS 131', 'Fall 2026', 'id-afs')] }] },
+      { id: 'u2', role: 'user', content: 'More please' },
+      { id: 'a2', role: 'assistant', content: '', parts: [{ type: 'courses', courses: [card('ANTH 103', 'Fall 2026', 'id-anth')] }] },
+      { id: 'u3', role: 'user', content: 'More please' },
+    ]);
+    expect(payload.already_shown.sort()).toEqual(['id-afs', 'id-anth']);
+  });
+
+  it('falls back to the code when a card has no id, and dedupes repeats', async () => {
+    const noId = { ...card('ANTH 103', 'Fall 2026'), id: '' };
+    const payload = await body([
+      { id: 'u1', role: 'user', content: 'Suggest some courses' },
+      { id: 'a1', role: 'assistant', content: '', parts: [{ type: 'courses', courses: [noId, noId] }] },
+      { id: 'u2', role: 'user', content: 'More please' },
+    ]);
+    expect(payload.already_shown).toEqual(['ANTH 103']);
   });
 });

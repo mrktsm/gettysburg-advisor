@@ -48,6 +48,13 @@ class Message(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=50)
+    # Every course the client has already shown anywhere earlier in this
+    # conversation (course card id, or code when there's no id) — a hard,
+    # server-enforced "don't show this again" list, checked in the tool
+    # dispatch itself (split_display's own dedup, widened to span the whole
+    # conversation instead of just one reply) rather than left to the model's
+    # own judgment from the "(Courses shown: ...)" note alone.
+    already_shown: list[str] = Field(default_factory=list, max_length=500)
 
     @model_validator(mode="after")
     def validate_conversation(self):
@@ -84,6 +91,7 @@ def chat(request: ChatRequest, http_request: Request, x_session_id: str | None =
             request.messages, db_path=http_request.app.state.database_path, profile=profile,
             user_db_path=http_request.app.state.user_database_path, session_token=x_session_id,
             requirements_db_path=http_request.app.state.requirements_database_path,
+            already_shown=request.already_shown,
         ):
             yield json.dumps(event) + "\n"
 

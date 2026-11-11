@@ -4,9 +4,11 @@ import type { CourseCardData } from '../types/course';
 import { CourseCard } from './CourseCard';
 import { useCoursePanel } from '../chat/coursePanel';
 
-/** Cards shown before "Show more courses" — past this, a long list is
- * collapsed rather than pushing the composer far down the page. */
-const VISIBLE_AT_FIRST = 4;
+/** Cards shown before "Show more courses" — matches the usual six-course
+ * suggestion (`prompt.py`'s "A usual semester is six courses"), so a normal
+ * list shows in full; past this, a longer list is collapsed rather than
+ * pushing the composer far down the page. */
+const VISIBLE_AT_FIRST = 6;
 
 export function CourseRecommendations({ courses, onAsk }: { courses: CourseCardData[]; onAsk: (text: string) => void }) {
   const { openId, saved, open, toggleSave } = useCoursePanel();

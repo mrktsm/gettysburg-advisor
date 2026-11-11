@@ -50,8 +50,16 @@ def test_requirement_question_does_not_prefetch_knowledge():
     assert reply.call_args.kwargs == {
         "db_path": create_app().state.database_path, "profile": None,
         "user_db_path": create_app().state.user_database_path, "session_token": None,
-        "requirements_db_path": create_app().state.requirements_database_path,
+        "requirements_db_path": create_app().state.requirements_database_path, "already_shown": [],
     }
+
+
+def test_already_shown_defaults_to_empty_and_is_forwarded_when_given():
+    messages = [{"role": "user", "content": "Suggest more courses"}]
+    with patch("server.services.chat.stream_reply", return_value=iter(["More courses coming up."])) as reply:
+        with TestClient(create_app()) as client:
+            client.post("/chat", json={"messages": messages, "already_shown": ["010-ECON 103", "ECON 241"]})
+    assert reply.call_args.kwargs["already_shown"] == ["010-ECON 103", "ECON 241"]
 
 
 def test_attached_course_reaches_the_model():

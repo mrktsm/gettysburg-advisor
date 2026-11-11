@@ -460,10 +460,11 @@ def split_display(name, result, shown_ids=None):
     summary = {key: value for key, value in result.items() if key != "cards"}
     if repeated:
         summary["already_shown"] = repeated
-        summary["note"] = ("Those were already shown to the student in this reply, so they were not shown again. "
-                           "A student takes a course once, so each one belongs under a single semester. "
-                           "Do not call show_courses again for them; if a list is short, choose different "
-                           "courses, otherwise finish your reply.")
+        summary["note"] = ("Those were already shown to the student earlier in this conversation (or already in "
+                           "this reply), so they were not shown again. A student takes a course once, so each one "
+                           "belongs under a single semester. Do not call show_courses again for them; search more "
+                           "broadly for different courses instead, and only finish your reply once you've actually "
+                           "tried that.")
     if not cards:
         summary["status"] = "already_shown"
         return summary, None
