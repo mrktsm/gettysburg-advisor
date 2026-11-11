@@ -113,6 +113,11 @@ export function CatalogSearch<T>({
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Set right before `add()` refocuses the input, so the resulting focus
+  // event (indistinguishable from a real user click/tab into the box)
+  // doesn't immediately reopen the list `add()` just closed — consumed by
+  // the very next focus, so a genuine later focus still opens it as usual.
+  const suppressReopenRef = useRef(false);
 
   const selectedIds = new Set(items.map((item) => getId(item).toLowerCase()));
   const trimmed = query.trim();
@@ -137,6 +142,8 @@ export function CatalogSearch<T>({
     onAdd(option);
     setQuery('');
     setHighlightedIndex(0);
+    setOpen(false);
+    suppressReopenRef.current = true;
     inputRef.current?.focus();
   };
 
@@ -208,6 +215,10 @@ export function CatalogSearch<T>({
             }}
             onFocus={() => {
               cancelClose();
+              if (suppressReopenRef.current) {
+                suppressReopenRef.current = false;
+                return;
+              }
               setOpen(true);
             }}
             onBlur={closeSoon}

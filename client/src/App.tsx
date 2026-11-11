@@ -208,6 +208,8 @@ export default function App() {
                 onFocusComposer={() => setComposerFocus((n) => n + 1)}
                 composer={renderComposer('docked')}
                 actions={<PlanPdfButton studentName={profile?.name ?? null} hasProfile={profile !== null} />}
+                studentName={profile?.name ?? null}
+                hasProfile={profile !== null}
                 profileIncomplete={!SKIP_INTAKE && profileLoaded && profile === null}
                 onCompleteProfile={() => setActiveRightPanel('profile')}
                 profileName={profile?.name ?? null}
@@ -219,6 +221,7 @@ export default function App() {
                 onOpenProfilePanel={() => setActiveRightPanel((current) => (current === 'profile' ? null : 'profile'))}
                 onCloseProfilePanel={() => setActiveRightPanel((current) => (current === 'profile' ? null : current))}
                 onProfileSaved={setProfile}
+                profile={profile}
                 curriculumPanelOpen={curriculumPanelOpen}
                 onOpenCurriculumPanel={() => setActiveRightPanel((current) => (current === 'curriculum' ? null : 'curriculum'))}
                 onCloseCurriculumPanel={() => setActiveRightPanel((current) => (current === 'curriculum' ? null : current))}

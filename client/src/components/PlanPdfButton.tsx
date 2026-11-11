@@ -90,3 +90,20 @@ export function PlanPdfButton({ studentName = null, hasProfile = false }: PlanPd
     </div>
   );
 }
+
+/**
+ * A second way to reach the same summarize action, floating over the
+ * chat's bottom-left corner — the plan's own header already has one once
+ * "Your plan" is open (`PlanPdfButton` above), so this one hides itself
+ * exactly then rather than showing a redundant second control right next
+ * to the first.
+ */
+export function ChatCornerSummarizeButton(props: PlanPdfButtonProps) {
+  const { planOpen } = useCoursePanel();
+  if (planOpen) return null;
+  return (
+    <div className="chat-corner-summarize">
+      <PlanPdfButton {...props} />
+    </div>
+  );
+}

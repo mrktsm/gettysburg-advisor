@@ -54,6 +54,20 @@ describe('CatalogSearch typed-without-spaces matching', () => {
   });
 });
 
+describe('CatalogSearch closes on selection', () => {
+  it('closes the suggestion list after clicking an option, surviving the refocus that follows it', () => {
+    renderSearch();
+    const input = screen.getByLabelText('Search courses');
+    fireEvent.focus(input);
+    expect(screen.getByText('CS 111 — Introduction to Computer Science')).toBeTruthy();
+    // `add()` itself refocuses the input right after closing the list —
+    // without the suppress-reopen guard, that refocus would immediately
+    // reopen it, so this also exercises that fix.
+    fireEvent.click(screen.getByText('CS 111 — Introduction to Computer Science'));
+    expect(screen.queryByText('CS 216 — Data Structures and Algorithms')).toBeNull();
+  });
+});
+
 describe('CatalogSearch suggestion list sizing', () => {
   it('caps the open suggestion list height and scrolls instead of growing unbounded', () => {
     renderSearch();

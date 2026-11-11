@@ -72,13 +72,22 @@ type DegreeProgressPanelProps = {
    * `App.tsx` auto-opens the panel only on `true`, and only the first time
    * this fires this session. */
   onFirstLoadResolved: (success: boolean) => void;
+  /** Bumps (a new value, e.g. the profile's own `captured_at`) every time
+   * the session's saved profile changes anywhere -- "My Profile", the
+   * intake board, or the chat's own `update_profile` tool. Triggers fetch
+   * #3 below, so a change made *while this panel is already open* (e.g.
+   * the student tells the chat "I completed CS 111" with "Gettysburg
+   * Curriculum" still open) shows up live instead of waiting for a
+   * close/reopen. `null` (no profile yet) is never treated as a change in
+   * itself. */
+  profileVersion?: string | null;
 };
 
 /**
  * The "Gettysburg Curriculum" panel (spec-3-2): a shared, generic shell
  * mirroring `ProfilePanel.tsx`'s own (side panel on wide screens, modal
  * sheet on narrow; conversation and composer stay fully interactive
- * underneath). Fetches twice, for two different reasons:
+ * underneath). Fetches up to three times, for three different reasons:
  *   1. On mount, gated by `enabled`, independent of `open` -- since this
  *      fetch is what decides whether the panel auto-opens in the first
  *      place (AD-15), not a reaction to the student opening it. A remount
@@ -89,6 +98,9 @@ type DegreeProgressPanelProps = {
  *      Profile") while this panel sat closed is never shown as stale data
  *      the next time the student opens it (spec-3-2 amendment -- a real
  *      bug found by hand-testing, not a design choice).
+ *   3. Every time `profileVersion` changes while already `open` -- the
+ *      same staleness problem as #2, but for a change that happens while
+ *      the panel is sitting open rather than closed.
  */
 export function DegreeProgressPanel({
   programId,
@@ -99,6 +111,7 @@ export function DegreeProgressPanel({
   fetchProgress,
   emptyMessage = "You haven't declared or indicated an intended selection yet.",
   onFirstLoadResolved,
+  profileVersion = null,
 }: DegreeProgressPanelProps) {
   const layout: 'side' | 'sheet' = useMediaQuery(WIDE_QUERY) ? 'side' : 'sheet';
 
@@ -171,6 +184,32 @@ export function DegreeProgressPanel({
       cancelled = true;
     };
   }, [open, enabled]);
+
+  // Tracks `profileVersion`'s previous value so fetch #3 below can tell a
+  // genuine change apart from every other render (e.g. `open` toggling,
+  // which has its own effect above) -- same pattern as `wasOpenRef`.
+  const lastProfileVersionRef = useRef(profileVersion);
+
+  // Fetch #3: a profile change arriving while this panel is already open
+  // (e.g. the chat's own `update_profile` tool firing mid-conversation) --
+  // refetches immediately instead of waiting for a close/reopen. A change
+  // while closed is left to fetch #2 above once the student does reopen;
+  // this effect only records it (via the ref) so that later transition
+  // doesn't also think it's "new" a second time.
+  useEffect(() => {
+    if (lastProfileVersionRef.current === profileVersion) return;
+    lastProfileVersionRef.current = profileVersion;
+    if (!enabled || !open) return;
+    let cancelled = false;
+    fetchProgressRef.current().then((next) => {
+      if (cancelled) return;
+      setResult(next);
+      if (next.status === 'ok') setActiveIndex(defaultActiveIndex(next.programs));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [profileVersion, open, enabled]);
 
   useEffect(() => {
     if (open) {

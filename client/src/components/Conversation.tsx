@@ -10,6 +10,7 @@ import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../
 import { ConversationTurn } from './ConversationTurn';
 import { CoursePanelProvider, type PlanRequest } from './CourseDetailsPanel';
 import { PlanButton } from './PlanPanel';
+import { ChatCornerSummarizeButton } from './PlanPdfButton';
 import { ProfilePanel } from './ProfilePanel';
 import { DegreeProgressPanel } from './DegreeProgressPanel';
 
@@ -44,6 +45,11 @@ type ConversationProps = {
   composer: ReactNode;
   /** Buttons for the plan panel's header (the PDF download). */
   actions?: ReactNode;
+  /** Forwarded to the bottom-left corner "Summarize" button — a second way
+   * to reach the same action as `actions` above, for when "Your plan"
+   * isn't open (see `ChatCornerSummarizeButton`). */
+  studentName?: string | null;
+  hasProfile?: boolean;
   /** True whenever this session has no saved profile yet. */
   profileIncomplete?: boolean;
   onCompleteProfile?: () => void;
@@ -57,6 +63,12 @@ type ConversationProps = {
   onOpenProfilePanel: () => void;
   onCloseProfilePanel: () => void;
   onProfileSaved: (profile: Profile) => void;
+  /** The session's current saved profile, as `App.tsx` sees it — including
+   * a change the chat's own `update_profile` tool just made. Forwarded to
+   * `ProfilePanel` and each `DegreeProgressPanel` instance so a panel
+   * that's already open picks up that change live, instead of showing
+   * stale data until the student closes and reopens it. */
+  profile: Profile | null;
   /** The "Gettysburg Curriculum" panel (spec-3-2) — the first instantiation
    * of the shared `DegreeProgressPanel` shell (Epic 4's Major Requirement
    * panel reuses it with a different `programId`/`title`). Mutually
@@ -102,6 +114,8 @@ export function Conversation({
   onFocusComposer,
   composer,
   actions,
+  studentName,
+  hasProfile,
   profileIncomplete,
   onCompleteProfile,
   profileName,
@@ -109,6 +123,7 @@ export function Conversation({
   onOpenProfilePanel,
   onCloseProfilePanel,
   onProfileSaved,
+  profile,
   curriculumPanelOpen,
   onOpenCurriculumPanel,
   onCloseCurriculumPanel,
@@ -129,6 +144,11 @@ export function Conversation({
   const majorTriggerRef = useRef<HTMLButtonElement>(null);
   const minorTriggerRef = useRef<HTMLButtonElement>(null);
   const turnCount = turns.length;
+  // Bumps on every save (a fresh `intake_profiles` row, server-side) —
+  // `DegreeProgressPanel`'s live-refresh effect keys on this, not on
+  // `profile` itself, so an unrelated re-render of `App` doesn't trigger a
+  // refetch via a merely-new-but-unchanged profile object reference.
+  const profileVersion = profile?.captured_at ?? null;
   // Courses the advisor put in the plan because the student asked, each named by its reply and place in it.
   const planRequests: PlanRequest[] = turns.flatMap(({ assistant }) =>
     (assistant?.parts ?? []).flatMap((part, index) => (part.type === 'plan' ? [{ key: `${assistant!.id}:${index}`, courses: part.courses }] : [])));
@@ -285,6 +305,7 @@ export function Conversation({
             <div className="chat-actions">
               <PlanButton />
             </div>
+            <ChatCornerSummarizeButton studentName={studentName} hasProfile={hasProfile} />
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom.
                 md:pl-60 only while narrowed, reserving extra room on the LEFT only (never shifting the
@@ -303,6 +324,17 @@ export function Conversation({
                   left padding, so message text lines up with the input text. Beside the course panel
                   the inset goes, as on phones, so messages span the composer's width. */}
               <div className={cn('mx-auto flex w-full max-w-3xl flex-col', panel !== 'side' && 'md:px-[30px]')}>
+                {/* Reached only right after the intake board saves (or a resumed upload) — every
+                    other way into this screen already has at least one turn by the time it mounts
+                    (the Welcome screen sends the student's own first message before switching here).
+                    Without this, that transition landed on a silently empty chat with no cue to type
+                    anything. Never shown once there's a real turn, or while the profile is still
+                    incomplete (`ProfileDisclosure` covers that case instead, inline under a reply). */}
+                {turnCount === 0 && !profileIncomplete && (
+                  <div className="rounded-2xl border border-black/[0.06] bg-gburg-sand/50 px-4 py-3 font-ui text-[15px] leading-snug text-gburg-gray">
+                    Your profile is all set. Ask me anything — course recommendations, requirement checks, or building your schedule — to get started.
+                  </div>
+                )}
                 {turns.map((turn, index) => (
                   <ConversationTurn
                     key={turn.user.id}
@@ -358,7 +390,7 @@ export function Conversation({
           via `App.tsx`'s single `activeRightPanel` state (spec-3-2
           amendment) — opening one closes the other, so these are never both
           open at once. */}
-      <ProfilePanel open={profilePanelOpen} onClose={closeProfilePanel} onProfileSaved={onProfileSaved} />
+      <ProfilePanel open={profilePanelOpen} onClose={closeProfilePanel} onProfileSaved={onProfileSaved} profile={profile} />
 
       {/* The first instantiation of the shared `DegreeProgressPanel` shell
           (spec-3-2). */}
@@ -370,6 +402,7 @@ export function Conversation({
         onClose={closeCurriculumPanel}
         fetchProgress={() => fetchDegreeProgress('curriculum')}
         onFirstLoadResolved={onCurriculumFirstLoadResolved}
+        profileVersion={profileVersion}
       />
 
       {/* The second instantiation of the shared `DegreeProgressPanel` shell
@@ -384,6 +417,7 @@ export function Conversation({
         fetchProgress={fetchMajorProgress}
         emptyMessage="You haven't declared or indicated an intended major yet."
         onFirstLoadResolved={onMajorFirstLoadResolved}
+        profileVersion={profileVersion}
       />
 
       {/* The third instantiation of the shared `DegreeProgressPanel` shell
@@ -398,6 +432,7 @@ export function Conversation({
         fetchProgress={fetchMinorProgress}
         emptyMessage="You haven't declared or indicated an intended minor yet."
         onFirstLoadResolved={onMinorFirstLoadResolved}
+        profileVersion={profileVersion}
       />
     </motion.section>
   );
