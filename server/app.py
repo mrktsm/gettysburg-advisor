@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI
 from server.config import database_path, requirements_database_path, session_idle_minutes, user_database_path
+from server.services.conversations import ConversationStore
 from server.routes.courses import router
 from server.routes.chat import router as chat_router
 from server.routes.sessions import router as sessions_router
@@ -61,6 +62,7 @@ def create_app(db_path=None, user_db_path=None, requirements_db_path=None, start
     app = FastAPI(title="Course Advisor API", version="0.1.0", lifespan=lifespan)
     app.state.database_path = Path(db_path) if db_path is not None else database_path()
     app.state.user_database_path = Path(user_db_path) if user_db_path is not None else user_database_path()
+    app.state.conversations = ConversationStore()
     app.state.requirements_database_path = (
         Path(requirements_db_path) if requirements_db_path is not None else requirements_database_path()
     )

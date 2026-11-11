@@ -1,5 +1,6 @@
 """Streaming text generation via the Gemini API."""
 import os
+from datetime import datetime, timezone
 from google.genai import Client, types
 from server.llm.tools import TOOL_DECLARATIONS, execute_tool, split_display
 
@@ -18,14 +19,16 @@ def _to_contents(messages) -> list[types.Content]:
     ]
 
 def stream_reply(messages, *, db_path, profile=None, user_db_path=None, session_token=None,
-                  requirements_db_path=None, already_shown=None):
+                  requirements_db_path=None, already_shown=None, history=None, on_complete=None):
     """Stream reply text as plain strings, and each tool call as an event dict.
 
     A tool event is yielded before the call runs, so the UI can say what it is
     waiting on during the gap between the question and the first words. A
     show_courses call also yields a courses event with the cards to display.
     """
-    contents = _to_contents(messages)
+    contents = [types.Content.model_validate(item) for item in (history or [])]
+    start = len(contents)
+    contents.extend(_to_contents(messages))
     config = types.GenerateContentConfig(
         system_instruction=system_instruction(db_path, profile=profile, requirements_db_path=requirements_db_path),
         tools=[types.Tool(function_declarations=[
@@ -46,7 +49,7 @@ def stream_reply(messages, *, db_path, profile=None, user_db_path=None, session_
         while True:
             parts = []
             for chunk in client.models.generate_content_stream(
-                model=os.environ["MODEL"], contents=contents, config=config,
+                model=os.environ["MODEL"], contents=contents, config=config,  # type: ignore[arg-type]
             ):
                 if not chunk.candidates or not chunk.candidates[0].content:
                     continue
@@ -59,6 +62,10 @@ def stream_reply(messages, *, db_path, profile=None, user_db_path=None, session_
             if not calls:
                 if not delivered and not any(part.text and not part.thought for part in parts):
                     raise RuntimeError("Gemini returned no reply")
+                contents.append(types.Content(role="model", parts=parts))
+                if on_complete:
+                    on_complete([item.model_dump(mode="json", exclude_none=True)
+                                 for item in contents[start:]])
                 return
             # Keep original parts, including thought signatures, for Gemini.
             contents.append(types.Content(role="model", parts=parts))
@@ -74,6 +81,7 @@ def stream_reply(messages, *, db_path, profile=None, user_db_path=None, session_
                     if display:
                         delivered = True
                         yield display
+                    result = {**result, "retrieved_at": datetime.now(timezone.utc).isoformat()}
                 else:
                     result = BUDGET_SPENT
                 responses.append(types.Part(function_response=types.FunctionResponse(

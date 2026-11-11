@@ -85,6 +85,12 @@ export function useChat(client: ChatClient, initialMessages: Message[] = [], onP
       try {
         for await (const event of client.stream(history.filter((message) => !message.cancelled), controller.signal)) {
           if (controller.signal.aborted || requestRef.current !== request) break;
+          if (event.type === 'context') {
+            updateMessages((current) => current.map((message) =>
+              message.id === reply.id ? { ...message, contextId: event.context_id } : message,
+            ));
+            continue;
+          }
           if (event.type === 'tool') {
             setTool({ name: event.name, arguments: event.arguments });
             continue;

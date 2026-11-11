@@ -305,7 +305,6 @@ export function Conversation({
             <div className="chat-actions">
               <PlanButton />
             </div>
-            <ChatCornerSummarizeButton studentName={studentName} hasProfile={hasProfile} />
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom.
                 md:pl-60 only while narrowed, reserving extra room on the LEFT only (never shifting the
@@ -378,6 +377,14 @@ export function Conversation({
                   : clearTriggers ? 'md:pl-60 md:pr-12' : 'md:px-12',
               )}
             >
+              {/* Shares this wrapper's own `pt-20`/`pb-5` as its own padding, so its flex row's
+                  content-box height exactly matches the composer's rendered height below --
+                  the corner Summarize button centers against that real height, never a guessed
+                  pixel offset, and stays correct even as the composer grows for a multi-line
+                  message. */}
+              <div className="pointer-events-none absolute inset-0 flex items-center pb-5 pl-4 pt-20">
+                <ChatCornerSummarizeButton studentName={studentName} hasProfile={hasProfile} />
+              </div>
               <div className="pointer-events-auto mx-auto flex w-full max-w-3xl justify-center">{composer}</div>
             </div>
           </ChatColumn>

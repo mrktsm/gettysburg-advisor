@@ -668,20 +668,6 @@
   .chat-actions { z-index: 55; }
 }
 
-/* A second way to the same "Summarize" action, over the chat's bottom-left corner. `bottom: 20px`
-   matches the composer's own `pb-5` inset from the viewport's bottom edge exactly, so this button's
-   bottom edge sits level with the composer's -- the same baseline, not a guess at its internal
-   padding. Hidden entirely (see `ChatCornerSummarizeButton`) while "Your plan" is open, since its
-   header already has this same button then. */
-.chat-corner-summarize {
-  position: absolute;
-  bottom: 20px;
-  left: 16px;
-  z-index: 40;
-}
-@media (min-width: 1024px) {
-  .chat-corner-summarize { z-index: 55; }
-}
 .plan-button {
   display: inline-flex;
   height: 44px;

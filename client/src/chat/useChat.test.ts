@@ -167,7 +167,7 @@ describe('chat cancellation', () => {
       const { client, requests } = controlledClient();
       const earlier: Message[] = [
         { id: 'earlier-user', role: 'user', content: 'Use Fall 2026' },
-        { id: 'earlier-reply', role: 'assistant', content: 'I will use Fall 2026.' },
+        { id: 'earlier-reply', role: 'assistant', content: 'I will use Fall 2026.', contextId: 'completed-context' },
       ];
       const { result } = renderHook(() => useChat(client, earlier));
       act(() => result.current.send('Tell me about MATH 321'));
@@ -185,6 +185,7 @@ describe('chat cancellation', () => {
       expect(requests[1].history.map((message) => message.content)).toEqual([
         ...earlier.map((message) => message.content), 'Tell me about MATH 331',
       ]);
+      expect(requests[1].history[1].contextId).toBe('completed-context');
       const stopped = result.current.messages.filter((message) => message.cancelled);
       expect(stopped[0].content).toBe('Tell me about MATH 321');
       expect(stopped).toHaveLength(phase === 'reasoning' ? 1 : 2);
@@ -208,6 +209,25 @@ describe('chat cancellation', () => {
     expect(result.current.error).toBe('Network unavailable');
     expect(result.current.status).toBe('idle');
     expect(result.current.messages).toHaveLength(1);
+  });
+
+  it('keeps checkpoints on completed replies and branches retry from the previous reply', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client));
+    act(() => result.current.send('Math requirements'));
+    await act(async () => requests[0].next.resolve({ type: 'text', text: 'Requirements' }));
+    await act(async () => requests[0].next.resolve({ type: 'context', context_id: 'first' }));
+    await act(async () => requests[0].next.resolve(undefined));
+    expect(result.current.messages.at(-1)?.contextId).toBe('first');
+    expect(result.current.messages.at(-1)?.parts).toEqual([{ type: 'text', text: 'Requirements' }]);
+    act(() => result.current.send('Which are electives?'));
+    expect(requests[1].history[1].contextId).toBe('first');
+    await act(async () => requests[1].next.resolve({ type: 'text', text: 'Electives' }));
+    await act(async () => requests[1].next.resolve({ type: 'context', context_id: 'second' }));
+    await act(async () => requests[1].next.resolve(undefined));
+    act(() => result.current.retry());
+    expect(requests[2].history.map((m) => m.contextId).filter(Boolean)).toEqual(['first']);
+    await act(async () => requests[2].next.resolve(undefined));
   });
 
   it('aborts on unmount and ignores late failures', async () => {

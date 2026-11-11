@@ -69,7 +69,7 @@ Everything the UI needs from a backend is this one type (`src/types.ts`):
 
 ```ts
 type ChatClient = {
-  stream(messages: Message[], signal: AbortSignal): AsyncIterable<string>;
+  stream(messages: Message[], signal: AbortSignal): AsyncIterable<ChatEvent>;
 };
 ```
 
@@ -90,6 +90,13 @@ It yields the reply in pieces. The UI appends each piece and animates the new wo
 {"type": "text", "text": "CS 112 "}
 {"type": "error", "message": "..."}
 ```
+
+The HTTP client sends `conversation_id` using the first user message ID. It stores
+a final `context` event's `context_id` on the completed assistant message and sends
+only messages after that checkpoint next time. Tool results remain on the server.
+An HTTP 409 retries once with bounded visible text history. Retry replaces the
+last reply and branches from its preceding checkpoint; stop preserves partial
+text without committing partial tool history.
 
 `error` lines surface in the UI with a "Try again" button. A plain-text stream also works: any line that isn't JSON is shown as-is.
 
@@ -148,4 +155,4 @@ Nothing else needs to change.
 - Typography follows the current [Gettysburg website](https://www.gettysburg.edu/): Libre Baskerville for the welcome heading and advisor replies, and DM Sans for interface text and reply headings. Both fonts are served locally, with their SIL Open Font Licenses and sources in `public/fonts/`. Colors retain the Gettysburg blue/orange/sand palette. Photos are the college’s own from gettysburg.edu, except Glatfelter Hall (Wikimedia Commons, CC BY 4.0, by RococoLouise).
 - The welcome screen is a looping photo carousel with the composer floating on top, each photo bringing its own example question into the placeholder, on a plain light-gray panel (warm tints read as orange next to the brick photos). `PHOTO_BACKGROUND` in `WelcomeScreen.tsx` turns on a wash of the current photo behind the page instead. It advances every 8 seconds, pauses while something is typed or after the pause button, and jumps to the photo whose `topics` match the question. It doesn't auto-advance for users with reduced motion turned on.
 - Libre Baskerville has wider letterforms than the previous Mrs Eaves face, so advisor replies use normal tracking, 18px/20px type (matching student messages), and a 1.65 line height. Markdown emphasis uses real bold and italic styles.
-- There is no chat history or persistence yet; a refresh starts over.
+- Completed provider/tool history is held temporarily in server memory for bounded follow-up reuse; restarting the server clears it. The browser holds visible history and checkpoint IDs in memory; a page refresh starts over.

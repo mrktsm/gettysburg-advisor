@@ -32,14 +32,18 @@ _SEARCH_EXHAUSTED_REPLY = (
 
 
 def stream_chat(messages, *, db_path, profile=None, user_db_path=None, session_token=None,
-                 requirements_db_path=None, already_shown=None):
+                 requirements_db_path=None, already_shown=None, history=None, on_complete=None):
     """Yield frontend events; keep provider failure details in server logs."""
     delivered = False
     try:
         prepared = [_with_course_context(m) for m in messages]
+        options = {}
+        if history is not None or on_complete is not None:
+            options = {"history": history, "on_complete": on_complete}
         for item in stream_reply(prepared, db_path=db_path, profile=profile,
                                   user_db_path=user_db_path, session_token=session_token,
-                                  requirements_db_path=requirements_db_path, already_shown=already_shown):
+                                  requirements_db_path=requirements_db_path, already_shown=already_shown,
+                                  **options):
             if isinstance(item, str):
                 if item:
                     delivered = True

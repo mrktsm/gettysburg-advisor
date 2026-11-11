@@ -4,6 +4,7 @@ import type { ChatEvent, Message } from '../types';
 import type { CourseCardData } from '../types/course';
 import { httpClient } from './httpClient';
 import { setToken } from '../session/tokenStorage';
+import { onSessionExpired } from '../session/sessionEvents';
 
 const question: Message = { id: 'user', role: 'user', content: 'What about this course?' };
 const encoder = new TextEncoder();
@@ -56,6 +57,109 @@ describe('HTTP chat cancellation and history', () => {
     ]);
     expect(t.body.locked).toBe(false);
     expect(t.cancel).not.toHaveBeenCalled();
+  });
+
+  it('sends only messages after the last completed checkpoint', async () => {
+    const t = transport();
+    t.source.enqueue(encoder.encode('{"type":"context","context_id":"next-checkpoint"}\n'));
+    t.source.close();
+    const iterator = t.iterator([
+      { id: 'first', role: 'user', content: 'Math requirements' },
+      { id: 'reply', role: 'assistant', content: 'Core and electives', contextId: 'checkpoint' },
+      question,
+    ]);
+    expect((await iterator.next()).value).toEqual({ type: 'context', context_id: 'next-checkpoint' });
+    await iterator.next();
+    expect(JSON.parse(t.fetch.mock.calls[0][1]?.body as string)).toEqual({
+      conversation_id: 'first', context_id: 'checkpoint',
+      messages: [{ role: 'user', content: question.content }],
+    });
+  });
+
+  it('falls back to visible history when a checkpoint has expired', async () => {
+    // A token already in storage, so apiFetch's own ensureSession() doesn't
+    // make its own `/sessions` request and steal one of the two responses
+    // mocked below for the `/chat` 409-then-retry flow.
+    setToken('tok-test');
+    const fetch = vi.fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(new Response('', { status: 409 }))
+      .mockResolvedValueOnce(new Response('{"type":"text","text":"Recovered"}\n'));
+    vi.stubGlobal('fetch', fetch);
+    const messages: Message[] = [
+      { id: 'first', role: 'user', content: 'Math requirements' },
+      { id: 'reply', role: 'assistant', content: 'Core and electives', contextId: 'expired' },
+      question,
+    ];
+    const events: ChatEvent[] = [];
+    for await (const event of httpClient.stream(messages, new AbortController().signal)) events.push(event);
+    expect(events).toEqual([{ type: 'text', text: 'Recovered' }]);
+    const payload = JSON.parse(fetch.mock.calls[1][1]?.body as string);
+    expect(payload.context_id).toBeUndefined();
+    expect(payload.messages).toHaveLength(3);
+    expect(payload.conversation_id).toBe('first');
+  });
+
+  it('bounds visible history on recovery from an expired long conversation', async () => {
+    setToken('tok-test');
+    const fetch = vi.fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(new Response('', { status: 409 }))
+      .mockResolvedValueOnce(new Response(''));
+    vi.stubGlobal('fetch', fetch);
+    const messages: Message[] = Array.from({ length: 60 }, (_, index) => ({
+      id: String(index), role: index % 2 ? 'assistant' : 'user', content: 'x'.repeat(2000),
+    }));
+    messages[59].contextId = 'expired';
+    messages.push(question);
+    for await (const event of httpClient.stream(messages, new AbortController().signal)) void event;
+    const payload = JSON.parse(fetch.mock.calls[1][1]?.body as string);
+    expect(payload.messages.length).toBeLessThanOrEqual(50);
+    expect(payload.messages.reduce((n: number, m: Message) => n + m.content.length, 0)).toBeLessThanOrEqual(64000);
+    expect(payload.messages[0].role).toBe('user');
+    expect(payload.messages.at(-1).content).toBe(question.content);
+    expect(payload.conversation_id).toBe('0');
+  });
+
+  it('recovers expired history without invalidating the anonymous session', async () => {
+    const storage = new Map([['sessionToken', 'existing-session']]);
+    vi.stubGlobal('sessionStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      removeItem: (key: string) => storage.delete(key),
+    });
+    const expired = vi.fn();
+    const unsubscribe = onSessionExpired(expired);
+    const fetch = vi.fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(new Response('', { status: 409 }))
+      .mockResolvedValueOnce(new Response(''));
+    vi.stubGlobal('fetch', fetch);
+    try {
+      const messages: Message[] = [
+        { id: 'first', role: 'user', content: 'Math requirements' },
+        { id: 'reply', role: 'assistant', content: 'Requirements', contextId: 'expired' },
+        question,
+      ];
+      for await (const event of httpClient.stream(messages, new AbortController().signal)) void event;
+      expect(expired).not.toHaveBeenCalled();
+      expect(storage.get('sessionToken')).toBe('existing-session');
+      for (const [, init] of fetch.mock.calls) {
+        expect(new Headers(init?.headers).get('X-Session-Id')).toBe('existing-session');
+      }
+    } finally {
+      unsubscribe();
+    }
+  });
+
+  it('does not retry a 410 session expiration as a history recovery', async () => {
+    setToken('tok-test');
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(new Response('', { status: 410 }));
+    vi.stubGlobal('fetch', fetch);
+    const messages: Message[] = [
+      { id: 'first', role: 'user', content: 'Math requirements' },
+      { id: 'reply', role: 'assistant', content: 'Requirements', contextId: 'checkpoint' },
+      question,
+    ];
+    const iterator = httpClient.stream(messages, new AbortController().signal)[Symbol.asyncIterator]();
+    await expect(iterator.next()).rejects.toThrow('410');
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it('cancels a pending read during reasoning and releases the reader', async () => {
