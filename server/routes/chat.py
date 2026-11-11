@@ -64,6 +64,7 @@ def chat(request: ChatRequest, http_request: Request, x_session_id: str | None =
         for event in stream_chat(
             request.messages, db_path=http_request.app.state.database_path, profile=profile,
             user_db_path=http_request.app.state.user_database_path, session_token=x_session_id,
+            requirements_db_path=http_request.app.state.requirements_database_path,
         ):
             yield json.dumps(event) + "\n"
 

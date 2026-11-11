@@ -174,7 +174,9 @@ UPDATE_PROFILE_DECLARATION = {
         "to what's already saved, never replacing or removing an existing one. For a course, "
         "course_id must come from a lookup_course result earlier in this conversation — never "
         "invent one; look the course up first if you don't already have it. If there is no "
-        "saved profile yet, tell the student to complete their profile instead of calling this."
+        "saved profile yet, this call creates the first one from whatever the student has told "
+        "you — include class_year (the one required field) along with everything else; if you "
+        "don't know their class year yet, ask for it before calling this."
     ),
     "parameters_json_schema": {
         "type": "object",

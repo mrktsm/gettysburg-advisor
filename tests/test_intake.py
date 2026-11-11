@@ -260,13 +260,28 @@ class ApplyProfileUpdateServiceTests(UserDatabaseFixture, unittest.TestCase):
         base.update(overrides)
         return intake_service.update_profile(self.user_db, self.token, now=_now(), catalog_db_path=self.catalog_db, **base)
 
-    def test_no_profile_yet_is_an_error_not_a_blind_save(self):
+    def test_no_profile_yet_and_no_class_year_given_asks_for_one_rather_than_guessing(self):
         result = intake_service.apply_profile_update(
             self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
             majors=[{"program": self.major_a, "status": "declared"}],
         )
         self.assertEqual(result["status"], "error")
-        self.assertEqual(result["reason"], "no_profile")
+        self.assertEqual(result["reason"], "class_year_required")
+
+    def test_no_profile_yet_but_a_class_year_is_given_creates_the_first_one(self):
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            class_year="Sophomore",
+            majors=[{"program": self.major_a, "status": "declared"}],
+            interests=["Art"],
+            courses=[{"course_id": "001", "code": "CS 1", "status": "completed"}],
+        )
+        self.assertEqual(result["status"], "ok")
+        profile = result["profile"]
+        self.assertEqual(profile["class_year"], "Sophomore")
+        self.assertEqual(profile["majors"], [{"program": self.major_a, "status": "declared"}])
+        self.assertEqual(profile["interests"], ["Art"])
+        self.assertEqual(profile["courses"], [{"course_id": "001", "code": "CS 1", "status": "completed"}])
 
     def test_unknown_session_passes_through_unchanged(self):
         result = intake_service.apply_profile_update(

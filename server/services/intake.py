@@ -197,45 +197,55 @@ def get_profile(db_path, token):
 def apply_profile_update(db_path, token, *, catalog_db_path, now, class_year=None,
                           majors=None, minors=None, interests=None, courses=None):
     """Merges an AI-driven partial update — new majors/minors/interests/courses
-    the student mentioned mid-conversation, or a corrected class year — onto
-    the student's current saved profile (the `update_profile` chat tool,
+    the student mentioned mid-conversation, or their class year — onto the
+    student's current saved profile (the `update_profile` chat tool,
     `server/llm/tools.py`), then saves the result through the same
     `update_profile` validation path above (AD-4) — nothing here bypasses it.
 
-    Only what's given changes: an omitted field keeps its current saved
-    value. Majors/minors/interests are added onto what's already saved
-    (deduped by name), never replacing or removing an existing entry. A
-    course already on the profile has its status updated in place (e.g.
-    `current` -> `completed`); a new one is appended.
+    Works the same whether or not a profile already exists: with one, only
+    what's given changes (an omitted field keeps its current saved value,
+    majors/minors/interests are added onto what's already saved, deduped by
+    name, never replacing or removing an existing entry, and a course
+    already on the profile has its status updated in place — e.g.
+    `current` -> `completed` — while a new one is appended); without one,
+    this call creates the first profile from whatever the student has told
+    the assistant so far, same as if they'd filled out the intake board.
 
-    Returns the same envelope shape as `update_profile`, plus
-    `{"status": "error", "reason": "no_profile", ...}` when nothing has been
-    saved yet — there's nothing to merge onto, so the caller should point
-    the student at completing their profile first, not retry this.
+    `class_year` is the one field intake itself always requires, so it's
+    the one case this can't paper over: without an existing profile to fall
+    back on, a call with no `class_year` returns
+    `{"status": "error", "reason": "class_year_required", ...}` — the
+    caller should ask the student for it before calling this again, not
+    retry blindly.
     """
     current = get_profile(db_path, token)
     if current["status"] != "ok":
         return current
     profile = current["profile"]
-    if profile is None:
-        return {"status": "error", "reason": "no_profile", "message": "Complete your profile before updating it."}
 
-    merged_majors = list(profile["majors"])
+    resolved_class_year = class_year or (profile["class_year"] if profile else None)
+    if not resolved_class_year:
+        return {
+            "status": "error", "reason": "class_year_required",
+            "message": "A class year is needed before anything else can be saved — ask the student for it.",
+        }
+
+    merged_majors = list(profile["majors"]) if profile else []
     for update in (majors or []):
         if not any(existing["program"] == update["program"] for existing in merged_majors):
             merged_majors.append({"program": update["program"], "status": update.get("status") or DEFAULT_STATUS})
 
-    merged_minors = list(profile["minors"])
+    merged_minors = list(profile["minors"]) if profile else []
     for update in (minors or []):
         if not any(existing["program"] == update["program"] for existing in merged_minors):
             merged_minors.append({"program": update["program"], "status": update.get("status") or DEFAULT_STATUS})
 
-    merged_interests = list(profile["interests"])
+    merged_interests = list(profile["interests"]) if profile else []
     for interest in (interests or []):
         if interest not in merged_interests:
             merged_interests.append(interest)
 
-    merged_courses = [dict(entry) for entry in profile["courses"]]
+    merged_courses = [dict(entry) for entry in profile["courses"]] if profile else []
     for update in (courses or []):
         key = (update.get("course_id"), update.get("code"))
         existing = next((entry for entry in merged_courses if (entry["course_id"], entry["code"]) == key), None)
@@ -246,8 +256,8 @@ def apply_profile_update(db_path, token, *, catalog_db_path, now, class_year=Non
 
     return update_profile(
         db_path, token,
-        class_year=class_year or profile["class_year"],
-        name=profile.get("name"),
+        class_year=resolved_class_year,
+        name=profile.get("name") if profile else None,
         interests=merged_interests,
         majors=merged_majors,
         minors=merged_minors,

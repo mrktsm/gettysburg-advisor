@@ -33,6 +33,7 @@ def test_requirement_question_does_not_prefetch_knowledge():
     assert reply.call_args.kwargs == {
         "db_path": create_app().state.database_path, "profile": None,
         "user_db_path": create_app().state.user_database_path, "session_token": None,
+        "requirements_db_path": create_app().state.requirements_database_path,
     }
 
 

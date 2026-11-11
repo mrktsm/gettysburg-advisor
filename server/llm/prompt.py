@@ -3,6 +3,7 @@ import logging
 import sqlite3
 from datetime import date
 
+from server.services import degree_progress as degree_progress_service
 from server.stores import catalog_store
 
 logger = logging.getLogger(__name__)
@@ -54,6 +55,30 @@ one) — pick something else instead, and if asked directly why it's missing,
 say they've already taken or are already taking it. This applies to
 show_courses and add_to_plan alike.
 
+When picking which courses to suggest for a student with a saved profile,
+prioritize in this order: (1) a course that closes a gap under "Still
+needed toward graduation" in the profile note below — the Gettysburg
+Curriculum, or a declared/intended major or minor — (2) a course matching
+a stated interest, (3) anything else. Say in the reason when a course
+closes one of those still-needed requirements specifically, not just that
+it's a good elective.
+
+Only ever choose a course the student can actually take. Check its listed
+prerequisites (from lookup_course or search_courses) before including it in
+show_courses or add_to_plan. With a saved profile, a course qualifies if its
+prerequisites are already satisfied by the profile's completed or
+in-progress courses, or its prerequisite text allows permission of the
+instructor/department or consent as an alternate path, or none are listed.
+Without a saved profile, only suggest a course whose prerequisite text is
+genuinely empty or says none — not a course with any stated expectation,
+such as "facility with algebra" or a recommended background, even if it
+names no specific course; if in doubt, treat it as having one and leave it
+out. Never rely on a permission/consent path for a student you know nothing
+about either. This is only about which courses you choose to surface;
+never tell the student outright that they are eligible or have met a
+prerequisite (the rule above still applies) — give the reason, and let the
+listed prerequisites speak for themselves.
+
 When the student tells you something new about themselves — a major or minor
 they've declared or intend to, an interest, their class year, or a course
 they say they've completed or are currently taking — call update_profile to
@@ -66,8 +91,9 @@ For a major or minor, resolve the exact catalog name with lookup_program
 first — never save a spelling you guessed. If lookup_program returns more
 than one match (e.g. a BA vs BS track of the same subject), ask the student
 which one before calling update_profile. If there is no saved profile yet,
-tell the student to complete their profile first instead of calling
-update_profile.
+update_profile still creates the first one from what you've learned in this
+conversation — just make sure you have their class year (the one required
+field) before calling it, asking for it first if you don't.
 
 A usual semester is four courses. When the student asks for courses for a semester
 without saying how many, suggest four for each semester they name, and call
@@ -166,14 +192,45 @@ def _programs(selections):
     return ", ".join(f"{s['program']} ({s['status']})" for s in selections) or None
 
 
-def profile_note(profile):
+def _requirements_note(missing):
+    """Format `degree_progress.missing_requirements_for_profile`'s result as
+    profile_note's "Still needed" section, so show_courses has something
+    concrete to prioritize over an arbitrary elective. `missing` is that
+    function's return value (or None, e.g. no requirements_db_path was
+    given — no section in that case).
+    """
+    if not missing:
+        return None
+    lines = []
+
+    def _section(label, items):
+        for item in items:
+            detail = f"{item['remaining']} more" if item["remaining"] else item["status"].replace("_", " ")
+            examples = f" — e.g. {', '.join(item['example_courses'])}" if item["example_courses"] else ""
+            lines.append(f"- {label}: {item['requirement_name']} ({detail}){examples}")
+
+    _section("Gettysburg Curriculum", missing.get("curriculum") or [])
+    for program in missing.get("majors") or []:
+        _section(f"{program['program']} major", program["items"])
+    for program in missing.get("minors") or []:
+        _section(f"{program['program']} minor", program["items"])
+    if not lines:
+        return None
+    return "Still needed toward graduation (prioritize a course that fills one of these, alongside interests):\n" + "\n".join(lines)
+
+
+def profile_note(profile, missing=None):
     """The student's saved intake profile, as a note appended to the system
     instructions — majors/minors/interests so the model has something to go
-    on besides course history (and doesn't infer a major from it alone), and
-    completed/current courses so it can avoid recommending them again.
+    on besides course history (and doesn't infer a major from it alone),
+    completed/current courses so it can avoid recommending them again, and,
+    when given, a "Still needed" section from `_requirements_note` so
+    course suggestions prioritize closing an actual gap.
 
     `profile` is the dict `services/intake.py: get_profile` returns (or
     None, for a session with nothing saved yet — no note in that case).
+    `missing` is `degree_progress.missing_requirements_for_profile`'s
+    result for this same profile, or None to omit that section.
     """
     if not profile:
         return None
@@ -192,14 +249,31 @@ def profile_note(profile):
         lines.append(f"Already completed: {', '.join(completed)}.")
     if current:
         lines.append(f"Currently taking: {', '.join(current)}.")
-    if not (majors or minors or interests or completed or current):
+    requirements = _requirements_note(missing)
+    if not (majors or minors or interests or completed or current or requirements):
         return None
+    if requirements:
+        lines.append("")
+        lines.append(requirements)
     return "The student's saved profile:\n" + "\n".join(lines)
 
 
-def system_instruction(db_path, today=None, profile=None):
+def system_instruction(db_path, today=None, profile=None, requirements_db_path=None):
     """The advising instructions plus today's calendar and, when there is one,
-    the student's saved profile, built for each conversation."""
-    note = profile_note(profile)
+    the student's saved profile (with what's still missing toward
+    graduation, when `requirements_db_path` is also given), built for each
+    conversation.
+    """
+    missing = None
+    if profile and requirements_db_path:
+        try:
+            missing = degree_progress_service.missing_requirements_for_profile(
+                profile, requirements_db_path=requirements_db_path, catalog_db_path=db_path,
+            )
+        except sqlite3.Error:
+            # Best-effort only -- a requirements-data hiccup must not break
+            # the whole reply; the rest of profile_note still goes through.
+            logger.exception("Could not compute missing requirements for the profile note")
+    note = profile_note(profile, missing)
     extra = f"\n{note}\n" if note else ""
     return f"{SYSTEM_INSTRUCTION}\n{calendar_note(db_path, today)}\n{extra}"

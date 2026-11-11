@@ -37,10 +37,16 @@ class UpdateProfileToolTests(UserDatabaseFixture, unittest.TestCase):
                                user_db_path=None, session_token=self.token)
         self.assertEqual(result["status"], "no_session")
 
-    def test_no_saved_profile_yet_is_a_clear_error(self):
+    def test_no_saved_profile_yet_and_no_class_year_asks_for_one(self):
         result = self._call({"interests": ["Art"]})
         self.assertEqual(result["status"], "error")
-        self.assertEqual(result["reason"], "no_profile")
+        self.assertEqual(result["reason"], "class_year_required")
+
+    def test_no_saved_profile_yet_but_a_class_year_is_given_creates_the_first_one(self):
+        result = self._call({"class_year": "Sophomore", "interests": ["Art"]})
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["profile"]["class_year"], "Sophomore")
+        self.assertEqual(result["profile"]["interests"], ["Art"])
 
     def test_invalid_arguments_are_rejected_before_touching_the_database(self):
         result = self._call({"courses": [{"code": "CS 1", "status": "completed"}]})  # missing course_id
