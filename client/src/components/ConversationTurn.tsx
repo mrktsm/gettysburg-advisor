@@ -8,6 +8,7 @@ import { StreamedText } from './StreamedText';
 import { CourseRecommendations } from './CourseRecommendations';
 import { PlanAddedNote } from './PlanAddedNote';
 import { ProfileDisclosure } from './ProfileDisclosure';
+import { UserMessage } from './UserMessage';
 
 type ConversationTurnProps = {
   turn: Turn;
@@ -23,6 +24,8 @@ type ConversationTurnProps = {
   isLast: boolean;
   /** Sends a follow-up question on the student's behalf, e.g. from a course row. */
   onAsk: (text: string) => void;
+  onEdit: (id: string, text: string) => void;
+  isStreaming: boolean;
   /** True whenever this session has no saved profile yet — shows the
    * disclosure + "Complete your profile" action under the latest turn. */
   profileIncomplete?: boolean;
@@ -34,7 +37,7 @@ type ConversationTurnProps = {
 };
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
-export function ConversationTurn({ turn, activity, isLast, onAsk, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
+export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStreaming, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
   // Only under the latest turn, and only once it has actual reply content —
   // never the instant streaming starts, before any parts exist yet.
   const hasReplyContent = Boolean(turn.assistant?.parts?.length);
@@ -52,12 +55,7 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, profileIncompl
           </p>
         </div>
       )}
-      <div className="flex justify-end">
-        {/* DM Sans keeps student messages distinct from the serif advisor reply. */}
-        <div className="animate-rise-in max-w-[80%] break-words rounded-[32px] bg-gburg-blue/[0.05] px-5 py-3.5 font-ui text-[17px] leading-[1.45] tracking-[-0.01em] text-gburg-ink [overflow-wrap:anywhere] md:text-[18px]">
-          {turn.user.content}
-        </div>
-      </div>
+      <UserMessage content={turn.user.content} disabled={isStreaming} onEdit={(text) => onEdit(turn.user.id, text)} />
 
       {/* The reply in the order it streamed, so text can lead into a course list and follow it. */}
       {turn.assistant?.parts?.map((part, index) =>

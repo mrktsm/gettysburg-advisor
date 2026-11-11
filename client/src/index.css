@@ -962,3 +962,8 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 @media (prefers-reduced-motion: reduce) {
   .plan-row, .plan-block, .plan-button { transition: none; }
 }
+
+/* Touch devices have no hover gesture, so keep message actions discoverable. */
+@media (hover: none) {
+  .message-edit-action:not(:disabled) { opacity: 1; }
+}
