@@ -143,5 +143,18 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
     void run(history);
   }, [run]);
 
-  return { messages, status, tool, error, send, stop, retry };
+  /** Branches from the edited question, dropping its old reply and all later turns. */
+  const edit = useCallback((id: string, text: string) => {
+    const content = text.trim();
+    if (!content || requestRef.current) return;
+    const index = messagesRef.current.findIndex((message) => message.id === id && message.role === 'user');
+    if (index === -1) return;
+    const message = messagesRef.current[index];
+    void run([
+      ...messagesRef.current.slice(0, index),
+      { ...message, content, cancelled: false },
+    ]);
+  }, [run]);
+
+  return { messages, status, tool, error, send, stop, retry, edit };
 }

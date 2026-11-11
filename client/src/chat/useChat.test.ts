@@ -41,6 +41,61 @@ const course: CourseCardData = {
 
 afterEach(cleanup);
 
+describe('editing user messages', () => {
+  const history: Message[] = [
+    { id: 'u1', role: 'user', content: 'First question' },
+    { id: 'a1', role: 'assistant', content: 'First reply', contextId: 'keep' },
+    { id: 'u2', role: 'user', content: 'Old question', about: course, cancelled: true },
+    { id: 'a2', role: 'assistant', content: 'Old reply', contextId: 'discard' },
+    { id: 'u3', role: 'user', content: 'Later question' },
+  ];
+
+  it('replaces an earlier question and regenerates using only the preceding checkpoint', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client, history));
+    act(() => result.current.edit('u2', '  Revised question  '));
+    expect(requests[0].history).toEqual([
+      ...history.slice(0, 2),
+      { ...history[2], content: 'Revised question', cancelled: false },
+    ]);
+    expect(result.current.messages.some((m) => m.id === 'a2' || m.id === 'u3')).toBe(false);
+    await act(async () => requests[0].next.resolve({ type: 'text', text: 'Revised reply' }));
+    await act(async () => requests[0].next.resolve(undefined));
+    expect(result.current.messages.at(-1)?.content).toBe('Revised reply');
+  });
+
+  it('can edit the first message without carrying any old checkpoints', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client, history));
+    act(() => result.current.edit('u1', 'New first question'));
+    expect(requests[0].history).toEqual([{ ...history[0], content: 'New first question', cancelled: false }]);
+    await act(async () => requests[0].next.reject(new Error('Offline')));
+    expect(result.current.error).toBe('Offline');
+    act(() => result.current.retry());
+    expect(requests[1].history[0].content).toBe('New first question');
+    await act(async () => requests[1].next.resolve(undefined));
+  });
+
+  it('ignores empty edits, invalid targets, and edits during streaming', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client, history));
+    act(() => {
+      result.current.edit('u1', '  ');
+      result.current.edit('a1', 'Assistant edit');
+      result.current.edit('missing', 'Unknown');
+    });
+    expect(requests).toHaveLength(0);
+    expect(result.current.messages).toEqual(history);
+    act(() => {
+      result.current.send('Next');
+      result.current.edit('u1', 'Blocked');
+    });
+    expect(requests).toHaveLength(1);
+    expect(result.current.messages[0].content).toBe('First question');
+    await act(async () => requests[0].next.resolve(undefined));
+  });
+});
+
 describe('courses added to the plan', () => {
   it('keeps them in the reply as a plan part, in order with the text around them', async () => {
     const { client, requests } = controlledClient();
