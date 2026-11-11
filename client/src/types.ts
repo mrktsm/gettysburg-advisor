@@ -1,4 +1,5 @@
 import type { CourseCardData, CourseRef } from './types/course';
+import type { Profile } from './session/intake';
 
 export type Role = 'user' | 'assistant';
 
@@ -16,6 +17,8 @@ export type Message = {
   role: Role;
   /** Stopped turns remain visible but are excluded from future model requests. */
   cancelled?: boolean;
+  /** Server checkpoint after a completed reply; tool evidence stays on the server. */
+  contextId?: string;
   /** All of the message's text, which is what gets sent back as history. */
   content: string;
   /** An assistant reply as it streamed, so a course list sits between the text around it. */
@@ -38,14 +41,18 @@ export type ToolCall = {
 
 /**
  * One piece of a streamed reply: text to append, notice that the assistant has
- * started a tool call and is waiting on it, courses to show under the reply, or courses to put
- * in the student's plan.
+ * started a tool call and is waiting on it, courses to show under the reply, courses to put
+ * in the student's plan, or the student's profile after the assistant updated it (a side
+ * channel, not part of the reply itself — `useChat` hands this straight to a callback
+ * rather than appending it to any message).
  */
 export type ChatEvent =
+  | { type: 'context'; context_id: string }
   | { type: 'text'; text: string }
   | ({ type: 'tool' } & ToolCall)
   | { type: 'courses'; courses: CourseCardData[] }
-  | { type: 'plan'; courses: CourseCardData[] };
+  | { type: 'plan'; courses: CourseCardData[] }
+  | { type: 'profile'; profile: Profile };
 
 /**
  * The seam between the UI and the backend.

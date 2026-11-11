@@ -125,9 +125,9 @@ def test_openrouter_streams_plan_event(monkeypatch):
 
 
 class AddToPlanPromptTests(unittest.TestCase):
-    def test_the_model_is_told_to_suggest_four_a_semester_and_to_show_cards(self):
+    def test_the_model_is_told_to_suggest_six_a_semester_and_to_show_cards(self):
         from server.llm.prompt import SYSTEM_INSTRUCTION
-        for rule in ("A usual semester is four courses", "suggest each course for only one semester",
+        for rule in ("A usual semester is six courses", "suggest each course for only one semester",
                      "Never say you added a course the tool did not list", "Courses shown:"):
             with self.subTest(rule=rule):
                 self.assertIn(rule.lower(), " ".join(SYSTEM_INSTRUCTION.split()).lower())

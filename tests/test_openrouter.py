@@ -1,5 +1,6 @@
 """OpenRouter transport, tool round trips, and failure handling without credentials."""
 import json
+from datetime import datetime
 from unittest.mock import patch
 
 import httpx
@@ -61,7 +62,7 @@ def test_fragmented_parallel_tools_preserve_signatures(monkeypatch):
     assert [m["tool_call_id"] for m in requests[1]["messages"][3:]] == ["term-call", "course-call"]
     for request in requests:
         assert request["model"] == "test/model"
-        assert len(request["tools"]) == 6
+        assert len(request["tools"]) == 8
         assert request["messages"][0]["role"] == "system"
 
 
@@ -91,7 +92,10 @@ def test_spent_budget_refuses_lookups_and_still_answers(monkeypatch):
     assert [item["name"] for item in output if isinstance(item, dict)] == ["lookup_term"]
     assert output[-1] == "Here is what I found."
     results = {m["tool_call_id"]: json.loads(m["content"]) for m in requests[1]["messages"] if m["role"] == "tool"}
+    retrieved_at = datetime.fromisoformat(results["one"].pop("retrieved_at"))
+    assert retrieved_at.utcoffset().total_seconds() == 0
     assert results["one"] == {"status": "ok"}
+    assert "retrieved_at" not in results["two"]
     assert results["two"]["status"] == "tool_budget_spent"
 
 
@@ -111,7 +115,7 @@ def test_provider_selection(monkeypatch, setting, module):
         monkeypatch.setenv("LLM_PROVIDER", setting)
     with patch(f"server.llm.{module}.stream_reply", return_value=iter(["Hello"])) as generate:
         assert list(provider.stream_reply([], db_path="test.db")) == ["Hello"]
-        generate.assert_called_once_with([], db_path="test.db")
+        generate.assert_called_once_with([], db_path="test.db", profile=None, user_db_path=None, session_token=None, requirements_db_path=None, already_shown=None)
 
 
 def test_unknown_provider(monkeypatch):

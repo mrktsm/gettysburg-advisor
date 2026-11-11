@@ -2,20 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import { FileText, Loader2 } from 'lucide-react';
 import { useCoursePanel } from '../chat/coursePanel';
 import { savePdf } from '../pdf/savePdf';
+import { sendPlanPdfEmail } from '../session/intake';
 import { PlanPdfPreview } from './PlanPdfPreview';
 
 type PlanPdfButtonProps = {
   /** Printed on the PDF's header when the student has given a name. */
   studentName?: string | null;
+  /** Whether this session has a saved profile — the "Send to Email" popup
+   * only offers to attach it when there's something to attach. */
+  hasProfile?: boolean;
 };
 
-type Preview = { url: string; filename: string };
+type Preview = { url: string; filename: string; blob: Blob };
 
 /**
  * In the plan's header: builds the plan as a PDF, shows it for review, and saves it when the student
  * chooses to. The PDF library is large, so it loads on the first press rather than with the app.
  */
-export function PlanPdfButton({ studentName = null }: PlanPdfButtonProps) {
+export function PlanPdfButton({ studentName = null, hasProfile = false }: PlanPdfButtonProps) {
   const { plan } = useCoursePanel();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +46,7 @@ export function PlanPdfButton({ studentName = null }: PlanPdfButtonProps) {
       const { createPlanPdf } = await import('../pdf/createPlanPdf');
       const { blob, filename } = await createPlanPdf(plan, studentName);
       const url = URL.createObjectURL(blob);
-      if (mounted.current) setPreview({ url, filename });
+      if (mounted.current) setPreview({ url, filename, blob });
       else URL.revokeObjectURL(url);
     } catch {
       if (mounted.current) setError('Unable to generate a summary. Please try again.');
@@ -74,7 +78,33 @@ export function PlanPdfButton({ studentName = null }: PlanPdfButtonProps) {
           {error}
         </p>
       )}
-      {preview && <PlanPdfPreview url={preview.url} onDownload={() => savePdf(preview.url, preview.filename)} onClose={closePreview} />}
+      {preview && (
+        <PlanPdfPreview
+          url={preview.url}
+          hasProfile={hasProfile}
+          onDownload={() => savePdf(preview.url, preview.filename)}
+          onSendEmail={(email, includeProfile) => sendPlanPdfEmail(email, preview.blob, preview.filename, includeProfile)}
+          onClose={closePreview}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * A second way to reach the same summarize action, in the chat's
+ * bottom-left corner, vertically centered against the composer beside it
+ * (see where this is rendered in `Conversation.tsx`) — the plan's own
+ * header already has one once "Your plan" is open (`PlanPdfButton`
+ * above), so this one hides itself exactly then rather than showing a
+ * redundant second control right next to the first.
+ */
+export function ChatCornerSummarizeButton(props: PlanPdfButtonProps) {
+  const { planOpen } = useCoursePanel();
+  if (planOpen) return null;
+  return (
+    <div className="pointer-events-auto">
+      <PlanPdfButton {...props} />
     </div>
   );
 }

@@ -37,18 +37,30 @@ def touch_and_validate(db_path, token):
     spot via the shared delete_session path instead of being revived.
     """
     if not token:
+        logger.warning("Session rejected: no token given")
         return None
     row = session_store.get_by_token(db_path, token)
     if row is None:
+        logger.warning("Session rejected: token %r matches no row", token[:12])
         return None
 
     now = _now()
     cutoff = session_store.session_cutoff(now, config.session_idle_minutes())
     if row["last_active_at"] < cutoff:
+        logger.warning(
+            "Session rejected: token %r idle since %s, cutoff %s (deleting)",
+            token[:12], row["last_active_at"], cutoff,
+        )
         session_store.delete_session(db_path, row["id"], row["student_id"], cutoff)
         return None
 
-    return session_store.touch_last_active(db_path, token, now)
+    touched = session_store.touch_last_active(db_path, token, now)
+    if touched is None:
+        logger.warning(
+            "Session rejected: token %r found (status=%r) but touch_last_active matched no row",
+            token[:12], row["status"],
+        )
+    return touched
 
 
 def sweep_idle_sessions(db_path, now=None, idle_minutes=None):

@@ -14,6 +14,17 @@ const BLUR_CLOSE_MS = 120;
  * how many match, with a "type more to narrow" hint when truncated. */
 const MAX_VISIBLE_OPTIONS = 50;
 
+/** How tall the suggestion list grows before it scrolls instead of pushing
+ * the rest of the board down — matches `DepartmentDropdown`'s own cap. */
+const MAX_LIST_HEIGHT = 'max-h-64';
+
+/** Strips everything but letters and digits, so "cs111" matches "CS 111 —
+ * Data Structures" the same as "cs 111" does — a course code's internal
+ * space (or a program name's) isn't something a student reliably types. */
+function condensed(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
 /** A browsable/searchable option. `id` is the real key (what selection and
  * dedupe match against); `label` is only what's shown. Two options can share
  * a `label` (e.g. two courses with coincidentally identical titles) and
@@ -102,6 +113,11 @@ export function CatalogSearch<T>({
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Set right before `add()` refocuses the input, so the resulting focus
+  // event (indistinguishable from a real user click/tab into the box)
+  // doesn't immediately reopen the list `add()` just closed — consumed by
+  // the very next focus, so a genuine later focus still opens it as usual.
+  const suppressReopenRef = useRef(false);
 
   const selectedIds = new Set(items.map((item) => getId(item).toLowerCase()));
   const trimmed = query.trim();
@@ -110,7 +126,9 @@ export function CatalogSearch<T>({
     ? options.filter(
         (option) =>
           !selectedIds.has(option.id.toLowerCase()) &&
-          (!trimmed || option.label.toLowerCase().includes(trimmed.toLowerCase())),
+          (!trimmed ||
+            option.label.toLowerCase().includes(trimmed.toLowerCase()) ||
+            condensed(option.label).includes(condensed(trimmed))),
       )
     : [];
   const visible = matched.slice(0, MAX_VISIBLE_OPTIONS);
@@ -124,6 +142,8 @@ export function CatalogSearch<T>({
     onAdd(option);
     setQuery('');
     setHighlightedIndex(0);
+    setOpen(false);
+    suppressReopenRef.current = true;
     inputRef.current?.focus();
   };
 
@@ -195,6 +215,10 @@ export function CatalogSearch<T>({
             }}
             onFocus={() => {
               cancelClose();
+              if (suppressReopenRef.current) {
+                suppressReopenRef.current = false;
+                return;
+              }
               setOpen(true);
             }}
             onBlur={closeSoon}
@@ -223,7 +247,8 @@ export function CatalogSearch<T>({
             // row click registers before the blur-close timer hides the list.
             onMouseDown={(event) => event.preventDefault()}
             className={cn(
-              'absolute z-10 w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-[0_8px_24px_rgb(1_14_36/0.08)]',
+              'absolute z-10 w-full overflow-y-auto rounded-2xl border border-black/[0.08] bg-white shadow-[0_8px_24px_rgb(1_14_36/0.08)]',
+              MAX_LIST_HEIGHT,
               dropUp ? 'bottom-full mb-2' : 'mt-2',
             )}
           >

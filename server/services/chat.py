@@ -15,16 +15,46 @@ def _with_course_context(message):
     return message.model_copy(update={"content": f"{note}\n{message.content}"})
 
 
-def stream_chat(messages, *, db_path):
+# Raised when the model keeps searching/checking without ever producing a
+# card or a word (budget.py's refused-rounds guard, or either client's own
+# "nothing came back at all" check) — a dead end in the model's own search,
+# not a real backend/provider failure. Shown to the student as an ordinary
+# reply instead of the generic error banner, since nothing else is wrong.
+_SEARCH_EXHAUSTED_MESSAGES = {
+    "Course tool call limit exceeded",
+    "Gemini returned no reply",
+    "OpenRouter returned no reply",
+}
+_SEARCH_EXHAUSTED_REPLY = (
+    "I wasn't able to find any more matching courses just now. Try asking again, "
+    "or let me know a different subject, level, or term to look at."
+)
+
+
+def stream_chat(messages, *, db_path, profile=None, user_db_path=None, session_token=None,
+                 requirements_db_path=None, already_shown=None, history=None, on_complete=None):
     """Yield frontend events; keep provider failure details in server logs."""
+    delivered = False
     try:
         prepared = [_with_course_context(m) for m in messages]
-        for item in stream_reply(prepared, db_path=db_path):
+        options = {}
+        if history is not None or on_complete is not None:
+            options = {"history": history, "on_complete": on_complete}
+        for item in stream_reply(prepared, db_path=db_path, profile=profile,
+                                  user_db_path=user_db_path, session_token=session_token,
+                                  requirements_db_path=requirements_db_path, already_shown=already_shown,
+                                  **options):
             if isinstance(item, str):
                 if item:
+                    delivered = True
                     yield {"type": "text", "text": item}
             else:
+                if item.get("type") in ("courses", "plan"):
+                    delivered = True
                 yield item
-    except Exception:
+    except Exception as exc:
         logger.exception("Chat generation failed")
-        yield {"type": "error", "message": "Unable to generate a reply. Please try again."}
+        if not delivered and str(exc) in _SEARCH_EXHAUSTED_MESSAGES:
+            yield {"type": "text", "text": _SEARCH_EXHAUSTED_REPLY}
+        else:
+            yield {"type": "error", "message": "Unable to generate a reply. Please try again."}

@@ -24,6 +24,7 @@ from server.services.degree_progress import (
     get_major_progress_for_session,
     get_minor_progress_for_session,
     get_progress_for_session,
+    missing_requirements_for_profile,
 )
 from server.stores import requirement_store, session_store
 
@@ -525,6 +526,126 @@ class ComputeProgramProgressTests(DegreeProgressServiceFixture, unittest.TestCas
                 "curriculum:social-science",
             ],
         )
+
+
+class MissingRequirementsForProfileTests(DegreeProgressServiceFixture, unittest.TestCase):
+    """`missing_requirements_for_profile` — the note `prompt.py:
+    profile_note` folds in so show_courses prioritizes a still-missing
+    requirement. Takes an already-loaded profile dict directly, reusing
+    the same fixture's 'curriculum' program lines (no user_data.db
+    involved; this function never looks one up itself).
+    """
+    def _profile(self, courses=(), majors=(), minors=()):
+        return {"class_year": "Sophomore", "interests": [], "majors": list(majors),
+                "minors": list(minors), "courses": list(courses)}
+
+    def missing(self, **profile_kwargs):
+        return missing_requirements_for_profile(
+            self._profile(**profile_kwargs),
+            requirements_db_path=self.requirements_db, catalog_db_path=self.catalog_db,
+        )
+
+    def test_none_profile_is_none(self):
+        self.assertIsNone(missing_requirements_for_profile(
+            None, requirements_db_path=self.requirements_db, catalog_db_path=self.catalog_db,
+        ))
+
+    def test_nothing_completed_lists_every_curriculum_line_with_examples(self):
+        result = self.missing()
+        by_name = {item["requirement_name"]: item for item in result["curriculum"]}
+        self.assertEqual(set(by_name), {"Humanities", "Social Science", "Non-Native Language", "First-Year Seminar"})
+        self.assertEqual(by_name["Humanities"]["status"], "not_met")
+        self.assertEqual(by_name["Humanities"]["remaining"], 1)
+        self.assertEqual(by_name["Humanities"]["example_courses"], ["IDS 250"])
+        self.assertEqual(set(by_name["Non-Native Language"]["example_courses"]), {"LANG 101", "LANG 102"})
+        self.assertEqual(result["majors"], [])
+        self.assertEqual(result["minors"], [])
+
+    def test_a_met_line_is_left_out_entirely(self):
+        result = self.missing(courses=[{"course_id": "001", "code": "IDS 250", "status": "completed"}])
+        names = {item["requirement_name"] for item in result["curriculum"]}
+        self.assertNotIn("Humanities", names)
+
+    def test_an_in_progress_course_narrows_examples_without_yet_meeting_min_count(self):
+        # min_count=2 for this line; one in-progress course alone isn't enough
+        # to flip it to "in_progress" (that needs completed+in_progress >= 2),
+        # but it's still excluded from the example list -- already being taken.
+        result = self.missing(courses=[{"course_id": "020", "code": "LANG 101", "status": "current"}])
+        by_name = {item["requirement_name"]: item for item in result["curriculum"]}
+        line = by_name["Non-Native Language"]
+        self.assertEqual(line["status"], "not_met")
+        self.assertEqual(line["remaining"], 1)
+        self.assertEqual(line["example_courses"], ["LANG 102"])
+
+    def test_two_in_progress_courses_reach_in_progress_status(self):
+        result = self.missing(courses=[
+            {"course_id": "020", "code": "LANG 101", "status": "current"},
+            {"course_id": "021", "code": "LANG 102", "status": "current"},
+        ])
+        by_name = {item["requirement_name"]: item for item in result["curriculum"]}
+        line = by_name["Non-Native Language"]
+        self.assertEqual(line["status"], "in_progress")
+        self.assertEqual(line["remaining"], 0)
+        self.assertEqual(line["example_courses"], [])
+
+    def test_a_course_already_taken_is_never_suggested_even_for_a_line_it_did_not_satisfy(self):
+        # IDS 250 claims Humanities; Social Science is still not_met, but its
+        # only pool course (the same IDS 250) is already completed, so there
+        # is nothing left to concretely suggest for it.
+        result = self.missing(courses=[{"course_id": "001", "code": "IDS 250", "status": "completed"}])
+        by_name = {item["requirement_name"]: item for item in result["curriculum"]}
+        self.assertEqual(by_name["Social Science"]["status"], "not_met")
+        self.assertEqual(by_name["Social Science"]["example_courses"], [])
+
+
+class MissingRequirementsForProfileProgramsTests(DegreeProgressServiceFixture, unittest.TestCase):
+    """Major/minor sections of `missing_requirements_for_profile` — reuses
+    `GetMajorProgressForSessionTests`'s synthetic programs.json/
+    program_requirement_links.json pattern, and the same fixture's
+    'curriculum' program lines standing in for an authored major checklist.
+    """
+    def setUp(self):
+        super().setUp()
+        self.programs_path = Path(self.directory.name) / "programs.json"
+        self.programs_path.write_text(json.dumps([
+            {"code": "CS", "name": "Computer Science - BA", "type": "major"},
+            {"code": "GS", "name": "Globalization Studies", "type": "major"},
+            {"code": "DS", "name": "Data Science", "type": "minor"},
+        ]), encoding="utf-8")
+
+        self.links_path = Path(self.directory.name) / "program_requirement_links.json"
+        self.links_path.write_text(json.dumps({"programs": [
+            {"code": "CS", "program_type": "major", "program_id": "curriculum", "note": None},
+            {"code": "GS", "program_type": "major", "program_id": None, "note": "needs review."},
+            {"code": "DS", "program_type": "minor", "program_id": "curriculum", "note": None},
+        ]}), encoding="utf-8")
+
+    def missing(self, majors=(), minors=(), courses=()):
+        profile = {"class_year": "Sophomore", "interests": [], "majors": list(majors),
+                   "minors": list(minors), "courses": list(courses)}
+        return missing_requirements_for_profile(
+            profile, requirements_db_path=self.requirements_db, catalog_db_path=self.catalog_db,
+            programs_path=self.programs_path, catalog_links_path=self.links_path,
+        )
+
+    def test_a_resolved_major_gets_its_own_section_with_missing_items(self):
+        result = self.missing(majors=[{"program": "Computer Science - BA", "status": "declared"}])
+        self.assertEqual(len(result["majors"]), 1)
+        self.assertEqual(result["majors"][0]["program"], "Computer Science - BA")
+        self.assertTrue(result["majors"][0]["items"])
+
+    def test_an_unresolved_major_is_silently_omitted(self):
+        result = self.missing(majors=[{"program": "Globalization Studies", "status": "declared"}])
+        self.assertEqual(result["majors"], [])
+
+    def test_no_major_declared_is_an_empty_list_not_an_error(self):
+        result = self.missing(majors=[])
+        self.assertEqual(result["majors"], [])
+
+    def test_minors_are_resolved_independently_of_majors(self):
+        result = self.missing(minors=[{"program": "Data Science", "status": "intended"}])
+        self.assertEqual(len(result["minors"]), 1)
+        self.assertEqual(result["minors"][0]["program"], "Data Science")
 
 
 class GetProgressForSessionTests(DegreeProgressServiceFixture, unittest.TestCase):

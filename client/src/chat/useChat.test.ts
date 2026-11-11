@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ChatClient, ChatEvent, Message } from '../types';
 import type { CourseCardData } from '../types/course';
 import { useChat } from './useChat';
@@ -41,6 +41,61 @@ const course: CourseCardData = {
 
 afterEach(cleanup);
 
+describe('editing user messages', () => {
+  const history: Message[] = [
+    { id: 'u1', role: 'user', content: 'First question' },
+    { id: 'a1', role: 'assistant', content: 'First reply', contextId: 'keep' },
+    { id: 'u2', role: 'user', content: 'Old question', about: course, cancelled: true },
+    { id: 'a2', role: 'assistant', content: 'Old reply', contextId: 'discard' },
+    { id: 'u3', role: 'user', content: 'Later question' },
+  ];
+
+  it('replaces an earlier question and regenerates using only the preceding checkpoint', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client, history));
+    act(() => result.current.edit('u2', '  Revised question  '));
+    expect(requests[0].history).toEqual([
+      ...history.slice(0, 2),
+      { ...history[2], content: 'Revised question', cancelled: false },
+    ]);
+    expect(result.current.messages.some((m) => m.id === 'a2' || m.id === 'u3')).toBe(false);
+    await act(async () => requests[0].next.resolve({ type: 'text', text: 'Revised reply' }));
+    await act(async () => requests[0].next.resolve(undefined));
+    expect(result.current.messages.at(-1)?.content).toBe('Revised reply');
+  });
+
+  it('can edit the first message without carrying any old checkpoints', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client, history));
+    act(() => result.current.edit('u1', 'New first question'));
+    expect(requests[0].history).toEqual([{ ...history[0], content: 'New first question', cancelled: false }]);
+    await act(async () => requests[0].next.reject(new Error('Offline')));
+    expect(result.current.error).toBe('Offline');
+    act(() => result.current.retry());
+    expect(requests[1].history[0].content).toBe('New first question');
+    await act(async () => requests[1].next.resolve(undefined));
+  });
+
+  it('ignores empty edits, invalid targets, and edits during streaming', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client, history));
+    act(() => {
+      result.current.edit('u1', '  ');
+      result.current.edit('a1', 'Assistant edit');
+      result.current.edit('missing', 'Unknown');
+    });
+    expect(requests).toHaveLength(0);
+    expect(result.current.messages).toEqual(history);
+    act(() => {
+      result.current.send('Next');
+      result.current.edit('u1', 'Blocked');
+    });
+    expect(requests).toHaveLength(1);
+    expect(result.current.messages[0].content).toBe('First question');
+    await act(async () => requests[0].next.resolve(undefined));
+  });
+});
+
 describe('courses added to the plan', () => {
   it('keeps them in the reply as a plan part, in order with the text around them', async () => {
     const { client, requests } = controlledClient();
@@ -63,6 +118,34 @@ describe('courses added to the plan', () => {
     await act(async () => requests[0].next.resolve({ type: 'plan', courses: [course] }));
     await act(async () => requests[0].next.resolve(undefined));
     expect(result.current.messages.map((message) => message.role)).toEqual(['user', 'assistant']);
+  });
+});
+
+describe('the assistant updating the profile mid-conversation', () => {
+  const profile = {
+    profile_id: 1, name: null, class_year: 'Sophomore', captured_at: '2026-01-01',
+    interests: [], majors: [], minors: [], courses: [],
+  };
+
+  it('hands the updated profile to onProfileUpdated instead of the reply', async () => {
+    const { client, requests } = controlledClient();
+    const onProfileUpdated = vi.fn();
+    const { result } = renderHook(() => useChat(client, undefined, onProfileUpdated));
+    act(() => result.current.send("I'm a Sophomore"));
+    await act(async () => requests[0].next.resolve({ type: 'profile', profile }));
+    await act(async () => requests[0].next.resolve({ type: 'text', text: 'Noted!' }));
+    await act(async () => requests[0].next.resolve(undefined));
+    expect(onProfileUpdated).toHaveBeenCalledWith(profile);
+    expect(result.current.messages.at(-1)?.parts).toEqual([{ type: 'text', text: 'Noted!' }]);
+  });
+
+  it('does not require an onProfileUpdated callback', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client));
+    act(() => result.current.send("I'm a Sophomore"));
+    await act(async () => requests[0].next.resolve({ type: 'profile', profile }));
+    await act(async () => requests[0].next.resolve(undefined));
+    expect(result.current.status).toBe('idle');
   });
 });
 
@@ -139,7 +222,7 @@ describe('chat cancellation', () => {
       const { client, requests } = controlledClient();
       const earlier: Message[] = [
         { id: 'earlier-user', role: 'user', content: 'Use Fall 2026' },
-        { id: 'earlier-reply', role: 'assistant', content: 'I will use Fall 2026.' },
+        { id: 'earlier-reply', role: 'assistant', content: 'I will use Fall 2026.', contextId: 'completed-context' },
       ];
       const { result } = renderHook(() => useChat(client, earlier));
       act(() => result.current.send('Tell me about MATH 321'));
@@ -157,6 +240,7 @@ describe('chat cancellation', () => {
       expect(requests[1].history.map((message) => message.content)).toEqual([
         ...earlier.map((message) => message.content), 'Tell me about MATH 331',
       ]);
+      expect(requests[1].history[1].contextId).toBe('completed-context');
       const stopped = result.current.messages.filter((message) => message.cancelled);
       expect(stopped[0].content).toBe('Tell me about MATH 321');
       expect(stopped).toHaveLength(phase === 'reasoning' ? 1 : 2);
@@ -180,6 +264,25 @@ describe('chat cancellation', () => {
     expect(result.current.error).toBe('Network unavailable');
     expect(result.current.status).toBe('idle');
     expect(result.current.messages).toHaveLength(1);
+  });
+
+  it('keeps checkpoints on completed replies and branches retry from the previous reply', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client));
+    act(() => result.current.send('Math requirements'));
+    await act(async () => requests[0].next.resolve({ type: 'text', text: 'Requirements' }));
+    await act(async () => requests[0].next.resolve({ type: 'context', context_id: 'first' }));
+    await act(async () => requests[0].next.resolve(undefined));
+    expect(result.current.messages.at(-1)?.contextId).toBe('first');
+    expect(result.current.messages.at(-1)?.parts).toEqual([{ type: 'text', text: 'Requirements' }]);
+    act(() => result.current.send('Which are electives?'));
+    expect(requests[1].history[1].contextId).toBe('first');
+    await act(async () => requests[1].next.resolve({ type: 'text', text: 'Electives' }));
+    await act(async () => requests[1].next.resolve({ type: 'context', context_id: 'second' }));
+    await act(async () => requests[1].next.resolve(undefined));
+    act(() => result.current.retry());
+    expect(requests[2].history.map((m) => m.contextId).filter(Boolean)).toEqual(['first']);
+    await act(async () => requests[2].next.resolve(undefined));
   });
 
   it('aborts on unmount and ignores late failures', async () => {

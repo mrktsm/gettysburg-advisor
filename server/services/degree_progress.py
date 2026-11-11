@@ -192,6 +192,110 @@ def get_minor_progress_for_session(
     )
 
 
+def _flatten_slot(slot):
+    return [slot] if isinstance(slot, str) else list(slot)
+
+
+def _remaining_codes_for_line(line, resolved_codes, completed_courses, in_progress_courses):
+    """This line's eligible pool, minus whatever the profile has already
+    completed or is currently taking (either one already covers the
+    course; it doesn't need to be suggested again) -- the candidates
+    `missing_requirements_for_profile` offers as `example_courses`.
+    """
+    if line["resolution_kind"] == "courses":
+        pool = [code for slot in resolved_codes for code in _flatten_slot(slot)]
+    else:
+        pool = list(resolved_codes)
+    taken = set(completed_courses) | set(in_progress_courses)
+    return [code for code in pool if code not in taken]
+
+
+# Caps keeping `missing_requirements_for_profile`'s note a short, readable
+# prompt addition rather than dumping an entire checklist every turn.
+MAX_REQUIREMENT_LINES = 8
+MAX_EXAMPLE_COURSES = 6
+
+
+def _missing_items(program_id, completed_courses, in_progress_courses, requirements_db_path, catalog_db_path):
+    """Every not-"met" requirement_lines row for one program, as a compact
+    `{requirement_name, status, remaining, example_courses}` dict --
+    `prompt.py: profile_note`'s raw material for prioritizing course
+    suggestions toward what's actually still missing. Reuses the exact
+    resolution/evaluation `compute_program_progress` does (never a second,
+    looser notion of "missing"), just filtered to what isn't "met" yet and
+    capped for prompt size.
+    """
+    lines = requirement_store.list_requirement_lines(program_id, requirements_db_path)
+    available_completed, available_in_progress = list(completed_courses), list(in_progress_courses)
+    items = []
+    for line in lines:
+        resolved = _resolve_satisfying_codes(line, catalog_db_path)
+        result = evaluate_requirement_line(line, resolved, available_completed, available_in_progress)
+        claimed = set(result["satisfying_courses"])
+        if claimed:
+            available_completed = [c for c in available_completed if c not in claimed]
+            available_in_progress = [c for c in available_in_progress if c not in claimed]
+        if result["status"] == "met":
+            continue
+        items.append({
+            "requirement_name": line["requirement_name"],
+            "status": result["status"],
+            "remaining": max(result["min_count"] - len(result["satisfying_courses"]), 0),
+            "example_courses": _remaining_codes_for_line(
+                line, resolved, completed_courses, in_progress_courses,
+            )[:MAX_EXAMPLE_COURSES],
+        })
+        if len(items) >= MAX_REQUIREMENT_LINES:
+            break
+    return items
+
+
+def missing_requirements_for_profile(profile, *, requirements_db_path, catalog_db_path,
+                                      programs_path=None, catalog_links_path=None):
+    """What `profile` still needs for the Gettysburg Curriculum and any
+    declared/intended major(s)/minor(s) — for `prompt.py: profile_note`, so
+    show_courses can prioritize a course that actually moves the student
+    toward graduation over an arbitrary elective. Takes the already-loaded
+    profile dict directly (no token/session lookup here — the caller
+    already has one), and computes degree progress the same way
+    `get_progress_for_session`/`get_major_progress_for_session` do, so chat
+    suggestions and the panels the student can open never disagree.
+
+    Returns `{"curriculum": [...], "majors": [{"program": str, "items":
+    [...]}], "minors": [...]}` — a selection with no authored checklist yet
+    (`program_id` doesn't resolve) is silently omitted, matching the
+    panels' own "not available" handling; there's nothing to prioritize
+    toward for it. `None` if `profile` is `None` (nothing saved yet).
+    """
+    if profile is None:
+        return None
+
+    completed = [c["code"] for c in profile["courses"] if c["status"] == "completed"]
+    in_progress = [c["code"] for c in profile["courses"] if c["status"] == "current"]
+
+    resolve_kwargs = {}
+    if programs_path is not None:
+        resolve_kwargs["programs_path"] = programs_path
+    if catalog_links_path is not None:
+        resolve_kwargs["catalog_links_path"] = catalog_links_path
+
+    def _program_sections(selections, resolver):
+        sections = []
+        for resolved in resolver(selections, **resolve_kwargs):
+            if resolved["program_id"] is None:
+                continue
+            items = _missing_items(resolved["program_id"], completed, in_progress, requirements_db_path, catalog_db_path)
+            if items:
+                sections.append({"program": resolved["program"], "items": items})
+        return sections
+
+    return {
+        "curriculum": _missing_items("curriculum", completed, in_progress, requirements_db_path, catalog_db_path),
+        "majors": _program_sections(profile["majors"], program_catalog.resolve_major_program),
+        "minors": _program_sections(profile["minors"], program_catalog.resolve_minor_program),
+    }
+
+
 def _resolve_satisfying_codes(line, catalog_db_path):
     """Resolve one requirement_lines row's real satisfying-course codes,
     dispatching on `resolution_kind` -- the one place this story's five

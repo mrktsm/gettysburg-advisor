@@ -24,7 +24,7 @@ CREATE TABLE intake_profiles (
     id              INTEGER PRIMARY KEY,
     student_id      INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
     name            TEXT,  -- optional, free-typed; collected once at intake, never edited via the My Profile panel
-    class_year      TEXT CHECK (class_year IN ('First-year', 'Sophomore', 'Junior', 'Senior', 'Other')),
+    class_year      TEXT CHECK (class_year IN ('Incoming Student', 'First-year', 'Sophomore', 'Junior', 'Senior', 'Other')),
     captured_at     TEXT NOT NULL
 );
 

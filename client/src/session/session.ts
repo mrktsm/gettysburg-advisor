@@ -1,4 +1,4 @@
-import { apiFetch } from '../lib/apiFetch';
+import { API_URL } from '../config';
 import { getToken, isNoticeAcknowledged, setNoticeAcknowledged, setToken } from './tokenStorage';
 
 export { isNoticeAcknowledged };
@@ -23,7 +23,11 @@ export async function ensureSession(): Promise<string> {
 
   if (!inFlight) {
     inFlight = (async () => {
-      const response = await apiFetch('/sessions', { method: 'POST' });
+      // A raw fetch, not apiFetch: apiFetch itself calls ensureSession()
+      // first (see lib/apiFetch.ts) so every other request waits out a
+      // session recovery instead of racing it tokenless — routing this one
+      // call through apiFetch too would recurse forever.
+      const response = await fetch(`${API_URL}/sessions`, { method: 'POST', cache: 'no-store' });
       if (!response.ok) {
         throw new Error(`Could not start a session (${response.status}).`);
       }

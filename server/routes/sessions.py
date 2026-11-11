@@ -27,8 +27,11 @@ def require_session(request: Request, x_session_id: str | None = Header(default=
     its session has ended — the three cases a caller should treat alike.
     Otherwise bumps last_active_at and returns the live chat_sessions row.
 
-    Not wired into `/chat` or `/courses` yet; later routes adopt it with
-    `Depends(require_session)`.
+    Not wired into `/courses` yet. `/chat` calls `touch_and_validate`
+    directly instead of this dependency (same validation, same 410), since
+    a session there is optional rather than required — this dependency
+    would reject a request with no session at all, which `/chat` must
+    still accept (mock replies, the course-list preview).
     """
     row = session_service.touch_and_validate(
         db_path=request.app.state.user_database_path, token=x_session_id

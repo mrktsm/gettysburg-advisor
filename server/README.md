@@ -76,7 +76,44 @@ there are no prerequisites. GET /health reports process liveness only.
 
 Messages use `user` or `assistant` roles, and the last message must be from the
 user. Send 1–50 messages, each with nonblank content of at most 16,000 characters;
-the conversation is limited to 64,000 characters. Invalid requests return 422.
+the submitted messages are limited to 64,000 characters. Invalid requests return 422.
+
+For retained tool history, also send `conversation_id` (the first user message's
+random ID). After a successful reply, the stream ends with a checkpoint event:
+
+```json
+{"type": "context", "context_id": "a-server-generated-UUID"}
+```
+
+On the next question, send the same `conversation_id`, that `context_id`, and
+only the messages after that reply. Native Gemini/OpenRouter history, including
+calls, results, source URLs, retrieval timestamps, and signatures, stays on the
+server. Retained evidence can answer follow-ups without repeating retrieval;
+the model still chooses whether more evidence or refreshed availability is needed.
+
+Checkpoints are immutable. Retry uses the checkpoint before the reply being
+replaced. Failed/stopped streams do not provide a new checkpoint, so partial
+tool exchanges are not replayed. Stopped questions and partial replies remain
+visible but are excluded from later model requests and summaries. A new question
+continues from the previous completed checkpoint; retry reactivates the stopped
+question.
+
+Conversation history lives only in server memory; no conversation database or
+files are created. Each checkpoint retains up to 12 complete turns and
+256,000 bytes, evicting oldest whole turns. An oversized single turn receives no
+checkpoint. The store retains up to 500 checkpoints, expiring them after 24 hours;
+cleanup runs on store access. Model/provider or system-prompt changes invalidate
+old checkpoints. Unknown, expired, or mismatched contexts return HTTP 409 before
+streaming; the frontend retries once with bounded visible history. That fallback
+contains no previous tool evidence, so fresh retrieval may be necessary. HTTP 410
+remains reserved for anonymous-session expiration and does not trigger this retry.
+
+Checkpoint IDs act as opaque bearer capabilities; the browser never supplies
+native tool messages. Reloading the page starts a new conversation. Server
+restarts clear all checkpoints. Each server process has its own memory store;
+requests routed to another worker fall back to visible history. INFO
+logs include retained turn count, tool-call count, time to first text/course
+response, total duration, and failure status, without logging student content.
 
 A user message may carry the course the student had open when asking, as
 `"about": {"code": "CS 216", "title": "Data Structures and Algorithms", "term": "Fall 2026"}`.
