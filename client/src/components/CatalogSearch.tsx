@@ -14,6 +14,17 @@ const BLUR_CLOSE_MS = 120;
  * how many match, with a "type more to narrow" hint when truncated. */
 const MAX_VISIBLE_OPTIONS = 50;
 
+/** How tall the suggestion list grows before it scrolls instead of pushing
+ * the rest of the board down — matches `DepartmentDropdown`'s own cap. */
+const MAX_LIST_HEIGHT = 'max-h-64';
+
+/** Strips everything but letters and digits, so "cs111" matches "CS 111 —
+ * Data Structures" the same as "cs 111" does — a course code's internal
+ * space (or a program name's) isn't something a student reliably types. */
+function condensed(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
 /** A browsable/searchable option. `id` is the real key (what selection and
  * dedupe match against); `label` is only what's shown. Two options can share
  * a `label` (e.g. two courses with coincidentally identical titles) and
@@ -110,7 +121,9 @@ export function CatalogSearch<T>({
     ? options.filter(
         (option) =>
           !selectedIds.has(option.id.toLowerCase()) &&
-          (!trimmed || option.label.toLowerCase().includes(trimmed.toLowerCase())),
+          (!trimmed ||
+            option.label.toLowerCase().includes(trimmed.toLowerCase()) ||
+            condensed(option.label).includes(condensed(trimmed))),
       )
     : [];
   const visible = matched.slice(0, MAX_VISIBLE_OPTIONS);
@@ -223,7 +236,8 @@ export function CatalogSearch<T>({
             // row click registers before the blur-close timer hides the list.
             onMouseDown={(event) => event.preventDefault()}
             className={cn(
-              'absolute z-10 w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-[0_8px_24px_rgb(1_14_36/0.08)]',
+              'absolute z-10 w-full overflow-y-auto rounded-2xl border border-black/[0.08] bg-white shadow-[0_8px_24px_rgb(1_14_36/0.08)]',
+              MAX_LIST_HEIGHT,
               dropUp ? 'bottom-full mb-2' : 'mt-2',
             )}
           >

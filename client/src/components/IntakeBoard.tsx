@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { ClassYearField, CoursesField, InterestsField, MajorsMinorsField } from './ProfileFields';
+import { ClassYearField, CoursesField, INCOMING_STUDENT_CLASS_YEAR, InterestsField, MajorsMinorsField } from './ProfileFields';
 import { fetchCatalogs, getRememberedEmailUsername, parseIntakeExport, rememberEmailUsername, submitProfile } from '../session/intake';
 import type { Catalogs, CourseSelection, Profile, ProfileSeed, ProgramSelection } from '../session/intake';
 
@@ -64,6 +64,22 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // An incoming student hasn't enrolled yet, so nothing is really
+  // "declared" — every major/minor pick is forced to "intended" (both
+  // going forward, via `MajorsMinorsField`'s own `classYear` prop, and
+  // retroactively here, so flipping to this class year doesn't leave an
+  // already-"declared" pick stranded out of sync with it).
+  useEffect(() => {
+    if (classYear !== INCOMING_STUDENT_CLASS_YEAR) return;
+    const toIntended = (list: ProgramSelection[]) =>
+      list.some((entry) => entry.status !== 'intended')
+        ? list.map((entry) => ({ ...entry, status: 'intended' as const }))
+        : list;
+    setMajors(toIntended);
+    setMinors(toIntended);
+  }, [classYear]);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   // True while a picked file is being read/parsed — disables the trigger so
   // a rapid second pick can't race the first one's `await file.text()`.
@@ -223,9 +239,11 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
         </div>
 
         <ClassYearField classYear={classYear} onSelect={setClassYear} />
-        <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} />
+        <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} classYear={classYear} />
         <InterestsField catalogs={catalogs} interests={interests} setInterests={setInterests} />
-        <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} />
+        {classYear !== INCOMING_STUDENT_CLASS_YEAR && (
+          <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} />
+        )}
 
         {error && (
           <p role="alert" className="mb-6 font-ui text-[14px] text-red-700">

@@ -31,6 +31,11 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(profile["majors"], [])
         self.assertEqual(profile["minors"], [])
 
+    def test_incoming_student_is_a_valid_class_year(self):
+        result = intake_service.update_profile(self.user_db, self.token, class_year="Incoming Student", now=_now())
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["profile"]["class_year"], "Incoming Student")
+
     def test_name_round_trips(self):
         result = intake_service.update_profile(
             self.user_db, self.token, class_year="Sophomore", now=_now(), name="Kris",

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Upload, X } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { ClassYearField, CoursesField, InterestsField, MajorsMinorsField } from './ProfileFields';
+import { ClassYearField, CoursesField, INCOMING_STUDENT_CLASS_YEAR, InterestsField, MajorsMinorsField } from './ProfileFields';
 import { apiFetch } from '../lib/apiFetch';
 import {
   fetchCatalogs,
@@ -98,6 +98,22 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
   const [minors, setMinors] = useState<ProgramSelection[]>([]);
   const [courses, setCourses] = useState<CourseSelection[]>([]);
   const [department, setDepartment] = useState('');
+
+  // An incoming student hasn't enrolled yet, so nothing is really
+  // "declared" — every major/minor pick is forced to "intended" (both
+  // going forward, via `MajorsMinorsField`'s own `classYear` prop, and
+  // retroactively here, so flipping to this class year doesn't leave an
+  // already-"declared" pick stranded out of sync with it). Feeds the
+  // autosave effect below the same as any other edit would.
+  useEffect(() => {
+    if (classYear !== INCOMING_STUDENT_CLASS_YEAR) return;
+    const toIntended = (list: ProgramSelection[]) =>
+      list.some((entry) => entry.status !== 'intended')
+        ? list.map((entry) => ({ ...entry, status: 'intended' as const }))
+        : list;
+    setMajors(toIntended);
+    setMinors(toIntended);
+  }, [classYear]);
   // False until the open-fetch (catalogs + current profile) resolves — the
   // autosave effect below must never fire on that initial hydration.
   const [loaded, setLoaded] = useState(false);
@@ -445,9 +461,11 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
                 Pick a class year to save your changes.
               </p>
             )}
-            <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} />
+            <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} classYear={classYear} />
             <InterestsField catalogs={catalogs} interests={interests} setInterests={setInterests} />
-            <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} />
+            {classYear !== INCOMING_STUDENT_CLASS_YEAR && (
+              <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} />
+            )}
 
             <div className="mt-2 border-t border-black/[0.06] pt-6">
               {!exportOpen ? (

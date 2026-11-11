@@ -13,7 +13,7 @@ from pathlib import Path
 
 from server.stores import catalog_store, session_store
 
-ALLOWED_CLASS_YEARS = ("First-year", "Sophomore")
+ALLOWED_CLASS_YEARS = ("Incoming Student", "First-year", "Sophomore")
 ALLOWED_STATUSES = ("declared", "intended")
 DEFAULT_STATUS = "declared"
 ALLOWED_COURSE_STATUSES = ("completed", "current")
