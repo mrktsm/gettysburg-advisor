@@ -38,6 +38,8 @@ type ConversationProps = {
   onRetry: () => void;
   /** Sends a follow-up question on the student's behalf, e.g. from a course row. */
   onAsk: (text: string) => void;
+  onEdit: (id: string, text: string) => void;
+  isStreaming: boolean;
   /** Attaches a course to the composer's next message, or clears it. */
   onAttach: (course: CourseRef | null) => void;
   onFocusComposer: () => void;
@@ -95,6 +97,8 @@ export function Conversation({
   error,
   onRetry,
   onAsk,
+  onEdit,
+  isStreaming,
   onAttach,
   onFocusComposer,
   composer,
@@ -299,6 +303,8 @@ export function Conversation({
                     activity={index === turnCount - 1 ? activity : null}
                     isLast={index === turnCount - 1}
                     onAsk={onAsk}
+                    onEdit={onEdit}
+                    isStreaming={isStreaming}
                     profileIncomplete={profileIncomplete}
                     onCompleteProfile={onCompleteProfile}
                     onProfileSaved={onProfileSaved}

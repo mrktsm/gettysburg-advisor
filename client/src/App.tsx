@@ -72,7 +72,7 @@ export default function App() {
   // submission landing mid-fetch could be misrouted.
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [pendingSubmission, setPendingSubmission] = useState<PendingSubmission | null>(null);
-  const { messages, status, tool, error, send, stop, retry } = useChat(
+  const { messages, status, tool, error, send, stop, retry, edit } = useChat(
     isCoursePreview ? mockClient : chatClient,
     isCoursePreview ? coursePreviewMessages : undefined,
   );
@@ -250,6 +250,8 @@ export default function App() {
                 error={error}
                 onRetry={retry}
                 onAsk={send}
+                onEdit={edit}
+                isStreaming={status === 'streaming'}
                 onAttach={setAttachment}
                 onFocusComposer={() => setComposerFocus((n) => n + 1)}
                 composer={renderComposer('docked')}
