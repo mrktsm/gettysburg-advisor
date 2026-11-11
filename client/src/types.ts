@@ -2,8 +2,14 @@ import type { CourseCardData, CourseRef } from './types/course';
 
 export type Role = 'user' | 'assistant';
 
-/** A stretch of an assistant reply, in the order it streamed: text, or a course list. */
-export type ReplyPart = { type: 'text'; text: string } | { type: 'courses'; courses: CourseCardData[] };
+/**
+ * A stretch of an assistant reply, in the order it streamed: text, a course list, or courses the
+ * advisor put in the student's plan because they asked it to.
+ */
+export type ReplyPart =
+  | { type: 'text'; text: string }
+  | { type: 'courses'; courses: CourseCardData[] }
+  | { type: 'plan'; courses: CourseCardData[] };
 
 export type Message = {
   id: string;
@@ -34,13 +40,15 @@ export type ToolCall = {
 
 /**
  * One piece of a streamed reply: text to append, notice that the assistant has
- * started a tool call and is waiting on it, or courses to show under the reply.
+ * started a tool call and is waiting on it, courses to show under the reply, or courses to put
+ * in the student's plan.
  */
 export type ChatEvent =
   | { type: 'context'; context_id: string }
   | { type: 'text'; text: string }
   | ({ type: 'tool' } & ToolCall)
-  | { type: 'courses'; courses: CourseCardData[] };
+  | { type: 'courses'; courses: CourseCardData[] }
+  | { type: 'plan'; courses: CourseCardData[] };
 
 /**
  * The seam between the UI and the backend.

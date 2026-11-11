@@ -51,7 +51,7 @@ export function PlanButton() {
 
 type PanelProps = {
   layout: CoursePanelLayout;
-  /** Buttons for the header, beside close (the summary). */
+  /** Buttons for the header, beside close (the PDF download). */
   actions?: React.ReactNode;
   onClose: () => void;
 };

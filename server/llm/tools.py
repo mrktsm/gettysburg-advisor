@@ -3,7 +3,7 @@ import logging
 import sqlite3
 from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, field_validator
-from server.services.course_cards import MAX_CARDS, TAGS, build_course_cards
+from server.services.course_cards import MAX_CARDS, TAGS, build_course_cards, build_plan_additions
 from server.services.course_lookup import get_course_details
 from server.services.course_search import search_courses
 from server.services.knowledge_search import search_knowledge
@@ -80,6 +80,34 @@ SHOW_COURSES_DECLARATION = {
     },
 }
 
+ADD_TO_PLAN_DECLARATION = {
+    "name": "add_to_plan",
+    "description": f"Add courses to the student's plan (their planner) on their screen. Call it only when the student asks to add, save, or put courses in their plan, planner, or schedule, for 1 to {MAX_CARDS} courses: the ones they name, or the ones you showed them that they mean. Course facts come from the database, and courses already in the plan are left as they are. Do not use it to suggest courses; use show_courses for that.",
+    "parameters_json_schema": {
+        "type": "object",
+        "properties": {
+            "term": {"type": "string", "description": "Database term ID of the semester the courses are for."},
+            "courses": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": MAX_CARDS,
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "code": {"type": "string", "description": "Course code, such as CS 216."},
+                        "reason": {"type": "string", "description": "Optional. One sentence, addressed to the student, on why this course fits them; reuse the one you gave when you showed it."},
+                        "tag": {"type": "string", "enum": list(TAGS), "description": "Optional. What the course counts toward for this student. Gen ed requires a Gettysburg Curriculum tag."},
+                    },
+                    "required": ["code"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        "required": ["term", "courses"],
+        "additionalProperties": False,
+    },
+}
+
 SEARCH_KNOWLEDGE_DECLARATION = {
     "name": "search_knowledge",
     "description": (
@@ -113,7 +141,7 @@ SEARCH_KNOWLEDGE_DECLARATION = {
 
 TOOL_DECLARATIONS = [LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION,
                      SEARCH_COURSES_DECLARATION, SHOW_COURSES_DECLARATION,
-                     SEARCH_KNOWLEDGE_DECLARATION]
+                     ADD_TO_PLAN_DECLARATION, SEARCH_KNOWLEDGE_DECLARATION]
 
 
 class TermArguments(BaseModel):
@@ -164,6 +192,26 @@ class CoursePick(BaseModel):
         return value
 
 
+class PlanPick(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: StrictStr
+    reason: Optional[StrictStr] = Field(default=None, max_length=300)
+    tag: Optional[Literal[TAGS]] = None
+
+    @field_validator("code")
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError("Must not be blank")
+        return value
+
+
+class AddToPlanArguments(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    term: StrictStr
+    courses: list[PlanPick] = Field(min_length=1, max_length=MAX_CARDS)
+
+
 class ShowArguments(BaseModel):
     model_config = ConfigDict(extra="forbid")
     term: StrictStr
@@ -181,6 +229,9 @@ TOOLS = {
     "show_courses": (ShowArguments, lambda a, db: build_course_cards(
         a.term, [pick.model_dump() for pick in a.courses], db_path=db),
         f"Supply a term ID and 1 to {MAX_CARDS} courses, each with a code and a reason."),
+    "add_to_plan": (AddToPlanArguments, lambda a, db: build_plan_additions(
+        a.term, [pick.model_dump() for pick in a.courses], db_path=db),
+        f"Supply a term ID and 1 to {MAX_CARDS} courses, each with a code."),
     "search_knowledge": (TermArguments, lambda a, db: search_knowledge(a.query),
         "Supply a nonblank query about programs, courses, or curriculum."),
 }
@@ -205,15 +256,45 @@ def execute_tool(name, arguments, *, db_path):
         return {"status": "data_unavailable", "message": "Course data is temporarily unavailable."}
 
 
-def split_display(name, result):
+# Tools whose cards go to the client as an event instead of to the model: what the event is called,
+# and what the model is told it did.
+DISPLAY_EVENTS = {"show_courses": ("courses", "shown"), "add_to_plan": ("plan", "added")}
+
+
+def split_display(name, result, shown_ids=None):
     """Separate what the student sees from what the model reads.
 
-    show_courses cards go to the client as a `courses` event; the model only
-    learns which courses were shown, so it doesn't repeat the cards in prose.
+    show_courses cards go to the client as a `courses` event, and add_to_plan cards as a `plan`
+    event the client puts in the planner. The model only learns which courses were shown or
+    added, so it doesn't repeat the cards in prose.
+
+    `shown_ids` is the cards already shown in this reply. A card in it is not shown again, in the
+    same semester or another: a student takes a course once, and the model, which cannot see its
+    own cards, sometimes asks for the same list twice. It is told which were left out.
     """
-    if name != "show_courses" or not result.get("cards"):
+    if name not in DISPLAY_EVENTS or not result.get("cards"):
         return result, None
-    event = {"type": "courses", "courses": result["cards"]}
+    event_type, verb = DISPLAY_EVENTS[name]
+    cards, repeated = result["cards"], []
+    if name == "show_courses" and shown_ids is not None:
+        key = lambda card: card.get("id") or card["code"]
+        repeated = [card["code"] for card in cards if key(card) in shown_ids]
+        cards = [card for card in cards if key(card) not in shown_ids]
+        shown_ids.update(key(card) for card in cards)
     summary = {key: value for key, value in result.items() if key != "cards"}
-    summary["shown"] = [card["code"] for card in result["cards"]]
+    if repeated:
+        summary["already_shown"] = repeated
+        summary["note"] = ("Those were already shown to the student in this reply, so they were not shown again. "
+                           "A student takes a course once, so each one belongs under a single semester. "
+                           "Do not call show_courses again for them; if a list is short, choose different "
+                           "courses, otherwise finish your reply.")
+    if not cards:
+        summary["status"] = "already_shown"
+        return summary, None
+    event = {"type": event_type, "courses": cards}
+    summary[verb] = [card["code"] for card in cards]
+    if name == "add_to_plan":
+        summary["note"] = ("These were sent to the student's plan on their screen. The plan keeps a course only "
+                           "once, so it may skip one it already has and tells the student itself. Confirm in one "
+                           "sentence exactly the courses listed under added, and do not list their details.")
     return summary, event

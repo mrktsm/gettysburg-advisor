@@ -165,3 +165,23 @@ def build_course_cards(term, picks, *, db_path):
             cards.append(_card(match, term_name, pick, curriculum))
     return {"status": "ok" if cards else "no_cards", "term": term, "cards": cards,
             "missing": missing, "untagged": untagged}
+
+
+def build_plan_additions(term, picks, *, db_path):
+    """Cards for courses the student asked to add to their plan, in the order given.
+
+    Same facts as `build_course_cards`, but the advisor's reason is optional here: the student
+    already chose these, so a card without one falls back to its catalog summary on the client.
+    Picks are [{code, reason?, tag?}]; the status, `missing`, and `untagged` mean what they do there.
+    """
+    result = build_course_cards(
+        term,
+        [{**pick, "reason": (pick.get("reason") or "").strip()} for pick in picks],
+        db_path=db_path,
+    )
+    given = {" ".join(pick["code"].upper().split()): (pick.get("reason") or "").strip() for pick in picks}
+    for card in result["cards"]:
+        # Only a reason the advisor actually wrote is kept.
+        if not given.get(card["code"]):
+            card.pop("reason", None)
+    return result

@@ -41,6 +41,31 @@ const course: CourseCardData = {
 
 afterEach(cleanup);
 
+describe('courses added to the plan', () => {
+  it('keeps them in the reply as a plan part, in order with the text around them', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client));
+    act(() => result.current.send('Add CS 216 to my plan'));
+    await act(async () => requests[0].next.resolve({ type: 'plan', courses: [course] }));
+    await act(async () => requests[0].next.resolve({ type: 'text', text: 'Added it.' }));
+    await act(async () => requests[0].next.resolve(undefined));
+    expect(result.current.messages.at(-1)?.parts).toEqual([
+      { type: 'plan', courses: [course] },
+      { type: 'text', text: 'Added it.' },
+    ]);
+    expect(result.current.status).toBe('idle');
+  });
+
+  it('counts a reply of only a plan part as a reply, so it is not discarded', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client));
+    act(() => result.current.send('Add CS 216'));
+    await act(async () => requests[0].next.resolve({ type: 'plan', courses: [course] }));
+    await act(async () => requests[0].next.resolve(undefined));
+    expect(result.current.messages.map((message) => message.role)).toEqual(['user', 'assistant']);
+  });
+});
+
 describe('chat cancellation', () => {
   it('stops while reasoning and immediately sends again without an empty assistant', async () => {
     const { client, requests } = controlledClient();

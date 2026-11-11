@@ -1,9 +1,0 @@
-/* Sits in the chat's top-right actions (.chat-actions), so its hint and error hang below it. */
-.summary-anchor { position: relative; }
-
-@media print {
-  body * { visibility: hidden; }
-  .summary-print, .summary-print * { visibility: visible; }
-  .summary-print { position: absolute; inset: 0; max-height: none; overflow: visible; box-shadow: none; }
-  .summary-no-print { display: none !important; }
-}

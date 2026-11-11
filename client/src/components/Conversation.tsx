@@ -8,7 +8,7 @@ import { SKIP_INTAKE } from '../config';
 import { cn } from '../lib/utils';
 import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../session/degreeProgress';
 import { ConversationTurn } from './ConversationTurn';
-import { CoursePanelProvider } from './CourseDetailsPanel';
+import { CoursePanelProvider, type PlanRequest } from './CourseDetailsPanel';
 import { PlanButton } from './PlanPanel';
 import { ProfilePanel } from './ProfilePanel';
 import { DegreeProgressPanel } from './DegreeProgressPanel';
@@ -42,7 +42,7 @@ type ConversationProps = {
   onAttach: (course: CourseRef | null) => void;
   onFocusComposer: () => void;
   composer: ReactNode;
-  /** Buttons for the plan panel's header (the summary). */
+  /** Buttons for the plan panel's header (the PDF download). */
   actions?: ReactNode;
   /** True whenever this session has no saved profile yet. */
   profileIncomplete?: boolean;
@@ -125,6 +125,9 @@ export function Conversation({
   const majorTriggerRef = useRef<HTMLButtonElement>(null);
   const minorTriggerRef = useRef<HTMLButtonElement>(null);
   const turnCount = turns.length;
+  // Courses the advisor put in the plan because the student asked, each named by its reply and place in it.
+  const planRequests: PlanRequest[] = turns.flatMap(({ assistant }) =>
+    (assistant?.parts ?? []).flatMap((part, index) => (part.type === 'plan' ? [{ key: `${assistant!.id}:${index}`, courses: part.courses }] : [])));
   const isWideLayout = useMediaQuery(WIDE_QUERY);
   // Any right-edge panel being open narrows the conversation column on a
   // wide layout (spec-3-2 amendment) — mutually exclusive upstream, so only
@@ -241,7 +244,7 @@ export function Conversation({
       </button>
       </>}
 
-      <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount} planActions={actions}>
+      <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount} planActions={actions} planRequests={planRequests}>
         {(panel, kind) => {
           // True exactly when `ChatColumn`'s own `side` prop below is -- the
           // chat column is actually narrowed by an open panel (either the

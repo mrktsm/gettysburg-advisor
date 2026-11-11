@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CourseRef } from './types/course';
 import { AnimatePresence } from 'framer-motion';
 import { activityLabel } from './chat/activity';
@@ -9,6 +9,7 @@ import { Composer } from './components/Composer';
 import { Conversation } from './components/Conversation';
 import { IntakeBoard } from './components/IntakeBoard';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { PlanPdfButton } from './components/PlanPdfButton';
 import { PrivacyGate } from './components/PrivacyNotice';
 import { mockClient } from './chat/mockClient';
 import { coursePreviewMessages } from './chat/coursePreview';
@@ -17,10 +18,6 @@ import { ensureSession } from './session/session';
 import { onSessionExpired } from './session/sessionEvents';
 import { fetchProfile } from './session/intake';
 import type { Profile, ProfileSeed } from './session/intake';
-import { canSummarize, fetchSummary, TOO_LITTLE_MESSAGE } from './chat/summary';
-import { SummaryButton } from './components/SummaryButton';
-import { SummaryPanel } from './components/SummaryPanel';
-import type { Summary } from './types/summary';
 
 /** `?preview=courses` (or `plan`, with a sample plan open) opens a canned conversation with a course list, for working on its design. */
 const isCoursePreview = ['courses', 'plan'].includes(new URLSearchParams(window.location.search).get('preview') ?? '');
@@ -80,27 +77,6 @@ export default function App() {
     isCoursePreview ? coursePreviewMessages : undefined,
   );
 
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [summarizing, setSummarizing] = useState(false);
-  const [summaryError, setSummaryError] = useState<string | null>(null);
-  const summaryAbortRef = useRef<AbortController | null>(null);
-  useEffect(() => () => summaryAbortRef.current?.abort(), []);
-
-  const summarize = async () => {
-    const controller = new AbortController();
-    summaryAbortRef.current = controller;
-    setSummarizing(true);
-    setSummaryError(null);
-    try {
-      setSummary(await fetchSummary(messages, controller.signal));
-    } catch (caught) {
-      if (!controller.signal.aborted) {
-        setSummaryError(caught instanceof Error ? caught.message : 'Unable to generate a summary.');
-      }
-    } finally {
-      setSummarizing(false);
-    }
-  };
 
   const turns = groupIntoTurns(messages);
   // Shown before the reply starts, and again whenever the assistant pauses mid-reply for a tool.
@@ -277,15 +253,7 @@ export default function App() {
                 onAttach={setAttachment}
                 onFocusComposer={() => setComposerFocus((n) => n + 1)}
                 composer={renderComposer('docked')}
-                actions={
-                  <SummaryButton
-                    enabled={status === 'idle' && canSummarize(messages)}
-                    loading={summarizing}
-                    hint={status === 'streaming' ? 'Wait for the reply to finish.' : TOO_LITTLE_MESSAGE}
-                    error={summaryError}
-                    onClick={summarize}
-                  />
-                }
+                actions={<PlanPdfButton studentName={profile?.name ?? null} />}
                 profileIncomplete={!SKIP_INTAKE && profileLoaded && profile === null}
                 onCompleteProfile={() => setActiveRightPanel('profile')}
                 profileName={profile?.name ?? null}
@@ -327,7 +295,6 @@ export default function App() {
               />
             )}
           </AnimatePresence>
-          {summary && <SummaryPanel summary={summary} onClose={() => setSummary(null)} />}
         </main>
       </div>
     </PrivacyGate>

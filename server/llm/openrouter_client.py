@@ -48,6 +48,9 @@ def stream_reply(
         {"role": message.role, "content": message.content} for message in messages
     ])
     budget = ToolBudget(MAX_TOOL_CALLS)
+    shown_ids = set()
+    # Whether the student has been given anything yet: words, or cards. A closing message may be empty.
+    delivered = False
     with httpx.Client(timeout=60) as client:
         while True:
             text_parts: list[str] = []
@@ -81,6 +84,7 @@ def stream_reply(
                         delta = choice.get("delta") or {}
                         if delta.get("content"):
                             text_parts.append(delta["content"])
+                            delivered = True
                             yield delta["content"]
                         # Gemini signatures and other providers' reasoning blocks
                         # must be replayed intact, never shown as reply text.
@@ -100,7 +104,7 @@ def stream_reply(
             if not completed:
                 raise RuntimeError("OpenRouter stream ended before completion")
             if not calls:
-                if not text_parts:
+                if not text_parts and not delivered:
                     raise RuntimeError("OpenRouter returned no reply")
                 final_assistant: dict[str, Any] = {"role": "assistant", "content": "".join(text_parts)}
                 if reasoning_details:
@@ -129,8 +133,9 @@ def stream_reply(
                     raise RuntimeError("OpenRouter returned invalid tool arguments")
                 if may_run:
                     yield {"type": "tool", "name": function["name"], "arguments": arguments}
-                    result, display = split_display(function["name"], execute_tool(function["name"], arguments, db_path=db_path))
+                    result, display = split_display(function["name"], execute_tool(function["name"], arguments, db_path=db_path), shown_ids)
                     if display:
+                        delivered = True
                         yield display
                     result = {**result, "retrieved_at": datetime.now(timezone.utc).isoformat()}
                 else:

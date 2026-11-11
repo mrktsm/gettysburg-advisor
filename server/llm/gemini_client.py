@@ -36,6 +36,9 @@ def stream_reply(messages, *, db_path, history=None, on_complete=None):
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
     )
     budget = ToolBudget(MAX_TOOL_CALLS)
+    shown_ids = set()
+    # Whether the student has been given anything yet: words, or cards. A closing message may be empty.
+    delivered = False
     with Client(api_key=os.environ["API_KEY"], http_options=types.HttpOptions(timeout=60000)) as client:
         while True:
             parts = []
@@ -47,10 +50,11 @@ def stream_reply(messages, *, db_path, history=None, on_complete=None):
                 for part in chunk.candidates[0].content.parts or []:
                     parts.append(part)
                     if part.text and not part.thought:
+                        delivered = True
                         yield part.text
             calls = [part.function_call for part in parts if part.function_call]
             if not calls:
-                if not any(part.text and not part.thought for part in parts):
+                if not delivered and not any(part.text and not part.thought for part in parts):
                     raise RuntimeError("Gemini returned no reply")
                 contents.append(types.Content(role="model", parts=parts))
                 if on_complete:
@@ -64,8 +68,9 @@ def stream_reply(messages, *, db_path, history=None, on_complete=None):
             for call, may_run in zip(calls, allowed):
                 if may_run:
                     yield {"type": "tool", "name": call.name, "arguments": dict(call.args or {})}
-                    result, display = split_display(call.name, execute_tool(call.name, call.args, db_path=db_path))
+                    result, display = split_display(call.name, execute_tool(call.name, call.args, db_path=db_path), shown_ids)
                     if display:
+                        delivered = True
                         yield display
                     result = {**result, "retrieved_at": datetime.now(timezone.utc).isoformat()}
                 else:

@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { CourseCardData } from '../types/course';
-import type { PlanEntry, Slot } from './plan';
+import type { PlanEntry, PlanOutcome, Slot } from './plan';
 
 /** Where open course details are shown: over the chat with the composer still in reach (wide screens), beside it, or as a phone sheet. */
 export type CoursePanelLayout = 'side' | 'modal' | 'sheet';
@@ -12,6 +12,8 @@ export type CoursePanelState = {
   planOpen: boolean;
   /** The term the plan shows: the one last added to, until the student picks another. */
   planTerm: string | null;
+  /** What each request to the advisor to add courses did, by the key of the reply it came in. */
+  planOutcomes: Record<string, PlanOutcome>;
   showPlanTerm: (term: string) => void;
   /** Opens a course from a list; the panel can step through the rest of that list. `anchor` is what was clicked, which its card opens next to. */
   open: (course: CourseCardData, list: CourseCardData[], anchor?: HTMLElement) => void;
