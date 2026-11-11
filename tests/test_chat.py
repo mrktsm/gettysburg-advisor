@@ -105,6 +105,42 @@ def test_provider_failure_after_partial_reply():
     assert "sensitive provider details" not in response.text
 
 
+def test_search_exhausted_with_nothing_delivered_yet_is_a_plain_reply_not_an_error_banner():
+    # budget.py's own refused-rounds guard, and either client's "nothing came
+    # back at all" check, raise this when the model keeps searching without
+    # ever producing a card or a word -- a dead end in its own search, not a
+    # real failure, so the student should see an ordinary reply, never the
+    # red error banner (which the "Try again" test below still covers).
+    def fail(messages, **kwargs):
+        raise RuntimeError("Course tool call limit exceeded")
+        yield  # pragma: no cover - makes this a generator
+
+    with patch("server.services.chat.stream_reply", side_effect=fail):
+        with TestClient(create_app()) as client:
+            response = client.post("/chat", json={"messages": [{"role": "user", "content": "Suggest more courses"}]})
+    events = [json.loads(line) for line in response.text.splitlines()]
+    assert len(events) == 1
+    assert events[0]["type"] == "text"
+    assert "Course tool call limit exceeded" not in events[0]["text"]
+
+
+def test_search_exhausted_after_partial_reply_still_gets_the_error_banner():
+    # Once something was already delivered, an unexplained cutoff is still
+    # worth flagging as an error (same as any other mid-stream failure) --
+    # the graceful fallback only replaces a reply that would otherwise be
+    # completely empty.
+    def fail(messages, **kwargs):
+        yield "Here are some options so far."
+        raise RuntimeError("Gemini returned no reply")
+
+    with patch("server.services.chat.stream_reply", side_effect=fail):
+        with TestClient(create_app()) as client:
+            response = client.post("/chat", json={"messages": [{"role": "user", "content": "Suggest more courses"}]})
+    events = [json.loads(line) for line in response.text.splitlines()]
+    assert events[0] == {"type": "text", "text": "Here are some options so far."}
+    assert events[1]["type"] == "error"
+
+
 # ---------------------------------------------------------------------------
 # /chat's own session validation (matches every require_session-gated route):
 # before this, nothing here ever rejected or extended a stale session -- a
