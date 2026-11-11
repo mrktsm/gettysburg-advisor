@@ -1,5 +1,6 @@
 """OpenRouter transport, tool round trips, and failure handling without credentials."""
 import json
+from datetime import datetime
 from unittest.mock import patch
 
 import httpx
@@ -91,7 +92,10 @@ def test_spent_budget_refuses_lookups_and_still_answers(monkeypatch):
     assert [item["name"] for item in output if isinstance(item, dict)] == ["lookup_term"]
     assert output[-1] == "Here is what I found."
     results = {m["tool_call_id"]: json.loads(m["content"]) for m in requests[1]["messages"] if m["role"] == "tool"}
+    retrieved_at = datetime.fromisoformat(results["one"].pop("retrieved_at"))
+    assert retrieved_at.utcoffset().total_seconds() == 0
     assert results["one"] == {"status": "ok"}
+    assert "retrieved_at" not in results["two"]
     assert results["two"]["status"] == "tool_budget_spent"
 
 

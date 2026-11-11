@@ -1,6 +1,9 @@
 """OpenRouter streaming chat and application-controlled course tool calls."""
 import json
 import os
+from copy import deepcopy
+from datetime import datetime, timezone
+from typing import Any, Callable, TypedDict
 
 import httpx
 
@@ -19,24 +22,46 @@ TOOLS = [
 ]
 
 
-def stream_reply(messages, *, db_path):
+class ToolFunction(TypedDict):
+    name: str
+    arguments: str
+
+
+class ToolCall(TypedDict):
+    id: str
+    type: str
+    function: ToolFunction
+
+
+def stream_reply(
+    messages, *, db_path,
+    history: list[dict[str, Any]] | None = None,
+    on_complete: Callable[[list[dict[str, Any]]], None] | None = None,
+):
     """Yield text, tool activity, and course cards, retaining signatures in tool round trips."""
-    history = [{"role": "system", "content": system_instruction(db_path)}] + [
-        {"role": message.role, "content": message.content} for message in messages
+    provider_history: list[dict[str, Any]] = [
+        {"role": "system", "content": system_instruction(db_path)},
+        *deepcopy(history or []),
     ]
+    start = len(provider_history)
+    provider_history.extend([
+        {"role": message.role, "content": message.content} for message in messages
+    ])
     budget = ToolBudget(MAX_TOOL_CALLS)
     shown_ids = set()
     # Whether the student has been given anything yet: words, or cards. A closing message may be empty.
     delivered = False
     with httpx.Client(timeout=60) as client:
         while True:
-            text_parts, reasoning_details, calls = [], [], {}
+            text_parts: list[str] = []
+            reasoning_details: list[dict[str, Any]] = []
+            calls: dict[int, ToolCall] = {}
             completed = False
             with client.stream("POST", CHAT_URL, headers={
                 "Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"],
             }, json={
                 "model": os.environ.get("OPENROUTER_MODEL", "google/gemini-3.5-flash-lite"),
-                "messages": history,
+                "messages": provider_history,
                 "tools": TOOLS,
                 "provider": {"require_parameters": True},
                 "stream": True,
@@ -81,17 +106,23 @@ def stream_reply(messages, *, db_path):
             if not calls:
                 if not text_parts and not delivered:
                     raise RuntimeError("OpenRouter returned no reply")
+                final_assistant: dict[str, Any] = {"role": "assistant", "content": "".join(text_parts)}
+                if reasoning_details:
+                    final_assistant["reasoning_details"] = reasoning_details
+                provider_history.append(final_assistant)
+                if on_complete:
+                    on_complete(provider_history[start:])
                 return
 
             tool_calls = [calls[index] for index in sorted(calls)]
             for call in tool_calls:
                 # The model sometimes streams a name with stray whitespace, e.g. " lookup_term".
                 call["function"]["name"] = call["function"]["name"].strip()
-            assistant = {"role": "assistant", "content": "".join(text_parts) or None,
+            assistant: dict[str, Any] = {"role": "assistant", "content": "".join(text_parts) or None,
                          "tool_calls": tool_calls}
             if reasoning_details:
                 assistant["reasoning_details"] = reasoning_details
-            history.append(assistant)
+            provider_history.append(assistant)
             allowed = budget.plan_round([call["function"]["name"] for call in tool_calls])
             for call, may_run in zip(tool_calls, allowed):
                 if not call["id"] or not call["function"]["name"]:
@@ -106,7 +137,8 @@ def stream_reply(messages, *, db_path):
                     if display:
                         delivered = True
                         yield display
+                    result = {**result, "retrieved_at": datetime.now(timezone.utc).isoformat()}
                 else:
                     result = BUDGET_SPENT
-                history.append({"role": "tool", "tool_call_id": call["id"],
+                provider_history.append({"role": "tool", "tool_call_id": call["id"],
                                 "content": json.dumps(result)})
