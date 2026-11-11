@@ -1,9 +1,10 @@
 import json
-from fastapi import APIRouter, Header, Request
+from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 from server.services import intake as intake_service
+from server.services import session as session_service
 from server.services.chat import stream_chat
 
 router = APIRouter(tags=["chat"])
@@ -58,6 +59,24 @@ class ChatRequest(BaseModel):
 
 @router.post("/chat")
 def chat(request: ChatRequest, http_request: Request, x_session_id: str | None = Header(default=None)):
+    """Unlike every `require_session`-gated route, a session is optional
+    here (mock replies and the course-list preview have none at all) — but
+    when one IS given, it must be validated and touched exactly like those
+    routes do, not merely read. Before this, a long-idle session could keep
+    answering chat forever (nothing here ever bumped `last_active_at` or
+    rejected a stale one) while any other route — "My Profile", export,
+    degree progress — would suddenly 410 on it the first time it was
+    touched, deleting it out from under a conversation that looked, to the
+    student, like it was still working fine. Validating here too means a
+    genuinely stale session is rejected on its very next chat message, the
+    same as everywhere else, and an actively-chatting one never goes idle
+    in the first place.
+    """
+    if x_session_id and session_service.touch_and_validate(
+        db_path=http_request.app.state.user_database_path, token=x_session_id,
+    ) is None:
+        raise HTTPException(status_code=410, detail="Session is missing, unknown, or has ended.")
+
     profile = _profile_for(x_session_id, http_request.app.state.user_database_path)
 
     def generate():

@@ -1,10 +1,27 @@
 """Chat contract checks without network calls or provider credentials."""
 import json
+import sqlite3
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from server.app import create_app
+from server.stores import session_store
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _temp_user_db(tmp_path):
+    user_db = tmp_path / "user_test.db"
+    with sqlite3.connect(user_db) as con:
+        con.executescript((REPO_ROOT / "database/user_schema.sql").read_text())
+    return user_db
 
 
 def test_chat_stream():
@@ -78,3 +95,68 @@ def test_provider_failure_after_partial_reply():
     assert events[0] == {"type": "text", "text": "Partial reply"}
     assert events[1]["type"] == "error"
     assert "sensitive provider details" not in response.text
+
+
+# ---------------------------------------------------------------------------
+# /chat's own session validation (matches every require_session-gated route):
+# before this, nothing here ever rejected or extended a stale session -- a
+# long-idle tab could keep "chatting" against a session that any other route
+# (My Profile, export, degree progress) would immediately 410 and delete the
+# moment it was touched, with no warning the chat side was ever out of sync.
+# ---------------------------------------------------------------------------
+
+def test_no_session_header_still_works(tmp_path):
+    app = create_app(user_db_path=_temp_user_db(tmp_path))
+    with patch("server.services.chat.stream_reply", return_value=iter(["Hello"])) as reply:
+        with TestClient(app) as client:
+            response = client.post("/chat", json={"messages": [{"role": "user", "content": "Hi"}]})
+    assert response.status_code == 200
+    assert reply.call_args.kwargs["session_token"] is None
+
+
+def test_unknown_session_token_is_410_and_never_reaches_the_provider(tmp_path):
+    app = create_app(user_db_path=_temp_user_db(tmp_path))
+    with patch("server.services.chat.stream_reply") as reply:
+        with TestClient(app) as client:
+            response = client.post(
+                "/chat", json={"messages": [{"role": "user", "content": "Hi"}]},
+                headers={"X-Session-Id": "nope"},
+            )
+    assert response.status_code == 410
+    reply.assert_not_called()
+
+
+def test_a_session_idle_too_long_is_410_deleted_and_never_reaches_the_provider(tmp_path):
+    user_db = _temp_user_db(tmp_path)
+    app = create_app(user_db_path=user_db)
+    token = session_store.create_session(user_db, "stale-tok", _now())["token"]
+    # Backdate last_active_at past the default 120-minute idle cutoff --
+    # the same staleness every other require_session route already rejects.
+    stale = (datetime.now(timezone.utc) - timedelta(minutes=200)).isoformat()
+    session_store.touch_last_active(user_db, token, stale)
+
+    with patch("server.services.chat.stream_reply") as reply:
+        with TestClient(app) as client:
+            response = client.post(
+                "/chat", json={"messages": [{"role": "user", "content": "Hi"}]},
+                headers={"X-Session-Id": token},
+            )
+    assert response.status_code == 410
+    reply.assert_not_called()
+    assert session_store.get_by_token(user_db, token) is None  # deleted, same as require_session
+
+
+def test_a_live_session_is_touched_so_an_active_conversation_never_goes_idle(tmp_path):
+    user_db = _temp_user_db(tmp_path)
+    app = create_app(user_db_path=user_db)
+    created_at = (datetime.now(timezone.utc) - timedelta(minutes=30)).isoformat()
+    token = session_store.create_session(user_db, "live-tok", created_at)["token"]
+
+    with patch("server.services.chat.stream_reply", return_value=iter(["Hello"])):
+        with TestClient(app) as client:
+            response = client.post(
+                "/chat", json={"messages": [{"role": "user", "content": "Hi"}]},
+                headers={"X-Session-Id": token},
+            )
+    assert response.status_code == 200
+    assert session_store.get_by_token(user_db, token)["last_active_at"] > created_at
