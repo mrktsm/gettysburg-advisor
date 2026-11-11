@@ -1,2 +1,2 @@
-nomic[local]
-chromadb
+nomic[local]==3.9.0
+chromadb==1.5.9
