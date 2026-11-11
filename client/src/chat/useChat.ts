@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChatClient, Message, ReplyPart, ToolCall } from '../types';
 import type { CourseRef } from '../types/course';
+import type { Profile } from '../session/intake';
 
 export type ChatStatus = 'idle' | 'streaming';
 type ActiveRequest = { controller: AbortController; userId: string; replyId: string };
@@ -34,8 +35,13 @@ function appendToReply(message: Message, event: ReplyPart): Message {
 /**
  * Owns the conversation: sends a message, streams the reply in, and exposes
  * `stop` and `retry`. Swap the backend by passing a different `ChatClient`.
+ * `onProfileUpdated`, if given, fires whenever the assistant updates the
+ * student's saved profile mid-conversation (the `update_profile` tool's
+ * `profile` event) — a side channel, not part of the reply itself, so the
+ * caller (typically setting `App.tsx`'s own `profile` state) hears about it
+ * immediately rather than only after a reload.
  */
-export function useChat(client: ChatClient, initialMessages: Message[] = []) {
+export function useChat(client: ChatClient, initialMessages: Message[] = [], onProfileUpdated?: (profile: Profile) => void) {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [status, setStatus] = useState<ChatStatus>('idle');
   const [tool, setTool] = useState<ToolCall | null>(null);
@@ -83,6 +89,10 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
             setTool({ name: event.name, arguments: event.arguments });
             continue;
           }
+          if (event.type === 'profile') {
+            onProfileUpdated?.(event.profile);
+            continue;
+          }
 
           // Words or a course list mean the waiting is over, whatever it was waiting on.
           setTool(null);
@@ -98,7 +108,7 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
         finish(request);
       }
     },
-    [client, finish, updateMessages],
+    [client, finish, updateMessages, onProfileUpdated],
   );
 
   const send = useCallback(

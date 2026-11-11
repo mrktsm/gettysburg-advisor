@@ -134,6 +134,35 @@ describe('HTTP chat plan events', () => {
   });
 });
 
+describe('HTTP chat profile events', () => {
+  const profile = {
+    profile_id: 1, name: null, class_year: 'Sophomore', captured_at: '2026-01-01',
+    interests: [], majors: [], minors: [], courses: [],
+  };
+
+  async function events(lines: string[]) {
+    const t = transport();
+    t.source.enqueue(encoder.encode(lines.join('\n') + '\n'));
+    t.source.close();
+    const seen: ChatEvent[] = [];
+    for await (const event of httpClient.stream([question], t.signal.signal)) seen.push(event);
+    return seen;
+  }
+
+  it('turns a profile line into a profile event', async () => {
+    expect(await events([JSON.stringify({ type: 'profile', profile })])).toEqual([
+      { type: 'profile', profile },
+    ]);
+  });
+
+  it('drops a profile line with no profile object rather than showing it half-built', async () => {
+    expect(await events([
+      JSON.stringify({ type: 'profile' }),
+      JSON.stringify({ type: 'profile', profile: 'Sophomore' }),
+    ])).toEqual([]);
+  });
+});
+
 describe('HTTP chat history keeps the cards the student can point at', () => {
   const card = (code: string, term: string): CourseCardData => ({
     id: code, code, title: `${code} title`, term, credits: 1, summary: '', description: '', prerequisites: '', sections: [],

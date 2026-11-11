@@ -70,6 +70,7 @@ export default function App() {
   const { messages, status, tool, error, send, stop, retry } = useChat(
     isCoursePreview ? mockClient : chatClient,
     isCoursePreview ? coursePreviewMessages : undefined,
+    setProfile,
   );
 
 

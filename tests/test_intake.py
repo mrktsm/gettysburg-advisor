@@ -240,6 +240,124 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
                 )
 
 
+class ApplyProfileUpdateServiceTests(UserDatabaseFixture, unittest.TestCase):
+    """`apply_profile_update` — the merge the `update_profile` chat tool
+    (server/llm/tools.py) goes through, never writing straight to the
+    student's profile itself.
+    """
+    def setUp(self):
+        super().setUp()
+        self.token = session_store.create_session(self.user_db, "tok-1", _now())["token"]
+        catalogs = intake_service.get_catalogs(self.catalog_db)
+        self.major_a, self.major_b = catalogs["majors"][0], catalogs["majors"][1]
+
+    def _save_initial(self, **overrides):
+        base = dict(
+            class_year="Sophomore", interests=["Robotics"],
+            majors=[{"program": self.major_a, "status": "declared"}],
+            minors=[], courses=[{"course_id": "001", "code": "CS 1", "status": "completed"}],
+        )
+        base.update(overrides)
+        return intake_service.update_profile(self.user_db, self.token, now=_now(), catalog_db_path=self.catalog_db, **base)
+
+    def test_no_profile_yet_is_an_error_not_a_blind_save(self):
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            majors=[{"program": self.major_a, "status": "declared"}],
+        )
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["reason"], "no_profile")
+
+    def test_unknown_session_passes_through_unchanged(self):
+        result = intake_service.apply_profile_update(
+            self.user_db, "nope", catalog_db_path=self.catalog_db, now=_now(),
+        )
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["reason"], "session_not_found")
+
+    def test_adds_a_new_major_without_touching_the_existing_one(self):
+        self._save_initial()
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            majors=[{"program": self.major_b, "status": "intended"}],
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["profile"]["majors"], [
+            {"program": self.major_a, "status": "declared"},
+            {"program": self.major_b, "status": "intended"},
+        ])
+
+    def test_a_major_already_saved_is_not_duplicated(self):
+        self._save_initial()
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            majors=[{"program": self.major_a, "status": "declared"}],
+        )
+        self.assertEqual(result["profile"]["majors"], [{"program": self.major_a, "status": "declared"}])
+
+    def test_interests_are_added_and_deduped(self):
+        self._save_initial()
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            interests=["Robotics", "Art"],
+        )
+        # Saved and re-read alphabetically (session_store.get_profile_by_token's own
+        # ordering), not insertion order -- "Robotics" was already there, "Art" is new.
+        self.assertEqual(sorted(result["profile"]["interests"]), ["Art", "Robotics"])
+
+    def test_a_course_already_on_the_profile_has_its_status_updated_in_place(self):
+        self._save_initial(courses=[{"course_id": "001", "code": "CS 1", "status": "current"}])
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            courses=[{"course_id": "001", "code": "CS 1", "status": "completed"}],
+        )
+        self.assertEqual(result["profile"]["courses"], [{"course_id": "001", "code": "CS 1", "status": "completed"}])
+
+    def test_a_new_course_is_appended_not_replacing_existing_ones(self):
+        self._save_initial()
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            courses=[{"course_id": "002", "code": "CS 2", "status": "current"}],
+        )
+        self.assertEqual(result["profile"]["courses"], [
+            {"course_id": "001", "code": "CS 1", "status": "completed"},
+            {"course_id": "002", "code": "CS 2", "status": "current"},
+        ])
+
+    def test_an_unrecognized_course_still_fails_validation(self):
+        self._save_initial()
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            courses=[{"course_id": "999", "code": "CS 999", "status": "completed"}],
+        )
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["reason"], "invalid")
+
+    def test_omitted_class_year_keeps_the_saved_one(self):
+        self._save_initial(class_year="First-year")
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            interests=["Art"],
+        )
+        self.assertEqual(result["profile"]["class_year"], "First-year")
+
+    def test_a_given_class_year_overrides_the_saved_one(self):
+        self._save_initial(class_year="First-year")
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            class_year="Sophomore",
+        )
+        self.assertEqual(result["profile"]["class_year"], "Sophomore")
+
+    def test_name_survives_an_ai_driven_update_unchanged(self):
+        self._save_initial(name="Kris")
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            interests=["Art"],
+        )
+        self.assertEqual(result["profile"]["name"], "Kris")
+
+
 class GetProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
     def setUp(self):
         super().setUp()
@@ -298,6 +416,37 @@ class GetCatalogsServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual({c["course_id"] for c in arth}, {"004", "005"})
         # Identical titles across the duplicate-code pair is an accepted quirk.
         self.assertEqual(arth[0]["title"], arth[1]["title"])
+
+
+class GetProgramMatchesServiceTests(unittest.TestCase):
+    """`get_program_matches` — the `lookup_program` chat tool's own lookup,
+    reading the real data/programs/programs.json (no database involved), so
+    the update_profile tool never has to guess a catalog spelling.
+    """
+    def test_exact_name_short_circuits_even_when_it_would_otherwise_be_ambiguous(self):
+        result = intake_service.get_program_matches("Computer Science - BA")
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["matches"], [{"program": "Computer Science - BA", "type": "major"}])
+
+    def test_a_bare_subject_name_is_ambiguous_between_its_tracks(self):
+        result = intake_service.get_program_matches("Computer Science")
+        self.assertEqual(result["status"], "ambiguous")
+        self.assertIn("Computer Science - BA", {m["program"] for m in result["matches"]})
+        self.assertIn("Computer Science - BS", {m["program"] for m in result["matches"]})
+
+    def test_word_order_does_not_matter(self):
+        result = intake_service.get_program_matches("Major Studies Africana")
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["matches"][0]["program"], "Africana Studies Major - BA")
+
+    def test_no_match_is_reported_not_guessed(self):
+        result = intake_service.get_program_matches("Underwater Basket Weaving")
+        self.assertEqual(result["status"], "no_matches")
+        self.assertEqual(result["matches"], [])
+
+    def test_blank_query_is_a_value_error(self):
+        with self.assertRaises(ValueError):
+            intake_service.get_program_matches("   ")
 
 
 class IntakeRouteTests(UserDatabaseFixture, unittest.TestCase):

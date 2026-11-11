@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ChatClient, ChatEvent, Message } from '../types';
 import type { CourseCardData } from '../types/course';
 import { useChat } from './useChat';
@@ -63,6 +63,34 @@ describe('courses added to the plan', () => {
     await act(async () => requests[0].next.resolve({ type: 'plan', courses: [course] }));
     await act(async () => requests[0].next.resolve(undefined));
     expect(result.current.messages.map((message) => message.role)).toEqual(['user', 'assistant']);
+  });
+});
+
+describe('the assistant updating the profile mid-conversation', () => {
+  const profile = {
+    profile_id: 1, name: null, class_year: 'Sophomore', captured_at: '2026-01-01',
+    interests: [], majors: [], minors: [], courses: [],
+  };
+
+  it('hands the updated profile to onProfileUpdated instead of the reply', async () => {
+    const { client, requests } = controlledClient();
+    const onProfileUpdated = vi.fn();
+    const { result } = renderHook(() => useChat(client, undefined, onProfileUpdated));
+    act(() => result.current.send("I'm a Sophomore"));
+    await act(async () => requests[0].next.resolve({ type: 'profile', profile }));
+    await act(async () => requests[0].next.resolve({ type: 'text', text: 'Noted!' }));
+    await act(async () => requests[0].next.resolve(undefined));
+    expect(onProfileUpdated).toHaveBeenCalledWith(profile);
+    expect(result.current.messages.at(-1)?.parts).toEqual([{ type: 'text', text: 'Noted!' }]);
+  });
+
+  it('does not require an onProfileUpdated callback', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client));
+    act(() => result.current.send("I'm a Sophomore"));
+    await act(async () => requests[0].next.resolve({ type: 'profile', profile }));
+    await act(async () => requests[0].next.resolve(undefined));
+    expect(result.current.status).toBe('idle');
   });
 });
 

@@ -8,6 +8,7 @@ selected course against the real course catalog via `catalog_store.py`, the
 first intake field checked against a database instead of a JSON file.
 """
 import json
+import re
 from pathlib import Path
 
 from server.stores import catalog_store, session_store
@@ -34,6 +35,39 @@ def _program_names(program_type):
 
 def _subject_names():
     return [entry["name"] for entry in _load_json(_SUBJECTS_PATH)]
+
+
+def _words(value):
+    return re.findall(r"[a-z0-9]+", value.casefold())
+
+
+def get_program_matches(query):
+    """Resolve a major or minor name, however the student said it, to its
+    exact catalog entries — for the `update_profile` chat tool's
+    `lookup_program` companion (`server/llm/tools.py`), which must never
+    invent or guess a catalog spelling before saving one. Mirrors
+    `term_lookup.get_term_matches`'s contract: an exact (case-insensitive)
+    name match short-circuits; otherwise every program whose name contains
+    all of `query`'s words matches. `status` is `'ok'` for exactly one
+    match, `'ambiguous'` for more than one (e.g. "Computer Science"
+    matching both the BA and BS track — the caller should ask the student
+    which), or `'no_matches'`. Invalid input raises `ValueError`.
+    """
+    if not isinstance(query, str) or not query.strip():
+        raise ValueError("query must be a non-empty major or minor name")
+    words = _words(query)
+    if not words:
+        raise ValueError("query must be a non-empty major or minor name")
+    programs = _load_json(_PROGRAMS_PATH)
+    trimmed = query.strip().casefold()
+    matches = [entry for entry in programs if entry["name"].casefold() == trimmed]
+    if not matches:
+        matches = [entry for entry in programs if all(word in _words(entry["name"]) for word in words)]
+    return {
+        "status": "ok" if len(matches) == 1 else "ambiguous" if matches else "no_matches",
+        "query": query.strip(),
+        "matches": [{"program": entry["name"], "type": entry["type"]} for entry in matches],
+    }
 
 
 def get_catalogs(catalog_db_path):
@@ -158,3 +192,66 @@ def get_profile(db_path, token):
     if session_store.get_by_token(db_path, token) is None:
         return {"status": "error", "reason": "session_not_found", "message": "Session not found."}
     return {"status": "ok", "profile": session_store.get_profile_by_token(db_path, token)}
+
+
+def apply_profile_update(db_path, token, *, catalog_db_path, now, class_year=None,
+                          majors=None, minors=None, interests=None, courses=None):
+    """Merges an AI-driven partial update — new majors/minors/interests/courses
+    the student mentioned mid-conversation, or a corrected class year — onto
+    the student's current saved profile (the `update_profile` chat tool,
+    `server/llm/tools.py`), then saves the result through the same
+    `update_profile` validation path above (AD-4) — nothing here bypasses it.
+
+    Only what's given changes: an omitted field keeps its current saved
+    value. Majors/minors/interests are added onto what's already saved
+    (deduped by name), never replacing or removing an existing entry. A
+    course already on the profile has its status updated in place (e.g.
+    `current` -> `completed`); a new one is appended.
+
+    Returns the same envelope shape as `update_profile`, plus
+    `{"status": "error", "reason": "no_profile", ...}` when nothing has been
+    saved yet — there's nothing to merge onto, so the caller should point
+    the student at completing their profile first, not retry this.
+    """
+    current = get_profile(db_path, token)
+    if current["status"] != "ok":
+        return current
+    profile = current["profile"]
+    if profile is None:
+        return {"status": "error", "reason": "no_profile", "message": "Complete your profile before updating it."}
+
+    merged_majors = list(profile["majors"])
+    for update in (majors or []):
+        if not any(existing["program"] == update["program"] for existing in merged_majors):
+            merged_majors.append({"program": update["program"], "status": update.get("status") or DEFAULT_STATUS})
+
+    merged_minors = list(profile["minors"])
+    for update in (minors or []):
+        if not any(existing["program"] == update["program"] for existing in merged_minors):
+            merged_minors.append({"program": update["program"], "status": update.get("status") or DEFAULT_STATUS})
+
+    merged_interests = list(profile["interests"])
+    for interest in (interests or []):
+        if interest not in merged_interests:
+            merged_interests.append(interest)
+
+    merged_courses = [dict(entry) for entry in profile["courses"]]
+    for update in (courses or []):
+        key = (update.get("course_id"), update.get("code"))
+        existing = next((entry for entry in merged_courses if (entry["course_id"], entry["code"]) == key), None)
+        if existing:
+            existing["status"] = update["status"]
+        else:
+            merged_courses.append({"course_id": update["course_id"], "code": update["code"], "status": update["status"]})
+
+    return update_profile(
+        db_path, token,
+        class_year=class_year or profile["class_year"],
+        name=profile.get("name"),
+        interests=merged_interests,
+        majors=merged_majors,
+        minors=merged_minors,
+        courses=merged_courses,
+        catalog_db_path=catalog_db_path,
+        now=now,
+    )

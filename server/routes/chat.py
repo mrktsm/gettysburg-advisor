@@ -61,7 +61,10 @@ def chat(request: ChatRequest, http_request: Request, x_session_id: str | None =
     profile = _profile_for(x_session_id, http_request.app.state.user_database_path)
 
     def generate():
-        for event in stream_chat(request.messages, db_path=http_request.app.state.database_path, profile=profile):
+        for event in stream_chat(
+            request.messages, db_path=http_request.app.state.database_path, profile=profile,
+            user_db_path=http_request.app.state.user_database_path, session_token=x_session_id,
+        ):
             yield json.dumps(event) + "\n"
 
     return StreamingResponse(generate(), media_type="application/x-ndjson")

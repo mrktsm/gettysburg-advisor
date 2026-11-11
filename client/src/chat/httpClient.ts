@@ -1,6 +1,7 @@
 import { apiFetch } from '../lib/apiFetch';
 import type { ChatClient, ChatEvent, Message } from '../types';
 import type { CourseCardData } from '../types/course';
+import type { Profile } from '../session/intake';
 
 /**
  * Talks to the Python backend at `POST {VITE_API_URL}/chat`.
@@ -91,7 +92,7 @@ function parseLine(line: string): ChatEvent | null {
 
   if (!trimmed.startsWith('{')) return { type: 'text', text: line }; // plain-text stream
 
-  let event: { type?: string; text?: string; message?: string; name?: string; arguments?: unknown; courses?: unknown };
+  let event: { type?: string; text?: string; message?: string; name?: string; arguments?: unknown; courses?: unknown; profile?: unknown };
   try {
     event = JSON.parse(trimmed);
   } catch {
@@ -113,6 +114,11 @@ function parseLine(line: string): ChatEvent | null {
     // The server builds these from the database; anything else is dropped rather than half-rendered.
     return Array.isArray(event.courses) && event.courses.length > 0
       ? { type: event.type, courses: event.courses as CourseCardData[] }
+      : null;
+  }
+  if (event.type === 'profile') {
+    return typeof event.profile === 'object' && event.profile !== null
+      ? { type: 'profile', profile: event.profile as Profile }
       : null;
   }
   return event.text ? { type: 'text', text: event.text } : null;

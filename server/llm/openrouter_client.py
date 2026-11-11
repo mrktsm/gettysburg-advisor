@@ -19,7 +19,7 @@ TOOLS = [
 ]
 
 
-def stream_reply(messages, *, db_path, profile=None):
+def stream_reply(messages, *, db_path, profile=None, user_db_path=None, session_token=None):
     """Yield text, tool activity, and course cards, retaining signatures in tool round trips."""
     history = [{"role": "system", "content": system_instruction(db_path, profile=profile)}] + [
         {"role": message.role, "content": message.content} for message in messages
@@ -102,7 +102,10 @@ def stream_reply(messages, *, db_path, profile=None):
                     raise RuntimeError("OpenRouter returned invalid tool arguments")
                 if may_run:
                     yield {"type": "tool", "name": function["name"], "arguments": arguments}
-                    result, display = split_display(function["name"], execute_tool(function["name"], arguments, db_path=db_path), shown_ids)
+                    result, display = split_display(function["name"], execute_tool(
+                        function["name"], arguments, db_path=db_path,
+                        user_db_path=user_db_path, session_token=session_token,
+                    ), shown_ids)
                     if display:
                         delivered = True
                         yield display

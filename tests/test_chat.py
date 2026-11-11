@@ -30,7 +30,10 @@ def test_requirement_question_does_not_prefetch_knowledge():
             response = client.post("/chat", json={"messages": messages})
     events = [json.loads(line) for line in response.text.splitlines()]
     assert events == [{"type": "text", "text": "Here is the major."}]
-    assert reply.call_args.kwargs == {"db_path": create_app().state.database_path, "profile": None}
+    assert reply.call_args.kwargs == {
+        "db_path": create_app().state.database_path, "profile": None,
+        "user_db_path": create_app().state.user_database_path, "session_token": None,
+    }
 
 
 def test_attached_course_reaches_the_model():

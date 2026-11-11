@@ -1,8 +1,11 @@
 """Course tool schema and application-controlled dispatch."""
 import logging
 import sqlite3
+from datetime import datetime, timezone
 from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, field_validator
+from server.services import intake as intake_service
+from server.services.intake import ALLOWED_CLASS_YEARS, ALLOWED_STATUSES, DEFAULT_STATUS
 from server.services.course_cards import MAX_CARDS, TAGS, build_course_cards, build_plan_additions
 from server.services.course_lookup import get_course_details
 from server.services.course_search import search_courses
@@ -30,6 +33,23 @@ LOOKUP_TERM_DECLARATION = {
     "parameters_json_schema": {
         "type": "object",
         "properties": {"query": {"type": "string", "description": "Semester name, partial name, or term ID."}},
+        "required": ["query"],
+        "additionalProperties": False,
+    },
+}
+
+LOOKUP_PROGRAM_DECLARATION = {
+    "name": "lookup_program",
+    "description": (
+        "Resolve a major or minor name, however the student said it, to its exact catalog "
+        "name(s) — required before update_profile's majors/minors, and before telling the "
+        "student whether a program is offered. Returns every match; ask the student to choose "
+        "if more than one comes back (e.g. a BA vs BS track of the same subject). Never invent "
+        "or guess a catalog spelling."
+    ),
+    "parameters_json_schema": {
+        "type": "object",
+        "properties": {"query": {"type": "string", "description": "Major or minor name, however the student said it."}},
         "required": ["query"],
         "additionalProperties": False,
     },
@@ -139,9 +159,74 @@ SEARCH_KNOWLEDGE_DECLARATION = {
     },
 }
 
-TOOL_DECLARATIONS = [LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION,
+UPDATE_PROFILE_DECLARATION = {
+    "name": "update_profile",
+    "description": (
+        "Save something new the student told you about themselves to their saved profile: a "
+        "declared or intended major or minor, an interest, their class year, or a course they "
+        "say they've completed or are currently taking. Call it only when the student states "
+        "this about themselves directly — never infer it from what they ask about, or from a "
+        "course they're just discussing or that you recommended. Every field is optional; "
+        "include only what's new. Majors and minors added here must be the exact catalog name "
+        "from a lookup_program result earlier in this conversation — never invent or guess a "
+        "spelling; look it up first, and if it comes back ambiguous (e.g. a BA vs BS track), "
+        "ask the student which one before calling this. Majors, minors, and interests are added "
+        "to what's already saved, never replacing or removing an existing one. For a course, "
+        "course_id must come from a lookup_course result earlier in this conversation — never "
+        "invent one; look the course up first if you don't already have it. If there is no "
+        "saved profile yet, tell the student to complete their profile instead of calling this."
+    ),
+    "parameters_json_schema": {
+        "type": "object",
+        "properties": {
+            "class_year": {"type": "string", "enum": list(ALLOWED_CLASS_YEARS)},
+            "majors": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "program": {"type": "string", "description": "Exact catalog name, from a lookup_program result."},
+                        "status": {"type": "string", "enum": list(ALLOWED_STATUSES), "description": "Omit for declared."},
+                    },
+                    "required": ["program"],
+                    "additionalProperties": False,
+                },
+            },
+            "minors": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "program": {"type": "string", "description": "Exact catalog name, from a lookup_program result."},
+                        "status": {"type": "string", "enum": list(ALLOWED_STATUSES), "description": "Omit for declared."},
+                    },
+                    "required": ["program"],
+                    "additionalProperties": False,
+                },
+            },
+            "interests": {"type": "array", "items": {"type": "string"}},
+            "courses": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "course_id": {"type": "string", "description": "From a lookup_course result this conversation; never invented."},
+                        "code": {"type": "string", "description": "Course code, such as CS 111."},
+                        "status": {"type": "string", "enum": ["completed", "current"]},
+                    },
+                    "required": ["course_id", "code", "status"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        "additionalProperties": False,
+    },
+}
+
+TOOL_DECLARATIONS = [LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION, LOOKUP_PROGRAM_DECLARATION,
                      SEARCH_COURSES_DECLARATION, SHOW_COURSES_DECLARATION,
-                     ADD_TO_PLAN_DECLARATION, SEARCH_KNOWLEDGE_DECLARATION]
+                     ADD_TO_PLAN_DECLARATION, SEARCH_KNOWLEDGE_DECLARATION,
+                     UPDATE_PROFILE_DECLARATION]
 
 
 class TermArguments(BaseModel):
@@ -218,11 +303,49 @@ class ShowArguments(BaseModel):
     courses: list[CoursePick] = Field(min_length=1, max_length=MAX_CARDS)
 
 
+class ProgramUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    program: StrictStr
+    status: Literal[ALLOWED_STATUSES] = DEFAULT_STATUS
+
+    @field_validator("program")
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError("Must not be blank")
+        return value
+
+
+class CourseStatusUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    course_id: StrictStr
+    code: StrictStr
+    status: Literal["completed", "current"]
+
+    @field_validator("course_id", "code")
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError("Must not be blank")
+        return value
+
+
+class UpdateProfileArguments(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    class_year: Optional[Literal[ALLOWED_CLASS_YEARS]] = None
+    majors: list[ProgramUpdate] = Field(default_factory=list)
+    minors: list[ProgramUpdate] = Field(default_factory=list)
+    interests: list[StrictStr] = Field(default_factory=list)
+    courses: list[CourseStatusUpdate] = Field(default_factory=list)
+
+
 TOOLS = {
     "lookup_course": (LookupArguments, lambda a, db: get_course_details(a.code, a.term, db_path=db),
                       "Supply a term ID or semester name."),
     "lookup_term": (TermArguments, lambda a, db: get_term_matches(a.query, db_path=db),
                     "Supply a term ID or semester name."),
+    "lookup_program": (TermArguments, lambda a, db: intake_service.get_program_matches(a.query),
+                       "Supply a nonblank major or minor name."),
     "search_courses": (SearchArguments, lambda a, db: search_courses(
         a.term, subject=a.subject, query=a.query, curriculum=a.curriculum, level=a.level, db_path=db),
         "Supply a term ID and at least one filter; level is a hundreds level such as 200."),
@@ -237,14 +360,51 @@ TOOLS = {
 }
 
 
-def execute_tool(name, arguments, *, db_path):
+UPDATE_PROFILE_HINT = "Supply only class_year, majors, minors, interests, and courses, each in the shape described."
+
+
+def _execute_update_profile(arguments, *, catalog_db_path, user_db_path, session_token):
+    """The `update_profile` tool's own dispatch — separate from the generic
+    `TOOLS` table below since it needs the session's own token and
+    `user_data.db` path, not just the read-only catalog `db_path` every
+    other tool takes.
+    """
+    if not session_token or not user_db_path:
+        return {"status": "no_session", "message": "No active session, so nothing could be saved."}
+    try:
+        args = UpdateProfileArguments.model_validate(arguments)
+    except ValidationError:
+        return {"status": "invalid_arguments", "message": UPDATE_PROFILE_HINT}
+    try:
+        result = intake_service.apply_profile_update(
+            db_path=user_db_path,
+            token=session_token,
+            catalog_db_path=catalog_db_path,
+            now=datetime.now(timezone.utc).isoformat(),
+            class_year=args.class_year,
+            majors=[m.model_dump() for m in args.majors],
+            minors=[m.model_dump() for m in args.minors],
+            interests=args.interests,
+            courses=[c.model_dump() for c in args.courses],
+        )
+    except sqlite3.Error:
+        logger.exception("Profile update tool failed")
+        return {"status": "data_unavailable", "message": "The profile is temporarily unavailable."}
+    if result["status"] != "ok":
+        return {"status": "error", "reason": result.get("reason"), "message": result.get("message") or "Could not update the profile."}
+    return {"status": "ok", "profile": result["profile"]}
+
+
+def execute_tool(name, arguments, *, db_path, user_db_path=None, session_token=None):
+    if name == "update_profile":
+        return _execute_update_profile(arguments, catalog_db_path=db_path, user_db_path=user_db_path, session_token=session_token)
     if name not in TOOLS:
         return {"status": "unknown_tool", "message": "Unsupported tool."}
     model, run, hint = TOOLS[name]
     try:
         args = model.model_validate(arguments)
     except ValidationError:
-        if name in {"lookup_course", "lookup_term"}:
+        if name in {"lookup_course", "lookup_term", "lookup_program"}:
             return {"status": "invalid_arguments", "message": "Supply only the required nonblank string arguments."}
         return {"status": "invalid_arguments", "message": hint}
     try:
@@ -271,7 +431,21 @@ def split_display(name, result, shown_ids=None):
     `shown_ids` is the cards already shown in this reply. A card in it is not shown again, in the
     same semester or another: a student takes a course once, and the model, which cannot see its
     own cards, sometimes asks for the same list twice. It is told which were left out.
+
+    `update_profile` gets its own short-circuit here too: a successful call's full updated
+    profile goes to the client as a `profile` event (so "My Profile" and the plan's
+    recommendations reflect it immediately, no reload needed), while the model is told only
+    that it succeeded — never the whole profile back, so it isn't tempted to repeat it in prose.
     """
+    if name == "update_profile":
+        if result.get("status") != "ok" or "profile" not in result:
+            return result, None
+        summary = {
+            "status": "ok",
+            "note": ("The student's profile was updated. Confirm in one short sentence exactly what "
+                      "you just saved with update_profile — do not restate the whole profile."),
+        }
+        return summary, {"type": "profile", "profile": result["profile"]}
     if name not in DISPLAY_EVENTS or not result.get("cards"):
         return result, None
     event_type, verb = DISPLAY_EVENTS[name]
