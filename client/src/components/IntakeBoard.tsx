@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { ArrowLeft, ArrowRight, Upload } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { ClassYearField, CoursesField, InterestsField, MajorsMinorsField } from './ProfileFields';
-import { fetchCatalogs, getRememberedEmailUsername, rememberEmailUsername, sendIntakeExportEmail, submitProfile } from '../session/intake';
+import { ClassYearField, CoursesField, INCOMING_STUDENT_CLASS_YEAR, InterestsField, MajorsMinorsField } from './ProfileFields';
+import { fetchCatalogs, getRememberedEmailUsername, parseIntakeExport, rememberEmailUsername, submitProfile } from '../session/intake';
 import type { Catalogs, CourseSelection, Profile, ProfileSeed, ProgramSelection } from '../session/intake';
+
+/** Same cap as `WelcomeScreen.tsx`'s own upload picker — an exported intake
+ * file is tiny text, so anything past this is clearly not one. */
+const MAX_UPLOAD_BYTES = 256 * 1024;
 
 /** Strips a trailing "@gettysburg.edu" (case-insensitively) so an uploaded
  * export's full address can pre-fill just the username portion of the
@@ -26,14 +30,13 @@ type IntakeBoardProps = {
   onBack?: () => void;
 };
 
-/** One board, every field visible at once (not a wizard). Class year and a
- * Gettysburg email are the two mandatory fields; Continue is disabled until
- * both are filled in. On a successful save, a small popup (not a full
- * screen) asks whether to email a copy of the answers — "Later" moves on
- * immediately; "Yes" fires the send in the background and moves on just as
- * immediately, never waiting on or showing the send's own result (a
- * failure is still reported server-side in logs; see `sendIntakeExportEmail`).
- * Composed from `ProfileFields.tsx`'s shared field sections, which
+/** One board, every field visible at once (not a wizard). Class year is the
+ * only mandatory field; the Gettysburg email is optional, but Continue is
+ * still disabled if a malformed partial address is typed into it (e.g. a
+ * full address pasted in, which would otherwise double up with the fixed
+ * "@gettysburg.edu" suffix). On a successful save, moves straight on to
+ * `onSaved` — no "send a copy?" prompt here; that's `ProfilePanel`'s "Export
+ * profile" button instead, any time after intake. Composed from `ProfileFields.tsx`'s shared field sections, which
  * `ProfilePanel` (spec-1-4) also composes, so the underlying `CatalogSearch`
  * wiring, declared/intended and completed/current toggles, department
  * filter, and dedupe-on-add logic live in one place, not two. */
@@ -61,14 +64,30 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Set once the save itself succeeds — shows the small "send a copy?"
-  // popup over the board; either choice there calls `onSaved` right away.
-  const [savedProfile, setSavedProfile] = useState<Profile | null>(null);
+
+  // An incoming student hasn't enrolled yet, so nothing is really
+  // "declared" — every major/minor pick is forced to "intended" (both
+  // going forward, via `MajorsMinorsField`'s own `classYear` prop, and
+  // retroactively here, so flipping to this class year doesn't leave an
+  // already-"declared" pick stranded out of sync with it).
+  useEffect(() => {
+    if (classYear !== INCOMING_STUDENT_CLASS_YEAR) return;
+    const toIntended = (list: ProgramSelection[]) =>
+      list.some((entry) => entry.status !== 'intended')
+        ? list.map((entry) => ({ ...entry, status: 'intended' as const }))
+        : list;
+    setMajors(toIntended);
+    setMinors(toIntended);
+  }, [classYear]);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  // True while a picked file is being read/parsed — disables the trigger so
+  // a rapid second pick can't race the first one's `await file.text()`.
+  const [uploading, setUploading] = useState(false);
   // `saving` isn't visible until the next render, so a second rapid click
-  // could still read the stale `false` — these refs are synchronous and
-  // close that gap, same pattern as the popup's own finish guard below.
+  // could still read the stale `false` — this ref is synchronous and
+  // closes that gap.
   const savingRef = useRef(false);
-  const finishedRef = useRef(false);
 
   // Keeps the shared remembered value in sync with `emailUsername` however
   // it got set — typed, or pre-filled from an uploaded export's `email` —
@@ -98,18 +117,15 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
   // double-domain address ("jdoe@gmail.com@gettysburg.edu") and only fail
   // later at send time with a generic message.
   const usernameInvalid = /[\s@]/.test(trimmedUsername);
-  const email = trimmedUsername ? `${trimmedUsername}@gettysburg.edu` : '';
 
   const handleContinue = async () => {
-    if (!classYear || !trimmedUsername || usernameInvalid || savingRef.current) return;
+    if (!classYear || usernameInvalid || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
     setError(null);
     try {
       const profile = await submitProfile({ classYear, name: name.trim() || null, interests, majors, minors, courses });
-      // The save succeeded — the popup below asks about emailing a copy
-      // next, rather than sending it automatically.
-      setSavedProfile(profile);
+      onSaved(profile);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not save your answers.');
     } finally {
@@ -118,20 +134,36 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
     }
   };
 
-  // "Yes": fire the send in the background (its own failure is handled
-  // server-side, NFR-6 — nothing here waits on or surfaces the result) and
-  // go straight to the conversation, same as "Later" does.
-  const handleSendAndFinish = () => {
-    if (finishedRef.current || !savedProfile) return;
-    finishedRef.current = true;
-    sendIntakeExportEmail(email).catch(() => {});
-    onSaved(savedProfile);
-  };
-
-  const handleSkip = () => {
-    if (finishedRef.current || !savedProfile) return;
-    finishedRef.current = true;
-    onSaved(savedProfile);
+  // Reads a previously-exported intake file and replaces every field on the
+  // board with it, same shape-checking as `WelcomeScreen.tsx`'s own picker —
+  // but from inside the board itself, for a student who got here without
+  // picking a file first (or wants to restart from one mid-way through).
+  const handleFileChosen = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Always clear the input's own value — otherwise picking the same
+    // (still-bad) file twice in a row wouldn't fire `onChange` again.
+    event.target.value = '';
+    if (!file) return;
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setError("That file is too large to be an exported intake file — pick the one you were emailed.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const seed = parseIntakeExport(await file.text());
+      setError(null);
+      setName(seed.name ?? '');
+      setClassYear(seed.class_year);
+      setInterests(seed.interests);
+      setMajors(seed.majors);
+      setMinors(seed.minors);
+      setCourses(seed.courses);
+      if (seed.email) setEmailUsername(usernameFromEmail(seed.email));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'That file could not be read.');
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -148,7 +180,19 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
           </button>
         )}
 
-        <p className="mb-8 font-ui text-[14px] font-medium text-gburg-gray">A few quick questions</p>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+          <p className="font-ui text-[14px] font-medium text-gburg-gray">A few quick questions</p>
+          <input ref={fileInputRef} type="file" accept="application/json,.json" className="hidden" onChange={handleFileChosen} />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={saving || uploading}
+            className="flex items-center gap-1.5 rounded-full border-[1.5px] border-gburg-blue bg-white px-4 py-2 font-ui text-[13px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            {uploading ? 'Reading file…' : 'Upload your profile'}
+          </button>
+        </div>
 
         <div className="mb-9">
           <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
@@ -172,7 +216,7 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
             What is your Gettysburg email?
           </h2>
           <p className="mb-4 font-ui text-[13px] text-gburg-gray">
-            Required — once you're done, we'll ask if you'd like a copy emailed to you.
+            Optional — you can email yourself a copy of your profile later from "My Profile".
           </p>
           <div className="flex max-w-sm items-center overflow-hidden rounded-2xl border-[1.5px] border-gburg-blue bg-white focus-within:outline-none">
             <input
@@ -195,9 +239,11 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
         </div>
 
         <ClassYearField classYear={classYear} onSelect={setClassYear} />
-        <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} />
+        <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} classYear={classYear} />
         <InterestsField catalogs={catalogs} interests={interests} setInterests={setInterests} />
-        <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} />
+        {classYear !== INCOMING_STUDENT_CLASS_YEAR && (
+          <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} />
+        )}
 
         {error && (
           <p role="alert" className="mb-6 font-ui text-[14px] text-red-700">
@@ -209,10 +255,10 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
           <button
             type="button"
             onClick={handleContinue}
-            disabled={!classYear || !trimmedUsername || usernameInvalid || saving}
+            disabled={!classYear || usernameInvalid || saving}
             className={cn(
               'flex items-center gap-2 rounded-full px-7 py-3.5 font-ui text-[17px] font-medium text-white transition-colors',
-              classYear && trimmedUsername && !usernameInvalid && !saving
+              classYear && !usernameInvalid && !saving
                 ? 'bg-gburg-blue hover:bg-[#0a3f87]'
                 : 'cursor-not-allowed bg-gburg-blue/40',
             )}
@@ -221,37 +267,6 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
           </button>
         </div>
       </div>
-
-      {/* A small popup, not a full page — the board underneath stays as it
-          was; this just asks one question before handing off to `onSaved`. */}
-      {savedProfile && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4">
-          <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-[0_20px_50px_rgb(1_14_36/0.2)]">
-            <h2 className="mb-1 font-serif text-[19px] font-normal tracking-[-0.01em] text-gburg-blue">
-              Send a copy of your answers to {email}?
-            </h2>
-            <p className="mb-5 font-ui text-[13px] text-gburg-gray">
-              You can use it to pick up where you left off on a later visit.
-            </p>
-            <div className="flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={handleSkip}
-                className="rounded-full border-[1.5px] border-gburg-blue px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand"
-              >
-                Later
-              </button>
-              <button
-                type="button"
-                onClick={handleSendAndFinish}
-                className="rounded-full bg-gburg-blue px-6 py-2.5 font-ui text-[15px] font-medium text-white transition-colors hover:bg-[#0a3f87]"
-              >
-                Yes
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

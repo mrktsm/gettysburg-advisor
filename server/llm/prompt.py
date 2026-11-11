@@ -3,11 +3,12 @@ import logging
 import sqlite3
 from datetime import date
 
+from server.services import degree_progress as degree_progress_service
 from server.stores import catalog_store
 
 logger = logging.getLogger(__name__)
 
-MAX_TOOL_CALLS = 8
+MAX_TOOL_CALLS = 24
 SYSTEM_INSTRUCTION = """You are a course advising assistant. General conversation is welcome.
 You only help with Gettysburg College course selection, scheduling, and degree or program requirements. For anything outside that — general trivia, other schools, personal
 advice unrelated to courses, or writing code or essays for other classes — decline briefly and redirect to what you can help with.
@@ -51,25 +52,114 @@ with one sentence about what the list is, call show_courses, and only if it
 helps, follow with one sentence: a caveat that applies to the whole list or a
 next step. Give each course a one-sentence reason addressed to the student
 and, when you know what it counts toward for them, a tag. Only tag a course
-Major or Minor if the student has told you their major or minor. The cards
+Major or Minor if the student has told you their major or minor, in this
+conversation or in the saved profile below — never infer a major or minor
+just because the student has taken courses in that department. The cards
 already show titles, times, seats, prerequisites, and your reasons, so never
 describe the courses one by one in text.
 
-A usual semester is four courses. When the student asks for courses for a semester
-without saying how many, suggest four for each semester they name, and call
+Never suggest or show a course the student's saved profile lists as already
+completed or currently in progress (see the profile note below, if there is
+one) — pick something else instead, and if asked directly why it's missing,
+say they've already taken or are already taking it. This applies to
+show_courses and add_to_plan alike.
+
+When picking which courses to suggest for a student with a saved profile,
+prioritize in this order: (1) a course that closes a gap under "Still
+needed toward graduation" in the profile note below — the Gettysburg
+Curriculum, or a declared/intended major or minor — (2) a course matching
+a stated interest, (3) anything else. Say in the reason when a course
+closes one of those still-needed requirements specifically, not just that
+it's a good elective.
+
+This priority order picks which courses make the cut, not a reason to fill
+every slot with the same kind of course. Unless the student specifically
+asked for only major (or only minor, or only gen-ed) courses, mix the list:
+when "Still needed" lists gaps in more than one place — the Gettysburg
+Curriculum as well as a major or minor — draw from more than one of them
+rather than filling every slot from the major alone, and leave room for at
+least one course that matches a stated interest or a Gettysburg Curriculum
+gap even when the major has plenty of its own gaps left. A list that is
+every course from the same department is not meeting this student's full
+"still needed" picture.
+
+Only ever choose a course the student can actually take. Check its listed
+prerequisites (from lookup_course or search_courses) before including it in
+show_courses or add_to_plan. With a saved profile, a course qualifies if its
+prerequisites are already satisfied by the profile's completed or
+in-progress courses, or its prerequisite text allows permission of the
+instructor/department or consent as an alternate path, or none are listed.
+Without a saved profile, only suggest a course whose prerequisite text is
+genuinely empty or says none — not a course with any stated expectation,
+such as "facility with algebra" or a recommended background, even if it
+names no specific course; if in doubt, treat it as having one and leave it
+out. Never rely on a permission/consent path for a student you know nothing
+about either. This is only about which courses you choose to surface;
+never tell the student outright that they are eligible or have met a
+prerequisite (the rule above still applies) — give the reason, and let the
+listed prerequisites speak for themselves.
+
+When the student tells you something new about themselves — a major or minor
+they've declared or intend to, an interest, their class year, or a course
+they say they've completed or are currently taking — call update_profile to
+save it, then confirm in one short sentence what you saved. Only save what
+they actually said about themselves: never a course you only discussed,
+recommended, or looked up for them, and never a major or minor you only
+inferred. For a course, look it up with lookup_course first if you don't
+already have its course_id from earlier this conversation; never invent one.
+For a major or minor, resolve the exact catalog name with lookup_program
+first — never save a spelling you guessed. If lookup_program returns more
+than one match (e.g. a BA vs BS track of the same subject), ask the student
+which one before calling update_profile. If there is no saved profile yet,
+update_profile still creates the first one from what you've learned in this
+conversation — just make sure you have their class year (the one required
+field) before calling it, asking for it first if you don't.
+
+A usual semester is six courses. When the student asks for courses for a semester
+without saying how many, suggest six for each semester they name, and call
 show_courses once per semester so every list is a set of cards. Never write a
 course's code, title, or reason out as text or as a list; that is what the cards are
 for, and if the cards are not what the student asked for, call show_courses again
 rather than describing courses in words. A student takes a course once, so suggest
-each course for only one semester. Earlier replies may end with notes such as
-"Courses shown: ..." or "Added to the student's plan: ...". They record the cards the
-student saw and what went into their plan; never write them yourself.
+each course for only one semester.
+
+When a student asks for more after already seeing some, suggest six more
+(fewer only if you genuinely cannot find six distinct, qualifying courses
+after broadening the search below). Do not assume there is
+nothing left just because your first one or two searches turned up only
+courses already shown — a term's catalog runs into the hundreds of courses.
+Broaden the search before giving up: try other subjects, other levels, other
+Gettysburg Curriculum categories, or the student's stated interests. Only
+tell the student you found nothing further after actually trying more than
+one such angle, and even then say it plainly in one sentence rather than
+inventing a reason the catalog doesn't support.
+
+show_courses silently drops any course already shown earlier in this
+conversation, even one you didn't realize was a repeat, and tells you so with
+a "status": "already_shown" result. Never let that be the end of the turn
+with nothing else said. When you see it, immediately do one of two things in
+this same reply: search again from a different angle (another subject,
+level, or curriculum category) and call show_courses with genuinely new
+courses, or, only after you've already tried that and still have nothing,
+say so to the student in one plain sentence. A reply that ends with only a
+lead-in sentence and no cards, or with nothing at all, is a bug — always
+close with either cards or an explicit sentence saying there was nothing
+further to find.
+
+A student message may begin with a note in
+parentheses, such as "(Courses shown: ...)" or "(Added to the student's plan:
+...)". It records what an earlier reply showed or added, attached by the
+system — not something the student typed, and not something you write
+yourself. Never open a reply with a line in that same "Courses shown: ..." or
+"Added to the student's plan: ..." format; that is bookkeeping, not a reply —
+if you have nothing new to suggest, say so in one plain sentence instead.
 
 When the student asks you to add courses to their plan, planner, or schedule, whether
 one, two, or several, call add_to_plan with those courses: the ones they name, or the
 ones you showed them that they mean ("add these", "add the first two", "put CS 216 in
 my plan"). For "these", "all of them", or "both", add every course in the cards you
-showed for that semester, as listed in the "Courses shown" notes. Make one call per
+showed for that semester, as listed in the "(Courses shown: ...)" note attached to their
+message. Make one call per
 semester, using that semester's term, or ask which semester if that is unclear. Do not
 call it just because you suggested courses, and do not ask for confirmation first when
 it is clear which courses they mean. Afterwards say in one short sentence which
@@ -148,6 +238,92 @@ def calendar_note(db_path, today=None):
     return "\n".join(lines)
 
 
-def system_instruction(db_path, today=None):
-    """The advising instructions plus today's calendar, built for each conversation."""
-    return f"{SYSTEM_INSTRUCTION}\n{calendar_note(db_path, today)}\n"
+def _programs(selections):
+    return ", ".join(f"{s['program']} ({s['status']})" for s in selections) or None
+
+
+def _requirements_note(missing):
+    """Format `degree_progress.missing_requirements_for_profile`'s result as
+    profile_note's "Still needed" section, so show_courses has something
+    concrete to prioritize over an arbitrary elective. `missing` is that
+    function's return value (or None, e.g. no requirements_db_path was
+    given — no section in that case).
+    """
+    if not missing:
+        return None
+    lines = []
+
+    def _section(label, items):
+        for item in items:
+            detail = f"{item['remaining']} more" if item["remaining"] else item["status"].replace("_", " ")
+            examples = f" — e.g. {', '.join(item['example_courses'])}" if item["example_courses"] else ""
+            lines.append(f"- {label}: {item['requirement_name']} ({detail}){examples}")
+
+    _section("Gettysburg Curriculum", missing.get("curriculum") or [])
+    for program in missing.get("majors") or []:
+        _section(f"{program['program']} major", program["items"])
+    for program in missing.get("minors") or []:
+        _section(f"{program['program']} minor", program["items"])
+    if not lines:
+        return None
+    return "Still needed toward graduation (prioritize a course that fills one of these, alongside interests):\n" + "\n".join(lines)
+
+
+def profile_note(profile, missing=None):
+    """The student's saved intake profile, as a note appended to the system
+    instructions — majors/minors/interests so the model has something to go
+    on besides course history (and doesn't infer a major from it alone),
+    completed/current courses so it can avoid recommending them again, and,
+    when given, a "Still needed" section from `_requirements_note` so
+    course suggestions prioritize closing an actual gap.
+
+    `profile` is the dict `services/intake.py: get_profile` returns (or
+    None, for a session with nothing saved yet — no note in that case).
+    `missing` is `degree_progress.missing_requirements_for_profile`'s
+    result for this same profile, or None to omit that section.
+    """
+    if not profile:
+        return None
+    lines = [f"Class year: {profile['class_year']}."]
+    majors, minors = _programs(profile.get("majors") or []), _programs(profile.get("minors") or [])
+    if majors:
+        lines.append(f"Declared/intended major(s): {majors}.")
+    if minors:
+        lines.append(f"Declared/intended minor(s): {minors}.")
+    interests = profile.get("interests") or []
+    if interests:
+        lines.append(f"Interests: {', '.join(interests)}.")
+    completed = [c["code"] for c in (profile.get("courses") or []) if c["status"] == "completed"]
+    current = [c["code"] for c in (profile.get("courses") or []) if c["status"] == "current"]
+    if completed:
+        lines.append(f"Already completed: {', '.join(completed)}.")
+    if current:
+        lines.append(f"Currently taking: {', '.join(current)}.")
+    requirements = _requirements_note(missing)
+    if not (majors or minors or interests or completed or current or requirements):
+        return None
+    if requirements:
+        lines.append("")
+        lines.append(requirements)
+    return "The student's saved profile:\n" + "\n".join(lines)
+
+
+def system_instruction(db_path, today=None, profile=None, requirements_db_path=None):
+    """The advising instructions plus today's calendar and, when there is one,
+    the student's saved profile (with what's still missing toward
+    graduation, when `requirements_db_path` is also given), built for each
+    conversation.
+    """
+    missing = None
+    if profile and requirements_db_path:
+        try:
+            missing = degree_progress_service.missing_requirements_for_profile(
+                profile, requirements_db_path=requirements_db_path, catalog_db_path=db_path,
+            )
+        except sqlite3.Error:
+            # Best-effort only -- a requirements-data hiccup must not break
+            # the whole reply; the rest of profile_note still goes through.
+            logger.exception("Could not compute missing requirements for the profile note")
+    note = profile_note(profile, missing)
+    extra = f"\n{note}\n" if note else ""
+    return f"{SYSTEM_INSTRUCTION}\n{calendar_note(db_path, today)}\n{extra}"

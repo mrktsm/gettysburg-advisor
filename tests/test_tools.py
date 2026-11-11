@@ -35,6 +35,17 @@ class ToolTests(CourseDatabaseFixture, unittest.TestCase):
         self.assertEqual(execute_tool("lookup_term", {"query": "Fall"}, db_path=missing)["status"], "data_unavailable")
         self.assertFalse(missing.exists())
 
+    def test_lookup_program_resolves_exact_catalog_names(self):
+        # Reads the real data/programs/programs.json -- no database involved, so
+        # self.db (a bare catalog fixture) is passed through unused, same as any
+        # tool dispatched via the generic TOOLS table.
+        result = execute_tool("lookup_program", {"query": "Computer Science - BA"}, db_path=self.db)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["matches"], [{"program": "Computer Science - BA", "type": "major"}])
+        self.assertEqual(execute_tool("lookup_program", {"query": "Computer Science"}, db_path=self.db)["status"], "ambiguous")
+        self.assertEqual(execute_tool("lookup_program", {"query": "Not A Real Program"}, db_path=self.db)["status"], "no_matches")
+        self.assertEqual(execute_tool("lookup_program", {"query": "   "}, db_path=self.db)["status"], "invalid_arguments")
+
     def test_term_then_course_round_trip(self):
         with sqlite3.connect(self.db) as con:
             con.execute("UPDATE terms SET term_name = 'Fall, 2026' WHERE term = 'fall'")
@@ -51,7 +62,7 @@ class ToolTests(CourseDatabaseFixture, unittest.TestCase):
         self.assertEqual(history[1][-1].parts[0].function_response.response["matches"][0]["term"], "fall")
         self.assertEqual(history[2][-1].parts[0].function_response.response["status"], "ok")
         declarations = client.models.generate_content_stream.call_args.kwargs["config"].tools[0].function_declarations
-        self.assertEqual({d.name for d in declarations}, {"lookup_course", "lookup_term", "search_courses", "show_courses", "add_to_plan", "search_knowledge"})
+        self.assertEqual({d.name for d in declarations}, {"lookup_course", "lookup_term", "lookup_program", "search_courses", "show_courses", "add_to_plan", "search_knowledge", "update_profile"})
 
     def test_matches_and_errors(self):
         with sqlite3.connect(self.db) as con:

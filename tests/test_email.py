@@ -69,6 +69,33 @@ class SendIntakeExportTests(unittest.TestCase):
         self.assertEqual(filenames, ["intake-export.json", "advising-summary.pdf"])
 
     @patch("server.services.email.smtplib.SMTP")
+    def test_subject_and_body_describe_a_profile_only_export(self, mock_smtp_class):
+        mock_server = MagicMock()
+        mock_smtp_class.return_value.__enter__.return_value = mock_server
+
+        send_intake_export(SMTP_CONFIG, "student@example.com", EXPORT_PAYLOAD)
+
+        sent_msg = mock_server.send_message.call_args[0][0]
+        self.assertEqual(sent_msg["Subject"], "Your intake answers")
+        body = sent_msg.get_body(("plain",)).get_content()
+        self.assertIn("intake answers you submitted", body)
+        self.assertNotIn("PDF", body)
+        self.assertNotIn("plan", body)
+
+    @patch("server.services.email.smtplib.SMTP")
+    def test_subject_and_body_describe_both_attachments_when_a_pdf_is_included(self, mock_smtp_class):
+        mock_server = MagicMock()
+        mock_smtp_class.return_value.__enter__.return_value = mock_server
+
+        send_intake_export(SMTP_CONFIG, "student@example.com", EXPORT_PAYLOAD, summary_pdf_bytes=b"%PDF-1.4")
+
+        sent_msg = mock_server.send_message.call_args[0][0]
+        self.assertEqual(sent_msg["Subject"], "Your plan summary and profile")
+        body = sent_msg.get_body(("plain",)).get_content()
+        self.assertIn("PDF summary of the course plan", body)
+        self.assertIn("saved profile", body)
+
+    @patch("server.services.email.smtplib.SMTP")
     def test_send_failure_raises_plainly_and_is_not_swallowed(self, mock_smtp_class):
         mock_server = MagicMock()
         mock_smtp_class.return_value.__enter__.return_value = mock_server

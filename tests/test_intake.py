@@ -31,6 +31,11 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(profile["majors"], [])
         self.assertEqual(profile["minors"], [])
 
+    def test_incoming_student_is_a_valid_class_year(self):
+        result = intake_service.update_profile(self.user_db, self.token, class_year="Incoming Student", now=_now())
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["profile"]["class_year"], "Incoming Student")
+
     def test_name_round_trips(self):
         result = intake_service.update_profile(
             self.user_db, self.token, class_year="Sophomore", now=_now(), name="Kris",
@@ -240,6 +245,139 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
                 )
 
 
+class ApplyProfileUpdateServiceTests(UserDatabaseFixture, unittest.TestCase):
+    """`apply_profile_update` — the merge the `update_profile` chat tool
+    (server/llm/tools.py) goes through, never writing straight to the
+    student's profile itself.
+    """
+    def setUp(self):
+        super().setUp()
+        self.token = session_store.create_session(self.user_db, "tok-1", _now())["token"]
+        catalogs = intake_service.get_catalogs(self.catalog_db)
+        self.major_a, self.major_b = catalogs["majors"][0], catalogs["majors"][1]
+
+    def _save_initial(self, **overrides):
+        base = dict(
+            class_year="Sophomore", interests=["Robotics"],
+            majors=[{"program": self.major_a, "status": "declared"}],
+            minors=[], courses=[{"course_id": "001", "code": "CS 1", "status": "completed"}],
+        )
+        base.update(overrides)
+        return intake_service.update_profile(self.user_db, self.token, now=_now(), catalog_db_path=self.catalog_db, **base)
+
+    def test_no_profile_yet_and_no_class_year_given_asks_for_one_rather_than_guessing(self):
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            majors=[{"program": self.major_a, "status": "declared"}],
+        )
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["reason"], "class_year_required")
+
+    def test_no_profile_yet_but_a_class_year_is_given_creates_the_first_one(self):
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            class_year="Sophomore",
+            majors=[{"program": self.major_a, "status": "declared"}],
+            interests=["Art"],
+            courses=[{"course_id": "001", "code": "CS 1", "status": "completed"}],
+        )
+        self.assertEqual(result["status"], "ok")
+        profile = result["profile"]
+        self.assertEqual(profile["class_year"], "Sophomore")
+        self.assertEqual(profile["majors"], [{"program": self.major_a, "status": "declared"}])
+        self.assertEqual(profile["interests"], ["Art"])
+        self.assertEqual(profile["courses"], [{"course_id": "001", "code": "CS 1", "status": "completed"}])
+
+    def test_unknown_session_passes_through_unchanged(self):
+        result = intake_service.apply_profile_update(
+            self.user_db, "nope", catalog_db_path=self.catalog_db, now=_now(),
+        )
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["reason"], "session_not_found")
+
+    def test_adds_a_new_major_without_touching_the_existing_one(self):
+        self._save_initial()
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            majors=[{"program": self.major_b, "status": "intended"}],
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["profile"]["majors"], [
+            {"program": self.major_a, "status": "declared"},
+            {"program": self.major_b, "status": "intended"},
+        ])
+
+    def test_a_major_already_saved_is_not_duplicated(self):
+        self._save_initial()
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            majors=[{"program": self.major_a, "status": "declared"}],
+        )
+        self.assertEqual(result["profile"]["majors"], [{"program": self.major_a, "status": "declared"}])
+
+    def test_interests_are_added_and_deduped(self):
+        self._save_initial()
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            interests=["Robotics", "Art"],
+        )
+        # Saved and re-read alphabetically (session_store.get_profile_by_token's own
+        # ordering), not insertion order -- "Robotics" was already there, "Art" is new.
+        self.assertEqual(sorted(result["profile"]["interests"]), ["Art", "Robotics"])
+
+    def test_a_course_already_on_the_profile_has_its_status_updated_in_place(self):
+        self._save_initial(courses=[{"course_id": "001", "code": "CS 1", "status": "current"}])
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            courses=[{"course_id": "001", "code": "CS 1", "status": "completed"}],
+        )
+        self.assertEqual(result["profile"]["courses"], [{"course_id": "001", "code": "CS 1", "status": "completed"}])
+
+    def test_a_new_course_is_appended_not_replacing_existing_ones(self):
+        self._save_initial()
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            courses=[{"course_id": "002", "code": "CS 2", "status": "current"}],
+        )
+        self.assertEqual(result["profile"]["courses"], [
+            {"course_id": "001", "code": "CS 1", "status": "completed"},
+            {"course_id": "002", "code": "CS 2", "status": "current"},
+        ])
+
+    def test_an_unrecognized_course_still_fails_validation(self):
+        self._save_initial()
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            courses=[{"course_id": "999", "code": "CS 999", "status": "completed"}],
+        )
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["reason"], "invalid")
+
+    def test_omitted_class_year_keeps_the_saved_one(self):
+        self._save_initial(class_year="First-year")
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            interests=["Art"],
+        )
+        self.assertEqual(result["profile"]["class_year"], "First-year")
+
+    def test_a_given_class_year_overrides_the_saved_one(self):
+        self._save_initial(class_year="First-year")
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            class_year="Sophomore",
+        )
+        self.assertEqual(result["profile"]["class_year"], "Sophomore")
+
+    def test_name_survives_an_ai_driven_update_unchanged(self):
+        self._save_initial(name="Kris")
+        result = intake_service.apply_profile_update(
+            self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
+            interests=["Art"],
+        )
+        self.assertEqual(result["profile"]["name"], "Kris")
+
+
 class GetProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
     def setUp(self):
         super().setUp()
@@ -298,6 +436,37 @@ class GetCatalogsServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual({c["course_id"] for c in arth}, {"004", "005"})
         # Identical titles across the duplicate-code pair is an accepted quirk.
         self.assertEqual(arth[0]["title"], arth[1]["title"])
+
+
+class GetProgramMatchesServiceTests(unittest.TestCase):
+    """`get_program_matches` — the `lookup_program` chat tool's own lookup,
+    reading the real data/programs/programs.json (no database involved), so
+    the update_profile tool never has to guess a catalog spelling.
+    """
+    def test_exact_name_short_circuits_even_when_it_would_otherwise_be_ambiguous(self):
+        result = intake_service.get_program_matches("Computer Science - BA")
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["matches"], [{"program": "Computer Science - BA", "type": "major"}])
+
+    def test_a_bare_subject_name_is_ambiguous_between_its_tracks(self):
+        result = intake_service.get_program_matches("Computer Science")
+        self.assertEqual(result["status"], "ambiguous")
+        self.assertIn("Computer Science - BA", {m["program"] for m in result["matches"]})
+        self.assertIn("Computer Science - BS", {m["program"] for m in result["matches"]})
+
+    def test_word_order_does_not_matter(self):
+        result = intake_service.get_program_matches("Major Studies Africana")
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["matches"][0]["program"], "Africana Studies Major - BA")
+
+    def test_no_match_is_reported_not_guessed(self):
+        result = intake_service.get_program_matches("Underwater Basket Weaving")
+        self.assertEqual(result["status"], "no_matches")
+        self.assertEqual(result["matches"], [])
+
+    def test_blank_query_is_a_value_error(self):
+        with self.assertRaises(ValueError):
+            intake_service.get_program_matches("   ")
 
 
 class IntakeRouteTests(UserDatabaseFixture, unittest.TestCase):
@@ -612,6 +781,156 @@ class ExportEmailRouteTests(UserDatabaseFixture, unittest.TestCase):
         second_call_to_address = mock_send.call_args_list[1][0][1]
         self.assertEqual(first_call_to_address, "first@gettysburg.edu")
         self.assertEqual(second_call_to_address, "second@gettysburg.edu")
+
+
+class SendPlanPdfRouteTests(UserDatabaseFixture, unittest.TestCase):
+    """`POST /intake/send-plan-pdf`: the "Send to Email" button beside
+    "Download PDF" on the plan summary preview. No session or saved
+    profile required -- the PDF itself comes from the request, built
+    client-side. `smtp_settings`/`send_plan_pdf` are mocked at the route's
+    own import names, so no real network call anywhere in this class.
+    """
+    def setUp(self):
+        super().setUp()
+        app = create_app(db_path=self.catalog_db, user_db_path=self.user_db)
+        self.client = TestClient(app)
+        self.addCleanup(self.client.close)
+
+    def _post(self, email):
+        return self.client.post(
+            "/intake/send-plan-pdf",
+            data={"email": email},
+            files={"pdf": ("plan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+        )
+
+    def test_non_gettysburg_domain_is_422_and_never_sends(self):
+        with patch("server.routes.intake.smtp_settings") as mock_settings, \
+             patch("server.routes.intake.send_plan_pdf") as mock_send:
+            response = self._post("student@gmail.com")
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["status"], "error")
+        mock_settings.assert_not_called()
+        mock_send.assert_not_called()
+
+    def test_blank_email_is_422(self):
+        response = self.client.post(
+            "/intake/send-plan-pdf",
+            data={"email": "   "},
+            files={"pdf": ("plan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+        )
+        self.assertEqual(response.status_code, 422)
+
+    def test_empty_file_is_422(self):
+        response = self.client.post(
+            "/intake/send-plan-pdf",
+            data={"email": "student@gettysburg.edu"},
+            files={"pdf": ("plan.pdf", b"", "application/pdf")},
+        )
+        self.assertEqual(response.status_code, 422)
+
+    def test_valid_send_reports_sent(self):
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_plan_pdf") as mock_send:
+            response = self._post("student@gettysburg.edu")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertEqual(body["email_status"], "sent")
+        mock_send.assert_called_once()
+        config, to_address, pdf_bytes, filename = mock_send.call_args[0]
+        self.assertEqual(to_address, "student@gettysburg.edu")
+        self.assertEqual(pdf_bytes, b"%PDF-1.4 fake")
+        self.assertEqual(filename, "plan.pdf")
+
+    def test_smtp_not_configured_is_failed_not_a_500(self):
+        with patch("server.routes.intake.smtp_settings", return_value=None), \
+             patch("server.routes.intake.send_plan_pdf") as mock_send:
+            response = self._post("student@gettysburg.edu")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["email_status"], "failed")
+        self.assertIn("email_message", body)
+        mock_send.assert_not_called()
+
+    def test_send_failure_is_reported_without_leaking_the_raw_exception(self):
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch(
+                 "server.routes.intake.send_plan_pdf",
+                 side_effect=OSError("[Errno 111] Connection refused: smtp.example.com"),
+             ):
+            response = self._post("student@gettysburg.edu")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["email_status"], "failed")
+        self.assertNotIn("Connection refused", json.dumps(body))
+        self.assertNotIn("Errno", json.dumps(body))
+
+    def test_include_profile_without_a_session_falls_back_to_pdf_only(self):
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_plan_pdf") as mock_pdf, \
+             patch("server.routes.intake.send_intake_export") as mock_export:
+            response = self.client.post(
+                "/intake/send-plan-pdf",
+                data={"email": "student@gettysburg.edu", "include_profile": "true"},
+                files={"pdf": ("plan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["email_status"], "sent")
+        mock_pdf.assert_called_once()
+        mock_export.assert_not_called()
+
+    def test_include_profile_with_no_saved_profile_falls_back_to_pdf_only(self):
+        token = self.client.post("/sessions").json()["token"]
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_plan_pdf") as mock_pdf, \
+             patch("server.routes.intake.send_intake_export") as mock_export:
+            response = self.client.post(
+                "/intake/send-plan-pdf",
+                data={"email": "student@gettysburg.edu", "include_profile": "true"},
+                files={"pdf": ("plan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+                headers={"X-Session-Id": token},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["email_status"], "sent")
+        mock_pdf.assert_called_once()
+        mock_export.assert_not_called()
+
+    def test_include_profile_with_a_saved_profile_attaches_the_pdf_to_the_export(self):
+        token = self.client.post("/sessions").json()["token"]
+        self.client.post("/intake/profile", json={"class_year": "Sophomore"}, headers={"X-Session-Id": token})
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_plan_pdf") as mock_pdf, \
+             patch("server.routes.intake.send_intake_export") as mock_export:
+            response = self.client.post(
+                "/intake/send-plan-pdf",
+                data={"email": "student@gettysburg.edu", "include_profile": "true"},
+                files={"pdf": ("plan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+                headers={"X-Session-Id": token},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["email_status"], "sent")
+        mock_pdf.assert_not_called()
+        mock_export.assert_called_once()
+        config, to_address, export_payload = mock_export.call_args[0]
+        self.assertEqual(to_address, "student@gettysburg.edu")
+        self.assertEqual(export_payload["class_year"], "Sophomore")
+        self.assertEqual(mock_export.call_args.kwargs.get("summary_pdf_bytes"), b"%PDF-1.4 fake")
+
+    def test_include_profile_false_never_reads_the_session(self):
+        token = self.client.post("/sessions").json()["token"]
+        self.client.post("/intake/profile", json={"class_year": "Sophomore"}, headers={"X-Session-Id": token})
+        with patch("server.routes.intake.smtp_settings", return_value={"host": "smtp.example.com"}), \
+             patch("server.routes.intake.send_plan_pdf") as mock_pdf, \
+             patch("server.routes.intake.send_intake_export") as mock_export:
+            response = self.client.post(
+                "/intake/send-plan-pdf",
+                data={"email": "student@gettysburg.edu"},
+                files={"pdf": ("plan.pdf", b"%PDF-1.4 fake", "application/pdf")},
+                headers={"X-Session-Id": token},
+            )
+        self.assertEqual(response.status_code, 200)
+        mock_pdf.assert_called_once()
+        mock_export.assert_not_called()
 
 
 if __name__ == "__main__":

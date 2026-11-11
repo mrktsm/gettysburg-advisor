@@ -1,6 +1,7 @@
 import { apiFetch } from '../lib/apiFetch';
 import type { ChatClient, ChatEvent, Message } from '../types';
 import type { CourseCardData } from '../types/course';
+import type { Profile } from '../session/intake';
 
 /**
  * Talks to the Python backend at `POST {VITE_API_URL}/chat`.
@@ -27,8 +28,22 @@ export const httpClient: ChatClient = {
       if (message.role === 'assistant' && message.contextId) checkpointIndex = index;
     });
     const contextId = messages[checkpointIndex]?.contextId;
+
     const serialize = (items: Message[]) => {
       const history = items.map(({ role, content, about, parts }) => {
+        const spoken = content.trim() ? content : parts?.flatMap((part) => part.type === 'text' ? [part.text] : []).join('') ?? content;
+        return { role, content: spoken, ...(about && { about }) };
+      });
+
+      // A note on what a past reply showed/added is attached to the NEXT message
+      // instead of baked onto the assistant's own turn — in parentheses, the same
+      // framing `services/chat.py` already uses for an attached course, never the
+      // model's own voice. Appending it to the assistant's own content instead let
+      // the model see its own past replies ending in lines like "Courses shown:
+      // ...", and it would sometimes start mimicking that literal format as a
+      // reply itself rather than actually calling show_courses.
+      items.forEach(({ role, parts }, index) => {
+        if (role !== 'assistant') return;
         const courses = parts?.flatMap((part) => part.type === 'courses' ? part.courses : []) ?? [];
         const planned = parts?.flatMap((part) => part.type === 'plan' ? part.courses : []) ?? [];
         const list = (items: typeof courses) => items.map((course) => `${course.code}: ${course.title} (${course.term})`).join('; ');
@@ -36,18 +51,47 @@ export const httpClient: ChatClient = {
         // even when the reply also had words, which don't name them.
         const notes = [courses.length ? `Courses shown: ${list(courses)}` : '', planned.length ? `Added to the student's plan: ${list(planned)}` : '']
           .filter(Boolean).join('\n');
-        const spoken = content.trim() ? content : parts?.flatMap((part) => part.type === 'text' ? [part.text] : []).join('') ?? content;
-        const text = [spoken.trim(), notes].filter(Boolean).join('\n\n');
-        return { role, content: role === 'assistant' ? (text || spoken).slice(0, 16000) : text || spoken, ...(about && { about }) };
-      }).filter((message) => message.role !== 'assistant' || message.content.trim());
+        if (!notes) return;
+        const next = history[index + 1];
+        if (next) {
+          next.content = [`(${notes})`, next.content].filter(Boolean).join('\n\n');
+        } else {
+          // No later message to attach to — shouldn't normally happen (an
+          // assistant entry is always mid-array), but keep the bookkeeping
+          // rather than silently dropping it.
+          history[index].content = [history[index].content, notes].filter(Boolean).join('\n\n');
+        }
+      });
+
+      // Clamp every message to the API's own per-message limit before the
+      // length-based truncation below, so a note prepended onto a message
+      // can never itself push a single entry over that limit.
+      const payload = history
+        .map((message) => ({ ...message, content: message.content.slice(0, 16000) }))
+        .filter((message) => message.role !== 'assistant' || message.content.trim());
+
       // Recovery after expiry must still fit the API's text-history limits.
-      let characters = history.reduce((total, message) => total + message.content.length, 0);
-      while (history.length > 1 && (history.length > 50 || characters > 64000)) {
-        characters -= history.shift()!.content.length;
+      let characters = payload.reduce((total, message) => total + message.content.length, 0);
+      while (payload.length > 1 && (payload.length > 50 || characters > 64000)) {
+        characters -= payload.shift()!.content.length;
       }
-      while (history.length > 1 && history[0].role === 'assistant') history.shift();
-      return history;
+      while (payload.length > 1 && payload[0].role === 'assistant') payload.shift();
+      return payload;
     };
+
+    // Every course shown anywhere earlier in this conversation (not just the
+    // immediately preceding reply) — a hard, server-enforced "don't show this
+    // again" list, on top of the "(Courses shown: ...)" note above. That note
+    // is only a hint the model reads; this is checked in the tool dispatch
+    // itself, so a repeat is stripped even if the model tries anyway.
+    const alreadyShown = [
+      ...new Set(
+        messages.flatMap((message) => message.parts ?? [])
+          .flatMap((part) => (part.type === 'courses' ? part.courses : []))
+          .map((course) => course.id || course.code),
+      ),
+    ];
+
     const send = (reuseContext: boolean) => apiFetch('/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -55,6 +99,7 @@ export const httpClient: ChatClient = {
         conversation_id: messages[0]?.id,
         ...(reuseContext && contextId && { context_id: contextId }),
         messages: serialize(reuseContext && contextId ? messages.slice(checkpointIndex + 1) : messages),
+        ...(alreadyShown.length > 0 && { already_shown: alreadyShown }),
       }),
       signal,
     });
@@ -115,7 +160,7 @@ function parseLine(line: string): ChatEvent | null {
 
   if (!trimmed.startsWith('{')) return { type: 'text', text: line }; // plain-text stream
 
-  let event: { type?: string; text?: string; message?: string; name?: string; arguments?: unknown; courses?: unknown; context_id?: string };
+  let event: { type?: string; text?: string; message?: string; name?: string; arguments?: unknown; courses?: unknown; profile?: unknown; context_id?: string };
   try {
     event = JSON.parse(trimmed);
   } catch {
@@ -140,6 +185,11 @@ function parseLine(line: string): ChatEvent | null {
     // The server builds these from the database; anything else is dropped rather than half-rendered.
     return Array.isArray(event.courses) && event.courses.length > 0
       ? { type: event.type, courses: event.courses as CourseCardData[] }
+      : null;
+  }
+  if (event.type === 'profile') {
+    return typeof event.profile === 'object' && event.profile !== null
+      ? { type: 'profile', profile: event.profile as Profile }
       : null;
   }
   return event.text ? { type: 'text', text: event.text } : null;

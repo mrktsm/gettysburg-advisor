@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Upload, X } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { ClassYearField, CoursesField, InterestsField, MajorsMinorsField } from './ProfileFields';
+import { ClassYearField, CoursesField, INCOMING_STUDENT_CLASS_YEAR, InterestsField, MajorsMinorsField } from './ProfileFields';
 import { apiFetch } from '../lib/apiFetch';
 import {
   fetchCatalogs,
@@ -77,6 +77,13 @@ type ProfilePanelProps = {
   /** Propagates every successful autosave up, so `App`'s profile state (and
    * so `ProfileDisclosure`'s visibility) stays current without a re-fetch. */
   onProfileSaved: (profile: Profile) => void;
+  /** The session's current saved profile, as `App.tsx` sees it -- the same
+   * value this panel's own `onProfileSaved` feeds back up. A change that
+   * arrives from elsewhere while this panel is open (the chat's own
+   * `update_profile` tool firing mid-conversation) is resynced into this
+   * panel's fields live, instead of only showing up the next time it's
+   * reopened. */
+  profile?: Profile | null;
 };
 
 /**
@@ -88,7 +95,7 @@ type ProfilePanelProps = {
  * this and `IntakeBoard` are never mounted at once). Autosaves every
  * add/remove/toggle immediately; there is no Save button.
  */
-export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProps) {
+export function ProfilePanel({ open, onClose, onProfileSaved, profile = null }: ProfilePanelProps) {
   const layout: 'side' | 'sheet' = useMediaQuery(WIDE_QUERY) ? 'side' : 'sheet';
 
   const [catalogs, setCatalogs] = useState<Catalogs | null>(null);
@@ -98,6 +105,22 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
   const [minors, setMinors] = useState<ProgramSelection[]>([]);
   const [courses, setCourses] = useState<CourseSelection[]>([]);
   const [department, setDepartment] = useState('');
+
+  // An incoming student hasn't enrolled yet, so nothing is really
+  // "declared" — every major/minor pick is forced to "intended" (both
+  // going forward, via `MajorsMinorsField`'s own `classYear` prop, and
+  // retroactively here, so flipping to this class year doesn't leave an
+  // already-"declared" pick stranded out of sync with it). Feeds the
+  // autosave effect below the same as any other edit would.
+  useEffect(() => {
+    if (classYear !== INCOMING_STUDENT_CLASS_YEAR) return;
+    const toIntended = (list: ProgramSelection[]) =>
+      list.some((entry) => entry.status !== 'intended')
+        ? list.map((entry) => ({ ...entry, status: 'intended' as const }))
+        : list;
+    setMajors(toIntended);
+    setMinors(toIntended);
+  }, [classYear]);
   // False until the open-fetch (catalogs + current profile) resolves — the
   // autosave effect below must never fire on that initial hydration.
   const [loaded, setLoaded] = useState(false);
@@ -136,6 +159,13 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
   // fetch's own hydration, not a student edit — skip sending it.
   const skipNextSaveRef = useRef(false);
   const payloadRef = useRef<ProfilePayload | null>(null);
+  // The `captured_at` of the last profile this panel's own fields already
+  // reflect, whether from its own initial load, its own successful
+  // autosave, or a prior external resync (see the effect below) --
+  // distinguishes "the `profile` prop changed because we caused it" (a
+  // no-op here) from "it changed because something else did" (a real
+  // external update to resync from).
+  const lastAppliedCapturedAtRef = useRef<string | null>(null);
   // False whenever the panel is closed (or has just been told to close by a
   // session reset elsewhere) — a save already in flight at that moment must
   // not apply its result once it resolves, since it's answering for a
@@ -195,18 +225,19 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
     // ever see whatever was remembered at that one first mount.
     setExportUsername(getRememberedEmailUsername());
     Promise.all([fetchCatalogs(), loadProfileOrThrow()])
-      .then(([loadedCatalogs, profile]) => {
+      .then(([loadedCatalogs, fetchedProfile]) => {
         if (cancelled) return;
         setCatalogs(loadedCatalogs);
-        setName(profile?.name ?? null);
-        setNameDraft(profile?.name ?? '');
-        setShowNameField(!profile?.name);
-        setClassYear(profile?.class_year ?? null);
-        setInterests(profile?.interests ?? []);
-        setMajors(profile?.majors ?? []);
-        setMinors(profile?.minors ?? []);
-        setCourses(profile?.courses ?? []);
+        setName(fetchedProfile?.name ?? null);
+        setNameDraft(fetchedProfile?.name ?? '');
+        setShowNameField(!fetchedProfile?.name);
+        setClassYear(fetchedProfile?.class_year ?? null);
+        setInterests(fetchedProfile?.interests ?? []);
+        setMajors(fetchedProfile?.majors ?? []);
+        setMinors(fetchedProfile?.minors ?? []);
+        setCourses(fetchedProfile?.courses ?? []);
         setDepartment('');
+        lastAppliedCapturedAtRef.current = fetchedProfile?.captured_at ?? null;
         skipNextSaveRef.current = true;
         setLoaded(true);
       })
@@ -239,6 +270,7 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
       // while this request was in flight — its result no longer applies.
       if (!aliveRef.current) return;
       setError(null);
+      lastAppliedCapturedAtRef.current = saved.captured_at;
       onProfileSaved(saved);
     } catch (cause) {
       if (!aliveRef.current) return;
@@ -271,6 +303,29 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
     runSave();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, classYear, name, interests, majors, minors, courses]);
+
+  // A profile change arriving from elsewhere (the chat's own
+  // `update_profile` tool firing mid-conversation) while this panel is
+  // already open — resyncs the fields to it live instead of only picking
+  // it up the next time the panel is reopened. `captured_at` tells a real
+  // external change apart from this panel's own save/load just now
+  // feeding the same value back down through `App.tsx`'s `profile` state
+  // (`lastAppliedCapturedAtRef` is set at both of those points above).
+  // `skipNextSaveRef` keeps this resync itself from being autosaved right
+  // back out as if it were a student edit.
+  useEffect(() => {
+    if (!open || !loaded || !profile) return;
+    if (profile.captured_at === lastAppliedCapturedAtRef.current) return;
+    lastAppliedCapturedAtRef.current = profile.captured_at;
+    skipNextSaveRef.current = true;
+    setName(profile.name ?? null);
+    setNameDraft(profile.name ?? '');
+    setClassYear(profile.class_year ?? null);
+    setInterests(profile.interests ?? []);
+    setMajors(profile.majors ?? []);
+    setMinors(profile.minors ?? []);
+    setCourses(profile.courses ?? []);
+  }, [profile, open, loaded]);
 
   useEffect(() => {
     if (open) closeRef.current?.focus({ preventScroll: true });
@@ -445,9 +500,11 @@ export function ProfilePanel({ open, onClose, onProfileSaved }: ProfilePanelProp
                 Pick a class year to save your changes.
               </p>
             )}
-            <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} />
+            <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} classYear={classYear} />
             <InterestsField catalogs={catalogs} interests={interests} setInterests={setInterests} />
-            <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} />
+            {classYear !== INCOMING_STUDENT_CLASS_YEAR && (
+              <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} />
+            )}
 
             <div className="mt-2 border-t border-black/[0.06] pt-6">
               {!exportOpen ? (

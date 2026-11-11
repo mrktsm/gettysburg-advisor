@@ -35,12 +35,13 @@ class ToolCall(TypedDict):
 
 def stream_reply(
     messages, *, db_path,
+    profile=None, user_db_path=None, session_token=None, requirements_db_path=None, already_shown=None,
     history: list[dict[str, Any]] | None = None,
     on_complete: Callable[[list[dict[str, Any]]], None] | None = None,
 ):
     """Yield text, tool activity, and course cards, retaining signatures in tool round trips."""
     provider_history: list[dict[str, Any]] = [
-        {"role": "system", "content": system_instruction(db_path)},
+        {"role": "system", "content": system_instruction(db_path, profile=profile, requirements_db_path=requirements_db_path)},
         *deepcopy(history or []),
     ]
     start = len(provider_history)
@@ -48,7 +49,12 @@ def stream_reply(
         {"role": message.role, "content": message.content} for message in messages
     ])
     budget = ToolBudget(MAX_TOOL_CALLS)
-    shown_ids = set()
+    # Seeded with every course the client already showed earlier in the
+    # conversation (not just this reply) — split_display's own dedup then
+    # strips a repeat from show_courses's cards no matter how far back it was
+    # first shown, a hard backstop on top of the "(Courses shown: ...)" note
+    # the model is merely told to read.
+    shown_ids = set(already_shown or ())
     # Whether the student has been given anything yet: words, or cards. A closing message may be empty.
     delivered = False
     with httpx.Client(timeout=60) as client:
@@ -133,7 +139,10 @@ def stream_reply(
                     raise RuntimeError("OpenRouter returned invalid tool arguments")
                 if may_run:
                     yield {"type": "tool", "name": function["name"], "arguments": arguments}
-                    result, display = split_display(function["name"], execute_tool(function["name"], arguments, db_path=db_path), shown_ids)
+                    result, display = split_display(function["name"], execute_tool(
+                        function["name"], arguments, db_path=db_path,
+                        user_db_path=user_db_path, session_token=session_token,
+                    ), shown_ids)
                     if display:
                         delivered = True
                         yield display

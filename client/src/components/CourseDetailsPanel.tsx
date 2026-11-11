@@ -43,6 +43,15 @@ type ProviderProps = {
   planActions?: ReactNode;
   /** Courses the student asked the advisor to add to their plan, in the order asked. */
   planRequests?: PlanRequest[];
+  /** True while a right-edge panel ("My Profile", "Gettysburg Curriculum",
+   * "Major Progress", or "Minor Progress") is open — closes course details
+   * and the plan the moment one opens, so at most one panel is ever up at
+   * once. */
+  rightPanelOpen?: boolean;
+  /** Fires whenever course details or the plan opens, so the caller can
+   * close whichever right-edge panel was open — the other half of the
+   * single-panel-at-a-time rule above. */
+  onPanelOpen?: () => void;
   /** The chat, given what's beside it (course details or the plan, which takes more room) and where. */
   children: (layout: CoursePanelLayout | null, kind: 'course' | 'plan' | null) => ReactNode;
 };
@@ -54,7 +63,7 @@ type ProviderProps = {
 /** `?preview=plan` starts with a sample plan open, for working on its design. */
 const isPlanPreview = new URLSearchParams(window.location.search).get('preview') === 'plan';
 
-export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, planRequests = [], children }: ProviderProps) {
+export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, planRequests = [], rightPanelOpen = false, onPanelOpen, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
   // A mock for now: the plan lives in memory and is gone on reload.
@@ -112,6 +121,16 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
     return () => window.clearTimeout(timer);
   }, [notice]);
 
+  // The other half of the single-panel-at-a-time rule: a right-edge panel
+  // opening closes course details and the plan, same as opening either of
+  // those closes whichever right-edge panel was open (via `onPanelOpen`
+  // below).
+  useEffect(() => {
+    if (!rightPanelOpen) return;
+    setCourse(null);
+    setPlanOpen(false);
+  }, [rightPanelOpen]);
+
   const closeKeyRef = useRef(closeKey);
   useEffect(() => {
     // Only a new message closes things, not the first render.
@@ -137,6 +156,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
       setAnchor(nextAnchor ?? null);
       if (layout !== 'modal') setPlanOpen(false);
       setCourse((current) => (current?.id === next.id ? null : next));
+      onPanelOpen?.();
     },
     close: () => setCourse(null),
     toggleSave: (item) => {
@@ -161,6 +181,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
     },
     togglePlan: () => {
       if (!planOpen && document.activeElement instanceof HTMLElement) returnFocusRef.current = document.activeElement;
+      if (!planOpen) onPanelOpen?.();
       setCourse(null);
       setPlanOpen((current) => !current);
     },

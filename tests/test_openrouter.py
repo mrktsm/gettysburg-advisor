@@ -62,7 +62,7 @@ def test_fragmented_parallel_tools_preserve_signatures(monkeypatch):
     assert [m["tool_call_id"] for m in requests[1]["messages"][3:]] == ["term-call", "course-call"]
     for request in requests:
         assert request["model"] == "test/model"
-        assert len(request["tools"]) == 6
+        assert len(request["tools"]) == 8
         assert request["messages"][0]["role"] == "system"
 
 
@@ -115,7 +115,7 @@ def test_provider_selection(monkeypatch, setting, module):
         monkeypatch.setenv("LLM_PROVIDER", setting)
     with patch(f"server.llm.{module}.stream_reply", return_value=iter(["Hello"])) as generate:
         assert list(provider.stream_reply([], db_path="test.db")) == ["Hello"]
-        generate.assert_called_once_with([], db_path="test.db")
+        generate.assert_called_once_with([], db_path="test.db", profile=None, user_db_path=None, session_token=None, requirements_db_path=None, already_shown=None)
 
 
 def test_unknown_provider(monkeypatch):

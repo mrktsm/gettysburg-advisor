@@ -18,34 +18,29 @@ export function PlanButton() {
   const { plan, planOpen, togglePlan } = useCoursePanel();
   const count = plan.length;
   return (
-    <AnimatePresence>
-      {count > 0 && (
-        <motion.button
-          type="button"
-          aria-expanded={planOpen}
-          aria-haspopup="dialog"
-          onClick={togglePlan}
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.9 }}
-          transition={{ duration: 0.2, ease: EASE }}
-          className={cn('plan-button', planOpen && 'plan-button-on')}
-        >
-          <CalendarDays aria-hidden="true" />
-          Your plan
-          {/* Keyed by the count so each add or remove gives it a small bump. */}
-          <motion.span
-            key={count}
-            initial={{ scale: 1.35 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-            className="plan-button-count"
-          >
-            {count}
-          </motion.span>
-        </motion.button>
-      )}
-    </AnimatePresence>
+    <motion.button
+      type="button"
+      aria-expanded={planOpen}
+      aria-haspopup="dialog"
+      onClick={togglePlan}
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.2, ease: EASE }}
+      className={cn('plan-button', planOpen && 'plan-button-on')}
+    >
+      <CalendarDays aria-hidden="true" />
+      Your plan
+      {/* Keyed by the count so each add or remove gives it a small bump. Shown even at zero, since the button is visible from the start. */}
+      <motion.span
+        key={count}
+        initial={{ scale: 1.35 }}
+        animate={{ scale: 1 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+        className="plan-button-count"
+      >
+        {count}
+      </motion.span>
+    </motion.button>
   );
 }
 

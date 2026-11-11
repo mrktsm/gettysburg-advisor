@@ -12,7 +12,14 @@ import type { Catalogs, CourseSelection, CourseStatus, ProgramSelection, Program
  * setter is a prop, never re-fetched or re-derived per host.
  */
 
+/** Not yet enrolled — hasn't started classes, so there's nothing to mark
+ * "completed"/"current" and no major/minor is actually declared yet, only
+ * intended (see `CoursesField`/`MajorsMinorsField` below, which both key
+ * off this exact label). */
+export const INCOMING_STUDENT_CLASS_YEAR = 'Incoming Student';
+
 const CLASS_YEARS: { label: string; selectable: boolean }[] = [
+  { label: INCOMING_STUDENT_CLASS_YEAR, selectable: true },
   { label: 'First-year', selectable: true },
   { label: 'Sophomore', selectable: true },
   { label: 'Junior', selectable: false },
@@ -254,10 +261,11 @@ export function ClassYearField({ classYear, onSelect }: ClassYearFieldProps) {
 
 type ListSetter = Dispatch<SetStateAction<ProgramSelection[]>>;
 
-function renderStatusDropdown(setList: ListSetter) {
+function renderStatusDropdown(setList: ListSetter, forceIntended: boolean) {
   return (item: ProgramSelection) => (
     <select
       value={item.status}
+      disabled={forceIntended}
       onChange={(event) =>
         setList((current) =>
           current.map((entry) =>
@@ -266,7 +274,7 @@ function renderStatusDropdown(setList: ListSetter) {
         )
       }
       aria-label={`${item.program} status`}
-      className="rounded-full border-none bg-white/15 py-0.5 pl-2 pr-5 font-ui text-[11px] font-medium uppercase tracking-wide text-white outline-none hover:bg-white/25"
+      className="rounded-full border-none bg-white/15 py-0.5 pl-2 pr-5 font-ui text-[11px] font-medium uppercase tracking-wide text-white outline-none hover:bg-white/25 disabled:opacity-80"
     >
       <option value="intended" className="text-gburg-ink">Intended</option>
       <option value="declared" className="text-gburg-ink">Declared</option>
@@ -280,19 +288,29 @@ type MajorsMinorsFieldProps = {
   setMajors: ListSetter;
   minors: ProgramSelection[];
   setMinors: ListSetter;
+  /** Not yet enrolled (`INCOMING_STUDENT_CLASS_YEAR`) — nothing can be
+   * "declared" yet, so every pick is forced to "intended" and its dropdown
+   * locked rather than merely defaulted, so it can't drift out of sync
+   * with the class year while that's still the answer. */
+  classYear?: string | null;
 };
 
 /** Majors/minors: each its own `CatalogSearch` over the program catalog.
  * Every new pick defaults to "declared"; its pill's dropdown toggles
- * "intended". Dedupes on add by program name. */
-export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMinors }: MajorsMinorsFieldProps) {
+ * "intended" — unless `classYear` is `INCOMING_STUDENT_CLASS_YEAR`, where
+ * every pick is "intended" and stays that way. Dedupes on add by program name. */
+export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMinors, classYear }: MajorsMinorsFieldProps) {
+  const forceIntended = classYear === INCOMING_STUDENT_CLASS_YEAR;
+  const defaultStatus: ProgramStatus = forceIntended ? 'intended' : 'declared';
   return (
     <div className="mb-9">
       <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
         What is your intended or declared major/minor?
       </h2>
       <p className="mb-4 font-ui text-[13px] text-gburg-gray">
-        Search and add any that apply. Each new pick defaults to “declared”; use its dropdown to mark “intended”.
+        {forceIntended
+          ? 'Search and add any that apply — every pick counts as "intended" until you\'ve enrolled.'
+          : 'Search and add any that apply. Each new pick defaults to “declared”; use its dropdown to mark “intended”.'}
       </p>
       <div className="mb-6">
         <p className="mb-2 font-ui text-[13px] font-medium text-gburg-gray">Majors</p>
@@ -306,11 +324,11 @@ export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMino
           getName={(item) => item.program}
           onAdd={(option) =>
             setMajors((current) =>
-              current.some((entry) => entry.program === option.id) ? current : [...current, { program: option.id, status: 'declared' }],
+              current.some((entry) => entry.program === option.id) ? current : [...current, { program: option.id, status: defaultStatus }],
             )
           }
           onRemove={(item) => setMajors((current) => current.filter((entry) => entry.program !== item.program))}
-          renderPillExtra={renderStatusDropdown(setMajors)}
+          renderPillExtra={renderStatusDropdown(setMajors, forceIntended)}
           emptyPlaceholder="Undecided — search to add a major"
         />
       </div>
@@ -326,11 +344,11 @@ export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMino
           getName={(item) => item.program}
           onAdd={(option) =>
             setMinors((current) =>
-              current.some((entry) => entry.program === option.id) ? current : [...current, { program: option.id, status: 'declared' }],
+              current.some((entry) => entry.program === option.id) ? current : [...current, { program: option.id, status: defaultStatus }],
             )
           }
           onRemove={(item) => setMinors((current) => current.filter((entry) => entry.program !== item.program))}
-          renderPillExtra={renderStatusDropdown(setMinors)}
+          renderPillExtra={renderStatusDropdown(setMinors, forceIntended)}
           emptyPlaceholder="Undecided — search to add a minor"
         />
       </div>

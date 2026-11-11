@@ -41,7 +41,7 @@ def test_followup_and_retry_restore_only_the_selected_checkpoint():
     app = create_app()
     received = []
 
-    def generate(messages, *, db_path, history, on_complete):
+    def generate(messages, *, db_path, history, on_complete, **_unused):
         received.append(history)
         yield "Answer"
         on_complete([{"role": "user", "content": messages[-1].content},
