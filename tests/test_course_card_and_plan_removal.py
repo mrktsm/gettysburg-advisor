@@ -1,0 +1,165 @@
+"""show_course_card, remove_from_plan, and eligibility passthrough (FR-46/48/49)."""
+import unittest
+
+from server.llm.tools import execute_tool, split_display, TOOL_DECLARATIONS
+from server.services.course_cards import build_plan_removals
+from test_course_list_services import CourseListFixture
+
+
+class ShowCourseCardToolTests(CourseListFixture, unittest.TestCase):
+    def test_dispatch_and_split_produces_a_single_course_card_event(self):
+        result = execute_tool("show_course_card", {
+            "term": "fall", "code": "ECON 103", "reason": "You asked about it.", "eligible": True,
+        }, db_path=self.db)
+        summary, event = split_display("show_course_card", result)
+        self.assertEqual(event["type"], "course_card")
+        self.assertEqual(len(event["courses"]), 1)
+        self.assertEqual(event["courses"][0]["code"], "ECON 103")
+        self.assertEqual(summary["shown"], ["ECON 103"])
+        self.assertNotIn("cards", summary)
+
+    def test_ineligible_course_still_shows_with_the_reason_attached(self):
+        result = execute_tool("show_course_card", {
+            "term": "fall", "code": "ECON 241", "reason": "What ECON 241 covers.",
+            "eligible": False, "ineligible_reason": "ECON 103 with a C- or better not yet completed.",
+        }, db_path=self.db)
+        card = result["cards"][0]
+        self.assertFalse(card["eligible"])
+        self.assertEqual(card["ineligible_reason"], "ECON 103 with a C- or better not yet completed.")
+        # Unlike show_courses, an already-shown course is never pre-filtered out.
+        summary, event = split_display("show_course_card", result, shown_ids={"011-ECON 241"})
+        self.assertIsNotNone(event)
+        self.assertEqual(event["courses"][0]["code"], "ECON 241")
+
+    def test_eligible_true_card_has_no_ineligible_reason_key(self):
+        result = execute_tool("show_course_card", {
+            "term": "fall", "code": "ECON 103", "reason": "Fits.", "eligible": True,
+        }, db_path=self.db)
+        self.assertNotIn("ineligible_reason", result["cards"][0])
+
+    def test_invalid_arguments(self):
+        for args in (
+            {"term": "fall", "code": "ECON 103", "reason": "x"},  # missing eligible
+            {"term": "fall", "code": "ECON 103", "eligible": True},  # missing reason
+            {"term": "fall", "code": " ", "reason": "x", "eligible": True},
+        ):
+            with self.subTest(args=args):
+                self.assertEqual(execute_tool("show_course_card", args, db_path=self.db)["status"], "invalid_arguments")
+
+    def test_the_model_is_offered_the_tool(self):
+        declaration = next(item for item in TOOL_DECLARATIONS if item["name"] == "show_course_card")
+        schema = declaration["parameters_json_schema"]
+        self.assertEqual(set(schema["required"]), {"term", "code", "reason", "eligible"})
+
+
+class ShowCourseCardUnscheduledCourseTests(CourseListFixture, unittest.TestCase):
+    """A course that exists but has no sections this term still gets a card (FR-46) —
+    unlike show_courses/add_to_plan, which correctly keep excluding it (nothing to schedule).
+    The base fixture's 'empty' term has no sections for anything (test_course_lookup.py)."""
+
+    def test_show_course_card_still_produces_a_card_with_no_sections(self):
+        result = execute_tool("show_course_card", {
+            "term": "empty", "code": "ECON 103", "reason": "About ECON 103.", "eligible": True,
+        }, db_path=self.db)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["missing"], [])
+        card = result["cards"][0]
+        self.assertEqual(card["code"], "ECON 103")
+        self.assertEqual(card["sections"], [])
+
+    def test_show_courses_still_excludes_an_unscheduled_course(self):
+        result = execute_tool("show_courses", {"term": "empty", "courses": [
+            {"code": "ECON 103", "reason": "About ECON 103.", "eligible": True}]}, db_path=self.db)
+        self.assertEqual(result["status"], "no_cards")
+        self.assertEqual(result["missing"], ["ECON 103"])
+
+    def test_add_to_plan_still_excludes_an_unscheduled_course(self):
+        from server.services.course_cards import build_plan_additions
+        result = build_plan_additions("empty", [{"code": "ECON 103"}], db_path=self.db)
+        self.assertEqual(result["status"], "no_cards")
+        self.assertEqual(result["missing"], ["ECON 103"])
+
+
+class AddToPlanEligibilityTests(CourseListFixture, unittest.TestCase):
+    """add_to_plan cards don't carry an add button, so eligibility there is moot — defaults true."""
+
+    def test_add_to_plan_cards_default_eligible_true(self):
+        from server.services.course_cards import build_plan_additions
+        result = build_plan_additions("fall", [{"code": "ECON 103"}], db_path=self.db)
+        self.assertTrue(result["cards"][0]["eligible"])
+        self.assertNotIn("ineligible_reason", result["cards"][0])
+
+
+class RemoveFromPlanToolTests(CourseListFixture, unittest.TestCase):
+    def test_dispatch_and_split_produces_a_plan_removed_event(self):
+        result = execute_tool("remove_from_plan", {"term": "fall", "codes": ["ECON 103"]}, db_path=self.db)
+        self.assertEqual(result["removed"], [{"id": "010-ECON 103", "code": "ECON 103"}])
+        summary, event = split_display("remove_from_plan", result)
+        self.assertEqual(event, {"type": "plan_removed", "courses": [{"id": "010-ECON 103", "code": "ECON 103"}]})
+        self.assertEqual(summary["removed"], ["ECON 103"])
+
+    def test_id_matches_the_same_card_id_format_show_courses_uses(self):
+        cards = execute_tool("show_courses", {"term": "fall", "courses": [
+            {"code": "ECON 103", "reason": "Fits.", "eligible": True}]}, db_path=self.db)
+        removal = build_plan_removals("fall", ["ECON 103"], db_path=self.db)
+        self.assertEqual(cards["cards"][0]["id"], removal["removed"][0]["id"])
+
+    def test_nonexistent_code_is_missing(self):
+        result = execute_tool("remove_from_plan", {"term": "fall", "codes": ["XX 999"]}, db_path=self.db)
+        self.assertEqual(result["missing"], ["XX 999"])
+        self.assertEqual(result["removed"], [])
+
+    def test_term_not_found(self):
+        result = execute_tool("remove_from_plan", {"term": "no-such-term", "codes": ["ECON 103"]}, db_path=self.db)
+        self.assertEqual(result["status"], "term_not_found")
+
+    def test_split_display_omits_the_event_when_nothing_was_removed(self):
+        result = execute_tool("remove_from_plan", {"term": "fall", "codes": ["XX 999"]}, db_path=self.db)
+        summary, event = split_display("remove_from_plan", result)
+        self.assertIsNone(event)
+
+    def test_invalid_arguments(self):
+        for args in ({"term": "fall", "codes": []}, {"term": "fall", "codes": [" "]}):
+            with self.subTest(args=args):
+                self.assertEqual(execute_tool("remove_from_plan", args, db_path=self.db)["status"], "invalid_arguments")
+
+    def test_the_model_is_offered_the_tool(self):
+        declaration = next(item for item in TOOL_DECLARATIONS if item["name"] == "remove_from_plan")
+        schema = declaration["parameters_json_schema"]
+        self.assertEqual(schema["required"], ["term", "codes"])
+
+
+class ProfilePanelContinuationPromptTests(unittest.TestCase):
+    """When a student edits their profile in the My Profile panel (rather than typing in
+    chat), the client sends a silent nudge on close so the advisor can pick back up."""
+
+    def test_the_model_is_told_how_to_handle_the_profile_panel_nudge(self):
+        from server.llm.prompt import SYSTEM_INSTRUCTION
+        flat = " ".join(SYSTEM_INSTRUCTION.split()).lower()
+        for rule in (
+            "(i just updated my profile in the my profile panel.)",
+            "not something the student typed or asked",
+            "go ahead and do that now, in this reply",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule.lower(), flat)
+
+
+class NoProfileRecommendationPromptTests(unittest.TestCase):
+    """A profile-less student can get course suggestions without first being asked for,
+    or made to supply, a class year."""
+
+    def test_the_model_is_told_class_year_is_never_needed_to_suggest_courses(self):
+        from server.llm.prompt import SYSTEM_INSTRUCTION
+        flat = " ".join(SYSTEM_INSTRUCTION.split()).lower()
+        for rule in (
+            "class year is never a prerequisite for suggesting courses",
+            "never their class year",
+            "use what they gave you to suggest courses in that same reply",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule.lower(), flat)
+
+
+if __name__ == "__main__":
+    unittest.main()
