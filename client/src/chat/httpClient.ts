@@ -21,8 +21,20 @@ import type { Profile } from '../session/intake';
 export const httpClient: ChatClient = {
   async *stream(messages: Message[], signal: AbortSignal) {
     // UI-only placeholders must never reach the API's nonblank-message validator.
-    // Keep course-card-only replies meaningful in the model's text history too.
     const history = messages.map(({ role, content, about, parts }) => {
+      const spoken = content.trim() ? content : parts?.flatMap((part) => part.type === 'text' ? [part.text] : []).join('') ?? content;
+      return { role, content: spoken, ...(about && { about }) };
+    });
+
+    // A note on what a past reply showed/added is attached to the NEXT message
+    // instead of baked onto the assistant's own turn — in parentheses, the same
+    // framing `services/chat.py` already uses for an attached course, never the
+    // model's own voice. Appending it to the assistant's own content instead let
+    // the model see its own past replies ending in lines like "Courses shown:
+    // ...", and it would sometimes start mimicking that literal format as a
+    // reply itself rather than actually calling show_courses.
+    messages.forEach(({ role, parts }, index) => {
+      if (role !== 'assistant') return;
       const courses = parts?.flatMap((part) => part.type === 'courses' ? part.courses : []) ?? [];
       const planned = parts?.flatMap((part) => part.type === 'plan' ? part.courses : []) ?? [];
       const list = (items: typeof courses) => items.map((course) => `${course.code}: ${course.title} (${course.term})`).join('; ');
@@ -30,15 +42,24 @@ export const httpClient: ChatClient = {
       // even when the reply also had words, which don't name them.
       const notes = [courses.length ? `Courses shown: ${list(courses)}` : '', planned.length ? `Added to the student's plan: ${list(planned)}` : '']
         .filter(Boolean).join('\n');
-      const spoken = content.trim() ? content : parts?.flatMap((part) => part.type === 'text' ? [part.text] : []).join('') ?? content;
-      const text = [spoken.trim(), notes].filter(Boolean).join('\n\n');
-      return { role, content: text || spoken, ...(about && { about }) };
-    }).filter((message) => message.role !== 'assistant' || message.content.trim());
+      if (!notes) return;
+      const next = history[index + 1];
+      if (next) {
+        next.content = [`(${notes})`, next.content].filter(Boolean).join('\n\n');
+      } else {
+        // No later message to attach to — shouldn't normally happen (an
+        // assistant entry is always mid-array), but keep the bookkeeping
+        // rather than silently dropping it.
+        history[index].content = [history[index].content, notes].filter(Boolean).join('\n\n');
+      }
+    });
+
+    const payload = history.filter((message) => message.role !== 'assistant' || message.content.trim());
     const response = await apiFetch('/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        messages: history,
+        messages: payload,
       }),
       signal,
     });

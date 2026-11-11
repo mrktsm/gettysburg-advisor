@@ -30,11 +30,13 @@ type IntakeBoardProps = {
   onBack?: () => void;
 };
 
-/** One board, every field visible at once (not a wizard). Class year and a
- * Gettysburg email are the two mandatory fields; Continue is disabled until
- * both are filled in. On a successful save, moves straight on to `onSaved`
- * — no "send a copy?" prompt here; that's `ProfilePanel`'s "Export profile"
- * button instead, any time after intake. Composed from `ProfileFields.tsx`'s shared field sections, which
+/** One board, every field visible at once (not a wizard). Class year is the
+ * only mandatory field; the Gettysburg email is optional, but Continue is
+ * still disabled if a malformed partial address is typed into it (e.g. a
+ * full address pasted in, which would otherwise double up with the fixed
+ * "@gettysburg.edu" suffix). On a successful save, moves straight on to
+ * `onSaved` — no "send a copy?" prompt here; that's `ProfilePanel`'s "Export
+ * profile" button instead, any time after intake. Composed from `ProfileFields.tsx`'s shared field sections, which
  * `ProfilePanel` (spec-1-4) also composes, so the underlying `CatalogSearch`
  * wiring, declared/intended and completed/current toggles, department
  * filter, and dedupe-on-add logic live in one place, not two. */
@@ -101,7 +103,7 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
   const usernameInvalid = /[\s@]/.test(trimmedUsername);
 
   const handleContinue = async () => {
-    if (!classYear || !trimmedUsername || usernameInvalid || savingRef.current) return;
+    if (!classYear || usernameInvalid || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
     setError(null);
@@ -198,7 +200,7 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
             What is your Gettysburg email?
           </h2>
           <p className="mb-4 font-ui text-[13px] text-gburg-gray">
-            Required — you can email yourself a copy of your profile later from "My Profile".
+            Optional — you can email yourself a copy of your profile later from "My Profile".
           </p>
           <div className="flex max-w-sm items-center overflow-hidden rounded-2xl border-[1.5px] border-gburg-blue bg-white focus-within:outline-none">
             <input
@@ -235,10 +237,10 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
           <button
             type="button"
             onClick={handleContinue}
-            disabled={!classYear || !trimmedUsername || usernameInvalid || saving}
+            disabled={!classYear || usernameInvalid || saving}
             className={cn(
               'flex items-center gap-2 rounded-full px-7 py-3.5 font-ui text-[17px] font-medium text-white transition-colors',
-              classYear && trimmedUsername && !usernameInvalid && !saving
+              classYear && !usernameInvalid && !saving
                 ? 'bg-gburg-blue hover:bg-[#0a3f87]'
                 : 'cursor-not-allowed bg-gburg-blue/40',
             )}

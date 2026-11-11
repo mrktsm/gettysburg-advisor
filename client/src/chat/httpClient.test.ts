@@ -38,8 +38,11 @@ describe('HTTP chat cancellation and history', () => {
     const payload = JSON.parse(t.fetch.mock.calls[0][1]?.body as string);
     expect(payload.messages).toEqual([
       { role: 'user', content: 'Show courses' },
-      { role: 'assistant', content: 'Courses shown: CS 216: Data Structures (Fall 2026)' },
-      { role: 'user', content: question.content, about },
+      {
+        role: 'user',
+        content: '(Courses shown: CS 216: Data Structures (Fall 2026))\n\n' + question.content,
+        about,
+      },
     ]);
     expect(t.body.locked).toBe(false);
     expect(t.cancel).not.toHaveBeenCalled();
@@ -175,7 +178,7 @@ describe('HTTP chat history keeps the cards the student can point at', () => {
     return JSON.parse(t.fetch.mock.calls[0][1]?.body as string).messages;
   }
 
-  it('names the courses shown even when the reply also had words', async () => {
+  it('names the courses shown, attached to the NEXT message rather than the reply itself', async () => {
     const messages = await sent([
       { id: 'u1', role: 'user', content: 'Suggest some courses' },
       {
@@ -188,12 +191,13 @@ describe('HTTP chat history keeps the cards the student can point at', () => {
       },
       { id: 'u2', role: 'user', content: 'Add these to my plan' },
     ]);
-    expect(messages[1].content).toBe(
-      'Here are four for each semester.\n\nCourses shown: AFS 131: AFS 131 title (Fall 2026); ANTH 103: ANTH 103 title (Fall 2026); ANTH 106: ANTH 106 title (Spring 2027)',
+    expect(messages[1].content).toBe('Here are four for each semester.');
+    expect(messages[2].content).toBe(
+      '(Courses shown: AFS 131: AFS 131 title (Fall 2026); ANTH 103: ANTH 103 title (Fall 2026); ANTH 106: ANTH 106 title (Spring 2027))\n\nAdd these to my plan',
     );
   });
 
-  it('names the courses that went into the plan', async () => {
+  it('names the courses that went into the plan, attached to the next message', async () => {
     const messages = await sent([
       { id: 'u1', role: 'user', content: 'Add AFS 131' },
       {
@@ -202,7 +206,8 @@ describe('HTTP chat history keeps the cards the student can point at', () => {
       },
       { id: 'u2', role: 'user', content: 'Thanks' },
     ]);
-    expect(messages[1].content).toBe("Added it.\n\nAdded to the student's plan: AFS 131: AFS 131 title (Fall 2026)");
+    expect(messages[1].content).toBe('Added it.');
+    expect(messages[2].content).toBe("(Added to the student's plan: AFS 131: AFS 131 title (Fall 2026))\n\nThanks");
   });
 
   it('leaves a plain text reply as it was', async () => {
@@ -212,5 +217,20 @@ describe('HTTP chat history keeps the cards the student can point at', () => {
       { id: 'u2', role: 'user', content: 'Thanks' },
     ]);
     expect(messages[1].content).toBe('Hello!');
+    expect(messages[2].content).toBe('Thanks');
+  });
+
+  it('falls back to appending the note to its own reply when there is no later message', async () => {
+    const messages = await sent([
+      { id: 'u1', role: 'user', content: 'Suggest some courses' },
+      {
+        id: 'a1', role: 'assistant', content: 'Here you go.',
+        parts: [
+          { type: 'text', text: 'Here you go.' },
+          { type: 'courses', courses: [card('AFS 131', 'Fall 2026')] },
+        ],
+      },
+    ]);
+    expect(messages[1].content).toBe('Here you go.\n\nCourses shown: AFS 131: AFS 131 title (Fall 2026)');
   });
 });
