@@ -39,7 +39,7 @@ describe('HTTP chat cancellation and history', () => {
     const payload = JSON.parse(t.fetch.mock.calls[0][1]?.body as string);
     expect(payload.messages).toEqual([
       { role: 'user', content: 'Show courses' },
-      { role: 'assistant', content: 'Courses shown: CS 216: Data Structures (Fall 2026)' },
+      { role: 'assistant', content: '<display_history>\n' + JSON.stringify({ courses_shown: [about] }) + '\n</display_history>' },
       { role: 'user', content: question.content, about },
     ]);
     expect(t.body.locked).toBe(false);
@@ -99,6 +99,38 @@ describe('HTTP chat cancellation and history', () => {
     expect(payload.messages[0].role).toBe('user');
     expect(payload.messages.at(-1).content).toBe(question.content);
     expect(payload.conversation_id).toBe('0');
+  });
+
+  it('recovers card history after a 409 and keeps the regenerated cards interactive', async () => {
+    const course: CourseCardData = {
+      id: 'violin', code: 'MUSIC 129VN', title: 'Applied Violin', term: 'Fall 2026', credits: 0.25,
+      summary: '', description: '', prerequisites: '', sections: [],
+    };
+    const fetch = vi.fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(new Response('', { status: 409 }))
+      .mockResolvedValueOnce(new Response([
+        JSON.stringify({ type: 'text', text: 'Here is a violin lesson for your semester.' }),
+        JSON.stringify({ type: 'courses', courses: [course] }),
+        JSON.stringify({ type: 'context', context_id: 'recovered' }),
+      ].join('\n')));
+    vi.stubGlobal('fetch', fetch);
+    const messages: Message[] = [
+      { id: 'first', role: 'user', content: 'Recommend a music class for Fall 2026' },
+      { id: 'reply', role: 'assistant', content: '', contextId: 'expired', parts: [{ type: 'courses', courses: [course] }] },
+      { id: 'edit', role: 'user', content: 'I want to take a violin class' },
+    ];
+    const events: ChatEvent[] = [];
+    for await (const event of httpClient.stream(messages, new AbortController().signal)) events.push(event);
+    const payload = JSON.parse(fetch.mock.calls[1][1]?.body as string);
+    expect(payload.context_id).toBeUndefined();
+    expect(payload.messages[1].content).toContain('<display_history>');
+    expect(payload.messages[1].content).not.toContain('Courses shown:');
+    expect(payload.messages[1].content).toContain('MUSIC 129VN');
+    expect(events).toEqual([
+      { type: 'text', text: 'Here is a violin lesson for your semester.' },
+      { type: 'courses', courses: [course] },
+      { type: 'context', context_id: 'recovered' },
+    ]);
   });
 
   it('recovers expired history without invalidating the anonymous session', async () => {
@@ -257,9 +289,15 @@ describe('HTTP chat history keeps the cards the student can point at', () => {
       },
       { id: 'u2', role: 'user', content: 'Add these to my plan' },
     ]);
-    expect(messages[1].content).toBe(
-      'Here are four for each semester.\n\nCourses shown: AFS 131: AFS 131 title (Fall 2026); ANTH 103: ANTH 103 title (Fall 2026); ANTH 106: ANTH 106 title (Spring 2027)',
-    );
+    const [spoken, metadata] = messages[1].content.split('\n\n');
+    expect(spoken).toBe('Here are four for each semester.');
+    expect(JSON.parse(metadata.replace('<display_history>\n', '').replace('\n</display_history>', ''))).toEqual({
+      courses_shown: [
+        { code: 'AFS 131', title: 'AFS 131 title', term: 'Fall 2026' },
+        { code: 'ANTH 103', title: 'ANTH 103 title', term: 'Fall 2026' },
+        { code: 'ANTH 106', title: 'ANTH 106 title', term: 'Spring 2027' },
+      ],
+    });
   });
 
   it('names the courses that went into the plan', async () => {
@@ -271,7 +309,9 @@ describe('HTTP chat history keeps the cards the student can point at', () => {
       },
       { id: 'u2', role: 'user', content: 'Thanks' },
     ]);
-    expect(messages[1].content).toBe("Added it.\n\nAdded to the student's plan: AFS 131: AFS 131 title (Fall 2026)");
+    expect(messages[1].content).toBe('Added it.\n\n<display_history>\n' + JSON.stringify({
+      courses_added_to_plan: [{ code: 'AFS 131', title: 'AFS 131 title', term: 'Fall 2026' }],
+    }) + '\n</display_history>');
   });
 
   it('leaves a plain text reply as it was', async () => {

@@ -31,11 +31,18 @@ export const httpClient: ChatClient = {
       const history = items.map(({ role, content, about, parts }) => {
         const courses = parts?.flatMap((part) => part.type === 'courses' ? part.courses : []) ?? [];
         const planned = parts?.flatMap((part) => part.type === 'plan' ? part.courses : []) ?? [];
-        const list = (items: typeof courses) => items.map((course) => `${course.code}: ${course.title} (${course.term})`).join('; ');
         // The cards are what "these" and "the second one" point at, so the model is told which they were
-        // even when the reply also had words, which don't name them.
-        const notes = [courses.length ? `Courses shown: ${list(courses)}` : '', planned.length ? `Added to the student's plan: ${list(planned)}` : '']
-          .filter(Boolean).join('\n');
+        // even when the reply also had words, which don't name them. Keep this separate from
+        // spoken prose: otherwise recovery after a server restart teaches the model to print
+        // "Courses shown: ..." instead of calling the card display tool.
+        const refs = (items: typeof courses) => items.map(({ code, title, term }) => ({ code, title, term }));
+        const displayHistory = {
+          ...(courses.length && { courses_shown: refs(courses) }),
+          ...(planned.length && { courses_added_to_plan: refs(planned) }),
+        };
+        const notes = courses.length || planned.length
+          ? `<display_history>\n${JSON.stringify(displayHistory)}\n</display_history>`
+          : '';
         const spoken = content.trim() ? content : parts?.flatMap((part) => part.type === 'text' ? [part.text] : []).join('') ?? content;
         const text = [spoken.trim(), notes].filter(Boolean).join('\n\n');
         return { role, content: role === 'assistant' ? (text || spoken).slice(0, 16000) : text || spoken, ...(about && { about }) };
