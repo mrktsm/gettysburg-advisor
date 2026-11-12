@@ -1,4 +1,4 @@
-:80 {
+course-advising-chatbot.us.reclaim.cloud {
     handle_path /api/* {
         reverse_proxy backend:8000
     }

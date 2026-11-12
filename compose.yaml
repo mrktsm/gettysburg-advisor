@@ -23,7 +23,11 @@ services:
       dockerfile: Dockerfile.frontend
 
     ports:
-      - "127.0.0.1:8080:80"
+      - "80:80"
+      - "443:443"
+    
+    volumes:
+    - caddy_data:/data
 
     depends_on:
       - backend
@@ -32,3 +36,4 @@ services:
 
 volumes:
   nomic_cache:
+  caddy_data:
