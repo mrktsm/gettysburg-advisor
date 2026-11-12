@@ -139,6 +139,7 @@ The UI replies with canned text until you point it at the server.
 | `data/` | Scraped course and section JSON used to build the catalog |
 | [`knowledge/`](knowledge/README.md) | Requirement passages, Nomic embeddings, and Chroma RAG |
 | `scripts/` | Knowledge prepare, embed, and Chroma index scripts |
+| [`deploy/`](deploy/README.md) | Reclaim production deploy script |
 | [`scraper/`](scraper/README.md) | PeopleSoft scraper (only needed to refresh data) |
 | `tests/` | Backend, scraper, and knowledge tests |
 | `docs/` | Product requirements, architecture, and design notes |
