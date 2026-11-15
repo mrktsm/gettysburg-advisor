@@ -1,0 +1,76 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CourseCard } from './CourseCard';
+import type { CourseCardData } from '../types/course';
+
+afterEach(cleanup);
+
+const course = (overrides: Partial<CourseCardData> = {}): CourseCardData => ({
+  id: 'cs216', code: 'CS 216', title: 'Data Structures', term: 'Fall 2026', credits: 1,
+  summary: '', description: '', prerequisites: '', sections: [], eligible: true,
+  ...overrides,
+});
+
+function renderCard(overrides: Partial<CourseCardData> = {}, saved = false) {
+  const onToggleSave = vi.fn();
+  render(
+    <ul>
+      <CourseCard
+        course={course(overrides)}
+        saved={saved}
+        open={false}
+        onToggleSave={onToggleSave}
+        onToggleOpen={() => {}}
+        onAsk={() => {}}
+      />
+    </ul>,
+  );
+  return { onToggleSave };
+}
+
+describe('CourseCard add-to-plan eligibility gating (FR-48)', () => {
+  it('is clickable and labeled "Add" when eligible', () => {
+    const { onToggleSave } = renderCard({ eligible: true });
+    const button = screen.getByRole('button', { name: 'Add CS 216 to plan' });
+    expect(button.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(button);
+    expect(onToggleSave).toHaveBeenCalledOnce();
+  });
+
+  it('is disabled and names the reason when not eligible', () => {
+    const { onToggleSave } = renderCard({ eligible: false, ineligible_reason: 'CS 111 not yet completed.' });
+    const button = screen.getByRole('button', { name: 'CS 216: not eligible — CS 111 not yet completed.' });
+    expect(button.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(button);
+    expect(onToggleSave).not.toHaveBeenCalled();
+  });
+
+  it('falls back to a generic reason when the server gave none', () => {
+    renderCard({ eligible: false });
+    expect(screen.getByRole('button', { name: 'CS 216: not eligible — prerequisites not met' })).toBeTruthy();
+  });
+
+  it('shows a visible warning line naming the missing prerequisite', () => {
+    renderCard({ eligible: false, ineligible_reason: 'CS 111 not yet completed.' });
+    expect(screen.getByRole('status').textContent).toBe("You haven't met this course's prerequisite: CS 111 not yet completed.");
+  });
+
+  it('falls back to a generic warning line when the server gave no reason', () => {
+    renderCard({ eligible: false });
+    expect(screen.getByRole('status').textContent).toBe("You haven't met this course's prerequisite.");
+  });
+
+  it('shows no warning line when eligible', () => {
+    renderCard({ eligible: true });
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('removing an already-saved course stays available even if it is no longer eligible', () => {
+    const { onToggleSave } = renderCard({ eligible: false }, true);
+    const button = screen.getByRole('button', { name: 'Remove CS 216 from plan' });
+    expect(button.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(button);
+    expect(onToggleSave).toHaveBeenCalledOnce();
+  });
+});

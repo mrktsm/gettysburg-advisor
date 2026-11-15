@@ -3,20 +3,37 @@ import type { Profile } from './session/intake';
 
 export type Role = 'user' | 'assistant';
 
+/** A course named for removal — just enough to match and remove a plan entry, never full card detail. */
+export type PlanRemoval = { id: string; code: string };
+
 /**
- * A stretch of an assistant reply, in the order it streamed: text, a course list, or courses the
- * advisor put in the student's plan because they asked it to.
+ * A stretch of an assistant reply, in the order it streamed: text, a course list, a single
+ * standalone course card, courses the advisor put in the student's plan because they asked it
+ * to, or courses the advisor took back out of it.
  */
 export type ReplyPart =
   | { type: 'text'; text: string }
   | { type: 'courses'; courses: CourseCardData[] }
-  | { type: 'plan'; courses: CourseCardData[] };
+  | { type: 'course_card'; courses: CourseCardData[] }
+  | { type: 'plan'; courses: CourseCardData[] }
+  | { type: 'plan_removed'; courses: PlanRemoval[] };
 
 export type Message = {
   id: string;
   role: Role;
   /** Stopped turns remain visible but are excluded from future model requests. */
   cancelled?: boolean;
+  /** A mechanical follow-up the student didn't type themselves (e.g. "Suggest more
+   * courses") — sent to the model exactly like any other message, but its own bubble
+   * isn't shown, so clicking the button reads as the existing list growing rather than
+   * a new question being asked. The assistant's own reply still shows normally. */
+  silent?: boolean;
+  /** Set on the silent "Suggest more courses" ask specifically (a narrower
+   * marker than `silent` alone, which the profile-panel nudge also uses) —
+   * lets the UI show a loading spinner inside the scrollable recommendation
+   * list itself while this one request is in flight, instead of the usual
+   * thinking indicator. */
+  moreCourses?: boolean;
   /** Server checkpoint after a completed reply; tool evidence stays on the server. */
   contextId?: string;
   /** All of the message's text, which is what gets sent back as history. */
@@ -51,7 +68,9 @@ export type ChatEvent =
   | { type: 'text'; text: string }
   | ({ type: 'tool' } & ToolCall)
   | { type: 'courses'; courses: CourseCardData[] }
+  | { type: 'course_card'; courses: CourseCardData[] }
   | { type: 'plan'; courses: CourseCardData[] }
+  | { type: 'plan_removed'; courses: PlanRemoval[] }
   | { type: 'profile'; profile: Profile };
 
 /**

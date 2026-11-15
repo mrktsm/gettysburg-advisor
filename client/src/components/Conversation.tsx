@@ -38,7 +38,7 @@ type ConversationProps = {
   error: string | null;
   onRetry: () => void;
   /** Sends a follow-up question on the student's behalf, e.g. from a course row. */
-  onAsk: (text: string, options?: { silent?: boolean }) => void;
+  onAsk: (text: string, options?: { silent?: boolean; moreCourses?: boolean }) => void;
   onEdit: (id: string, text: string) => void;
   isStreaming: boolean;
   /** Attaches a course to the composer's next message, or clears it. */
@@ -170,6 +170,12 @@ export function Conversation({
   const latestCourseCardKey = courseCardKeys[courseCardKeys.length - 1] ?? null;
   const allRecommendedCourses = turns.flatMap(({ assistant }) =>
     (assistant?.parts ?? []).flatMap((part) => (part.type === 'courses' ? part.courses : [])));
+  // True for exactly the duration of a "Suggest more courses" request: the newest turn's
+  // own user message carries the `moreCourses` marker set by that button (see
+  // `CourseRecommendations`), and `isStreaming` alone bounds how long this stays true —
+  // nothing else can be in flight at the same time, since the composer and every ask
+  // action are disabled until the current reply finishes.
+  const loadingMoreCourses = isStreaming && Boolean(turns[turnCount - 1]?.user.moreCourses);
   const isWideLayout = useMediaQuery(WIDE_QUERY);
   // Any right-edge panel being open narrows the conversation column on a
   // wide layout (spec-3-2 amendment) — mutually exclusive upstream, so only
@@ -202,8 +208,13 @@ export function Conversation({
   // Put each new question at the top of the view, with room below it for the reply. The view
   // then stays put while the reply streams in, so it reads from the top like a page; once it
   // runs past the composer, the student scrolls when they're ready rather than chasing the text.
+  // Skipped for a "Suggest more courses" follow-up: the student is already looking at the
+  // scrollable list when they click it, and jumping to the new (silent, invisible) turn at the
+  // top would yank the view away from it — the appended cards show up right where they are.
   useLayoutEffect(() => {
+    if (turns[turnCount - 1]?.user.moreCourses) return;
     lastTurnRef.current?.scrollIntoView({ block: 'start' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turnCount]);
 
   return (
@@ -365,6 +376,7 @@ export function Conversation({
                     isStreaming={isStreaming}
                     latestCourseCardKey={latestCourseCardKey}
                     allRecommendedCourses={allRecommendedCourses}
+                    loadingMoreCourses={loadingMoreCourses}
                     profileIncomplete={profileIncomplete}
                     onCompleteProfile={onCompleteProfile}
                     onProfileSaved={onProfileSaved}

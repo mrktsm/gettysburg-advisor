@@ -89,7 +89,7 @@ type ProfilePanelProps = {
    * more courses" button uses, via the same `silent` flag so the nudge
    * never appears as a typed student bubble. Optional so existing tests
    * that don't care about this behavior can omit it. */
-  onAsk?: (text: string, options?: { silent?: boolean }) => void;
+  onAsk?: (text: string, options?: { silent?: boolean; moreCourses?: boolean }) => void;
   /** Whether the conversation already has at least one message. Firing the
    * on-close nudge before anything has been said would just be a stray
    * unprompted reply with nothing to continue. */

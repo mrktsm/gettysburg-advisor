@@ -67,7 +67,6 @@ export default function App() {
   // handleSubmit's intake-skip check must not run before this, or a
   // submission landing mid-fetch could be misrouted.
   const [profileLoaded, setProfileLoaded] = useState(false);
-  const [pendingSubmission, setPendingSubmission] = useState<PendingSubmission | null>(null);
   const { messages, status, tool, error, send, stop, retry, edit } = useChat(
     isCoursePreview ? mockClient : chatClient,
     isCoursePreview ? coursePreviewMessages : undefined,
@@ -204,7 +203,7 @@ export default function App() {
                 activity={activity}
                 error={error}
                 onRetry={retry}
-                onAsk={send}
+                onAsk={(text, options) => send(text, undefined, options)}
                 onEdit={edit}
                 isStreaming={status === 'streaming'}
                 onAttach={setAttachment}

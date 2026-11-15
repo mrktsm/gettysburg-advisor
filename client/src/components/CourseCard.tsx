@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, ChevronRight, Plus } from 'lucide-react';
+import { ArrowUpRight, Ban, Check, ChevronRight, Plus } from 'lucide-react';
 import type { CourseCardData } from '../types/course';
 import { parseSchedule, shortSchedule } from '../chat/schedule';
 import { availability } from '../chat/seats';
@@ -22,6 +22,8 @@ export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, on
   const meetings = section ? parseSchedule(section.schedule) : [];
   const status = section && availability(section);
   const full = course.sections.length > 0 && course.sections.every((item) => item.seats === 0);
+  // Removing an already-added course never needs the eligibility check below — only adding does.
+  const canAdd = saved || course.eligible;
 
   return (
     <li className={cn('course-row', open && 'course-row-open')}>
@@ -45,6 +47,13 @@ export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, on
           {/* Phones give the schedule its own full-width line under the G. */}
           {section && <p aria-hidden="true" className="course-row-when-full">{meetings.length > 0 ? shortSchedule(meetings) : section.schedule}</p>}
           <p className="course-row-reason">{course.reason ?? course.summary}</p>
+          {!course.eligible && (
+            <p className="course-row-ineligible" role="status">
+              {course.ineligible_reason
+                ? `You haven't met this course's prerequisite: ${course.ineligible_reason}`
+                : "You haven't met this course's prerequisite."}
+            </p>
+          )}
           <div className="course-row-actions">
             <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={(event) => onToggleOpen(event.currentTarget)} className="course-row-link">
               {open ? 'Hide details' : 'Details'}
@@ -60,12 +69,19 @@ export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, on
         </div>
         <button
           type="button"
-          aria-label={`${saved ? 'Remove' : 'Add'} ${course.code} ${saved ? 'from' : 'to'} plan`}
+          aria-label={
+            saved ? `Remove ${course.code} from plan`
+              : canAdd ? `Add ${course.code} to plan`
+              : `${course.code}: not eligible — ${course.ineligible_reason ?? 'prerequisites not met'}`
+          }
           aria-pressed={saved}
+          aria-disabled={!canAdd || undefined}
+          disabled={!canAdd}
+          title={!canAdd ? course.ineligible_reason ?? 'Prerequisites not met' : undefined}
           onClick={onToggleSave}
-          className={cn('course-save', saved && 'course-save-on')}
+          className={cn('course-save', saved && 'course-save-on', !canAdd && 'course-save-disabled')}
         >
-          {saved ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+          {saved ? <Check aria-hidden="true" /> : canAdd ? <Plus aria-hidden="true" /> : <Ban aria-hidden="true" />}
         </button>
       </div>
     </li>

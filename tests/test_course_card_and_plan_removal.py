@@ -146,16 +146,47 @@ class ProfilePanelContinuationPromptTests(unittest.TestCase):
 
 
 class NoProfileRecommendationPromptTests(unittest.TestCase):
-    """A profile-less student can get course suggestions without first being asked for,
-    or made to supply, a class year."""
+    """A profile-less student gets real course suggestions right away, never a blocking
+    question first — interests/major are asked afterward, for personalizing the next list."""
 
-    def test_the_model_is_told_class_year_is_never_needed_to_suggest_courses(self):
+    def test_the_model_is_told_to_suggest_immediately_and_ask_afterward(self):
         from server.llm.prompt import SYSTEM_INSTRUCTION
         flat = " ".join(SYSTEM_INSTRUCTION.split()).lower()
         for rule in (
             "class year is never a prerequisite for suggesting courses",
-            "never their class year",
-            "use what they gave you to suggest courses in that same reply",
+            "still gets a list of real courses in that same reply",
+            "never a precondition for suggesting this one",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule.lower(), flat)
+
+
+class IncomingStudentPriorityPromptTests(unittest.TestCase):
+    """An Incoming Student's intended major never outranks a stated interest when picking
+    which courses to suggest — too uncertain this early to drive the list."""
+
+    def test_the_model_is_told_to_skip_major_priority_for_incoming_students(self):
+        from server.llm.prompt import SYSTEM_INSTRUCTION
+        flat = " ".join(SYSTEM_INSTRUCTION.split()).lower()
+        for rule in (
+            'for a student whose class year is "incoming student," skip the major/minor',
+            "never let the major decide which courses you choose over their stated interest",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule.lower(), flat)
+
+
+class InterestVsMajorPromptTests(unittest.TestCase):
+    """A bare statement of interest in a subject is saved as an interest, not a major or
+    minor, unless the student actually says they intend to major/minor in it."""
+
+    def test_the_model_is_told_to_default_a_stated_interest_to_the_interests_field(self):
+        from server.llm.prompt import SYSTEM_INSTRUCTION
+        flat = " ".join(SYSTEM_INSTRUCTION.split()).lower()
+        for rule in (
+            "is stating an interest, not a major or minor",
+            "save it under interests even when the subject matches a program name",
+            "a major or minor is never the default reading of a bare statement of interest",
         ):
             with self.subTest(rule=rule):
                 self.assertIn(rule.lower(), flat)
