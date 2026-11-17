@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { Award, BookMarked, GraduationCap, UserRound } from 'lucide-react';
+import { Award, BookMarked, ChevronLeft, ChevronRight, GraduationCap, UserRound } from 'lucide-react';
 import type { Turn } from '../types';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
@@ -147,6 +147,10 @@ export function Conversation({
   const curriculumTriggerRef = useRef<HTMLButtonElement>(null);
   const majorTriggerRef = useRef<HTMLButtonElement>(null);
   const minorTriggerRef = useRef<HTMLButtonElement>(null);
+  // The student's own preference for the top-left trigger pill stack — collapsed to icon-only
+  // circles, or expanded with their labels (the default). Independent of, and overridden by,
+  // the automatic collapse below while "Your Plan" is open.
+  const [triggersCollapsed, setTriggersCollapsed] = useState(false);
   const turnCount = turns.length;
   // Bumps on every save (a fresh `intake_profiles` row, server-side) —
   // `DegreeProgressPanel`'s live-refresh effect keys on this, not on
@@ -235,68 +239,6 @@ export function Conversation({
       {/* Named for screen readers only; a visible title read as too much. */}
       <h1 className="sr-only">{title}</h1>
 
-      {/* Always visible whenever the conversation is on screen, regardless of
-          whether a profile exists yet — the one persistent entry point into
-          the profile panel. */}
-      {/* Hidden along with intake while developing (VITE_SKIP_INTAKE). */}
-      {!SKIP_INTAKE && <button
-        ref={profileTriggerRef}
-        type="button"
-        onClick={onOpenProfilePanel}
-        aria-expanded={profilePanelOpen}
-        className="profile-trigger"
-      >
-        <UserRound aria-hidden="true" />
-        {profileName ? `${profileName}'s Profile` : 'My Profile'}
-      </button>}
-
-      {/* A second, independent trigger (spec-3-2) — same `aria-expanded`
-          pattern as the "My Profile" button above, its own panel. The progress triggers are
-          hidden with intake too (VITE_SKIP_INTAKE), since they need a profile. */}
-      {!SKIP_INTAKE && <>
-      <button
-        ref={curriculumTriggerRef}
-        type="button"
-        onClick={onOpenCurriculumPanel}
-        aria-expanded={curriculumPanelOpen}
-        className="profile-trigger"
-        style={{ top: 'calc(68px + env(safe-area-inset-top))' }}
-      >
-        <GraduationCap aria-hidden="true" />
-        Gettysburg Curriculum
-      </button>
-
-      {/* A third, independent trigger (spec-4-4) — same `aria-expanded`
-          pattern as the two buttons above, its own panel, stacked below
-          them. */}
-      <button
-        ref={majorTriggerRef}
-        type="button"
-        onClick={onOpenMajorPanel}
-        aria-expanded={majorPanelOpen}
-        className="profile-trigger"
-        style={{ top: 'calc(116px + env(safe-area-inset-top))' }}
-      >
-        <Award aria-hidden="true" />
-        Major Progress
-      </button>
-
-      {/* A fourth, independent trigger (spec-4-5) — same `aria-expanded`
-          pattern as the three buttons above, its own panel, stacked below
-          them. */}
-      <button
-        ref={minorTriggerRef}
-        type="button"
-        onClick={onOpenMinorPanel}
-        aria-expanded={minorPanelOpen}
-        className="profile-trigger"
-        style={{ top: 'calc(164px + env(safe-area-inset-top))' }}
-      >
-        <BookMarked aria-hidden="true" />
-        Minor Progress
-      </button>
-      </>}
-
       <CoursePanelProvider
         onAttach={onAttach}
         onFocusComposer={onFocusComposer}
@@ -312,21 +254,96 @@ export function Conversation({
           // chat column is actually narrowed by an open panel (either the
           // course-details side panel, or a right-edge one on a wide
           // layout). Only in that case does the centered column's left edge
-          // sit close enough to x=0 to risk running under the four stacked
-          // top-left trigger pills (`position: fixed`, ~220px wide, up to
-          // 204px tall) -- at full width (nothing open), the centered
-          // column already starts well clear of them on its own, so adding
-          // this same reservation unconditionally only threw its normal
-          // centering off for no reason.
+          // sit close enough to x=0 to risk running under the top-left
+          // `.profile-triggers` stack (`position: fixed`, ~220px wide
+          // expanded or ~40px collapsed, up to 212px tall) -- at full width
+          // (nothing open), the centered column already starts well clear
+          // of them on its own, so adding this same reservation
+          // unconditionally only threw its normal centering off for no
+          // reason.
           const narrowed = panel === 'side' || (rightPanelOpen && isWideLayout);
           // The room on the left is for the top-left triggers, so it goes when they're hidden.
           const clearTriggers = narrowed && !SKIP_INTAKE;
+          // "Your Plan" is the one panel that forces the trigger stack to collapse, regardless of
+          // the student's own `triggersCollapsed` preference — it already competes hardest for
+          // width (the widest of the side panels), so freeing the space is worth more there than
+          // leaving the student's manual choice untouched. `kind` (not `panel`) is checked because
+          // the plan can also render as a bottom sheet on narrow screens, where this doesn't apply.
+          const planForcesCollapse = kind === 'plan';
+          const triggersShowCollapsed = triggersCollapsed || planForcesCollapse;
+          // Only `md:pl-16` of clearance is needed once the pills are down to icon-only circles.
+          const triggerClearance = triggersShowCollapsed ? 'md:pl-16' : 'md:pl-60';
           return (
-          // The course panel takes the right edge on wide screens; the chat recenters in what's left.
-          // So does either right-edge panel ("My Profile"/"Gettysburg Curriculum") once open on a wide
-          // layout (spec-3-2 amendment — real push-layout, not a fixed overlay floating on top).
-          // Its width changes in one step, so the text rewraps once rather than every frame, and then
-          // it slides from where it was to its new place alongside the panel (see useSlideOnResize).
+          <>
+            {/* Always visible whenever the conversation is on screen, regardless of whether a
+                profile exists yet — the one persistent entry point into the profile panel.
+                Hidden along with intake while developing (VITE_SKIP_INTAKE). */}
+            {!SKIP_INTAKE && (
+              <div className="profile-triggers">
+                <button
+                  ref={profileTriggerRef}
+                  type="button"
+                  onClick={onOpenProfilePanel}
+                  aria-expanded={profilePanelOpen}
+                  className={cn('profile-trigger', triggersShowCollapsed && 'profile-trigger-collapsed')}
+                >
+                  <UserRound aria-hidden="true" />
+                  <span className={triggersShowCollapsed ? 'sr-only' : undefined}>
+                    {profileName ? `${profileName}'s Profile` : 'My Profile'}
+                  </span>
+                </button>
+                {/* Three further, independent triggers (spec-3-2, spec-4-4, spec-4-5) — same
+                    `aria-expanded` pattern as "My Profile" above, each its own panel. Hidden with
+                    intake too, since they need a profile. */}
+                <button
+                  ref={curriculumTriggerRef}
+                  type="button"
+                  onClick={onOpenCurriculumPanel}
+                  aria-expanded={curriculumPanelOpen}
+                  className={cn('profile-trigger', triggersShowCollapsed && 'profile-trigger-collapsed')}
+                >
+                  <GraduationCap aria-hidden="true" />
+                  <span className={triggersShowCollapsed ? 'sr-only' : undefined}>Gettysburg Curriculum</span>
+                </button>
+                <button
+                  ref={majorTriggerRef}
+                  type="button"
+                  onClick={onOpenMajorPanel}
+                  aria-expanded={majorPanelOpen}
+                  className={cn('profile-trigger', triggersShowCollapsed && 'profile-trigger-collapsed')}
+                >
+                  <Award aria-hidden="true" />
+                  <span className={triggersShowCollapsed ? 'sr-only' : undefined}>Major Progress</span>
+                </button>
+                <button
+                  ref={minorTriggerRef}
+                  type="button"
+                  onClick={onOpenMinorPanel}
+                  aria-expanded={minorPanelOpen}
+                  className={cn('profile-trigger', triggersShowCollapsed && 'profile-trigger-collapsed')}
+                >
+                  <BookMarked aria-hidden="true" />
+                  <span className={triggersShowCollapsed ? 'sr-only' : undefined}>Minor Progress</span>
+                </button>
+                {/* The student's own collapse/expand preference — disabled while "Your Plan" is
+                    forcing it anyway, so there's nothing for a click to actually do. */}
+                <button
+                  type="button"
+                  onClick={() => setTriggersCollapsed((current) => !current)}
+                  disabled={planForcesCollapse}
+                  aria-pressed={triggersShowCollapsed}
+                  aria-label={triggersShowCollapsed ? 'Expand the profile triggers' : 'Collapse the profile triggers'}
+                  className="profile-triggers-toggle"
+                >
+                  {triggersShowCollapsed ? <ChevronRight aria-hidden="true" /> : <ChevronLeft aria-hidden="true" />}
+                </button>
+              </div>
+            )}
+          {/* The course panel takes the right edge on wide screens; the chat recenters in what's left.
+              So does either right-edge panel ("My Profile"/"Gettysburg Curriculum") once open on a wide
+              layout (spec-3-2 amendment — real push-layout, not a fixed overlay floating on top).
+              Its width changes in one step, so the text rewraps once rather than every frame, and then
+              it slides from where it was to its new place alongside the panel (see useSlideOnResize). */}
           <ChatColumn
             side={narrowed}
             // The plan is wider than course details, since it holds the week beside its courses.
@@ -337,16 +354,17 @@ export function Conversation({
             </div>
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom.
-                md:pl-60 only while narrowed, reserving extra room on the LEFT only (never shifting the
-                inner max-w-3xl block right via margin -- that would push its RIGHT edge right too,
-                into whichever panel is open); unnarrowed keeps the original symmetric px, centered. */}
+                triggerClearance only while narrowed, reserving extra room on the LEFT only (never
+                shifting the inner max-w-3xl block right via margin -- that would push its RIGHT edge
+                right too, into whichever panel is open); unnarrowed keeps the original symmetric px,
+                centered. Smaller once the trigger pills are themselves collapsed down to icons. */}
             <div
               // Beside the course panel the chat is already narrow, so its side margins shrink.
               className={cn(
                 'soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-20',
                 panel === 'side'
-                  ? (clearTriggers ? 'md:pl-60 md:pr-6' : 'md:px-6')
-                  : clearTriggers ? 'md:pl-60 md:pr-12' : 'md:px-12',
+                  ? (clearTriggers ? `${triggerClearance} md:pr-6` : 'md:px-6')
+                  : clearTriggers ? `${triggerClearance} md:pr-12` : 'md:px-12',
               )}
             >
               {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the composer's 30px
@@ -408,8 +426,8 @@ export function Conversation({
               className={cn(
                 'pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-white via-white/95 to-transparent px-4 pb-5 pt-20',
                 panel === 'side'
-                  ? (clearTriggers ? 'md:pl-60 md:pr-6' : 'md:px-6')
-                  : clearTriggers ? 'md:pl-60 md:pr-12' : 'md:px-12',
+                  ? (clearTriggers ? `${triggerClearance} md:pr-6` : 'md:px-6')
+                  : clearTriggers ? `${triggerClearance} md:pr-12` : 'md:px-12',
               )}
             >
               {/* Shares this wrapper's own `pt-20`/`pb-5` as its own padding, so its flex row's
@@ -423,6 +441,7 @@ export function Conversation({
               <div className="pointer-events-auto mx-auto flex w-full max-w-3xl justify-center">{composer}</div>
             </div>
           </ChatColumn>
+          </>
           );
         }}
       </CoursePanelProvider>

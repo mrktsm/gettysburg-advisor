@@ -38,6 +38,10 @@ def search_knowledge(
             "program_type": metadata.get("program_type"),
             "document_type": metadata.get("document_type"),
             "parent_id": metadata.get("parent_id"),
+            # The gettysburg.edu page this passage was scraped from, for the model to cite
+            # (prompt.py). None for a domain with no single public page to point to --
+            # "courses" is sourced from database/course_advising.db, not a scraped page.
+            "source_url": metadata.get("source_url"),
             "expanded_from_parent": bool(hit.get("expanded_from_parent")),
         })
     return {"status": "ok" if matches else "no_matches", "matches": matches}

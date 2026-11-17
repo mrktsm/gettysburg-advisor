@@ -161,6 +161,22 @@ class NoProfileRecommendationPromptTests(unittest.TestCase):
                 self.assertIn(rule.lower(), flat)
 
 
+class SearchKnowledgeCitationPromptTests(unittest.TestCase):
+    """The model is told to cite a search_knowledge match's source_url (the real
+    gettysburg.edu page it came from) when answering from it."""
+
+    def test_the_model_is_told_to_cite_the_source_url(self):
+        from server.llm.prompt import SYSTEM_INSTRUCTION
+        flat = " ".join(SYSTEM_INSTRUCTION.split()).lower()
+        for rule in (
+            "each search_knowledge match may carry a source_url",
+            "cite it once you've answered from that match",
+            "needs no citation at all",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule.lower(), flat)
+
+
 class IncomingStudentPriorityPromptTests(unittest.TestCase):
     """An Incoming Student's intended major never outranks a stated interest when picking
     which courses to suggest — too uncertain this early to drive the list."""

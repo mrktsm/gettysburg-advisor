@@ -1,4 +1,5 @@
 import type { CourseCardData } from '../types/course';
+import type { ProgramProgress } from '../session/degreeProgress';
 import { byTermDate, conflictsFor, dayNames, meetingsOf, PLAN_COLORS, sectionOf, weekBlocks, type Block, type PlanEntry } from './plan';
 import { availability } from './seats';
 
@@ -43,12 +44,54 @@ export type PdfTerm = {
   overlapNotes: string[];
 };
 
+/** One requirement line as the PDF prints it — a count, not the full detail
+ * (named courses, resolution kind) `DegreeProgressPanel` shows on screen;
+ * this is a summary page, not a requirements browser. */
+export type PdfRequirementLine = {
+  name: string;
+  status: ProgramProgress['lines'][number]['status'];
+  satisfyingCount: number;
+  minCount: number;
+};
+
+export type PdfProgramProgress = {
+  title: string;
+  /** False for a declared/intended program with no authored requirement_seeds.json
+   * checklist yet (FR-8a) — `lines` is `[]` in that case; printed as its own line
+   * rather than a silently empty program. */
+  available: boolean;
+  lines: PdfRequirementLine[];
+};
+
 export type PdfPlan = {
   studentName: string | null;
   /** ISO date, e.g. 2026-11-08. */
   generatedOn: string;
   terms: PdfTerm[];
+  /** Graduation progress (FR-37): the Gettysburg Curriculum, always included, plus every
+   * *declared* (never intended — still a guess, not yet something to report progress
+   * against) major/minor, in that order. */
+  progress: PdfProgramProgress[];
 };
+
+/** Maps the three live progress fetches down to the PDF's own slim shape, filtering
+ * majors/minors to declared-only; the curriculum has no such status (every student
+ * works toward it) and is passed through as-is. */
+export function buildPdfProgress(
+  curriculum: ProgramProgress[], majors: ProgramProgress[], minors: ProgramProgress[],
+): PdfProgramProgress[] {
+  const declaredOnly = (programs: ProgramProgress[]) => programs.filter((program) => program.programStatus === 'declared');
+  return [...curriculum, ...declaredOnly(majors), ...declaredOnly(minors)].map((program) => ({
+    title: program.title,
+    available: program.available,
+    lines: program.lines.map((line) => ({
+      name: line.requirement_name,
+      status: line.status,
+      satisfyingCount: line.satisfying_courses.length,
+      minCount: line.min_count,
+    })),
+  }));
+}
 
 /** The calendar never shows fewer hours than this, so a lone class doesn't fill the page. */
 const MIN_HOURS = 6;
@@ -101,11 +144,15 @@ export function calendarHours(days: Block[][]) {
  * is taking (the planner's week) come first, in plan order with the same colors as the calendar, then
  * the alternatives, which have no color since they aren't on the week.
  */
-export function buildPlanPdf(plan: PlanEntry[], options: { studentName?: string | null; now?: Date } = {}): PdfPlan {
+export function buildPlanPdf(
+  plan: PlanEntry[],
+  options: { studentName?: string | null; now?: Date; progress?: PdfProgramProgress[] } = {},
+): PdfPlan {
   const terms = [...new Set(plan.map((entry) => entry.course.term))].sort(byTermDate);
   return {
     studentName: options.studentName?.trim() || null,
     generatedOn: (options.now ?? new Date()).toISOString().slice(0, 10),
+    progress: options.progress ?? [],
     terms: terms.map((term) => {
       const entries = plan.filter((entry) => entry.course.term === term);
       const week = entries.filter((entry) => entry.slot === 'week');

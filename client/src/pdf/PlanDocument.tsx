@@ -1,7 +1,7 @@
 import { Document, Font, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import { sectionOf } from '../chat/plan';
 import { weekdays } from '../chat/schedule';
-import type { PdfCourse, PdfPlan, PdfTerm } from '../chat/planPdf';
+import type { PdfCourse, PdfPlan, PdfProgramProgress, PdfRequirementLine, PdfTerm } from '../chat/planPdf';
 
 // Keeps words whole: "requirements" should not wrap as "re-quirements".
 Font.registerHyphenationCallback((word) => [word]);
@@ -49,6 +49,13 @@ const styles = StyleSheet.create({
   value: { flex: 1, fontSize: 8.5, lineHeight: 1.3 },
   note: { marginTop: 6, paddingTop: 5, borderTopWidth: 0.5, borderTopColor: LINE, fontFamily: 'Helvetica-Oblique', fontSize: 8, lineHeight: 1.35, color: '#444444' },
   overlap: { marginTop: 4, fontFamily: 'Helvetica-Bold', fontSize: 8, color: ORANGE },
+  progressProgram: { marginTop: 14 },
+  progressTitle: { fontFamily: 'Helvetica-Bold', fontSize: 12, color: BLUE },
+  progressMuted: { marginTop: 4, fontFamily: 'Helvetica-Oblique', fontSize: 8, color: GRAY },
+  progressLine: { flexDirection: 'row', alignItems: 'center', marginTop: 5, paddingBottom: 5, borderBottomWidth: 0.5, borderBottomColor: LINE },
+  progressLineName: { flex: 1, fontSize: 8.5, paddingRight: 8 },
+  progressLineCount: { width: 56, textAlign: 'right', fontSize: 8, color: GRAY },
+  progressLineStatus: { width: 64, textAlign: 'right', fontFamily: 'Helvetica-Bold', fontSize: 8 },
 });
 
 /** "9am", "12pm", "1pm": hours on the calendar's left edge. */
@@ -193,6 +200,59 @@ function CardGroup({ title, hint, courses, taking }: { title: string; hint?: str
   );
 }
 
+const PROGRESS_STATUS_LABEL: Record<PdfRequirementLine['status'], string> = {
+  met: 'Met', in_progress: 'In progress', not_met: 'Not met',
+};
+const PROGRESS_STATUS_COLOR: Record<PdfRequirementLine['status'], string> = {
+  met: BLUE, in_progress: GRAY, not_met: ORANGE,
+};
+
+/** One program's requirement lines as a compact count ("2 of 3") and a status — a
+ * summary page, not a full requirements browser (that's what the in-app panel is for). */
+function ProgressProgram({ program }: { program: PdfProgramProgress }) {
+  return (
+    <View style={styles.progressProgram} wrap={false} minPresenceAhead={60}>
+      <Text style={styles.progressTitle}>{program.title}</Text>
+      {!program.available ? (
+        <Text style={styles.progressMuted}>Detailed progress isn't available for this program yet.</Text>
+      ) : program.lines.length === 0 ? (
+        <Text style={styles.progressMuted}>No requirements on file.</Text>
+      ) : (
+        program.lines.map((line, index) => (
+          <View key={index} style={styles.progressLine} wrap={false}>
+            <Text style={styles.progressLineName}>{line.name}</Text>
+            <Text style={styles.progressLineCount}>{line.satisfyingCount} of {line.minCount}</Text>
+            <Text style={[styles.progressLineStatus, { color: PROGRESS_STATUS_COLOR[line.status] }]}>
+              {PROGRESS_STATUS_LABEL[line.status]}
+            </Text>
+          </View>
+        ))
+      )}
+    </View>
+  );
+}
+
+/** Graduation progress (FR-37): the Gettysburg Curriculum, plus every declared major/minor,
+ * already filtered and flattened by `buildPdfProgress` before this ever sees it. Its own
+ * page(s), ahead of the term-by-term plan, since it's evaluated against the saved profile
+ * rather than anything in the plan itself. Omitted entirely when there's nothing to show
+ * (a profile-less session, or every fetch failing) rather than an empty page. */
+function ProgressPage({ plan }: { plan: PdfPlan }) {
+  if (plan.progress.length === 0) return null;
+  return (
+    <Page size="LETTER" style={styles.page}>
+      <RunningParts plan={plan} />
+      <View style={styles.termHead}>
+        <Text style={styles.termTitle}>Graduation Progress</Text>
+      </View>
+      <Text style={{ marginTop: 8, fontSize: 8, color: GRAY }}>
+        Based on the completed and in-progress courses in your saved profile.
+      </Text>
+      {plan.progress.map((program, index) => <ProgressProgram key={index} program={program} />)}
+    </Page>
+  );
+}
+
 function RunningParts({ plan }: { plan: PdfPlan }) {
   return (
     <>
@@ -214,6 +274,7 @@ function RunningParts({ plan }: { plan: PdfPlan }) {
 export function PlanDocument({ plan }: { plan: PdfPlan }) {
   return (
     <Document title="Course plan" author="Gettysburg College course advisor" subject="Planned courses by semester">
+      <ProgressPage plan={plan} />
       {plan.terms.length === 0 && (
         <Page size="LETTER" style={styles.page}>
           <RunningParts plan={plan} />
