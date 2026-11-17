@@ -38,10 +38,12 @@ class ProgramRequirementLinksConsistencyTests(unittest.TestCase):
         self.assertEqual(sorted(link_codes), sorted(catalog_codes))
         self.assertEqual(len(link_codes), len(set(link_codes)), "a code appears more than once")
 
-    def test_entry_count_matches_84(self):
+    def test_entry_count_matches_91(self):
         # 83 original + Data Science-M (DS-M), which was entirely absent
-        # from programs.json -- not merely unmatched -- until this fix.
-        self.assertEqual(len(self.entries), 84)
+        # from programs.json -- not merely unmatched -- until that fix,
+        # + FIN, FIN-S, BUS, COMM, COMM-M, PHP, and PSYCH-S, added later
+        # for the same reason.
+        self.assertEqual(len(self.entries), 91)
 
     def test_program_type_matches_catalog_type_for_every_code(self):
         catalog_type_by_code = {p["code"]: p["type"] for p in self.programs}

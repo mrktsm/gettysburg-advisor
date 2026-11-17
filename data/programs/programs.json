@@ -65,6 +65,11 @@
     "type": "major"
   },
   {
+    "code": "BUS",
+    "name": "Business - BA",
+    "type": "major"
+  },
+  {
     "code": "CHEM",
     "name": "Chemistry - BA",
     "type": "major"
@@ -77,6 +82,11 @@
   {
     "code": "CLA",
     "name": "Classical Studies - BA",
+    "type": "major"
+  },
+  {
+    "code": "COMM",
+    "name": "Communication Studies - BA",
     "type": "major"
   },
   {
@@ -117,6 +127,16 @@
   {
     "code": "ES-S",
     "name": "Environmental Studies - BS",
+    "type": "major"
+  },
+  {
+    "code": "FIN",
+    "name": "Finance - BA",
+    "type": "major"
+  },
+  {
+    "code": "FIN-S",
+    "name": "Finance - BS",
     "type": "major"
   },
   {
@@ -200,6 +220,11 @@
     "type": "major"
   },
   {
+    "code": "PHP",
+    "name": "Public Health Policy - BA",
+    "type": "major"
+  },
+  {
     "code": "PHY",
     "name": "Physics - BA",
     "type": "major"
@@ -222,6 +247,11 @@
   {
     "code": "PSYCH",
     "name": "Psychology - BA",
+    "type": "major"
+  },
+  {
+    "code": "PSYCH-S",
+    "name": "Psychology - BS",
     "type": "major"
   },
   {
@@ -282,6 +312,11 @@
   {
     "code": "BUS-M",
     "name": "Business-M",
+    "type": "minor"
+  },
+  {
+    "code": "COMM-M",
+    "name": "Communication Studies-M",
     "type": "minor"
   },
   {
