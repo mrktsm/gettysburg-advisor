@@ -88,3 +88,33 @@ describe('the note under a reply that added courses', () => {
     expect(screen.getByText('MATH 211')).toBeTruthy();
   });
 });
+
+function StoredProbe() {
+  const { plan, chooseSection, moveInPlan, removeFromPlan } = useCoursePanel();
+  return <>
+    <p data-testid="stored-plan">{JSON.stringify(plan)}</p>
+    <button onClick={() => chooseSection(cs216.id, 'chosen-section')}>choose section</button>
+    <button onClick={() => moveInPlan(cs216.id, 'alternative')}>make alternative</button>
+    <button onClick={() => removeFromPlan(econ103.id)}>remove course</button>
+  </>;
+}
+
+it('restores selected sections, alternative choices and removals without replaying plan events', async () => {
+  const { setToken, clearSession } = await import('../session/tokenStorage');
+  setToken('plan-reload');
+  const tree = <CoursePanelProvider persistSession onAttach={() => {}} onFocusComposer={() => {}} closeKey={0}
+    planRequests={[{ key: 'old-reply:0', courses: [cs216, econ103] }]}>{() => <StoredProbe />}</CoursePanelProvider>;
+  const first = render(tree);
+  act(() => screen.getByText('choose section').click());
+  act(() => screen.getByText('make alternative').click());
+  act(() => screen.getByText('remove course').click());
+  const expected = screen.getByTestId('stored-plan').textContent;
+  first.unmount();
+  const second = render(tree);
+  expect(screen.getByTestId('stored-plan').textContent).toBe(expected);
+  expect(expected).toContain('chosen-section');
+  expect(expected).toContain('alternative');
+  expect(expected).not.toContain(econ103.id);
+  second.unmount();
+  clearSession();
+});

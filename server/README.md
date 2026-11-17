@@ -109,8 +109,10 @@ contains no previous tool evidence, so fresh retrieval may be necessary. HTTP 41
 remains reserved for anonymous-session expiration and does not trigger this retry.
 
 Checkpoint IDs act as opaque bearer capabilities; the browser never supplies
-native tool messages. Reloading the page starts a new conversation. Server
-restarts clear all checkpoints. Each server process has its own memory store;
+native tool messages. The browser retains visible messages, course cards, checkpoint IDs, and plan choices
+in tab-scoped `sessionStorage`, so a refresh resumes the conversation screen.
+Reloading mid-reply restores that turn as interrupted; it never automatically
+resends the question or accepts a partial checkpoint. Server restarts clear all checkpoints. Each server process has its own memory store;
 requests routed to another worker fall back to visible history. INFO
 logs include retained turn count, tool-call count, time to first text/course
 response, total duration, and failure status, without logging student content.
@@ -205,3 +207,28 @@ Run the backend tests:
 Tests create temporary databases from database/schema.sql and need no scraped
 database or API credentials. A root `requirements-dev.txt` install already covers
 the full repository test suite.
+
+## Refresh retention and End session
+
+The frontend saves versioned conversation and course-plan snapshots scoped to the
+anonymous session token in browser-tab `sessionStorage`; it does not use
+`localStorage` or add backend transcript tables. This includes course cards,
+completed checkpoint IDs, selected plan sections, week/alternative assignments,
+and applied plan-event IDs so removed courses stay removed after refresh.
+Mock and preview modes do not read or write real-session snapshots.
+
+Browser session restore may retain tab storage after closing/reopening a tab.
+Use **End session** to clear the saved conversation, plan, token, notice
+acknowledgment, and remembered export-email username. `DELETE /sessions` uses
+`X-Session-Id` and deletes the existing temporary session/student/profile rows.
+It is idempotent for an already-deleted token and rejects a missing token.
+Deletion failures leave the session available for retry; successful deletion
+returns the UI to the welcome/privacy flow for a fresh anonymous session.
+Existing idle-expiration behavior also clears local snapshots.
+
+Expired server checkpoints still use the existing HTTP 409 fallback to bounded
+visible history. Server-native tool context remains temporary in-memory state
+with its existing expiration; this change does not add transcript persistence.
+Malformed, older-version, wrong-session, or oversized tab data is discarded.
+Storage/quota failures leave the current page usable; retention across refresh
+is unavailable when the browser cannot save the snapshots.

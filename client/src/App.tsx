@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CourseRef } from './types/course';
 import { AnimatePresence } from 'framer-motion';
+import { LogOut } from 'lucide-react';
 import { activityLabel } from './chat/activity';
 import { chatClient } from './chat/client';
 import { groupIntoTurns } from './chat/turns';
@@ -14,10 +15,12 @@ import { PrivacyGate } from './components/PrivacyNotice';
 import { mockClient } from './chat/mockClient';
 import { coursePreviewMessages } from './chat/coursePreview';
 import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
-import { ensureSession } from './session/session';
-import { onSessionExpired } from './session/sessionEvents';
+import { endSession, ensureSession } from './session/session';
+import { onSessionChanged, onSessionExpired } from './session/sessionEvents';
 import { fetchProfile } from './session/intake';
 import type { Profile, ProfileSeed } from './session/intake';
+import { getToken } from './session/tokenStorage';
+import { loadChat } from './session/tabState';
 
 /** `?preview=courses` (or `plan`, with a sample plan open) opens a canned conversation with a course list, for working on its design. */
 const isCoursePreview = ['courses', 'plan'].includes(new URLSearchParams(window.location.search).get('preview') ?? '');
@@ -40,7 +43,9 @@ export default function App() {
   const [attachment, setAttachment] = useState<CourseRef | null>(null);
   const [composerFocus, setComposerFocus] = useState(0);
   // A preview opens on its canned conversation, past the welcome screen.
-  const [screen, setScreen] = useState<Screen>(isCoursePreview ? 'conversation' : 'welcome');
+  const [screen, setScreen] = useState<Screen>(() => isCoursePreview || (privacyGateEnabled && loadChat(getToken())?.messages.length) ? 'conversation' : 'welcome');
+  const [endingSession, setEndingSession] = useState(false);
+  const [sessionError, setSessionError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   // A client-side-parsed emailed-export file (spec-1-7), picked on the
   // Welcome screen — takes precedence over `profile` when `IntakeBoard`
@@ -67,10 +72,11 @@ export default function App() {
   // handleSubmit's intake-skip check must not run before this, or a
   // submission landing mid-fetch could be misrouted.
   const [profileLoaded, setProfileLoaded] = useState(false);
-  const { messages, status, tool, error, send, stop, retry, edit } = useChat(
+  const { messages, status, tool, error, send, stop, retry, edit, reset } = useChat(
     isCoursePreview ? mockClient : chatClient,
     isCoursePreview ? coursePreviewMessages : undefined,
     setProfile,
+    privacyGateEnabled,
   );
 
 
@@ -95,9 +101,9 @@ export default function App() {
     let cancelled = false;
     (async () => {
       try {
-        await ensureSession();
+        const token = await ensureSession();
         const loaded = await fetchProfile();
-        if (!cancelled) setProfile(loaded);
+        if (!cancelled && getToken() === token) setProfile(loaded);
       } catch {
         if (!cancelled) setProfile(null);
       } finally {
@@ -113,7 +119,11 @@ export default function App() {
   // session — never silently inherit the old one's profile.
   useEffect(() => {
     if (!privacyGateEnabled) return;
-    return onSessionExpired(() => {
+    const clear = () => {
+      reset();
+      setInput('');
+      setAttachment(null);
+      setSessionError(null);
       setProfile(null);
       setProfileLoaded(true);
       setScreen('welcome');
@@ -122,14 +132,18 @@ export default function App() {
       // its trigger.
       setActiveRightPanel(null);
       setUploadSeed(null);
-    });
-  }, []);
+    };
+    const unsubscribe = onSessionExpired(clear);
+    const unchanged = onSessionChanged(clear);
+    return () => { unsubscribe(); unchanged(); };
+  }, [reset]);
 
   // Typed or clicked-suggestion, with a profile or without one: every
   // submission goes straight to the conversation. Intake is reached only
   // through an explicit "Complete your profile" action (or resuming from an
   // uploaded file), never as a detour forced on a typed question.
   const handleSubmit = (text: string) => {
+    if (endingSession) return;
     const courseContext = attachment ?? undefined;
     setInput('');
     setAttachment(null);
@@ -174,8 +188,19 @@ export default function App() {
   // (spec-4-5).
   const handleMinorFirstLoadResolved = () => {};
 
+  const handleEndSession = async () => {
+    if (endingSession) return;
+    stop();
+    setEndingSession(true);
+    setSessionError(null);
+    try { await endSession(); }
+    catch (cause) { setSessionError(cause instanceof Error ? cause.message : 'Could not end the session.'); }
+    finally { setEndingSession(false); }
+  };
+
   const renderComposer = (variant: 'hero' | 'docked', suggestion?: string) => (
     <Composer
+      busy={endingSession}
       value={input}
       isStreaming={status === 'streaming'}
       placeholder="Ask anything…"
@@ -190,14 +215,29 @@ export default function App() {
     />
   );
 
+  const sessionActions = privacyGateEnabled ? (
+    <div className="relative flex items-center gap-2">
+      {sessionError && <p role="alert" className="absolute right-0 top-full mt-2 w-64 rounded-lg bg-white p-3 text-sm text-red-700 shadow">{sessionError}</p>}
+      <button type="button" aria-label={endingSession ? 'Ending session' : 'End session'} title="End session"
+        disabled={endingSession} onClick={() => { void handleEndSession(); }}
+        className="flex h-10 items-center gap-2 rounded-full border border-gburg-ink/15 bg-white px-3 text-xs text-gburg-ink hover:bg-stone-50 disabled:opacity-50">
+        <LogOut aria-hidden="true" className="h-4 w-4" />
+        <span className="hidden sm:inline">{endingSession ? 'Ending session…' : 'End session'}</span>
+      </button>
+    </div>
+  ) : null;
+
   return (
     <PrivacyGate enabled={privacyGateEnabled && !SKIP_INTAKE}>
       <div className="h-screen w-full overflow-hidden bg-white font-sans text-gburg-ink">
         <main className="relative h-full overflow-hidden bg-white">
+          {screen !== 'conversation' && <div className="absolute right-4 top-3 z-40">{sessionActions}</div>}
           <AnimatePresence initial={false} mode="popLayout">
             {screen === 'conversation' ? (
               <Conversation
                 key="conversation"
+                sessionActions={sessionActions}
+                persistSession={privacyGateEnabled}
                 turns={turns}
                 title={title}
                 activity={activity}

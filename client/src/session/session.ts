@@ -1,5 +1,6 @@
 import { API_URL } from '../config';
-import { getToken, isNoticeAcknowledged, setNoticeAcknowledged, setToken } from './tokenStorage';
+import { notifySessionExpired } from './sessionEvents';
+import { clearSession, getToken, isNoticeAcknowledged, setNoticeAcknowledged, setToken } from './tokenStorage';
 
 export { isNoticeAcknowledged };
 export const acknowledgeNotice = setNoticeAcknowledged;
@@ -42,4 +43,18 @@ export async function ensureSession(): Promise<string> {
   } finally {
     inFlight = null;
   }
+}
+
+/** Explicitly end this session before clearing the tab and requesting a fresh one. */
+export async function endSession(): Promise<void> {
+  const token = getToken();
+  if (token) {
+    const response = await fetch(`${API_URL}/sessions`, {
+      method: 'DELETE', headers: { 'X-Session-Id': token }, cache: 'no-store',
+    });
+    if (!response.ok && response.status !== 410) throw new Error('Could not end the session. Please try again.');
+  }
+  if (getToken() !== token) return;
+  clearSession();
+  notifySessionExpired();
 }

@@ -31,6 +31,8 @@ function useMediaQuery(query: string) {
 }
 
 type ConversationProps = {
+  persistSession?: boolean;
+  sessionActions?: ReactNode;
   turns: Turn[];
   title: string;
   /** What the assistant is doing, while the newest reply has no words yet. */
@@ -106,6 +108,8 @@ type ConversationProps = {
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
 export function Conversation({
+  persistSession = false,
+  sessionActions,
   turns,
   title,
   activity,
@@ -273,6 +277,7 @@ export function Conversation({
       </>}
 
       <CoursePanelProvider
+        persistSession={persistSession}
         onAttach={onAttach}
         onFocusComposer={onFocusComposer}
         closeKey={turnCount}
@@ -308,6 +313,7 @@ export function Conversation({
           >
             <div className="chat-actions">
               <PlanButton />
+              {sessionActions}
             </div>
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom.
@@ -354,6 +360,12 @@ export function Conversation({
                   />
                 ))}
 
+                {!isStreaming && !error && turns.at(-1)?.user.cancelled && (
+                  <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-stone-50 px-4 py-3 text-sm text-gburg-gray">
+                    <span>This reply was interrupted. You can retry or send a new question.</span>
+                    <button type="button" onClick={onRetry} className="shrink-0 rounded-full border bg-white px-3 py-1">Try again</button>
+                  </div>
+                )}
                 {error && (
                   <div
                     role="alert"

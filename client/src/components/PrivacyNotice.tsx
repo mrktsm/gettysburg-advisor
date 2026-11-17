@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { acknowledgeNotice, ensureSession, isNoticeAcknowledged } from '../session/session';
-import { onSessionExpired } from '../session/sessionEvents';
+import { onSessionChanged, onSessionExpired } from '../session/sessionEvents';
 
 type GateProps = {
   /** False for backend-free modes (mock replies, the course-list preview) that
@@ -60,7 +60,9 @@ export function PrivacyGate({ enabled, children }: GateProps) {
   useEffect(() => {
     if (!enabled) return;
     start();
-    return onSessionExpired(restart);
+    const unsubscribe = onSessionExpired(restart);
+    const unchanged = onSessionChanged(restart);
+    return () => { unsubscribe(); unchanged(); };
   }, [enabled, start, restart]);
 
   if (!enabled) return <>{children}</>;
@@ -116,7 +118,8 @@ function NoticeDialog({ onContinue }: { onContinue: () => void }) {
         </h2>
         <div className="privacy-notice-body text-gburg-gray">
           <p>Anything you share here is self-reported; we don’t check it against any school record.</p>
-          <p>It’s used only for this session and deleted once the session ends.</p>
+          <p>Your conversation and course plan are temporarily saved in this browser tab so refreshing keeps them. Browsers may restore tab sessions.</p>
+          <p>Use End session to clear this tab’s saved state and delete your temporary profile. Conversations are not saved to the server database.</p>
           <p>When you ask a question, only what that question needs is sent to the AI model that answers it.</p>
         </div>
         <div className="privacy-notice-actions">

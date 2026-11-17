@@ -11,6 +11,8 @@ import { PlanPanel } from './PlanPanel';
 import { CourseInfo } from './CourseInfo';
 import { CoursePopover } from './CoursePopover';
 import { availability } from '../chat/seats';
+import { getToken } from '../session/tokenStorage';
+import { loadPlan, saveTabState } from '../session/tabState';
 
 /** Wide enough for the panel beside a full chat column. Narrower screens get a bottom sheet. */
 const WIDE_QUERY = '(min-width: 1024px)';
@@ -33,6 +35,7 @@ function useMediaQuery(query: string) {
 export type PlanRequest = { key: string; courses: CourseCardData[] };
 
 type ProviderProps = {
+  persistSession?: boolean;
   /** Attaches a course to the composer's next message, or clears it (null). */
   onAttach: (course: CourseRef | null) => void;
   /** Puts the cursor in the composer. */
@@ -63,18 +66,19 @@ type ProviderProps = {
 /** `?preview=plan` starts with a sample plan open, for working on its design. */
 const isPlanPreview = new URLSearchParams(window.location.search).get('preview') === 'plan';
 
-export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, planRequests = [], rightPanelOpen = false, onPanelOpen, children }: ProviderProps) {
+export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, planRequests = [], persistSession = false, rightPanelOpen = false, onPanelOpen, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
-  // A mock for now: the plan lives in memory and is gone on reload.
-  const [plan, setPlan] = useState<PlanEntry[]>(isPlanPreview ? previewPlan : []);
+  const [ownerToken] = useState(getToken);
+  const [restored] = useState(() => persistSession ? loadPlan(ownerToken) : null);
+  const [plan, setPlan] = useState<PlanEntry[]>(restored?.entries ?? (isPlanPreview ? previewPlan : []));
   const [planOpen, setPlanOpen] = useState(isPlanPreview);
   // Follows the term of the latest course added, so adding a Spring course shows Spring.
   // The preview opens on its full Fall week.
-  const [planTerm, setPlanTerm] = useState<string | null>(isPlanPreview ? 'Fall 2026' : null);
+  const [planTerm, setPlanTerm] = useState<string | null>(restored?.term ?? (isPlanPreview ? 'Fall 2026' : null));
   // Each change to the plan says so for a moment, since the plan itself may be out of view.
   const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
-  const [planOutcomes, setPlanOutcomes] = useState<Record<string, PlanOutcome>>({});
+  const [planOutcomes, setPlanOutcomes] = useState<Record<string, PlanOutcome>>(restored?.outcomes ?? {});
   const wide = useMediaQuery(WIDE_QUERY);
   const layout: CoursePanelLayout = wide ? WIDE_LAYOUT : 'sheet';
   // The plan has room to be a panel whenever the screen is wide, even while details open as a modal.
@@ -90,7 +94,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
   const planRef = useRef(plan);
   planRef.current = plan;
   // A request is applied once, so a course the student then removes doesn't come back with the next render.
-  const appliedRequests = useRef(new Set<string>());
+  const appliedRequests = useRef(new Set<string>(restored?.applied ?? []));
   useEffect(() => {
     const fresh = planRequests.filter((request) => !appliedRequests.current.has(request.key));
     if (fresh.length === 0) return;
@@ -114,6 +118,12 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
     setPlanOutcomes((existing) => ({ ...existing, ...outcomes }));
     if (texts.length > 0) setNotice({ key: Date.now(), text: texts.join(' ') });
   }, [planRequests]);
+
+  useEffect(() => {
+    if (persistSession && ownerToken === getToken()) {
+      saveTabState('plan', ownerToken, { entries: plan, term: planTerm, applied: [...appliedRequests.current], outcomes: planOutcomes });
+    }
+  }, [persistSession, ownerToken, plan, planTerm, planOutcomes]);
 
   useEffect(() => {
     if (!notice) return;

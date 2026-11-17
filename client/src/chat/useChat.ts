@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChatClient, Message, ReplyPart, ToolCall } from '../types';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
+import { getToken } from '../session/tokenStorage';
+import { loadChat, saveTabState } from '../session/tabState';
 
 export type ChatStatus = 'idle' | 'streaming';
 type ActiveRequest = { controller: AbortController; userId: string; replyId: string };
@@ -41,8 +43,8 @@ function appendToReply(message: Message, event: ReplyPart): Message {
  * caller (typically setting `App.tsx`'s own `profile` state) hears about it
  * immediately rather than only after a reload.
  */
-export function useChat(client: ChatClient, initialMessages: Message[] = [], onProfileUpdated?: (profile: Profile) => void) {
-  const [messages, setMessages] = useState<Message[]>(initialMessages);
+export function useChat(client: ChatClient, initialMessages: Message[] = [], onProfileUpdated?: (profile: Profile) => void, persistSession = false) {
+  const [messages, setMessages] = useState<Message[]>(() => persistSession ? loadChat(getToken())?.messages ?? initialMessages : initialMessages);
   const [status, setStatus] = useState<ChatStatus>('idle');
   const [tool, setTool] = useState<ToolCall | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +56,11 @@ export function useChat(client: ChatClient, initialMessages: Message[] = [], onP
     const next = update(messagesRef.current);
     messagesRef.current = next;
     setMessages(next);
-  }, []);
+    if (persistSession) {
+      const pending = requestRef.current;
+      saveTabState('chat', getToken(), { messages: next, pending: pending ? { userId: pending.userId, replyId: pending.replyId } : null });
+    }
+  }, [persistSession]);
 
   const finish = useCallback((request: ActiveRequest) => {
     if (requestRef.current !== request) return;
@@ -166,5 +172,15 @@ export function useChat(client: ChatClient, initialMessages: Message[] = [], onP
     ]);
   }, [run]);
 
-  return { messages, status, tool, error, send, stop, retry, edit };
+  const reset = useCallback(() => {
+    const request = requestRef.current;
+    requestRef.current = null;
+    request?.controller.abort();
+    updateMessages(() => []);
+    setStatus('idle');
+    setTool(null);
+    setError(null);
+  }, [updateMessages]);
+
+  return { messages, status, tool, error, send, stop, retry, edit, reset };
 }

@@ -294,3 +294,71 @@ describe('chat cancellation', () => {
     await act(async () => requests[0].next.reject(new Error('Late failure')));
   });
 });
+
+describe('conversation restoration', () => {
+  it('restores messages and checkpoints without sending again', async () => {
+    const { setToken, clearSession } = await import('../session/tokenStorage');
+    setToken('reload-test');
+    const { client, requests } = controlledClient();
+    const first = renderHook(() => useChat(client, [], undefined, true));
+    act(() => first.result.current.send('Remember me', course));
+    await act(async () => requests[0].next.resolve({ type: 'courses', courses: [course] }));
+    await act(async () => requests[0].next.resolve({ type: 'text', text: 'Saved answer' }));
+    await act(async () => requests[0].next.resolve({ type: 'context', context_id: 'completed-context' }));
+    await act(async () => requests[0].next.resolve(undefined));
+    const expected = first.result.current.messages;
+    first.unmount();
+    const second = renderHook(() => useChat(client, [], undefined, true));
+    expect(second.result.current.messages).toEqual(expected);
+    expect(second.result.current.status).toBe('idle');
+    expect(requests).toHaveLength(1);
+    act(() => second.result.current.send('Follow-up'));
+    expect(requests[1].history[1].contextId).toBe('completed-context');
+    await act(async () => requests[1].next.resolve(undefined));
+    second.unmount();
+    clearSession();
+  });
+
+  it('recovers an interrupted stream as stopped, excluding it from a new question', async () => {
+    const { setToken, clearSession } = await import('../session/tokenStorage');
+    setToken('interrupted-test');
+    const { client, requests } = controlledClient();
+    const first = renderHook(() => useChat(client, [], undefined, true));
+    act(() => first.result.current.send('Interrupted question'));
+    await act(async () => requests[0].next.resolve({ type: 'text', text: 'Partial output' }));
+    first.unmount();
+    const second = renderHook(() => useChat(client, [], undefined, true));
+    expect(second.result.current.status).toBe('idle');
+    expect(second.result.current.messages.every((m) => m.cancelled)).toBe(true);
+    expect(requests).toHaveLength(1);
+    act(() => second.result.current.send('New question'));
+    expect(requests[1].history).toHaveLength(1);
+    expect(requests[1].history[0].content).toBe('New question');
+    await act(async () => requests[1].next.resolve(undefined));
+    second.unmount();
+    clearSession();
+  });
+
+  it('does not restore real session state into mock or preview hooks', async () => {
+    const { setToken, clearSession } = await import('../session/tokenStorage');
+    const { saveTabState } = await import('../session/tabState');
+    setToken('real');
+    saveTabState('chat', 'real', { messages: [{ id: 'u', role: 'user', content: 'Private conversation' }], pending: null });
+    const { client } = controlledClient();
+    const { result, unmount } = renderHook(() => useChat(client, [{ id: 'preview', role: 'user', content: 'Preview' }]));
+    expect(result.current.messages[0].id).toBe('preview');
+    unmount();
+    clearSession();
+  });
+
+  it('reset aborts active requests and ignores their late output', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client));
+    act(() => result.current.send('Old session'));
+    act(() => result.current.reset());
+    expect(requests[0].signal.aborted).toBe(true);
+    await act(async () => requests[0].next.resolve({ type: 'text', text: 'Late' }));
+    expect(result.current.messages).toEqual([]);
+    expect(result.current.status).toBe('idle');
+  });
+});

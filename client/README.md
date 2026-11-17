@@ -156,3 +156,15 @@ Nothing else needs to change.
 - The welcome screen is a looping photo carousel with the composer floating on top, each photo bringing its own example question into the placeholder, on a plain light-gray panel (warm tints read as orange next to the brick photos). `PHOTO_BACKGROUND` in `WelcomeScreen.tsx` turns on a wash of the current photo behind the page instead. It advances every 8 seconds, pauses while something is typed or after the pause button, and jumps to the photo whose `topics` match the question. It doesn't auto-advance for users with reduced motion turned on.
 - Libre Baskerville has wider letterforms than the previous Mrs Eaves face, so advisor replies use normal tracking, 18px/20px type (matching student messages), and a 1.65 line height. Markdown emphasis uses real bold and italic styles.
 - Completed provider/tool history is held temporarily in server memory for bounded follow-up reuse; restarting the server clears it. The browser holds visible history and checkpoint IDs in memory; a page refresh starts over.
+
+## Conversation and plan retention
+
+Real sessions retain their visible conversation and course plan across refreshes
+using tab-scoped `sessionStorage`. Messages, course cards, completed checkpoint
+IDs, selected sections, and week/alternative choices are restored. A reply
+interrupted by a reload appears stopped and can be retried explicitly.
+
+Use **End session** to clear the tab's saved data and delete the temporary
+backend profile/session. Browsers may restore tab sessions, so closing a tab is
+not a guaranteed deletion action. No `localStorage` or server-side transcript
+database is used. Mock/preview state stays separate.
