@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { AlignLeft, Ban, Check, ChevronLeft, ChevronRight, Clock, GraduationCap, ListChecks, Plus, Sparkles, X } from 'lucide-react';
 import type { CourseCardData, CourseRef } from '../types/course';
@@ -12,7 +12,7 @@ import { CourseInfo } from './CourseInfo';
 import { CoursePopover } from './CoursePopover';
 import { availability } from '../chat/seats';
 import { getToken } from '../session/tokenStorage';
-import { loadPlan, saveTabState } from '../session/tabState';
+import { loadPlan, saveTabState, type RetentionStatus } from '../session/tabState';
 
 /** Wide enough for the panel beside a full chat column. Narrower screens get a bottom sheet. */
 const WIDE_QUERY = '(min-width: 1024px)';
@@ -69,8 +69,9 @@ const isPlanPreview = new URLSearchParams(window.location.search).get('preview')
 export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, planRequests = [], persistSession = false, rightPanelOpen = false, onPanelOpen, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
-  const [ownerToken] = useState(getToken);
+  const [ownerToken, setOwnerToken] = useState(getToken);
   const [restored] = useState(() => persistSession ? loadPlan(ownerToken) : null);
+  const [retentionStatus, setRetentionStatus] = useState<RetentionStatus>('saved');
   const [plan, setPlan] = useState<PlanEntry[]>(restored?.entries ?? (isPlanPreview ? previewPlan : []));
   const [planOpen, setPlanOpen] = useState(isPlanPreview);
   // Follows the term of the latest course added, so adding a Spring course shows Spring.
@@ -119,11 +120,20 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
     if (texts.length > 0) setNotice({ key: Date.now(), text: texts.join(' ') });
   }, [planRequests]);
 
-  useEffect(() => {
-    if (persistSession && ownerToken === getToken()) {
-      saveTabState('plan', ownerToken, { entries: plan, term: planTerm, applied: [...appliedRequests.current], outcomes: planOutcomes });
+  const retrySave = useCallback(() => {
+    if (!persistSession) return;
+    const currentToken = getToken();
+    if (!ownerToken && currentToken) {
+      setOwnerToken(currentToken);
+      return;
     }
-  }, [persistSession, ownerToken, plan, planTerm, planOutcomes]);
+    if (ownerToken === currentToken) {
+      // Use committed outcomes, not request IDs that were just marked inside an effect.
+      const applied = [...new Set([...(restored?.applied ?? []), ...Object.keys(planOutcomes)])];
+      setRetentionStatus(saveTabState('plan', ownerToken, { entries: plan, term: planTerm, applied, outcomes: planOutcomes }));
+    }
+  }, [persistSession, ownerToken, plan, planTerm, planOutcomes, restored]);
+  useEffect(() => { retrySave(); }, [retrySave]);
 
   useEffect(() => {
     if (!notice) return;
@@ -153,6 +163,8 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
   }, [closeKey]);
 
   const state: CoursePanelState = {
+    retentionStatus,
+    retrySave,
     openId: course?.id ?? null,
     saved,
     plan,

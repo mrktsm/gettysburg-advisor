@@ -62,5 +62,5 @@ export type ChatEvent =
  * `mockClient` (canned replies) and `httpClient` (the Python backend).
  */
 export type ChatClient = {
-  stream(messages: Message[], signal: AbortSignal): AsyncIterable<ChatEvent>;
+  stream(messages: Message[], signal: AbortSignal, conversationId?: string): AsyncIterable<ChatEvent>;
 };

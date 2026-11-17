@@ -231,6 +231,16 @@ backend temporary profile/session data.
 Expired server checkpoints still use the existing HTTP 409 fallback to bounded
 visible history. Server-native tool context remains temporary in-memory state
 with its existing expiration; this change does not add transcript persistence.
-Malformed, older-version, wrong-session, or oversized tab data is discarded.
-Storage/quota failures leave the current page usable; retention across refresh
-is unavailable when the browser cannot save the snapshots.
+Malformed, older-version, wrong-session, or oversized stored data is discarded.
+New chat saves enforce the same limits as reads (500 messages and 2,000,000
+serialized characters per snapshot), trimming complete older turns as needed.
+Quota errors retry smaller snapshots while keeping the latest completed
+checkpoint and active turn. The stable conversation ID is saved separately
+from the retained messages. The live message list is not trimmed.
+
+Plans are saved whole (up to 200 entries and the same serialized-size limit),
+including selected sections and applied-event markers. If a write cannot
+succeed, the last usable snapshot is preserved and a persistent UI notice
+warns that refresh may lose recent changes. A local retry action does not
+invoke the model. Shortened chat saves have a separate recent-history notice;
+storage failures do not prevent continued use of the current page.

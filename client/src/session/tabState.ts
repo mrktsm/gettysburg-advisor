@@ -4,9 +4,12 @@ import type { PlanEntry, PlanOutcome } from '../chat/plan';
 
 const PREFIX = 'advisorTab:';
 const VERSION = 1;
-const MAX_BYTES = 2_000_000;
+const MAX_SERIALIZED_CHARS = 2_000_000;
+const MAX_MESSAGES = 500;
+const MAX_PLAN_ENTRIES = 200;
+export type RetentionStatus = 'saved' | 'trimmed' | 'failed';
 type Pending = { userId: string; replyId: string };
-export type SavedChat = { messages: Message[]; pending: Pending | null };
+export type SavedChat = { messages: Message[]; pending: Pending | null; conversationId?: string; trimmed?: boolean };
 export type SavedPlan = { entries: PlanEntry[]; term: string | null; applied: string[]; outcomes: Record<string, PlanOutcome> };
 
 const object = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -40,7 +43,7 @@ function read<T>(kind: string, token: string | null, validate: (x: unknown) => x
   try {
     const raw = sessionStorage.getItem(PREFIX + kind);
     if (!raw) return null;
-    if (raw.length > MAX_BYTES) throw new Error('Oversized tab state');
+    if (raw.length > MAX_SERIALIZED_CHARS) throw new Error('Oversized tab state');
     const saved: unknown = JSON.parse(raw);
     if (!object(saved) || saved.version !== VERSION || saved.token !== token || !validate(saved.data)) {
       throw new Error('Invalid or different-session tab state');
@@ -52,15 +55,60 @@ function read<T>(kind: string, token: string | null, validate: (x: unknown) => x
   }
 }
 
-export function saveTabState(kind: 'chat' | 'plan', token: string | null, data: SavedChat | SavedPlan) {
-  if (!token) return;
-  try {
-    const raw = JSON.stringify({ version: VERSION, token, data });
-    if (raw.length > MAX_BYTES) throw new Error('Oversized tab state');
-    sessionStorage.setItem(PREFIX + kind, raw);
-  } catch {
-    // Avoid restoring a stale snapshot after a quota/write failure. Live state still works.
-    try { sessionStorage.removeItem(PREFIX + kind); } catch { /* Best effort. */ }
+function isChat(x: unknown): x is SavedChat {
+  return object(x) && Array.isArray(x.messages) && x.messages.length <= MAX_MESSAGES && x.messages.every(message)
+    && new Set(x.messages.map((m) => m.id)).size === x.messages.length
+    && optionalString(x.conversationId) && (x.trimmed === undefined || typeof x.trimmed === 'boolean')
+    && (x.pending === null || (object(x.pending) && typeof x.pending.userId === 'string' && typeof x.pending.replyId === 'string'));
+}
+
+function isPlan(x: unknown): x is SavedPlan {
+  return object(x) && Array.isArray(x.entries) && x.entries.length <= MAX_PLAN_ENTRIES
+    && x.entries.every((e) => object(e) && course(e.course) && typeof e.section === 'string' && (e.slot === 'week' || e.slot === 'alternative'))
+    && (x.term === null || typeof x.term === 'string') && strings(x.applied)
+    && object(x.outcomes) && Object.values(x.outcomes).every((o) => object(o) && strings(o.added) && strings(o.notAdded));
+}
+
+/** Drop an entire oldest turn, preserving the latest turn and latest completed checkpoint. */
+function dropOldestTurn(chat: SavedChat): SavedChat | null {
+  const messages = chat.messages;
+  const next = messages.findIndex((m, i) => i > 0 && m.role === 'user');
+  if (next < 0) return null;
+  let checkpoint = -1;
+  messages.forEach((m, i) => { if (m.role === 'assistant' && m.contextId && !m.cancelled) checkpoint = i; });
+  // Don't remove the last usable checkpoint, or any part of an active request.
+  if ((checkpoint >= 0 && checkpoint < next)
+    || (chat.pending && messages.slice(0, next).some((m) => m.id === chat.pending!.userId || m.id === chat.pending!.replyId))) return null;
+  return { ...chat, messages: messages.slice(next), trimmed: true };
+}
+
+/** Atomic replacements keep the last usable snapshot if a smaller retry also fails. */
+export function saveTabState(kind: 'chat' | 'plan', token: string | null, data: SavedChat | SavedPlan): RetentionStatus {
+  if (!token) return 'failed';
+  let candidate = kind === 'chat'
+    ? { ...(data as SavedChat), conversationId: (data as SavedChat).conversationId ?? (data as SavedChat).messages[0]?.id }
+    : data;
+  while (true) {
+    try {
+      const raw = JSON.stringify({ version: VERSION, token, data: candidate });
+      const valid = kind === 'chat' ? isChat(candidate) : isPlan(candidate);
+      if (!valid || raw.length > MAX_SERIALIZED_CHARS) {
+        if (kind !== 'chat') return 'failed';
+      } else {
+        try {
+          sessionStorage.setItem(PREFIX + kind, raw);
+          return kind === 'chat' && (candidate as SavedChat).trimmed ? 'trimmed' : 'saved';
+        } catch (error) {
+          const quota = error instanceof DOMException && ['QuotaExceededError', 'NS_ERROR_DOM_QUOTA_REACHED'].includes(error.name);
+          if (!quota || kind !== 'chat') return 'failed';
+        }
+      }
+      const smaller = dropOldestTurn(candidate as SavedChat);
+      if (!smaller) return 'failed';
+      candidate = smaller;
+    } catch {
+      return 'failed';
+    }
   }
 }
 
@@ -71,13 +119,10 @@ export function clearTabState() {
 }
 
 export function loadChat(token: string | null): SavedChat | null {
-  const saved = read<SavedChat>('chat', token, (x): x is SavedChat => object(x)
-    && Array.isArray(x.messages) && x.messages.length <= 500 && x.messages.every(message)
-    && new Set(x.messages.map((m) => m.id)).size === x.messages.length
-    && (x.pending === null || (object(x.pending) && typeof x.pending.userId === 'string' && typeof x.pending.replyId === 'string')));
+  const saved = read<SavedChat>('chat', token, isChat);
   if (!saved?.pending) return saved;
   const { userId, replyId } = saved.pending;
-  return { pending: null, messages: saved.messages.flatMap((m) => {
+  return { ...saved, pending: null, messages: saved.messages.flatMap((m) => {
     if (m.id !== userId && m.id !== replyId) return [m];
     if (m.id === replyId && !m.content.trim() && !m.parts?.some((p) => p.type === 'text' ? p.text.trim() : p.courses.length)) return [];
     return [{ ...m, cancelled: true, contextId: undefined }];
@@ -85,9 +130,5 @@ export function loadChat(token: string | null): SavedChat | null {
 }
 
 export function loadPlan(token: string | null): SavedPlan | null {
-  return read<SavedPlan>('plan', token, (x): x is SavedPlan => object(x)
-    && Array.isArray(x.entries) && x.entries.length <= 200
-    && x.entries.every((e) => object(e) && course(e.course) && typeof e.section === 'string' && (e.slot === 'week' || e.slot === 'alternative'))
-    && (x.term === null || typeof x.term === 'string') && strings(x.applied)
-    && object(x.outcomes) && Object.values(x.outcomes).every((o) => object(o) && strings(o.added) && strings(o.notAdded)));
+  return read<SavedPlan>('plan', token, isPlan);
 }

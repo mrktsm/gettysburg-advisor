@@ -413,3 +413,19 @@ it('restored checkpoints recover from 409 using visible history without losing t
   expect(loadChat('restored-session')!.messages).toEqual(restored);
   expect(events).toEqual([{ type: 'text', text: 'Recovered answer' }]);
 });
+
+it('sends the stable conversation ID when saved history no longer includes the first question', async () => {
+  setToken('stable-id-session');
+  const fetch = vi.fn().mockResolvedValue(new Response('{"type":"text","text":"Continued"}\n'));
+  vi.stubGlobal('fetch', fetch);
+  const messages: Message[] = [
+    { id: 'newer-user', role: 'user', content: 'Recent question' },
+    { id: 'newer-answer', role: 'assistant', content: 'Recent answer', contextId: 'completed-checkpoint' },
+    { id: 'followup', role: 'user', content: 'Next question' },
+  ];
+  for await (const event of httpClient.stream(messages, new AbortController().signal, 'original-first-user')) void event;
+  const payload = JSON.parse(fetch.mock.calls[0][1].body);
+  expect(payload.conversation_id).toBe('original-first-user');
+  expect(payload.context_id).toBe('completed-checkpoint');
+  expect(payload.messages).toEqual([{ role: 'user', content: 'Next question' }]);
+});

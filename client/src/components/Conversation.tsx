@@ -9,6 +9,8 @@ import { cn } from '../lib/utils';
 import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../session/degreeProgress';
 import { ConversationTurn } from './ConversationTurn';
 import { CoursePanelProvider, type PlanRequest } from './CourseDetailsPanel';
+import type { RetentionStatus } from '../session/tabState';
+import { RetentionNotices } from './RetentionNotices';
 import { PlanButton } from './PlanPanel';
 import { ChatCornerSummarizeButton } from './PlanPdfButton';
 import { ProfilePanel } from './ProfilePanel';
@@ -32,6 +34,8 @@ function useMediaQuery(query: string) {
 
 type ConversationProps = {
   persistSession?: boolean;
+  retentionStatus?: RetentionStatus;
+  onRetrySave?: () => void;
   turns: Turn[];
   title: string;
   /** What the assistant is doing, while the newest reply has no words yet. */
@@ -108,6 +112,8 @@ type ConversationProps = {
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
 export function Conversation({
   persistSession = false,
+  retentionStatus = 'saved',
+  onRetrySave,
   turns,
   title,
   activity,
@@ -400,7 +406,10 @@ export function Conversation({
               <div className="pointer-events-none absolute inset-0 flex items-center pb-5 pl-4 pt-20">
                 <ChatCornerSummarizeButton studentName={studentName} hasProfile={hasProfile} />
               </div>
-              <div className="pointer-events-auto mx-auto flex w-full max-w-3xl justify-center">{composer}</div>
+              <div className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col gap-2">
+                <RetentionNotices chatStatus={retentionStatus} onRetryChat={onRetrySave} />
+                {composer}
+              </div>
             </div>
           </ChatColumn>
           );

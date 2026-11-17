@@ -168,3 +168,16 @@ The app clears saved chat and plan state when the anonymous session expires or
 is replaced. Browsers may restore tab sessions, so closing a tab is not a
 guaranteed deletion action. No `localStorage` or server-side transcript database
 is used. Mock/preview state stays separate.
+
+If chat storage reaches its size or message limit, only complete older turns
+are removed from the saved copy; the live conversation remains visible. A notice
+explains that refresh will restore recent history. Conversation identity and the
+latest completed checkpoint are retained. Browser quota errors trigger smaller
+chat-save attempts. If saving still fails, a persistent notice offers a local
+retry and the last usable snapshot remains available.
+
+Plans are never trimmed to fit storage: selected sections, alternatives, removals
+and applied-event markers stay together. A separate notice warns when recent
+plan changes cannot be saved, with a retry action. Storage warnings clear after
+a successful save; a shortened-history notice remains when older turns are
+missing from the restored conversation.

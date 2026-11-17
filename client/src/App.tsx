@@ -69,7 +69,7 @@ export default function App() {
   // handleSubmit's intake-skip check must not run before this, or a
   // submission landing mid-fetch could be misrouted.
   const [profileLoaded, setProfileLoaded] = useState(false);
-  const { messages, status, tool, error, send, stop, retry, edit, reset } = useChat(
+  const { messages, status, tool, error, send, stop, retry, edit, reset, retentionStatus, retrySave } = useChat(
     isCoursePreview ? mockClient : chatClient,
     isCoursePreview ? coursePreviewMessages : undefined,
     setProfile,
@@ -207,6 +207,8 @@ export default function App() {
             {screen === 'conversation' ? (
               <Conversation
                 key="conversation"
+                retentionStatus={retentionStatus}
+                onRetrySave={retrySave}
                 persistSession={privacyGateEnabled}
                 turns={turns}
                 title={title}

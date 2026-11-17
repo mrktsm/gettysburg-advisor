@@ -16,12 +16,13 @@ function deferred<T>() {
 function controlledClient() {
   const requests: {
     history: Message[];
+    conversationId?: string;
     signal: AbortSignal;
     next: ReturnType<typeof deferred<ChatEvent | undefined>>;
   }[] = [];
   const client: ChatClient = {
-    async *stream(history, signal) {
-      const request = { history, signal, next: deferred<ChatEvent | undefined>() };
+    async *stream(history, signal, conversationId) {
+      const request = { history, signal, conversationId, next: deferred<ChatEvent | undefined>() };
       requests.push(request);
       while (true) {
         const event = await request.next.promise;
@@ -361,4 +362,41 @@ describe('conversation restoration', () => {
     expect(result.current.messages).toEqual([]);
     expect(result.current.status).toBe('idle');
   });
+});
+
+it('keeps the original conversation identity after restoring trimmed history', async () => {
+  const { setToken, clearSession } = await import('../session/tokenStorage');
+  const { saveTabState } = await import('../session/tabState');
+  setToken('trimmed-hook');
+  saveTabState('chat', 'trimmed-hook', { conversationId: 'original-first-question', trimmed: true, messages: [
+    { id: 'recent-user', role: 'user', content: 'Recent question' },
+    { id: 'recent-reply', role: 'assistant', content: 'Recent answer', contextId: 'keep-context' },
+  ], pending: null });
+  const { client, requests } = controlledClient();
+  const { result, unmount } = renderHook(() => useChat(client, [], undefined, true));
+  expect(result.current.retentionStatus).toBe('trimmed');
+  act(() => result.current.send('Next question'));
+  expect(requests[0].conversationId).toBe('original-first-question');
+  expect(requests[0].history[1].contextId).toBe('keep-context');
+  await act(async () => requests[0].next.resolve(undefined));
+  unmount();
+  clearSession();
+});
+
+it('warns when saving fails and retries locally without another model request', async () => {
+  const { setToken, clearSession } = await import('../session/tokenStorage');
+  setToken('save-retry');
+  const { client, requests } = controlledClient();
+  const { result, unmount } = renderHook(() => useChat(client, [], undefined, true));
+  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('Full', 'QuotaExceededError'); });
+  act(() => result.current.send('Keep this live'));
+  expect(result.current.retentionStatus).toBe('failed');
+  expect(result.current.messages[0].content).toBe('Keep this live');
+  write.mockRestore();
+  act(() => result.current.retrySave());
+  expect(result.current.retentionStatus).toBe('saved');
+  expect(requests).toHaveLength(1);
+  await act(async () => requests[0].next.resolve(undefined));
+  unmount();
+  clearSession();
 });
