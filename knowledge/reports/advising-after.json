@@ -1,0 +1,166 @@
+{
+  "requested_sources": {
+    "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/first-year-advising-registration-guide": {
+      "general-curriculum": [
+        "advising:first-year-advising-registration-guide:051f3fa8aa605f91",
+        "advising:first-year-advising-registration-guide:0792856bbdb102a8",
+        "advising:first-year-advising-registration-guide:0df6265d23703781",
+        "advising:first-year-advising-registration-guide:14ba2580efd0f943",
+        "advising:first-year-advising-registration-guide:18d463d6da7765cf",
+        "advising:first-year-advising-registration-guide:1c626ee28c3b91d4",
+        "advising:first-year-advising-registration-guide:1d5235c7c26703a6",
+        "advising:first-year-advising-registration-guide:21269d52492e6f46",
+        "advising:first-year-advising-registration-guide:2c742aac86f989f3",
+        "advising:first-year-advising-registration-guide:2f8cf5ca565d362e",
+        "advising:first-year-advising-registration-guide:35bfc57fc063ca97",
+        "advising:first-year-advising-registration-guide:36bfc2c992b4bc52",
+        "advising:first-year-advising-registration-guide:3869baa78c5482cd",
+        "advising:first-year-advising-registration-guide:401163eefe9d3d69",
+        "advising:first-year-advising-registration-guide:4508962257566b35",
+        "advising:first-year-advising-registration-guide:469bb45ce4326b10",
+        "advising:first-year-advising-registration-guide:4f2f9918459ce51f",
+        "advising:first-year-advising-registration-guide:5118cab693f1cf52",
+        "advising:first-year-advising-registration-guide:54577b1baec22587",
+        "advising:first-year-advising-registration-guide:592977dafe1d821c",
+        "advising:first-year-advising-registration-guide:5976266ab34fcc51",
+        "advising:first-year-advising-registration-guide:6ab929beaf196b13",
+        "advising:first-year-advising-registration-guide:83fea18abd8ec7a0",
+        "advising:first-year-advising-registration-guide:a5238941ee6a5f54",
+        "advising:first-year-advising-registration-guide:a62b4dc0864def0b",
+        "advising:first-year-advising-registration-guide:ae4b76be18af22a3",
+        "advising:first-year-advising-registration-guide:c40af006f26466ea",
+        "advising:first-year-advising-registration-guide:c57eb5878dcdc818",
+        "advising:first-year-advising-registration-guide:ca2dd50f6c4cdf68",
+        "advising:first-year-advising-registration-guide:d241dc13b4f05caf",
+        "advising:first-year-advising-registration-guide:da8bb2679e9afcd6",
+        "advising:first-year-advising-registration-guide:e6df7122f48b553a",
+        "advising:first-year-advising-registration-guide:e9f36db124f47b1f"
+      ]
+    },
+    "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/advising": {
+      "general-curriculum": [
+        "advising:academic-advising:1f8290f5dd39bfac",
+        "advising:academic-advising:2cd0777bcb89f24f",
+        "advising:academic-advising:2fe368230ebebf56",
+        "advising:academic-advising:68ca3dfff72132da",
+        "advising:academic-advising:8034acee32fc5556",
+        "advising:academic-advising:a6d131d39f4be1e9",
+        "advising:academic-advising:f931dcf8e721eeae"
+      ]
+    },
+    "https://www.gettysburg.edu/academics/curriculum/degree-requirements": {
+      "general-curriculum": [
+        "curriculum:degree-requirements:10:prior-to-fall-2025-overview",
+        "curriculum:degree-requirements:11:multiple-inquiries",
+        "curriculum:degree-requirements:12:integrative-thinking",
+        "curriculum:degree-requirements:13:communication-skills",
+        "curriculum:degree-requirements:14:informed-citizenship",
+        "curriculum:degree-requirements:15:major-requirements",
+        "curriculum:degree-requirements:16:optional-minor",
+        "curriculum:degree-requirements:17:academic-internships",
+        "curriculum:degree-requirements:1:credit-system",
+        "curriculum:degree-requirements:2:requirements-for-the-degree",
+        "curriculum:degree-requirements:3:the-gettysburg-curriculum",
+        "curriculum:degree-requirements:4:modes-of-inquiry",
+        "curriculum:degree-requirements:5:perspectives-social-change",
+        "curriculum:degree-requirements:6:gettysburg-seminars",
+        "curriculum:degree-requirements:7:first-year-critical-skills",
+        "curriculum:degree-requirements:8:the-gettysburg-curriculum",
+        "curriculum:degree-requirements:9:guidelines"
+      ]
+    },
+    "https://www.gettysburg.edu/academics/curriculum/ap-exam-equivalency": {
+      "general-curriculum": [
+        "advising:ap-exam-equivalency:01b0b0fff8319b6b",
+        "advising:ap-exam-equivalency:09333093824dc3b6",
+        "advising:ap-exam-equivalency:0a4cce68a8813842",
+        "advising:ap-exam-equivalency:0b8100616afc27ff",
+        "advising:ap-exam-equivalency:0faa762494dfb661",
+        "advising:ap-exam-equivalency:10a2197b78a89742",
+        "advising:ap-exam-equivalency:3ea790b9c167acda",
+        "advising:ap-exam-equivalency:48b779b1c20a875d",
+        "advising:ap-exam-equivalency:58a13644f6ae329e",
+        "advising:ap-exam-equivalency:592b4d818c7fe23f",
+        "advising:ap-exam-equivalency:594d972d67997351",
+        "advising:ap-exam-equivalency:61b4493120e51588",
+        "advising:ap-exam-equivalency:6a99f18b60a83709",
+        "advising:ap-exam-equivalency:7f290887382eab99",
+        "advising:ap-exam-equivalency:8f9314ac06384c78",
+        "advising:ap-exam-equivalency:926eae624e908de1",
+        "advising:ap-exam-equivalency:9bdae66746509d81",
+        "advising:ap-exam-equivalency:9cbc6e0ef2db713a",
+        "advising:ap-exam-equivalency:a54686346013282b",
+        "advising:ap-exam-equivalency:aaf01f85cd808788",
+        "advising:ap-exam-equivalency:ab7a63f92bff33de",
+        "advising:ap-exam-equivalency:abc6e69313de321e",
+        "advising:ap-exam-equivalency:adcc959b9e5d736c",
+        "advising:ap-exam-equivalency:b3e0399b12584c74",
+        "advising:ap-exam-equivalency:bc64d96b92520ca0",
+        "advising:ap-exam-equivalency:bfe9c66a63474b3d",
+        "advising:ap-exam-equivalency:c7ee752a6f810ea0",
+        "advising:ap-exam-equivalency:c9fdb43dcee16d8d",
+        "advising:ap-exam-equivalency:de86c6b8ef0a9da6",
+        "advising:ap-exam-equivalency:e094c80b1dfd5db8",
+        "advising:ap-exam-equivalency:e89565cf09734a5e",
+        "advising:ap-exam-equivalency:ec1049b7249989f0",
+        "advising:ap-exam-equivalency:ed682121e07a192c",
+        "advising:ap-exam-equivalency:f28b72307c755eeb",
+        "advising:ap-exam-equivalency:fdf33d6024ac94ae",
+        "advising:ap-exam-equivalency:fe8d6da0235892b1"
+      ]
+    },
+    "https://www.gettysburg.edu/academics/curriculum/ib-transfer-credit-equivalency": {
+      "general-curriculum": [
+        "advising:ib-transfer-credit-equivalency:0d98e0cb678cc81d",
+        "advising:ib-transfer-credit-equivalency:107ff58eb15649f1",
+        "advising:ib-transfer-credit-equivalency:143ceab1b4f1a3af",
+        "advising:ib-transfer-credit-equivalency:16ef9b49adb638a4",
+        "advising:ib-transfer-credit-equivalency:266bf6eed2eb2aed",
+        "advising:ib-transfer-credit-equivalency:37da92f28a71c85d",
+        "advising:ib-transfer-credit-equivalency:5c44b5eaa3bb8ae5",
+        "advising:ib-transfer-credit-equivalency:729adcd9ee15e48c",
+        "advising:ib-transfer-credit-equivalency:749469dae6d519da",
+        "advising:ib-transfer-credit-equivalency:7bcee1fe231c9b1b",
+        "advising:ib-transfer-credit-equivalency:850d66dc8903aee9",
+        "advising:ib-transfer-credit-equivalency:98a661ac556572dd",
+        "advising:ib-transfer-credit-equivalency:99e9dde2f09a8455",
+        "advising:ib-transfer-credit-equivalency:a67a4519f99b7faf",
+        "advising:ib-transfer-credit-equivalency:acbb885ed8759347",
+        "advising:ib-transfer-credit-equivalency:bd9144d58bb5dd15",
+        "advising:ib-transfer-credit-equivalency:e4208e20a854341c",
+        "advising:ib-transfer-credit-equivalency:ff62d418ea78af9d"
+      ]
+    }
+  },
+  "domains": {
+    "courses": {
+      "records": 2247,
+      "duplicate_ids": [],
+      "repeated_content_groups": [
+        [
+          "course:002245:ARTH-322:description",
+          "course:010480:ARTH-322:description"
+        ],
+        [
+          "course:003091:CS-450-475:description",
+          "course:003104:CS-450-475:description"
+        ],
+        [
+          "course:003355:MATH-450-475:description",
+          "course:003368:MATH-450-475:description"
+        ]
+      ]
+    },
+    "general-curriculum": {
+      "records": 116,
+      "duplicate_ids": [],
+      "repeated_content_groups": []
+    },
+    "programs": {
+      "records": 308,
+      "duplicate_ids": [],
+      "repeated_content_groups": []
+    }
+  },
+  "note": "Repeated course descriptions with different catalog course IDs are retained. Degree requirements already have a canonical preparer and source; reuse them. Program-specific first-year recommendations remain in program sources; the requested advising page adds general registration guidance."
+}

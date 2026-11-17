@@ -196,3 +196,10 @@ python3 scripts/prepare_advising_knowledge.py
 python3 scripts/embed_knowledge.py general-curriculum
 python3 scripts/index_knowledge.py general-curriculum
 ```
+
+After indexing, run `python3 -m scripts.verify_advising_knowledge` to compare
+stored documents/vectors against the prepared artifacts and run five semantic
+retrieval checks using the cached Nomic model. Results are saved to
+`reports/advising-verification.json`. Each requested source ranked first in
+its corresponding verification query. These smoke checks validate retrieval,
+not every possible advising question.

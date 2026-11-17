@@ -1,0 +1,170 @@
+{
+  "indexed_records": 116,
+  "documents_and_vectors_match": true,
+  "duplicate_ids": 0,
+  "missing_records": 0,
+  "stale_records": 0,
+  "retrieval_queries": [
+    {
+      "query": "What Gettysburg credit and curriculum requirement does AP Computer Science A satisfy?",
+      "expected_source": "ap-exam-equivalency",
+      "source_rank": 1,
+      "top_hits": [
+        {
+          "id": "advising:ap-exam-equivalency:fdf33d6024ac94ae",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/ap-exam-equivalency",
+          "distance": 0.1752954125404358
+        },
+        {
+          "id": "advising:ap-exam-equivalency:bfe9c66a63474b3d",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/ap-exam-equivalency",
+          "distance": 0.1802051067352295
+        },
+        {
+          "id": "curriculum:degree-requirements:8:the-gettysburg-curriculum",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/degree-requirements",
+          "distance": 0.18256819248199463
+        },
+        {
+          "id": "curriculum:degree-requirements:11:multiple-inquiries",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/degree-requirements",
+          "distance": 0.18735873699188232
+        },
+        {
+          "id": "curriculum:degree-requirements:9:guidelines",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/degree-requirements",
+          "distance": 0.1895582675933838
+        }
+      ]
+    },
+    {
+      "query": "What credit does IB Spanish B higher level with a score of 5 receive?",
+      "expected_source": "ib-transfer-credit-equivalency",
+      "source_rank": 1,
+      "top_hits": [
+        {
+          "id": "advising:ib-transfer-credit-equivalency:729adcd9ee15e48c",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/ib-transfer-credit-equivalency",
+          "distance": 0.2547665238380432
+        },
+        {
+          "id": "advising:first-year-advising-registration-guide:c40af006f26466ea",
+          "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/first-year-advising-registration-guide",
+          "distance": 0.2811293601989746
+        },
+        {
+          "id": "advising:ib-transfer-credit-equivalency:850d66dc8903aee9",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/ib-transfer-credit-equivalency",
+          "distance": 0.28663140535354614
+        },
+        {
+          "id": "advising:ib-transfer-credit-equivalency:99e9dde2f09a8455",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/ib-transfer-credit-equivalency",
+          "distance": 0.2935120463371277
+        },
+        {
+          "id": "advising:ib-transfer-credit-equivalency:266bf6eed2eb2aed",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/ib-transfer-credit-equivalency",
+          "distance": 0.29636138677597046
+        }
+      ]
+    },
+    {
+      "query": "When does the incoming Class of 2030 register for first semester courses?",
+      "expected_source": "first-year-advising-registration-guide",
+      "source_rank": 1,
+      "top_hits": [
+        {
+          "id": "advising:first-year-advising-registration-guide:e9f36db124f47b1f",
+          "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/first-year-advising-registration-guide",
+          "distance": 0.15952038764953613
+        },
+        {
+          "id": "advising:first-year-advising-registration-guide:a5238941ee6a5f54",
+          "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/first-year-advising-registration-guide",
+          "distance": 0.20929765701293945
+        },
+        {
+          "id": "advising:first-year-advising-registration-guide:2f8cf5ca565d362e",
+          "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/first-year-advising-registration-guide",
+          "distance": 0.213234543800354
+        },
+        {
+          "id": "advising:first-year-advising-registration-guide:14ba2580efd0f943",
+          "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/first-year-advising-registration-guide",
+          "distance": 0.22041165828704834
+        },
+        {
+          "id": "advising:first-year-advising-registration-guide:5118cab693f1cf52",
+          "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/first-year-advising-registration-guide",
+          "distance": 0.22141432762145996
+        }
+      ]
+    },
+    {
+      "query": "Who is my faculty advisor until I declare a major, and can sophomores change advisors?",
+      "expected_source": "academic-support/advising",
+      "source_rank": 1,
+      "top_hits": [
+        {
+          "id": "advising:academic-advising:1f8290f5dd39bfac",
+          "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/advising",
+          "distance": 0.1687791347503662
+        },
+        {
+          "id": "advising:academic-advising:a6d131d39f4be1e9",
+          "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/advising",
+          "distance": 0.23757725954055786
+        },
+        {
+          "id": "advising:first-year-advising-registration-guide:051f3fa8aa605f91",
+          "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/first-year-advising-registration-guide",
+          "distance": 0.27892255783081055
+        },
+        {
+          "id": "advising:academic-advising:8034acee32fc5556",
+          "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/advising",
+          "distance": 0.33510321378707886
+        },
+        {
+          "id": "advising:academic-advising:f931dcf8e721eeae",
+          "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/advising",
+          "distance": 0.3354368805885315
+        }
+      ]
+    },
+    {
+      "query": "How many course units and what GPA are required to graduate with a Bachelor of Arts?",
+      "expected_source": "degree-requirements",
+      "source_rank": 1,
+      "top_hits": [
+        {
+          "id": "curriculum:degree-requirements:1:credit-system",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/degree-requirements",
+          "distance": 0.22300302982330322
+        },
+        {
+          "id": "curriculum:degree-requirements:2:requirements-for-the-degree",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/degree-requirements",
+          "distance": 0.23513638973236084
+        },
+        {
+          "id": "curriculum:degree-requirements:8:the-gettysburg-curriculum",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/degree-requirements",
+          "distance": 0.28377068042755127
+        },
+        {
+          "id": "curriculum:degree-requirements:15:major-requirements",
+          "source_url": "https://www.gettysburg.edu/academics/curriculum/degree-requirements",
+          "distance": 0.2886804938316345
+        },
+        {
+          "id": "advising:first-year-advising-registration-guide:6ab929beaf196b13",
+          "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/first-year-advising-registration-guide",
+          "distance": 0.30419790744781494
+        }
+      ]
+    }
+  ],
+  "all_requested_sources_retrieved": true
+}
