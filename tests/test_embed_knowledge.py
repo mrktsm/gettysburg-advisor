@@ -47,6 +47,11 @@ class EmbedKnowledgeTests(unittest.TestCase):
               "metadata": {"document_type": "graduation_requirement"}}],
         )
         write_jsonl(
+            root / "passages/general-curriculum/advising.jsonl",
+            [{"id": "advising:sample", "text": "AP score policy",
+              "metadata": {"document_type": "exam_equivalency"}}],
+        )
+        write_jsonl(
             root / "passages/programs/programs-parents.jsonl",
             [{
                 "id": "parent:should-not-index",
@@ -101,7 +106,7 @@ class EmbedKnowledgeTests(unittest.TestCase):
                     record["id"]
                     for record in passages(root, domain="general-curriculum")
                 ],
-                ["curriculum:checksheet:1", "curriculum:degree:1"],
+                ["curriculum:checksheet:1", "curriculum:degree:1", "advising:sample"],
             )
 
     def test_unknown_domain_is_rejected(self):

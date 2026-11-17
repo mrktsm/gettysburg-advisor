@@ -30,6 +30,7 @@ Run from the repository root with Python 3 (standard library only):
 | `prepare_course_knowledge.py` | `passages/courses/courses.jsonl`, `passages/courses/reports/course-extraction-report.json` |
 | `prepare_checksheet_knowledge.py` | `passages/general-curriculum/checksheet.jsonl` |
 | `prepare_degree_requirements_knowledge.py` | `passages/general-curriculum/degree-requirements.jsonl` |
+| `prepare_advising_knowledge.py` | `passages/general-curriculum/advising.jsonl`, `reports/advising-preprocessing.json` |
 | `prepare_program_knowledge.py` | `passages/programs/programs.jsonl`, `passages/programs/programs-parents.jsonl`, `passages/programs/reports/programs-extraction-report.json` |
 
 Website scripts use saved sources offline. Add `--fetch` to refresh the raw
@@ -110,6 +111,7 @@ python3 scripts/prepare_program_knowledge.py
 python3 scripts/prepare_course_knowledge.py
 python3 scripts/prepare_checksheet_knowledge.py
 python3 scripts/prepare_degree_requirements_knowledge.py
+python3 scripts/prepare_advising_knowledge.py
 python3 scripts/embed_knowledge.py
 python3 scripts/embed_knowledge.py courses
 python3 scripts/embed_knowledge.py general-curriculum
@@ -130,11 +132,11 @@ Prefer the root `requirements-dev.txt` (includes Nomic and Chroma).
 |---|---|---|
 | `programs` (default) | `passages/programs/programs.jsonl` | `embeddings/programs/embeddings.jsonl` |
 | `courses` | `passages/courses/courses.jsonl` | `embeddings/courses/embeddings.jsonl` |
-| `general-curriculum` | `passages/general-curriculum/checksheet.jsonl` + `degree-requirements.jsonl` | `embeddings/general-curriculum/embeddings.jsonl` |
+| `general-curriculum` | `passages/general-curriculum/checksheet.jsonl` + `degree-requirements.jsonl` + `advising.jsonl` | `embeddings/general-curriculum/embeddings.jsonl` |
 
 Parents, experiment exports, and other domains stay out of each run. Passages
 use Nomic's `search_document` task. A question uses `search_query`. No API key.
-General-curriculum requires both prepared files. Its checklist and detailed
+General-curriculum requires all three prepared files. Its checklist and detailed
 policy passages retain their own source URLs and applicability metadata.
 
 `index_knowledge.py` indexes each domain into `vector-database/<domain>/chroma/`
@@ -155,4 +157,42 @@ way. SQLite is unchanged.
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_*knowledge.py'
+```
+
+## Advising and exam-credit sources
+
+`prepare_advising_knowledge.py` loads four readable sources from
+`sources/advising/` and emits 94 passages. Use `--fetch` to refresh from the
+public pages; `--from-cache` extracts HTML already in `cache/advising/`.
+Degree Requirements uses its existing preparer and canonical source, avoiding
+a second ingestion of the same page. Generate all three general-curriculum
+exports before embedding and indexing. The resulting collection has 116 records:
+five checksheet, 17 degree requirements, and 94 advising/exam-credit passages.
+
+Each AP/IB table row retains its column labels and the page's score policy.
+The 35 AP rows and 16 IB rows remain distinct, including both Music Theory
+equivalencies and language/major-credit caveats. Do not infer that the two
+Music Theory rows award two credits. Exam sources retain Modes of Inquiry
+terminology without assuming applicability to the newer curriculum.
+
+Every first-year guide passage identifies the Class of 2030. Dates and advisor
+contacts are source-time guidance, not live availability; the source's July
+14/15 differences are retained. Departmental links are preserved, but linked
+pages are not recursively fetched. Existing program-specific recommendations
+remain in the program collection.
+
+`audit_advising_knowledge.py --output knowledge/reports/advising-audit.json`
+opens SQLite read-only and checks IDs, repeated content, and source coverage.
+The baseline reports include three identical course-description pairs with
+distinct catalog course IDs; these are preserved. No duplicate IDs or repeated
+content were found in the baseline general-curriculum/program collections.
+Generated passages and vector dumps remain gitignored; readable sources,
+reports, and the built Chroma database are committed. Rebuild with:
+
+```sh
+python3 scripts/prepare_checksheet_knowledge.py
+python3 scripts/prepare_degree_requirements_knowledge.py
+python3 scripts/prepare_advising_knowledge.py
+python3 scripts/embed_knowledge.py general-curriculum
+python3 scripts/index_knowledge.py general-curriculum
 ```
