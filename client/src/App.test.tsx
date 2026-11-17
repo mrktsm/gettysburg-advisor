@@ -9,7 +9,7 @@ import { notifySessionExpired } from './session/sessionEvents';
 
 vi.mock('./config', () => ({ API_URL: '/api', USING_MOCK_BACKEND: false, SKIP_INTAKE: false }));
 vi.mock('./components/PrivacyNotice', () => ({ PrivacyGate: ({ children }: { children: ReactNode }) => children }));
-vi.mock('./components/Conversation', () => ({ Conversation: ({ turns, sessionActions }: { turns: Turn[]; sessionActions: ReactNode }) => <div data-testid="conversation">{turns.map((t) => <p key={t.user.id}>{t.user.content} {t.assistant?.content}</p>)}{sessionActions}</div> }));
+vi.mock('./components/Conversation', () => ({ Conversation: ({ turns }: { turns: Turn[] }) => <div data-testid="conversation">{turns.map((t) => <p key={t.user.id}>{t.user.content} {t.assistant?.content}</p>)}</div> }));
 vi.mock('./components/WelcomeScreen', () => ({ WelcomeScreen: () => <div data-testid="welcome">Welcome</div> }));
 vi.mock('./components/IntakeBoard', () => ({ IntakeBoard: () => null }));
 vi.mock('./components/PlanPdfButton', () => ({ PlanPdfButton: () => null }));
@@ -51,14 +51,4 @@ it('resets the UI on token replacement without inheriting the previous chat', as
   await waitFor(() => expect(screen.queryByTestId('conversation')).toBeNull());
   expect(screen.getByTestId('welcome')).toBeTruthy();
   expect(loadChat('replacement-session')?.messages ?? []).toEqual([]);
-});
-
-it('End session calls the backend and clears the conversation', async () => {
-  render(<App />);
-  await waitFor(() => expect(fetch).toHaveBeenCalled());
-  vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }));
-  act(() => screen.getByRole('button', { name: 'End session' }).click());
-  await waitFor(() => expect(getToken()).toBeNull());
-  await waitFor(() => expect(screen.queryByTestId('conversation')).toBeNull());
-  expect(vi.mocked(fetch).mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(true);
 });

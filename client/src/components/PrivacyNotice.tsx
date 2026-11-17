@@ -119,7 +119,7 @@ function NoticeDialog({ onContinue }: { onContinue: () => void }) {
         <div className="privacy-notice-body text-gburg-gray">
           <p>Anything you share here is self-reported; we don’t check it against any school record.</p>
           <p>Your conversation and course plan are temporarily saved in this browser tab so refreshing keeps them. Browsers may restore tab sessions.</p>
-          <p>Use End session to clear this tab’s saved state and delete your temporary profile. Conversations are not saved to the server database.</p>
+          <p>The app clears saved conversation and plan data when it detects that your session has expired or changed. Conversations are not saved to the server database.</p>
           <p>When you ask a question, only what that question needs is sent to the AI model that answers it.</p>
         </div>
         <div className="privacy-notice-actions">

@@ -4,7 +4,7 @@ import { notifySessionChanged } from './sessionEvents';
 /**
  * Where this tab's anonymous session lives: `sessionStorage`, not
  * `localStorage`. Reloads retain this tab's state; browser session restore
- * may also restore it. End session explicitly clears it.
+ * may also restore it. Session cleanup clears it.
  */
 const TOKEN_KEY = 'sessionToken';
 const ACK_KEY = 'privacyNoticeAcknowledged';

@@ -164,7 +164,7 @@ using tab-scoped `sessionStorage`. Messages, course cards, completed checkpoint
 IDs, selected sections, and week/alternative choices are restored. A reply
 interrupted by a reload appears stopped and can be retried explicitly.
 
-Use **End session** to clear the tab's saved data and delete the temporary
-backend profile/session. Browsers may restore tab sessions, so closing a tab is
-not a guaranteed deletion action. No `localStorage` or server-side transcript
-database is used. Mock/preview state stays separate.
+The app clears saved chat and plan state when the anonymous session expires or
+is replaced. Browsers may restore tab sessions, so closing a tab is not a
+guaranteed deletion action. No `localStorage` or server-side transcript database
+is used. Mock/preview state stays separate.

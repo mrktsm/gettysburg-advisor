@@ -208,7 +208,7 @@ Tests create temporary databases from database/schema.sql and need no scraped
 database or API credentials. A root `requirements-dev.txt` install already covers
 the full repository test suite.
 
-## Refresh retention and End session
+## Refresh retention and session cleanup
 
 The frontend saves versioned conversation and course-plan snapshots scoped to the
 anonymous session token in browser-tab `sessionStorage`; it does not use
@@ -217,14 +217,16 @@ completed checkpoint IDs, selected plan sections, week/alternative assignments,
 and applied plan-event IDs so removed courses stay removed after refresh.
 Mock and preview modes do not read or write real-session snapshots.
 
-Browser session restore may retain tab storage after closing/reopening a tab.
-Use **End session** to clear the saved conversation, plan, token, notice
-acknowledgment, and remembered export-email username. `DELETE /sessions` uses
-`X-Session-Id` and deletes the existing temporary session/student/profile rows.
-It is idempotent for an already-deleted token and rejects a missing token.
-Deletion failures leave the session available for retry; successful deletion
-returns the UI to the welcome/privacy flow for a fresh anonymous session.
-Existing idle-expiration behavior also clears local snapshots.
+The app clears saved conversation/plan state, the token, notice acknowledgment,
+and remembered export-email username when it detects an expired or replaced
+session. Browser session restore may retain tab storage after closing/reopening
+a tab, so closing a tab is not a guaranteed deletion action.
+
+`DELETE /sessions` remains available as a programmatic cleanup endpoint using
+`X-Session-Id`; the UI does not expose an End session button. It deletes the
+temporary session/student/profile rows, is idempotent for an already-deleted
+token, and rejects a missing token. Existing idle expiration also deletes
+backend temporary profile/session data.
 
 Expired server checkpoints still use the existing HTTP 409 fallback to bounded
 visible history. Server-native tool context remains temporary in-memory state

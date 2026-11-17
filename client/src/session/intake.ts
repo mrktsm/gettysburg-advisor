@@ -4,7 +4,7 @@ import { apiFetch } from '../lib/apiFetch';
  * for it — the intake board and "My Profile"'s export button both read and
  * write this same key — so typing it once (anywhere) means never retyping
  * it again this browser tab. `sessionStorage` only: never sent anywhere,
- * never server-side, and cleared by End session. Browser session restore
+ * never server-side, and cleared with the anonymous session. Browser session restore
  * may retain tab storage after a tab is closed. Wrapped in
  * try/catch: a private-browsing/storage-disabled edge case degrades to
  * "just type it," never a crash. */

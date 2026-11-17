@@ -32,7 +32,6 @@ function useMediaQuery(query: string) {
 
 type ConversationProps = {
   persistSession?: boolean;
-  sessionActions?: ReactNode;
   turns: Turn[];
   title: string;
   /** What the assistant is doing, while the newest reply has no words yet. */
@@ -109,7 +108,6 @@ type ConversationProps = {
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
 export function Conversation({
   persistSession = false,
-  sessionActions,
   turns,
   title,
   activity,
@@ -313,7 +311,6 @@ export function Conversation({
           >
             <div className="chat-actions">
               <PlanButton />
-              {sessionActions}
             </div>
             {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
                 anchor, and clear of the fade; pb leaves room for the composer floating over the bottom.
