@@ -23,17 +23,10 @@ export type Message = {
   role: Role;
   /** Stopped turns remain visible but are excluded from future model requests. */
   cancelled?: boolean;
-  /** A mechanical follow-up the student didn't type themselves (e.g. "Suggest more
-   * courses") — sent to the model exactly like any other message, but its own bubble
-   * isn't shown, so clicking the button reads as the existing list growing rather than
-   * a new question being asked. The assistant's own reply still shows normally. */
+  /** A mechanical follow-up the student didn't type themselves (e.g. the My Profile
+   * panel's close-triggered nudge) — sent to the model exactly like any other message,
+   * but its own bubble isn't shown. The assistant's own reply still shows normally. */
   silent?: boolean;
-  /** Set on the silent "Suggest more courses" ask specifically (a narrower
-   * marker than `silent` alone, which the profile-panel nudge also uses) —
-   * lets the UI show a loading spinner inside the scrollable recommendation
-   * list itself while this one request is in flight, instead of the usual
-   * thinking indicator. */
-  moreCourses?: boolean;
   /** Server checkpoint after a completed reply; tool evidence stays on the server. */
   contextId?: string;
   /** All of the message's text, which is what gets sent back as history. */

@@ -120,13 +120,12 @@ export function useChat(client: ChatClient, initialMessages: Message[] = [], onP
   );
 
   const send = useCallback(
-    (text: string, about?: CourseRef, options?: { silent?: boolean; moreCourses?: boolean }) => {
+    (text: string, about?: CourseRef, options?: { silent?: boolean }) => {
       const content = text.trim();
       if (!content || requestRef.current) return;
 
       void run([...messagesRef.current, {
-        id: newId(), role: 'user', content, ...(about && { about }),
-        ...(options?.silent && { silent: true }), ...(options?.moreCourses && { moreCourses: true }),
+        id: newId(), role: 'user', content, ...(about && { about }), ...(options?.silent && { silent: true }),
       }]);
     },
     [run],

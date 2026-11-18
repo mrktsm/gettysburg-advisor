@@ -234,9 +234,9 @@ function ProgressProgram({ program }: { program: PdfProgramProgress }) {
 
 /** Graduation progress (FR-37): the Gettysburg Curriculum, plus every declared major/minor,
  * already filtered and flattened by `buildPdfProgress` before this ever sees it. Its own
- * page(s), ahead of the term-by-term plan, since it's evaluated against the saved profile
- * rather than anything in the plan itself. Omitted entirely when there's nothing to show
- * (a profile-less session, or every fetch failing) rather than an empty page. */
+ * page(s), after the term-by-term plan — the plan itself is what the student asked to print,
+ * this is supporting context. Omitted entirely when there's nothing to show (a profile-less
+ * session, or every fetch failing) rather than an empty page. */
 function ProgressPage({ plan }: { plan: PdfPlan }) {
   if (plan.progress.length === 0) return null;
   return (
@@ -274,7 +274,6 @@ function RunningParts({ plan }: { plan: PdfPlan }) {
 export function PlanDocument({ plan }: { plan: PdfPlan }) {
   return (
     <Document title="Course plan" author="Gettysburg College course advisor" subject="Planned courses by semester">
-      <ProgressPage plan={plan} />
       {plan.terms.length === 0 && (
         <Page size="LETTER" style={styles.page}>
           <RunningParts plan={plan} />
@@ -302,6 +301,7 @@ export function PlanDocument({ plan }: { plan: PdfPlan }) {
           <CardGroup title="Alternatives" hint="Backups, not on the weekly schedule" courses={term.alternatives} taking={false} />
         </Page>
       ))}
+      <ProgressPage plan={plan} />
     </Document>
   );
 }

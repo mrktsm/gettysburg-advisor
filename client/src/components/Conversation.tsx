@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { Award, BookMarked, ChevronLeft, ChevronRight, GraduationCap, UserRound } from 'lucide-react';
+import { Award, BookMarked, GraduationCap, UserRound } from 'lucide-react';
 import type { Turn } from '../types';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
@@ -38,7 +38,7 @@ type ConversationProps = {
   error: string | null;
   onRetry: () => void;
   /** Sends a follow-up question on the student's behalf, e.g. from a course row. */
-  onAsk: (text: string, options?: { silent?: boolean; moreCourses?: boolean }) => void;
+  onAsk: (text: string, options?: { silent?: boolean }) => void;
   onEdit: (id: string, text: string) => void;
   isStreaming: boolean;
   /** Attaches a course to the composer's next message, or clears it. */
@@ -147,10 +147,6 @@ export function Conversation({
   const curriculumTriggerRef = useRef<HTMLButtonElement>(null);
   const majorTriggerRef = useRef<HTMLButtonElement>(null);
   const minorTriggerRef = useRef<HTMLButtonElement>(null);
-  // The student's own preference for the top-left trigger pill stack — collapsed to icon-only
-  // circles, or expanded with their labels (the default). Independent of, and overridden by,
-  // the automatic collapse below while "Your Plan" is open.
-  const [triggersCollapsed, setTriggersCollapsed] = useState(false);
   const turnCount = turns.length;
   // Bumps on every save (a fresh `intake_profiles` row, server-side) —
   // `DegreeProgressPanel`'s live-refresh effect keys on this, not on
@@ -174,12 +170,6 @@ export function Conversation({
   const latestCourseCardKey = courseCardKeys[courseCardKeys.length - 1] ?? null;
   const allRecommendedCourses = turns.flatMap(({ assistant }) =>
     (assistant?.parts ?? []).flatMap((part) => (part.type === 'courses' ? part.courses : [])));
-  // True for exactly the duration of a "Suggest more courses" request: the newest turn's
-  // own user message carries the `moreCourses` marker set by that button (see
-  // `CourseRecommendations`), and `isStreaming` alone bounds how long this stays true —
-  // nothing else can be in flight at the same time, since the composer and every ask
-  // action are disabled until the current reply finishes.
-  const loadingMoreCourses = isStreaming && Boolean(turns[turnCount - 1]?.user.moreCourses);
   const isWideLayout = useMediaQuery(WIDE_QUERY);
   // Any right-edge panel being open narrows the conversation column on a
   // wide layout (spec-3-2 amendment) — mutually exclusive upstream, so only
@@ -212,13 +202,8 @@ export function Conversation({
   // Put each new question at the top of the view, with room below it for the reply. The view
   // then stays put while the reply streams in, so it reads from the top like a page; once it
   // runs past the composer, the student scrolls when they're ready rather than chasing the text.
-  // Skipped for a "Suggest more courses" follow-up: the student is already looking at the
-  // scrollable list when they click it, and jumping to the new (silent, invisible) turn at the
-  // top would yank the view away from it — the appended cards show up right where they are.
   useLayoutEffect(() => {
-    if (turns[turnCount - 1]?.user.moreCourses) return;
     lastTurnRef.current?.scrollIntoView({ block: 'start' });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turnCount]);
 
   return (
@@ -264,15 +249,14 @@ export function Conversation({
           const narrowed = panel === 'side' || (rightPanelOpen && isWideLayout);
           // The room on the left is for the top-left triggers, so it goes when they're hidden.
           const clearTriggers = narrowed && !SKIP_INTAKE;
-          // "Your Plan" is the one panel that forces the trigger stack to collapse, regardless of
-          // the student's own `triggersCollapsed` preference — it already competes hardest for
-          // width (the widest of the side panels), so freeing the space is worth more there than
-          // leaving the student's manual choice untouched. `kind` (not `panel`) is checked because
-          // the plan can also render as a bottom sheet on narrow screens, where this doesn't apply.
-          const planForcesCollapse = kind === 'plan';
-          const triggersShowCollapsed = triggersCollapsed || planForcesCollapse;
+          // "Your Plan" collapses the trigger stack to icon-only circles for exactly as long as
+          // it's open, reopening the moment it closes — it already competes hardest for width (the
+          // widest of the side panels), so freeing the space is worth it. No manual toggle: this is
+          // the only thing that ever collapses them. `kind` (not `panel`) is checked because the
+          // plan can also render as a bottom sheet on narrow screens, where this doesn't apply.
+          const showCollapsed = kind === 'plan';
           // Only `md:pl-16` of clearance is needed once the pills are down to icon-only circles.
-          const triggerClearance = triggersShowCollapsed ? 'md:pl-16' : 'md:pl-60';
+          const triggerClearance = showCollapsed ? 'md:pl-16' : 'md:pl-60';
           return (
           <>
             {/* Always visible whenever the conversation is on screen, regardless of whether a
@@ -285,10 +269,10 @@ export function Conversation({
                   type="button"
                   onClick={onOpenProfilePanel}
                   aria-expanded={profilePanelOpen}
-                  className={cn('profile-trigger', triggersShowCollapsed && 'profile-trigger-collapsed')}
+                  className={cn('profile-trigger', showCollapsed && 'profile-trigger-collapsed')}
                 >
                   <UserRound aria-hidden="true" />
-                  <span className={triggersShowCollapsed ? 'sr-only' : undefined}>
+                  <span className={showCollapsed ? 'sr-only' : undefined}>
                     {profileName ? `${profileName}'s Profile` : 'My Profile'}
                   </span>
                 </button>
@@ -300,42 +284,30 @@ export function Conversation({
                   type="button"
                   onClick={onOpenCurriculumPanel}
                   aria-expanded={curriculumPanelOpen}
-                  className={cn('profile-trigger', triggersShowCollapsed && 'profile-trigger-collapsed')}
+                  className={cn('profile-trigger', showCollapsed && 'profile-trigger-collapsed')}
                 >
                   <GraduationCap aria-hidden="true" />
-                  <span className={triggersShowCollapsed ? 'sr-only' : undefined}>Gettysburg Curriculum</span>
+                  <span className={showCollapsed ? 'sr-only' : undefined}>Gettysburg Curriculum</span>
                 </button>
                 <button
                   ref={majorTriggerRef}
                   type="button"
                   onClick={onOpenMajorPanel}
                   aria-expanded={majorPanelOpen}
-                  className={cn('profile-trigger', triggersShowCollapsed && 'profile-trigger-collapsed')}
+                  className={cn('profile-trigger', showCollapsed && 'profile-trigger-collapsed')}
                 >
                   <Award aria-hidden="true" />
-                  <span className={triggersShowCollapsed ? 'sr-only' : undefined}>Major Progress</span>
+                  <span className={showCollapsed ? 'sr-only' : undefined}>Major Progress</span>
                 </button>
                 <button
                   ref={minorTriggerRef}
                   type="button"
                   onClick={onOpenMinorPanel}
                   aria-expanded={minorPanelOpen}
-                  className={cn('profile-trigger', triggersShowCollapsed && 'profile-trigger-collapsed')}
+                  className={cn('profile-trigger', showCollapsed && 'profile-trigger-collapsed')}
                 >
                   <BookMarked aria-hidden="true" />
-                  <span className={triggersShowCollapsed ? 'sr-only' : undefined}>Minor Progress</span>
-                </button>
-                {/* The student's own collapse/expand preference — disabled while "Your Plan" is
-                    forcing it anyway, so there's nothing for a click to actually do. */}
-                <button
-                  type="button"
-                  onClick={() => setTriggersCollapsed((current) => !current)}
-                  disabled={planForcesCollapse}
-                  aria-pressed={triggersShowCollapsed}
-                  aria-label={triggersShowCollapsed ? 'Expand the profile triggers' : 'Collapse the profile triggers'}
-                  className="profile-triggers-toggle"
-                >
-                  {triggersShowCollapsed ? <ChevronRight aria-hidden="true" /> : <ChevronLeft aria-hidden="true" />}
+                  <span className={showCollapsed ? 'sr-only' : undefined}>Minor Progress</span>
                 </button>
               </div>
             )}
@@ -394,7 +366,6 @@ export function Conversation({
                     isStreaming={isStreaming}
                     latestCourseCardKey={latestCourseCardKey}
                     allRecommendedCourses={allRecommendedCourses}
-                    loadingMoreCourses={loadingMoreCourses}
                     profileIncomplete={profileIncomplete}
                     onCompleteProfile={onCompleteProfile}
                     onProfileSaved={onProfileSaved}

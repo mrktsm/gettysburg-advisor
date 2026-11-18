@@ -97,20 +97,19 @@ describe('editing user messages', () => {
 });
 
 describe('send options', () => {
-  it('tags the created message with silent and moreCourses when passed', async () => {
+  it('tags the created message with silent when passed', async () => {
     const { client, requests } = controlledClient();
     const { result } = renderHook(() => useChat(client));
-    act(() => result.current.send('Can you suggest more courses?', undefined, { silent: true, moreCourses: true }));
-    expect(result.current.messages[0]).toMatchObject({ content: 'Can you suggest more courses?', silent: true, moreCourses: true });
+    act(() => result.current.send('(I just updated my profile in the My Profile panel.)', undefined, { silent: true }));
+    expect(result.current.messages[0]).toMatchObject({ content: '(I just updated my profile in the My Profile panel.)', silent: true });
     await act(async () => requests[0].next.resolve(undefined));
   });
 
-  it('omits both flags for an ordinary typed message', async () => {
+  it('omits the flag for an ordinary typed message', async () => {
     const { client, requests } = controlledClient();
     const { result } = renderHook(() => useChat(client));
     act(() => result.current.send('Suggest some courses'));
     expect(result.current.messages[0].silent).toBeUndefined();
-    expect(result.current.messages[0].moreCourses).toBeUndefined();
     await act(async () => requests[0].next.resolve(undefined));
   });
 });

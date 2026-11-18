@@ -44,32 +44,10 @@ describe('CourseRecommendations (FR-45/47)', () => {
     expect(list?.className).toContain('course-list-scroll');
   });
 
-  it('always shows "Suggest more courses", even with just one card, sent silently', () => {
+  it('always shows "Suggest more courses", even with just one card, as an ordinary visible ask', () => {
     const { onAsk } = renderList([card('CS 1')]);
     const button = screen.getByRole('button', { name: /Suggest more courses/ });
     fireEvent.click(button);
-    expect(onAsk).toHaveBeenCalledWith(
-      'Can you suggest more courses for Fall 2026?',
-      { silent: true, moreCourses: true },
-    );
-  });
-
-  it('shows a spinner as the list\'s own last row while loading, and disables the button', () => {
-    render(
-      <CoursePanelContext.Provider value={mockPanel}>
-        <CourseRecommendations courses={[card('CS 1')]} onAsk={vi.fn()} loading />
-      </CoursePanelContext.Provider>,
-    );
-    const list = screen.getByText('CS 1 title').closest('ul');
-    expect(list?.textContent).toContain('Finding more courses');
-    const button = screen.getByRole('button', { name: /Suggest more courses/ }) as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
-  });
-
-  it('shows no spinner and an enabled button when not loading', () => {
-    renderList([card('CS 1')]);
-    expect(screen.queryByText('Finding more courses…')).toBeNull();
-    const button = screen.getByRole('button', { name: /Suggest more courses/ }) as HTMLButtonElement;
-    expect(button.disabled).toBe(false);
+    expect(onAsk).toHaveBeenCalledWith('Can you suggest more courses for Fall 2026?');
   });
 });

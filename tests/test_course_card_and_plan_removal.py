@@ -6,6 +6,22 @@ from server.services.course_cards import build_plan_removals
 from test_course_list_services import CourseListFixture
 
 
+class ShowCourseCardAlwaysCalledPromptTests(unittest.TestCase):
+    """A repeat single-course question later in the same conversation still needs its own
+    show_course_card call — answering from reused evidence doesn't excuse skipping it."""
+
+    def test_the_model_is_told_to_call_it_every_time_not_just_the_first(self):
+        from server.llm.prompt import SYSTEM_INSTRUCTION
+        flat = " ".join(SYSTEM_INSTRUCTION.split()).lower()
+        for rule in (
+            "call show_course_card every single time this situation comes up",
+            "it only excuses looking the course up again, never excuses the card",
+            "answering a single-course question in text alone, with no card, is a bug",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule.lower(), flat)
+
+
 class ShowCourseCardToolTests(CourseListFixture, unittest.TestCase):
     def test_dispatch_and_split_produces_a_single_course_card_event(self):
         result = execute_tool("show_course_card", {

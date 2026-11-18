@@ -285,22 +285,6 @@
 .course-list-more svg { width: 16px; height: 16px; }
 .course-list-more:hover { background: rgb(4 51 113 / 5%); }
 .course-list-more:focus-visible { outline: 2px solid #043371; outline-offset: -2px; }
-.course-list-more:disabled { color: #9a9a9a; cursor: default; }
-.course-list-more:disabled:hover { background: none; }
-
-/* The "Suggest more courses" loading state (FR-47 amendment): a spinner as the scrollable
-   list's own last row, in place of the chat's usual thinking indicator — feedback for this
-   one request stays inside the scrollable container it's about to add cards to. */
-.course-list-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 16px 24px;
-  color: #747474;
-  font-size: 14px;
-}
-.course-list-loading svg { width: 16px; height: 16px; }
 
 .course-row { position: relative; /* Clear of the top fade and the composer floating over the bottom. */ scroll-margin: 96px 0 200px; }
 .course-row + .course-row::before { content: ''; position: absolute; top: 0; right: 24px; left: 24px; height: 1px; background: #ededeb; }
@@ -572,11 +556,11 @@
    breakpoint, same non-modal-side / modal-sheet convention.
 
    The four trigger pills (My Profile, Gettysburg Curriculum, Major/Minor
-   Progress) and the collapse toggle all live in one flex-column container
-   (`.profile-triggers`) rather than each being independently `position:
-   fixed` with a hardcoded `top` offset — collapsing is then just a class
-   on the container, with the pills reflowing via `gap` instead of every
-   one needing its own recalculated offset. */
+   Progress) live in one flex-column container (`.profile-triggers`)
+   rather than each being independently `position: fixed` with a
+   hardcoded `top` offset — collapsing (while "Your Plan" is open) is
+   then just a class on each pill, reflowing via the container's own
+   `gap` instead of every one needing its own recalculated offset. */
 .profile-triggers {
   position: fixed;
   top: calc(20px + env(safe-area-inset-top));
@@ -606,27 +590,11 @@
 .profile-trigger:focus-visible { outline: 2px solid theme('colors.gburg.blue'); outline-offset: 2px; }
 .profile-trigger svg { width: 18px; height: 18px; flex: none; }
 
-/* Collapsed (manually, or automatically while "Your Plan" is open): each
-   pill shrinks to its icon alone, in a 40px circle; the label stays in
-   the DOM for screen readers (`sr-only`) rather than being removed. */
+/* Collapsed automatically while "Your Plan" is open: each pill shrinks to its
+   icon alone, in a 40px circle, and reopens the moment the plan panel closes
+   -- the label stays in the DOM for screen readers (`sr-only`) rather than
+   being removed. */
 .profile-trigger-collapsed { width: 40px; padding: 0; justify-content: center; }
-
-.profile-triggers-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 8%), 0 0 0 1px rgb(0 0 0 / 6%);
-  color: theme('colors.gburg.gray');
-  transition: background-color 150ms;
-}
-.profile-triggers-toggle:hover { background: #f7f7f6; }
-.profile-triggers-toggle:focus-visible { outline: 2px solid theme('colors.gburg.blue'); outline-offset: 2px; }
-.profile-triggers-toggle:disabled { opacity: 0.4; }
-.profile-triggers-toggle svg { width: 16px; height: 16px; }
 
 :root { --profile-panel-width: clamp(380px, 32vw, 480px); }
 .profile-panel {
