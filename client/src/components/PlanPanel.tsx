@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useDragControls } from 'framer-motion';
-import { AlignLeft, Check, ArrowUpToLine, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
+import { AlignLeft, Check, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
 import { byTermDate, conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
 import { shortSchedule, weekdays } from '../chat/schedule';
@@ -231,7 +231,6 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
                 opened={popover?.id === entry.course.id}
                 onOpen={(anchor) => openCourse(entry.course.id, anchor)}
                 onSection={(section) => chooseSection(entry.course.id, section)}
-                onMove={(slot) => moveInPlan(entry.course.id, slot)}
                 onRemove={() => removeFromPlan(entry.course.id)}
                 dragging={drag?.entry.course.id === entry.course.id}
                 onGrab={(event) => grab(event, entry)}
@@ -272,7 +271,6 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
                   opened={popover?.id === entry.course.id}
                   onOpen={(anchor) => openCourse(entry.course.id, anchor)}
                   onSection={(section) => chooseSection(entry.course.id, section)}
-                  onMove={(slot) => moveInPlan(entry.course.id, slot)}
                   onRemove={() => removeFromPlan(entry.course.id)}
                   dragging={drag?.entry.course.id === entry.course.id}
                   onGrab={(event) => grab(event, entry)}
@@ -294,7 +292,6 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
           anchor={popover.anchor}
           color={opened.slot === 'week' ? colorOf(opened) : undefined}
           overlaps={conflictsFor(opened, week).map((conflict) => conflict.with.course.code)}
-          onMove={(slot) => moveInPlan(opened.course.id, slot)}
           onRemove={() => {
             removeFromPlan(opened.course.id);
             setPopover(null);
@@ -680,7 +677,6 @@ type RowProps = {
   opened: boolean;
   onOpen: (anchor: HTMLElement) => void;
   onSection: (section: string) => void;
-  onMove: (slot: Slot) => void;
   onRemove: () => void;
   /** It's being dragged, and pressing it starts that (see usePlanDrag). */
   dragging: boolean;
@@ -688,12 +684,11 @@ type RowProps = {
 };
 
 /** One course in the plan, like a section row in course details, with its calendar color beside it. */
-function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, onSection, onMove, onRemove, dragging, onGrab }: RowProps) {
+function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, onSection, onRemove, dragging, onGrab }: RowProps) {
   const { course } = entry;
   const section = sectionOf(entry);
   const meetings = meetingsOf(entry);
   const status = section && availability(section);
-  const onWeek = entry.slot === 'week';
 
   return (
     <li
@@ -723,11 +718,6 @@ function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, onSectio
         </p>
       </div>
       <div className="plan-row-tools">
-        {!onWeek && (
-          <button type="button" title="Add to your week" aria-label={`Add ${course.code} to your week`} onClick={() => onMove('week')} className="course-panel-close">
-            <ArrowUpToLine aria-hidden="true" />
-          </button>
-        )}
         <button type="button" title="Remove from plan" aria-label={`Remove ${course.code} from plan`} onClick={onRemove} className="course-panel-close">
           <Trash2 aria-hidden="true" />
         </button>
@@ -741,16 +731,15 @@ type PopoverProps = {
   anchor: HTMLElement;
   color?: Block['color'];
   overlaps: string[];
-  onMove: (slot: Slot) => void;
   onRemove: () => void;
   onClose: () => void;
 };
 
 /**
  * A planned course's details in a card beside the title or block that opened it: when and where it
- * meets, who teaches it, seats, overlaps, and prerequisites, with moving and removing it at the top.
+ * meets, who teaches it, seats, overlaps, and prerequisites, with removing it at the top.
  */
-function PlanCoursePopover({ entry, anchor, color, overlaps, onMove, onRemove, onClose }: PopoverProps) {
+function PlanCoursePopover({ entry, anchor, color, overlaps, onRemove, onClose }: PopoverProps) {
   const { course } = entry;
   const section = sectionOf(entry);
   const status = section && availability(section);
@@ -759,11 +748,6 @@ function PlanCoursePopover({ entry, anchor, color, overlaps, onMove, onRemove, o
   return (
     <CoursePopover anchor={anchor} labelledBy={`plan-pop-${course.id}`} onClose={onClose}>
       <div className="plan-pop-tools">
-        {!onWeek && (
-          <button type="button" title="Add to your week" aria-label={`Add ${course.code} to your week`} onClick={() => onMove('week')} className="course-panel-close">
-            <ArrowUpToLine aria-hidden="true" />
-          </button>
-        )}
         <button type="button" title="Remove from plan" aria-label={`Remove ${course.code} from plan`} onClick={onRemove} className="course-panel-close">
           <Trash2 aria-hidden="true" />
         </button>
