@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { AlignLeft, ArrowDownToLine, Check, ArrowUpToLine, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
-import { byTermDate, conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, WEEK_SIZE, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
+import { byTermDate, conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
 import { shortSchedule, weekdays } from '../chat/schedule';
 import { availability } from '../chat/seats';
 import { cn } from '../lib/utils';
@@ -201,8 +201,7 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
         <div data-drop="week" className={cn('plan-drop', dragged?.slot === 'alternative' && dragTo === 'week' && 'plan-drop-on')}>
         <h3 id="plan-week-label" className="plan-pane-label">
           Your week
-          {/* Out of a usual load; past it, just the count, since more is allowed. */}
-          <span>{week.length > WEEK_SIZE ? `${week.length} courses` : `${week.length} of ${WEEK_SIZE}`}</span>
+          <span>{week.length === 1 ? '1 course' : `${week.length} courses`}</span>
         </h3>
 
         {overlaps.map((overlap) => {
@@ -259,7 +258,9 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
             className={cn('plan-alternatives plan-drop', dragged?.slot === 'week' && dragTo === 'alternative' && 'plan-drop-on')}
           >
             <h4 id="plan-alternatives" className="plan-group-label">
-              Alternatives {alternatives.length > 0 && <span>{alternatives.length}</span>}
+              Alternatives {alternatives.length > 0 && (
+                <span>{alternatives.length === 1 ? '1 course' : `${alternatives.length} courses`}</span>
+              )}
             </h4>
             {alternatives.length > 0 ? (
               <p className="plan-group-hint">Drag one into your week to try it.</p>
