@@ -888,12 +888,14 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 /* Only the list itself lights up, not its heading; the whole group still takes the drop. */
 .plan-drop .plan-rows { border-radius: 16px; padding: 4px; transition: background-color 150ms, box-shadow 150ms; }
 .plan-drop-on .plan-rows { background: #f1f5fc; box-shadow: 0 0 0 4px #f1f5fc; }
-/* With no alternatives yet, an empty slot about a row tall to drop into. */
+/* Always-visible drop target under each plan list (week and alternatives). */
 .plan-drop-slot {
   display: flex; align-items: center; justify-content: center; min-height: 84px; margin: 10px 0 2px;
   border: 1.5px dashed #d4d7dc; border-radius: 14px; color: #8a8a87; font-size: 14.5px;
+  text-align: center; text-wrap: balance;
   transition: border-color 150ms, background-color 150ms, color 150ms;
 }
+.plan-rows + .plan-drop-slot { margin-top: 8px; }
 .plan-drop-on .plan-drop-slot { border-color: rgb(59 130 246 / 55%); background: #f1f5fc; color: #043371; }
 .plan-week { transition: box-shadow 150ms; }
 .plan-week-dropping .plan-week { box-shadow: inset 0 0 0 2px rgb(59 130 246 / 35%); }

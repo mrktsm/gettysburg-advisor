@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useDragControls } from 'framer-motion';
+import { motion, useDragControls } from 'framer-motion';
 import { AlignLeft, ArrowDownToLine, Check, ArrowUpToLine, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
 import { byTermDate, conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
@@ -219,9 +219,6 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
           );
         })}
 
-        {entries.length === 0 && (
-          <p className="course-panel-muted">Nothing here yet. Add courses with the + beside any course the advisor suggests.</p>
-        )}
         {week.length > 0 && (
           <ul className="plan-rows">
             {week.map((entry) => (
@@ -242,32 +239,29 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
             ))}
           </ul>
         )}
+        {/* Always visible so the week reads as a drop target, empty or not. */}
+        <p className="plan-drop-slot">
+          {week.length === 0
+            ? 'Drop courses here for your week'
+            : 'Drop here to put it on your week'}
+        </p>
         </div>
-        {/* While a week course is dragged, the alternatives are there to drop it in even when empty. */}
-        <AnimatePresence initial={false}>
-        {(alternatives.length > 0 || dragged?.slot === 'week') && (
-          <motion.section
-            key="alternatives"
-            data-drop="alternative"
-            aria-labelledby="plan-alternatives"
-            // Its gap above opens with it, so the list under the week doesn't jump.
-            initial={{ opacity: 0, height: 0, marginTop: 0 }}
-            animate={{ opacity: 1, height: 'auto', marginTop: 18 }}
-            exit={{ opacity: 0, height: 0, marginTop: 0 }}
-            transition={{ duration: 0.22, ease: EASE }}
-            className={cn('plan-alternatives plan-drop', dragged?.slot === 'week' && dragTo === 'alternative' && 'plan-drop-on')}
-          >
-            <h4 id="plan-alternatives" className="plan-group-label">
-              Alternatives {alternatives.length > 0 && (
-                <span>{alternatives.length === 1 ? '1 course' : `${alternatives.length} courses`}</span>
-              )}
-            </h4>
-            {alternatives.length > 0 ? (
-              <p className="plan-group-hint">Drag one into your week to try it.</p>
-            ) : (
-              <p className="plan-drop-slot">Drop here to keep it as a backup</p>
+        {/* Always shown — same dashed drop target as the week, so backups stay discoverable. */}
+        <section
+          data-drop="alternative"
+          aria-labelledby="plan-alternatives"
+          className={cn('plan-alternatives plan-drop', dragged?.slot === 'week' && dragTo === 'alternative' && 'plan-drop-on')}
+        >
+          <h4 id="plan-alternatives" className="plan-group-label">
+            Alternatives {alternatives.length > 0 && (
+              <span>{alternatives.length === 1 ? '1 course' : `${alternatives.length} courses`}</span>
             )}
-            {alternatives.length > 0 && <ul className="plan-rows">
+          </h4>
+          {alternatives.length > 0 && (
+            <p className="plan-group-hint">Drag one into your week to try it.</p>
+          )}
+          {alternatives.length > 0 && (
+            <ul className="plan-rows">
               {alternatives.map((entry) => (
                 <PlanRow
                   key={entry.course.id}
@@ -277,17 +271,17 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
                   highlighted={highlight === entry.course.id}
                   opened={popover?.id === entry.course.id}
                   onOpen={(anchor) => openCourse(entry.course.id, anchor)}
-                    onSection={(section) => chooseSection(entry.course.id, section)}
+                  onSection={(section) => chooseSection(entry.course.id, section)}
                   onMove={(slot) => moveInPlan(entry.course.id, slot)}
                   onRemove={() => removeFromPlan(entry.course.id)}
                   dragging={drag?.entry.course.id === entry.course.id}
                   onGrab={(event) => grab(event, entry)}
                 />
               ))}
-            </ul>}
-          </motion.section>
-        )}
-        </AnimatePresence>
+            </ul>
+          )}
+          <p className="plan-drop-slot">Drop here to keep it as a backup</p>
+        </section>
       </section>
       </div>
 
