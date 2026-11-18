@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useDragControls } from 'framer-motion';
-import { AlignLeft, ArrowDownToLine, Check, ArrowUpToLine, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
+import { AlignLeft, Check, ArrowUpToLine, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
 import { byTermDate, conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
 import { shortSchedule, weekdays } from '../chat/schedule';
@@ -723,11 +723,7 @@ function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, onSectio
         </p>
       </div>
       <div className="plan-row-tools">
-        {onWeek ? (
-          <button type="button" title="Make it an alternative" aria-label={`Make ${course.code} an alternative`} onClick={() => onMove('alternative')} className="course-panel-close">
-            <ArrowDownToLine aria-hidden="true" />
-          </button>
-        ) : (
+        {!onWeek && (
           <button type="button" title="Add to your week" aria-label={`Add ${course.code} to your week`} onClick={() => onMove('week')} className="course-panel-close">
             <ArrowUpToLine aria-hidden="true" />
           </button>
@@ -763,11 +759,7 @@ function PlanCoursePopover({ entry, anchor, color, overlaps, onMove, onRemove, o
   return (
     <CoursePopover anchor={anchor} labelledBy={`plan-pop-${course.id}`} onClose={onClose}>
       <div className="plan-pop-tools">
-        {onWeek ? (
-          <button type="button" title="Make it an alternative" aria-label={`Make ${course.code} an alternative`} onClick={() => onMove('alternative')} className="course-panel-close">
-            <ArrowDownToLine aria-hidden="true" />
-          </button>
-        ) : (
+        {!onWeek && (
           <button type="button" title="Add to your week" aria-label={`Add ${course.code} to your week`} onClick={() => onMove('week')} className="course-panel-close">
             <ArrowUpToLine aria-hidden="true" />
           </button>
