@@ -89,6 +89,41 @@ class KnowledgeSearchTests(unittest.TestCase):
         self.assertEqual(result["matches"][0]["distance"], 0.1)
         self.assertEqual(result["matches"][2]["degree"], "BS")
 
+    def test_carries_the_source_url_for_citing_and_none_when_there_is_no_scraped_page(self):
+        programs = FakeCollection(
+            ["program:cs:bs"],
+            {
+                "ids": [["program:cs:bs"]],
+                "documents": [["Fifteen courses are required for the BS."]],
+                "metadatas": [[{
+                    "title": "Computer Science BS",
+                    "source_url": "https://www.gettysburg.edu/academics/all-programs/computer-science",
+                }]],
+                "distances": [[0.1]],
+            },
+        )
+        # "courses" is sourced from the SQLite catalog, not a scraped page -- no source_url at all.
+        courses = FakeCollection(
+            ["course:cs-216"],
+            {
+                "ids": [["course:cs-216"]],
+                "documents": [["Trees, graphs, and asymptotic analysis."]],
+                "metadatas": [[{"title": "Data Structures"}]],
+                "distances": [[0.2]],
+            },
+        )
+        result = search_knowledge(
+            "What does the CS BS need?",
+            embed_text=fake_embed,
+            collections={"programs": programs, "courses": courses},
+        )
+        by_domain = {match["domain"]: match for match in result["matches"]}
+        self.assertEqual(
+            by_domain["programs"]["source_url"],
+            "https://www.gettysburg.edu/academics/all-programs/computer-science",
+        )
+        self.assertIsNone(by_domain["courses"]["source_url"])
+
     def test_dedupes_and_caps_results(self):
         # Same id from two domains should appear once (best distance wins order)
         programs = FakeCollection(

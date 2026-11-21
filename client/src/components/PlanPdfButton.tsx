@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { FileText, Loader2 } from 'lucide-react';
 import { useCoursePanel } from '../chat/coursePanel';
+import { buildPdfProgress } from '../chat/planPdf';
 import { savePdf } from '../pdf/savePdf';
 import { sendPlanPdfEmail } from '../session/intake';
+import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../session/degreeProgress';
 import { PlanPdfPreview } from './PlanPdfPreview';
 
 type PlanPdfButtonProps = {
@@ -43,8 +45,27 @@ export function PlanPdfButton({ studentName = null, hasProfile = false }: PlanPd
     setBusy(true);
     setError(null);
     try {
+      // Nothing to fetch for a profile-less session (preview mode included) — every
+      // one of these would just come back `no_profile`/`not_applicable` anyway. A
+      // genuine fetch failure here degrades to an empty progress section rather
+      // than blocking the plan PDF the student actually asked for.
+      let progress: ReturnType<typeof buildPdfProgress> = [];
+      if (hasProfile) {
+        try {
+          const [curriculumResult, majorResult, minorResult] = await Promise.all([
+            fetchDegreeProgress('curriculum'), fetchMajorProgress(), fetchMinorProgress(),
+          ]);
+          progress = buildPdfProgress(
+            curriculumResult.status === 'ok' ? curriculumResult.programs : [],
+            majorResult.status === 'ok' ? majorResult.programs : [],
+            minorResult.status === 'ok' ? minorResult.programs : [],
+          );
+        } catch {
+          progress = [];
+        }
+      }
       const { createPlanPdf } = await import('../pdf/createPlanPdf');
-      const { blob, filename } = await createPlanPdf(plan, studentName);
+      const { blob, filename } = await createPlanPdf(plan, studentName, progress);
       const url = URL.createObjectURL(blob);
       if (mounted.current) setPreview({ url, filename, blob });
       else URL.revokeObjectURL(url);

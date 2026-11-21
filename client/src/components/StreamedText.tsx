@@ -118,14 +118,20 @@ const components: Components = {
   h3: ({ children }) => <h4 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{fadeWords(children)}</h4>,
   h4: ({ children }) => <h5 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{fadeWords(children)}</h5>,
 
+  // Currently only ever a search_knowledge citation (prompt.py) — the real gettysburg.edu
+  // page, with the URL itself as the link text, so it reads distinctly from body text.
+  // Not run through fadeWords: its word-spans are `inline-block` (needed for their own
+  // fade/rise transform), and `text-decoration` on this `<a>` can't propagate through an
+  // atomic inline-level descendant like that — the underline would never actually render.
+  // A URL has no internal whitespace to fade in word-by-word anyway.
   a: ({ href, children }) => (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="underline decoration-1 underline-offset-[3px]"
+      className="text-gburg-blue underline decoration-1 underline-offset-[3px] break-all"
     >
-      {fadeWords(children)}
+      {children}
     </a>
   ),
 

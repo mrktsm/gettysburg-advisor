@@ -1,18 +1,32 @@
 // @vitest-environment jsdom
 import { StrictMode } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { previewPlan } from '../chat/coursePreview';
 import { PlanPdfButton } from './PlanPdfButton';
 
+const { createPlanPdfMock, fetchDegreeProgressMock, fetchMajorProgressMock, fetchMinorProgressMock } = vi.hoisted(() => ({
+  createPlanPdfMock: vi.fn(async (_plan: unknown, _studentName: unknown, _progress: unknown) =>
+    ({ blob: new Blob(['%PDF-'], { type: 'application/pdf' }), filename: 'course-plan-test.pdf' })),
+  fetchDegreeProgressMock: vi.fn(),
+  fetchMajorProgressMock: vi.fn(),
+  fetchMinorProgressMock: vi.fn(),
+}));
 vi.mock('../chat/coursePanel', () => ({ useCoursePanel: () => ({ plan: previewPlan }) }));
-vi.mock('../pdf/createPlanPdf', () => ({
-  createPlanPdf: async () => ({ blob: new Blob(['%PDF-'], { type: 'application/pdf' }), filename: 'course-plan-test.pdf' }),
+vi.mock('../pdf/createPlanPdf', () => ({ createPlanPdf: createPlanPdfMock }));
+vi.mock('../session/degreeProgress', () => ({
+  fetchDegreeProgress: fetchDegreeProgressMock,
+  fetchMajorProgress: fetchMajorProgressMock,
+  fetchMinorProgress: fetchMinorProgressMock,
 }));
 
 beforeEach(() => {
   URL.createObjectURL = vi.fn(() => 'blob:plan');
   URL.revokeObjectURL = vi.fn();
+  createPlanPdfMock.mockClear();
+  fetchDegreeProgressMock.mockReset().mockResolvedValue({ status: 'failed' });
+  fetchMajorProgressMock.mockReset().mockResolvedValue({ status: 'failed' });
+  fetchMinorProgressMock.mockReset().mockResolvedValue({ status: 'failed' });
 });
 afterEach(cleanup);
 
@@ -43,5 +57,43 @@ describe('PlanPdfButton', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close preview' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:plan');
+  });
+});
+
+describe('PlanPdfButton graduation progress (FR-37)', () => {
+  it('never fetches progress for a profile-less session', async () => {
+    render(<PlanPdfButton hasProfile={false} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Summarize' }));
+    await screen.findByRole('dialog');
+    expect(fetchDegreeProgressMock).not.toHaveBeenCalled();
+    expect(createPlanPdfMock).toHaveBeenCalledWith(previewPlan, null, []);
+  });
+
+  it('passes the curriculum through and drops an intended major, keeping a declared one', async () => {
+    fetchDegreeProgressMock.mockResolvedValue({
+      status: 'ok',
+      programs: [{ program: 'Gettysburg Curriculum', programStatus: 'declared', available: true, programId: 'curriculum', title: 'Gettysburg Curriculum', lines: [] }],
+    });
+    fetchMajorProgressMock.mockResolvedValue({
+      status: 'ok',
+      programs: [
+        { program: 'Computer Science - BS', programStatus: 'declared', available: true, programId: 'cs-bs', title: 'Computer Science - BS', lines: [] },
+        { program: 'Biology - BA', programStatus: 'intended', available: true, programId: 'bio-ba', title: 'Biology - BA', lines: [] },
+      ],
+    });
+    render(<PlanPdfButton hasProfile={true} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Summarize' }));
+    await screen.findByRole('dialog');
+    expect(createPlanPdfMock).toHaveBeenCalledTimes(1);
+    const progress = createPlanPdfMock.mock.calls[0][2] as { title: string }[];
+    expect(progress.map((p) => p.title)).toEqual(['Gettysburg Curriculum', 'Computer Science - BS']);
+  });
+
+  it('degrades to an empty progress section when a fetch fails outright, without blocking the PDF', async () => {
+    fetchDegreeProgressMock.mockRejectedValue(new Error('network down'));
+    render(<PlanPdfButton hasProfile={true} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Summarize' }));
+    await screen.findByRole('dialog');
+    await waitFor(() => expect(createPlanPdfMock).toHaveBeenCalledWith(previewPlan, null, []));
   });
 });

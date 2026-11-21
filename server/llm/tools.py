@@ -6,7 +6,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, field_validator
 from server.services import intake as intake_service
 from server.services.intake import ALLOWED_CLASS_YEARS, ALLOWED_STATUSES, DEFAULT_STATUS
-from server.services.course_cards import MAX_CARDS, TAGS, build_course_cards, build_plan_additions
+from server.services.course_cards import MAX_CARDS, TAGS, build_course_cards, build_plan_additions, build_plan_removals
 from server.services.course_lookup import get_course_details
 from server.services.course_search import search_courses
 from server.services.knowledge_search import search_knowledge
@@ -74,7 +74,7 @@ SEARCH_COURSES_DECLARATION = {
 
 SHOW_COURSES_DECLARATION = {
     "name": "show_courses",
-    "description": f"Show the student a list of courses as interactive cards under your reply. Course facts come from the database; you supply only why each course fits and what it counts toward. Use after lookup_course or search_courses, for 1 to {MAX_CARDS} courses, in the order you recommend them.",
+    "description": f"Show the student a list of courses as interactive cards under your reply. Course facts come from the database; you supply only why each course fits, what it counts toward, and whether the student is eligible. Use after lookup_course or search_courses, for 1 to {MAX_CARDS} courses, in the order you recommend them.",
     "parameters_json_schema": {
         "type": "object",
         "properties": {
@@ -89,13 +89,42 @@ SHOW_COURSES_DECLARATION = {
                         "code": {"type": "string", "description": "Course code, such as CS 216."},
                         "reason": {"type": "string", "description": "One sentence, addressed to the student, on why this course fits them."},
                         "tag": {"type": "string", "enum": list(TAGS), "description": "What the course counts toward for this student. Omit when unsure. Gen ed requires a Gettysburg Curriculum tag."},
+                        "eligible": {"type": "boolean", "description": "Whether the student currently qualifies for this course: its prerequisites are satisfied by their completed/in-progress courses, its text allows a permission/consent alternate path, or it has none. Partially satisfied does not count as eligible."},
+                        "ineligible_reason": {"type": "string", "description": "Required when eligible is false: the specific missing prerequisite(s), in one short phrase."},
                     },
-                    "required": ["code", "reason"],
+                    "required": ["code", "reason", "eligible"],
                     "additionalProperties": False,
                 },
             },
         },
         "required": ["term", "courses"],
+        "additionalProperties": False,
+    },
+}
+
+SHOW_COURSE_CARD_DECLARATION = {
+    "name": "show_course_card",
+    "description": (
+        "Show the student exactly one course as a single interactive card under your reply — use "
+        "this instead of show_courses when the student asks about, or expresses interest in, one "
+        "specific named course (for example 'what does CS216 teach about', or 'I'm interested in "
+        "this course'), not when recommending a batch. This path is not pre-filtered the way "
+        "show_courses is, so an ineligible course can and should still be shown here — set eligible "
+        "accordingly rather than withholding the card. Course facts come from the database; you "
+        "supply only the reason, what it counts toward, and eligibility. Use after lookup_course or "
+        "search_courses."
+    ),
+    "parameters_json_schema": {
+        "type": "object",
+        "properties": {
+            "term": {"type": "string", "description": "Database term ID returned by lookup_term."},
+            "code": {"type": "string", "description": "Course code, such as CS 216."},
+            "reason": {"type": "string", "description": "One sentence, addressed to the student: why it fits them if they expressed interest, or a one-sentence factual summary if they only asked what it's about."},
+            "tag": {"type": "string", "enum": list(TAGS), "description": "Optional. What the course counts toward for this student. Omit when unsure. Gen ed requires a Gettysburg Curriculum tag."},
+            "eligible": {"type": "boolean", "description": "Whether the student currently qualifies — same rule as show_courses. Partially satisfied does not count as eligible."},
+            "ineligible_reason": {"type": "string", "description": "Required when eligible is false: the specific missing prerequisite(s), in one short phrase."},
+        },
+        "required": ["term", "code", "reason", "eligible"],
         "additionalProperties": False,
     },
 }
@@ -124,6 +153,30 @@ ADD_TO_PLAN_DECLARATION = {
             },
         },
         "required": ["term", "courses"],
+        "additionalProperties": False,
+    },
+}
+
+REMOVE_FROM_PLAN_DECLARATION = {
+    "name": "remove_from_plan",
+    "description": (
+        f"Remove courses from the student's plan (their planner) on their screen. Call it only "
+        f"when the student asks to remove, drop, or take a course off their plan, planner, or "
+        f"schedule, for 1 to {MAX_CARDS} courses. If a named course turns out not to be on their "
+        f"plan, say so plainly rather than claiming it was removed."
+    ),
+    "parameters_json_schema": {
+        "type": "object",
+        "properties": {
+            "term": {"type": "string", "description": "Database term ID of the semester the courses are planned for."},
+            "codes": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": MAX_CARDS,
+                "items": {"type": "string", "description": "Course code, such as CS 216."},
+            },
+        },
+        "required": ["term", "codes"],
         "additionalProperties": False,
     },
 }
@@ -226,8 +279,8 @@ UPDATE_PROFILE_DECLARATION = {
 }
 
 TOOL_DECLARATIONS = [LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION, LOOKUP_PROGRAM_DECLARATION,
-                     SEARCH_COURSES_DECLARATION, SHOW_COURSES_DECLARATION,
-                     ADD_TO_PLAN_DECLARATION, SEARCH_KNOWLEDGE_DECLARATION,
+                     SEARCH_COURSES_DECLARATION, SHOW_COURSES_DECLARATION, SHOW_COURSE_CARD_DECLARATION,
+                     ADD_TO_PLAN_DECLARATION, REMOVE_FROM_PLAN_DECLARATION, SEARCH_KNOWLEDGE_DECLARATION,
                      UPDATE_PROFILE_DECLARATION]
 
 
@@ -270,6 +323,8 @@ class CoursePick(BaseModel):
     code: StrictStr
     reason: StrictStr = Field(max_length=300)
     tag: Optional[Literal[TAGS]] = None
+    eligible: bool
+    ineligible_reason: Optional[StrictStr] = Field(default=None, max_length=200)
 
     @field_validator("code", "reason")
     @classmethod
@@ -303,6 +358,36 @@ class ShowArguments(BaseModel):
     model_config = ConfigDict(extra="forbid")
     term: StrictStr
     courses: list[CoursePick] = Field(min_length=1, max_length=MAX_CARDS)
+
+
+class ShowCourseCardArguments(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    term: StrictStr
+    code: StrictStr
+    reason: StrictStr = Field(max_length=300)
+    tag: Optional[Literal[TAGS]] = None
+    eligible: bool
+    ineligible_reason: Optional[StrictStr] = Field(default=None, max_length=200)
+
+    @field_validator("code", "reason")
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError("Must not be blank")
+        return value
+
+
+class RemoveFromPlanArguments(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    term: StrictStr
+    codes: list[StrictStr] = Field(min_length=1, max_length=MAX_CARDS)
+
+    @field_validator("codes")
+    @classmethod
+    def nonblank(cls, value):
+        if any(not code.strip() for code in value):
+            raise ValueError("Must not be blank")
+        return value
 
 
 class ProgramUpdate(BaseModel):
@@ -353,10 +438,18 @@ TOOLS = {
         "Supply a term ID and at least one filter; level is a hundreds level such as 200."),
     "show_courses": (ShowArguments, lambda a, db: build_course_cards(
         a.term, [pick.model_dump() for pick in a.courses], db_path=db),
-        f"Supply a term ID and 1 to {MAX_CARDS} courses, each with a code and a reason."),
+        f"Supply a term ID and 1 to {MAX_CARDS} courses, each with a code, a reason, and eligible."),
+    "show_course_card": (ShowCourseCardArguments, lambda a, db: build_course_cards(
+        a.term, [{"code": a.code, "reason": a.reason, "tag": a.tag,
+                  "eligible": a.eligible, "ineligible_reason": a.ineligible_reason}],
+        db_path=db, require_offered=False),
+        "Supply a term ID, a course code, a reason, and eligible."),
     "add_to_plan": (AddToPlanArguments, lambda a, db: build_plan_additions(
         a.term, [pick.model_dump() for pick in a.courses], db_path=db),
         f"Supply a term ID and 1 to {MAX_CARDS} courses, each with a code."),
+    "remove_from_plan": (RemoveFromPlanArguments, lambda a, db: build_plan_removals(
+        a.term, a.codes, db_path=db),
+        f"Supply a term ID and 1 to {MAX_CARDS} course codes."),
     "search_knowledge": (TermArguments, lambda a, db: search_knowledge(a.query),
         "Supply a nonblank query about programs, courses, or curriculum."),
 }
@@ -420,7 +513,11 @@ def execute_tool(name, arguments, *, db_path, user_db_path=None, session_token=N
 
 # Tools whose cards go to the client as an event instead of to the model: what the event is called,
 # and what the model is told it did.
-DISPLAY_EVENTS = {"show_courses": ("courses", "shown"), "add_to_plan": ("plan", "added")}
+DISPLAY_EVENTS = {
+    "show_courses": ("courses", "shown"),
+    "show_course_card": ("course_card", "shown"),
+    "add_to_plan": ("plan", "added"),
+}
 
 
 def split_display(name, result, shown_ids=None):
@@ -448,6 +545,14 @@ def split_display(name, result, shown_ids=None):
                       "you just saved with update_profile — do not restate the whole profile."),
         }
         return summary, {"type": "profile", "profile": result["profile"]}
+    if name == "remove_from_plan":
+        if result.get("status") != "ok" or not result.get("removed"):
+            return result, None
+        summary = {key: value for key, value in result.items() if key != "removed"}
+        summary["removed"] = [item["code"] for item in result["removed"]]
+        summary["note"] = ("These were removed from the student's plan on their screen. Confirm in one "
+                           "sentence exactly which courses were removed, and do not list their details.")
+        return summary, {"type": "plan_removed", "courses": result["removed"]}
     if name not in DISPLAY_EVENTS or not result.get("cards"):
         return result, None
     event_type, verb = DISPLAY_EVENTS[name]

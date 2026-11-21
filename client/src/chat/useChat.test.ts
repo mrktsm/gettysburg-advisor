@@ -36,7 +36,7 @@ function controlledClient() {
 
 const course: CourseCardData = {
   id: 'cs216', code: 'CS 216', title: 'Data Structures', term: 'Fall 2026', credits: 1,
-  summary: 'Algorithms', description: '', prerequisites: '', sections: [],
+  summary: 'Algorithms', description: '', prerequisites: '', sections: [], eligible: true,
 };
 
 afterEach(cleanup);
@@ -92,6 +92,24 @@ describe('editing user messages', () => {
     });
     expect(requests).toHaveLength(1);
     expect(result.current.messages[0].content).toBe('First question');
+    await act(async () => requests[0].next.resolve(undefined));
+  });
+});
+
+describe('send options', () => {
+  it('tags the created message with silent when passed', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client));
+    act(() => result.current.send('(I just updated my profile in the My Profile panel.)', undefined, { silent: true }));
+    expect(result.current.messages[0]).toMatchObject({ content: '(I just updated my profile in the My Profile panel.)', silent: true });
+    await act(async () => requests[0].next.resolve(undefined));
+  });
+
+  it('omits the flag for an ordinary typed message', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client));
+    act(() => result.current.send('Suggest some courses'));
+    expect(result.current.messages[0].silent).toBeUndefined();
     await act(async () => requests[0].next.resolve(undefined));
   });
 });
@@ -214,6 +232,25 @@ describe('chat cancellation', () => {
     await act(async () => requests[0].next.resolve({ type: 'courses', courses: [course] }));
     act(() => result.current.stop());
     expect(result.current.messages.at(-1)?.parts).toEqual([{ type: 'courses', courses: [course] }]);
+    await act(async () => requests[0].next.resolve(undefined));
+  });
+
+  it('appends a course_card event as its own reply part (FR-46)', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client));
+    act(() => result.current.send('I’m interested in this course'));
+    await act(async () => requests[0].next.resolve({ type: 'course_card', courses: [course] }));
+    expect(result.current.messages.at(-1)?.parts).toEqual([{ type: 'course_card', courses: [course] }]);
+    await act(async () => requests[0].next.resolve(undefined));
+  });
+
+  it('appends a plan_removed event as its own reply part (FR-49)', async () => {
+    const { client, requests } = controlledClient();
+    const { result } = renderHook(() => useChat(client));
+    act(() => result.current.send('Remove CS 216 from my plan'));
+    const removed = [{ id: course.id, code: course.code }];
+    await act(async () => requests[0].next.resolve({ type: 'plan_removed', courses: removed }));
+    expect(result.current.messages.at(-1)?.parts).toEqual([{ type: 'plan_removed', courses: removed }]);
     await act(async () => requests[0].next.resolve(undefined));
   });
 
