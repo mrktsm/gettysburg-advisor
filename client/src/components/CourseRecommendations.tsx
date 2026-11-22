@@ -10,7 +10,8 @@ import { useCoursePanel } from '../chat/coursePanel';
  * courses" is the list's only expansion control (FR-47): it sends an ordinary, visible
  * follow-up question — a new turn, the chat's usual thinking indicator, and the growing list
  * rendering below that new message, same as any other ask — and appends the new batch here
- * rather than opening a separate block.
+ * rather than opening a separate block. Hidden for a single-course case — that reads as a direct
+ * lookup, not a batch with more to offer, the same reason `SingleCourseCard` never shows it.
  */
 type CourseRecommendationsProps = {
   courses: CourseCardData[];
@@ -37,14 +38,16 @@ export function CourseRecommendations({ courses, onAsk }: CourseRecommendationsP
           />
         ))}
       </ul>
-      <button
-        type="button"
-        onClick={() => onAsk(`Can you suggest more courses${term ? ` for ${term}` : ''}?`)}
-        className="course-list-more"
-      >
-        Suggest more courses
-        <Sparkles aria-hidden="true" />
-      </button>
+      {courses.length > 1 && (
+        <button
+          type="button"
+          onClick={() => onAsk(`Can you suggest more courses${term ? ` for ${term}` : ''}?`)}
+          className="course-list-more"
+        >
+          Suggest more courses
+          <Sparkles aria-hidden="true" />
+        </button>
+      )}
     </section>
   );
 }
