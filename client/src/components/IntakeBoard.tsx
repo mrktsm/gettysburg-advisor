@@ -30,10 +30,10 @@ type IntakeBoardProps = {
   onBack?: () => void;
 };
 
-/** One board, every field visible at once (not a wizard). Class year is the
- * only mandatory field; the Gettysburg email is optional, but Continue is
- * still disabled if a malformed partial address is typed into it (e.g. a
- * full address pasted in, which would otherwise double up with the fixed
+/** One board, every field visible at once (not a wizard). Every field is
+ * optional — Continue only ever blocks on a malformed partial Gettysburg
+ * email address typed into the (also optional) email field (e.g. a full
+ * address pasted in, which would otherwise double up with the fixed
  * "@gettysburg.edu" suffix). On a successful save, moves straight on to
  * `onSaved` — no "send a copy?" prompt here; that's `ProfilePanel`'s "Export
  * profile" button instead, any time after intake. Composed from `ProfileFields.tsx`'s shared field sections, which
@@ -119,7 +119,7 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
   const usernameInvalid = /[\s@]/.test(trimmedUsername);
 
   const handleContinue = async () => {
-    if (!classYear || usernameInvalid || savingRef.current) return;
+    if (usernameInvalid || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
     setError(null);
@@ -195,12 +195,9 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
         </div>
 
         <div className="mb-9">
-          <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
+          <h2 className="mb-4 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
             What's your name?
           </h2>
-          <p className="mb-4 font-ui text-[13px] text-gburg-gray">
-            Optional — just used to personalize things like the "My Profile" button.
-          </p>
           <input
             type="text"
             aria-label="Your name"
@@ -212,12 +209,9 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
         </div>
 
         <div className="mb-9">
-          <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
+          <h2 className="mb-4 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
             What is your Gettysburg email?
           </h2>
-          <p className="mb-4 font-ui text-[13px] text-gburg-gray">
-            Optional — you can email yourself a copy of your profile later from "My Profile".
-          </p>
           <div className="flex max-w-sm items-center overflow-hidden rounded-2xl border-[1.5px] border-gburg-blue bg-white focus-within:outline-none">
             <input
               type="text"
@@ -242,7 +236,7 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
         <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} classYear={classYear} />
         <InterestsField catalogs={catalogs} interests={interests} setInterests={setInterests} />
         {classYear !== INCOMING_STUDENT_CLASS_YEAR && (
-          <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} />
+          <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} pillColumns={2} />
         )}
 
         {error && (
@@ -255,10 +249,10 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
           <button
             type="button"
             onClick={handleContinue}
-            disabled={!classYear || usernameInvalid || saving}
+            disabled={usernameInvalid || saving}
             className={cn(
               'flex items-center gap-2 rounded-full px-7 py-3.5 font-ui text-[17px] font-medium text-white transition-colors',
-              classYear && !usernameInvalid && !saving
+              !usernameInvalid && !saving
                 ? 'bg-gburg-blue hover:bg-[#0a3f87]'
                 : 'cursor-not-allowed bg-gburg-blue/40',
             )}

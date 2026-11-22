@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ClassYearField, INCOMING_STUDENT_CLASS_YEAR, MajorsMinorsField } from './ProfileFields';
-import type { Catalogs, ProgramSelection } from '../session/intake';
+import { ClassYearField, CoursesField, INCOMING_STUDENT_CLASS_YEAR, MajorsMinorsField } from './ProfileFields';
+import type { Catalogs, CourseSelection, ProgramSelection } from '../session/intake';
 
 afterEach(cleanup);
 
@@ -11,7 +11,10 @@ const catalogs: Catalogs = {
   interests: [],
   majors: ['Computer Science'],
   minors: ['Computer Science'],
-  courses: [],
+  courses: [
+    { course_id: '1', code: 'CS 111', title: 'Computer Science I', subject: 'CS' },
+    { course_id: '2', code: 'CS 216', title: 'Data Structures', subject: 'CS' },
+  ],
 };
 
 describe('ClassYearField', () => {
@@ -22,6 +25,22 @@ describe('ClassYearField', () => {
     expect(pill.getAttribute('aria-disabled')).toBeNull();
     fireEvent.click(pill);
     expect(onSelect).toHaveBeenCalledWith(INCOMING_STUDENT_CLASS_YEAR);
+  });
+
+  it('offers Junior and Senior as selectable pills too', () => {
+    const onSelect = vi.fn();
+    render(<ClassYearField classYear={null} onSelect={onSelect} />);
+    for (const year of ['Junior', 'Senior']) {
+      const pill = screen.getByRole('radio', { name: year });
+      expect(pill.hasAttribute('disabled')).toBe(false);
+      fireEvent.click(pill);
+      expect(onSelect).toHaveBeenCalledWith(year);
+    }
+  });
+
+  it('shows no "required" text — every field is optional', () => {
+    render(<ClassYearField classYear={null} onSelect={() => {}} />);
+    expect(screen.queryByText(/Required/)).toBeNull();
   });
 });
 
@@ -61,5 +80,48 @@ describe('MajorsMinorsField status defaulting', () => {
     const dropdown = screen.getByLabelText('Computer Science status') as HTMLSelectElement;
     expect(dropdown.value).toBe('intended');
     expect(dropdown.disabled).toBe(true);
+  });
+});
+
+function CoursesHarness({ pillColumns }: { pillColumns: 1 | 2 }) {
+  const [courses, setCourses] = useState<CourseSelection[]>([]);
+  const [department, setDepartment] = useState('');
+  return (
+    <CoursesField
+      catalogs={catalogs}
+      courses={courses}
+      setCourses={setCourses}
+      department={department}
+      setDepartment={setDepartment}
+      pillColumns={pillColumns}
+    />
+  );
+}
+
+describe('CoursesField pill layout (equal-width, host-controlled columns)', () => {
+  function addBothCourses() {
+    const input = screen.getByLabelText('Search courses');
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'CS 111' } });
+    fireEvent.click(screen.getByText('CS 111 — Computer Science I'));
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'CS 216' } });
+    fireEvent.click(screen.getByText('CS 216 — Data Structures'));
+  }
+
+  it('lays out 2 equal-width pills per line for the intake board', () => {
+    render(<CoursesHarness pillColumns={2} />);
+    addBothCourses();
+    const pill = screen.getByText('CS 111').closest('span')!;
+    expect(pill.className).toContain('w-full');
+    expect(pill.parentElement?.className).toContain('grid-cols-2');
+  });
+
+  it('lays out 1 pill per line for the My Profile panel', () => {
+    render(<CoursesHarness pillColumns={1} />);
+    addBothCourses();
+    const pill = screen.getByText('CS 111').closest('span')!;
+    expect(pill.className).toContain('w-full');
+    expect(pill.parentElement?.className).toContain('grid-cols-1');
   });
 });

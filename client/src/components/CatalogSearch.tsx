@@ -77,6 +77,12 @@ type CatalogSearchProps<T> = {
    * instance sitting low enough on the page that a downward list would run
    * off-screen (e.g. the Courses field, last in a long scrollable form). */
   dropUp?: boolean;
+  /** Lays the pills out in a fixed-column grid, all the same width, instead
+   * of the default content-sized `flex-wrap` — e.g. the Courses field shows
+   * 2 per line on the wide intake board, 1 per line in the narrower My
+   * Profile panel. Omitted (the default) keeps every other field's existing
+   * auto-width wrapping behavior unchanged. */
+  pillColumns?: 1 | 2;
 };
 
 /**
@@ -103,6 +109,7 @@ export function CatalogSearch<T>({
   lockedMessage,
   beforeBox,
   dropUp = false,
+  pillColumns,
 }: CatalogSearchProps<T>) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -174,11 +181,19 @@ export function CatalogSearch<T>({
   return (
     <div>
       {items.length > 0 ? (
-        <div className="mb-3 flex flex-wrap gap-2">
+        <div
+          className={cn(
+            'mb-3 gap-2',
+            pillColumns === 2 ? 'grid grid-cols-2' : pillColumns === 1 ? 'grid grid-cols-1' : 'flex flex-wrap',
+          )}
+        >
           {items.map((item, index) => (
             <span
               key={`${getId(item)}-${index}`}
-              className="inline-flex items-center gap-2 rounded-full bg-gburg-blue py-1.5 pl-4 pr-1.5 font-ui text-[15px] text-white"
+              className={cn(
+                'items-center gap-2 rounded-full bg-gburg-blue py-1.5 pl-4 pr-1.5 font-ui text-[15px] text-white',
+                pillColumns ? 'flex w-full' : 'inline-flex',
+              )}
             >
               {getName(item)}
               {renderPillExtra?.(item)}
@@ -186,7 +201,10 @@ export function CatalogSearch<T>({
                 type="button"
                 aria-label={`Remove ${getName(item)}`}
                 onClick={() => onRemove(item)}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white/80 hover:bg-white/15 hover:text-white"
+                className={cn(
+                  'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white/80 hover:bg-white/15 hover:text-white',
+                  pillColumns && 'ml-auto',
+                )}
               >
                 <X className="h-3.5 w-3.5" />
               </button>

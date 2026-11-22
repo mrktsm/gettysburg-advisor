@@ -51,7 +51,7 @@ export type Profile = {
    * via the My Profile panel; used to customize the "My Profile" trigger
    * pill to "{name}'s Profile" when set. */
   name: string | null;
-  class_year: string;
+  class_year: string | null;
   captured_at: string;
   interests: string[];
   majors: ProgramSelection[];
@@ -130,8 +130,10 @@ export function parseIntakeExport(text: string): ProfileSeed {
 
   const { class_year, interests, majors, minors, courses, email, name } = record;
 
-  if (typeof class_year !== 'string' || class_year.trim() === '') {
-    fail("That file isn't valid — it's missing a class year.");
+  // Optional, like every other field — present only to type-check it when the
+  // file does carry one; absent or blank is a perfectly valid export.
+  if (class_year !== undefined && class_year !== null && typeof class_year !== 'string') {
+    fail("That file isn't valid — its class year isn't formatted as expected.");
   }
   if (!Array.isArray(interests) || !interests.every((item) => typeof item === 'string')) {
     fail("That file isn't valid — its interests aren't formatted as expected.");
@@ -147,7 +149,7 @@ export function parseIntakeExport(text: string): ProfileSeed {
   }
 
   return {
-    class_year: class_year as string,
+    class_year: (typeof class_year === 'string' && class_year.trim()) || null,
     interests: interests as string[],
     majors: majors as ProgramSelection[],
     minors: minors as ProgramSelection[],
@@ -165,7 +167,7 @@ type ProfileEnvelope =
   | { status: 'error'; message: string };
 
 export type IntakeSubmission = {
-  classYear: string;
+  classYear: string | null;
   /** Optional, only ever meaningfully set by `IntakeBoard`'s own Name
    * field; `ProfilePanel`'s later saves forward whatever the already-
    * loaded profile's `name` was, never exposing it as editable there. */

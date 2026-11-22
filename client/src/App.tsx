@@ -8,6 +8,7 @@ import { useChat } from './chat/useChat';
 import { Composer } from './components/Composer';
 import { Conversation } from './components/Conversation';
 import { IntakeBoard } from './components/IntakeBoard';
+import { INCOMING_STUDENT_CLASS_YEAR } from './components/ProfileFields';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { PlanPdfButton } from './components/PlanPdfButton';
 import { PrivacyGate } from './components/PrivacyNotice';
@@ -23,6 +24,20 @@ import type { Profile, ProfileSeed } from './session/intake';
 const isCoursePreview = ['courses', 'plan'].includes(new URLSearchParams(window.location.search).get('preview') ?? '');
 // Neither a real backend to open a session against, so the privacy-notice gate is skipped.
 const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview;
+
+/** A saved profile only counts as complete enough to suggest from once it has a major
+ * (declared or intended — either counts, since even an intended pick is a real signal
+ * to build on) — an Incoming Student is the one exception, fully optional across the
+ * board, since nothing is really "declared" before they've even started classes. A
+ * profile that saved with everything left blank (every field is optional at intake)
+ * otherwise reads as no profile at all: `profileIncomplete` below, and so the "My
+ * Profile"/"complete your profile" prompting, key off this rather than merely
+ * `profile !== null`. */
+export function isProfileComplete(profile: Profile | null): boolean {
+  if (!profile) return false;
+  if (profile.class_year === INCOMING_STUDENT_CLASS_YEAR) return true;
+  return profile.majors.length > 0;
+}
 
 /** Welcome → Intake → Conversation, replacing the old two-state toggle. */
 type Screen = 'welcome' | 'intake' | 'conversation';
@@ -212,7 +227,7 @@ export default function App() {
                 actions={<PlanPdfButton studentName={profile?.name ?? null} hasProfile={profile !== null} />}
                 studentName={profile?.name ?? null}
                 hasProfile={profile !== null}
-                profileIncomplete={!SKIP_INTAKE && profileLoaded && profile === null}
+                profileIncomplete={!SKIP_INTAKE && profileLoaded && !isProfileComplete(profile)}
                 onCompleteProfile={() => setActiveRightPanel('profile')}
                 profileName={profile?.name ?? null}
                 profilePanelOpen={profilePanelOpen}

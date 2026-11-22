@@ -11,6 +11,7 @@ import { ConversationTurn } from './ConversationTurn';
 import { CoursePanelProvider, type PlanRemovalRequest, type PlanRequest } from './CourseDetailsPanel';
 import { PlanButton } from './PlanPanel';
 import { ChatCornerSummarizeButton } from './PlanPdfButton';
+import { ProfileDisclosure } from './ProfileDisclosure';
 import { ProfilePanel } from './ProfilePanel';
 import { DegreeProgressPanel } from './DegreeProgressPanel';
 
@@ -347,12 +348,24 @@ export function Conversation({
                     other way into this screen already has at least one turn by the time it mounts
                     (the Welcome screen sends the student's own first message before switching here).
                     Without this, that transition landed on a silently empty chat with no cue to type
-                    anything. Never shown once there's a real turn, or while the profile is still
-                    incomplete (`ProfileDisclosure` covers that case instead, inline under a reply). */}
-                {turnCount === 0 && !profileIncomplete && (
-                  <div className="rounded-2xl border border-black/[0.06] bg-gburg-sand/50 px-4 py-3 font-ui text-[15px] leading-snug text-gburg-gray">
-                    Your profile is all set. Ask me anything — course recommendations, requirement checks, or building your schedule — to get started.
-                  </div>
+                    anything. Never shown once there's a real turn. Branches on `profileIncomplete`
+                    (a saved-but-not-meaningfully-complete profile counts as incomplete too, e.g. one
+                    with no major and not an Incoming Student, see App.tsx) rather than reusing the
+                    generic "answer with no profile" disclosure — there's no answer yet to attach it to. */}
+                {turnCount === 0 && (
+                  profileIncomplete ? (
+                    onCompleteProfile && (
+                      <ProfileDisclosure
+                        onComplete={onCompleteProfile}
+                        onProfileSaved={onProfileSaved}
+                        message="How can I help you with planning your courses? Ask me anything, or complete your profile for recommendations tailored to you."
+                      />
+                    )
+                  ) : (
+                    <div className="rounded-2xl border border-black/[0.06] bg-gburg-sand/50 px-4 py-3 font-ui text-[15px] leading-snug text-gburg-gray">
+                      Your profile is all set. Ask me anything — course recommendations, requirement checks, or building your schedule — to get started.
+                    </div>
+                  )
                 )}
                 {turns.map((turn, index) => (
                   <ConversationTurn

@@ -185,8 +185,9 @@ first — never save a spelling you guessed. If lookup_program returns more
 than one match (e.g. a BA vs BS track of the same subject), ask the student
 which one before calling update_profile. If there is no saved profile yet,
 update_profile still creates the first one from what you've learned in this
-conversation — just make sure you have their class year (the one required
-field) before calling it, asking for it first if you don't.
+conversation — every field is optional, class year included, so call it
+with whatever you already have rather than asking for anything first just
+to have it on hand.
 
 A usual semester is six courses. When the student asks for courses for a semester
 without saying how many, suggest six for each semester they name, and call
@@ -390,7 +391,8 @@ def profile_note(profile, missing=None):
     """
     if not profile:
         return None
-    lines = [f"Class year: {profile['class_year']}."]
+    class_year = profile.get("class_year")
+    lines = [f"Class year: {class_year}."] if class_year else []
     majors, minors = _programs(profile.get("majors") or []), _programs(profile.get("minors") or [])
     if majors:
         lines.append(f"Declared/intended major(s): {majors}.")
@@ -406,7 +408,7 @@ def profile_note(profile, missing=None):
     if current:
         lines.append(f"Currently taking: {', '.join(current)}.")
     requirements = _requirements_note(missing)
-    if not (majors or minors or interests or completed or current or requirements):
+    if not (class_year or majors or minors or interests or completed or current or requirements):
         return None
     if requirements:
         lines.append("")

@@ -18,13 +18,7 @@ import type { Catalogs, CourseSelection, CourseStatus, ProgramSelection, Program
  * off this exact label). */
 export const INCOMING_STUDENT_CLASS_YEAR = 'Incoming Student';
 
-const CLASS_YEARS: { label: string; selectable: boolean }[] = [
-  { label: INCOMING_STUDENT_CLASS_YEAR, selectable: true },
-  { label: 'First-year', selectable: true },
-  { label: 'Sophomore', selectable: true },
-  { label: 'Junior', selectable: false },
-  { label: 'Senior', selectable: false },
-];
+const CLASS_YEARS = [INCOMING_STUDENT_CLASS_YEAR, 'First-year', 'Sophomore', 'Junior', 'Senior'];
 
 /** Minimum typed characters before the course field shows suggestions when
  * no department is selected — the course catalog (2260 rows) is 25x any
@@ -219,18 +213,18 @@ type ClassYearFieldProps = {
   onSelect: (year: string) => void;
 };
 
-/** Class year. The only mandatory field server-side; a host that gates
- * submission on it (e.g. `IntakeBoard`'s disabled Continue button) does so
- * itself — this component only renders the picker. */
+/** Class year — like every other field, optional; nothing here gates
+ * submission (see `IntakeBoard`'s Continue button, which no longer checks
+ * this). No helper text, to save space — this field's purpose is obvious
+ * from its own heading. */
 export function ClassYearField({ classYear, onSelect }: ClassYearFieldProps) {
   return (
     <div className="mb-9">
-      <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
+      <h2 className="mb-4 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
         What is your class year?
       </h2>
-      <p className="mb-4 font-ui text-[13px] text-gburg-gray">Required — every other field below can be left blank.</p>
       <div role="radiogroup" aria-label="Class year" className="flex flex-wrap gap-2.5">
-        {CLASS_YEARS.map(({ label, selectable }) => {
+        {CLASS_YEARS.map((label) => {
           const selected = classYear === label;
           return (
             <button
@@ -238,16 +232,12 @@ export function ClassYearField({ classYear, onSelect }: ClassYearFieldProps) {
               type="button"
               role="radio"
               aria-checked={selected}
-              aria-disabled={!selectable || undefined}
-              disabled={!selectable}
-              onClick={() => selectable && onSelect(label)}
+              onClick={() => onSelect(label)}
               className={cn(
                 'rounded-full border-[1.5px] px-5 py-2.5 font-ui text-[16px] leading-tight',
-                selectable
-                  ? selected
-                    ? 'border-gburg-blue bg-gburg-blue font-medium text-white'
-                    : 'border-gburg-blue bg-white text-gburg-blue'
-                  : 'cursor-not-allowed border-gburg-gray/50 bg-white text-gburg-gray opacity-40',
+                selected
+                  ? 'border-gburg-blue bg-gburg-blue font-medium text-white'
+                  : 'border-gburg-blue bg-white text-gburg-blue',
               )}
             >
               {label}
@@ -394,6 +384,10 @@ type CoursesFieldProps = {
   setCourses: Dispatch<SetStateAction<CourseSelection[]>>;
   department: string;
   setDepartment: (department: string) => void;
+  /** How many equal-width pills per line — the wider intake board fits 2,
+   * the narrower My Profile panel fits 1. Every other field's pills keep
+   * their own default content-sized wrapping; this is courses-only. */
+  pillColumns: 1 | 2;
 };
 
 /** Courses: a department filter plus a `CatalogSearch` over the course
@@ -401,7 +395,7 @@ type CoursesFieldProps = {
  * picked — the catalog is far larger than any other field's). Each pick
  * defaults to "completed", toggled to "current" per pill. Dedupes on add by
  * `(course_id, code)`, since `code` alone isn't unique. */
-export function CoursesField({ catalogs, courses, setCourses, department, setDepartment }: CoursesFieldProps) {
+export function CoursesField({ catalogs, courses, setCourses, department, setDepartment, pillColumns }: CoursesFieldProps) {
   const coursesById = useMemo(() => {
     const map = new Map<string, { course_id: string; code: string; title: string; subject: string }>();
     for (const course of catalogs?.courses ?? []) map.set(courseOptionId(course.course_id, course.code), course);
@@ -474,6 +468,7 @@ export function CoursesField({ catalogs, courses, setCourses, department, setDep
         minChars={COURSE_SEARCH_MIN_CHARS}
         lockedMessage={`Type ${COURSE_SEARCH_MIN_CHARS}+ characters or pick a department to browse.`}
         emptyPlaceholder="No courses added yet"
+        pillColumns={pillColumns}
       />
     </div>
   );

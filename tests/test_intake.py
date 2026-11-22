@@ -55,9 +55,15 @@ class UpdateProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
         self.assertEqual(result["profile"]["name"], "Kris")
 
     def test_out_of_range_class_year_is_a_plain_error_not_an_exception(self):
-        result = intake_service.update_profile(self.user_db, self.token, class_year="Junior", now=_now())
+        result = intake_service.update_profile(self.user_db, self.token, class_year="Not A Real Year", now=_now())
         self.assertEqual(result["status"], "error")
         self.assertIn("message", result)
+
+    def test_no_class_year_at_all_is_a_valid_submission(self):
+        # Every field is optional, class year included.
+        result = intake_service.update_profile(self.user_db, self.token, now=_now())
+        self.assertEqual(result["status"], "ok")
+        self.assertIsNone(result["profile"]["class_year"])
 
     def test_unrecognized_major_code_is_a_plain_error(self):
         result = intake_service.update_profile(
@@ -265,13 +271,16 @@ class ApplyProfileUpdateServiceTests(UserDatabaseFixture, unittest.TestCase):
         base.update(overrides)
         return intake_service.update_profile(self.user_db, self.token, now=_now(), catalog_db_path=self.catalog_db, **base)
 
-    def test_no_profile_yet_and_no_class_year_given_asks_for_one_rather_than_guessing(self):
+    def test_no_profile_yet_and_no_class_year_given_still_creates_one(self):
+        # Every field is optional, class year included — no profile yet and no
+        # class year given is a valid first save, not an error to work around.
         result = intake_service.apply_profile_update(
             self.user_db, self.token, catalog_db_path=self.catalog_db, now=_now(),
             majors=[{"program": self.major_a, "status": "declared"}],
         )
-        self.assertEqual(result["status"], "error")
-        self.assertEqual(result["reason"], "class_year_required")
+        self.assertEqual(result["status"], "ok")
+        self.assertIsNone(result["profile"]["class_year"])
+        self.assertEqual(result["profile"]["majors"], [{"program": self.major_a, "status": "declared"}])
 
     def test_no_profile_yet_but_a_class_year_is_given_creates_the_first_one(self):
         result = intake_service.apply_profile_update(
@@ -557,10 +566,17 @@ class IntakeRouteTests(UserDatabaseFixture, unittest.TestCase):
 
     def test_post_profile_invalid_class_year_is_422(self):
         response = self.client.post(
-            "/intake/profile", json={"class_year": "Senior"}, headers=self._headers(),
+            "/intake/profile", json={"class_year": "Not A Real Year"}, headers=self._headers(),
         )
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json()["status"], "error")
+
+    def test_post_profile_with_no_class_year_at_all_is_ok(self):
+        # Every field is optional now, class year included.
+        response = self.client.post("/intake/profile", json={}, headers=self._headers())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "ok")
+        self.assertIsNone(response.json()["profile"]["class_year"])
 
     def test_post_profile_missing_session_is_410(self):
         response = self.client.post("/intake/profile", json={"class_year": "First-year"})

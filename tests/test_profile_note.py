@@ -25,8 +25,14 @@ class ProfileNoteTests(unittest.TestCase):
     def test_no_note_without_a_profile(self):
         self.assertIsNone(profile_note(None))
 
-    def test_no_note_for_a_profile_with_nothing_beyond_class_year(self):
-        self.assertIsNone(profile_note(_profile()))
+    def test_still_notes_a_profile_with_nothing_beyond_class_year(self):
+        # Every field is optional now, so class year can be the only thing a profile
+        # has -- it must still reach the model rather than being silently dropped.
+        note = profile_note(_profile())
+        self.assertIn("Class year: Sophomore.", note)
+
+    def test_no_note_for_a_profile_with_nothing_at_all(self):
+        self.assertIsNone(profile_note(_profile(class_year=None)))
 
     def test_includes_majors_minors_and_interests(self):
         note = profile_note(_profile(

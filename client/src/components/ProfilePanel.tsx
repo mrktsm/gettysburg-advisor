@@ -277,10 +277,8 @@ export function ProfilePanel({
 
   const runSave = async () => {
     const payload = payloadRef.current;
-    // Class year is the one field the server requires. `IntakeBoard` enforces
-    // the same requirement with a disabled Continue button; here, autosave
-    // just waits for it instead of sending a request already known to fail.
-    if (!payload || !payload.classYear) return;
+    // Every field is optional — nothing here waits on any one of them before saving.
+    if (!payload) return;
     savingRef.current = true;
     setSaving(true);
     try {
@@ -462,9 +460,6 @@ export function ProfilePanel({
     setName(trimmed || null);
   };
 
-  const unsavedWithoutClassYear =
-    classYear === null && (interests.length > 0 || majors.length > 0 || minors.length > 0 || courses.length > 0);
-
   const content = (
     <>
       <header className="profile-panel-head">
@@ -504,12 +499,9 @@ export function ProfilePanel({
 
             {showNameField && (
               <div className="mb-9">
-                <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
+                <h2 className="mb-4 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
                   What's your name?
                 </h2>
-                <p className="mb-4 font-ui text-[13px] text-gburg-gray">
-                  Optional — just used to personalize things like the "My Profile" button.
-                </p>
                 <input
                   type="text"
                   aria-label="Your name"
@@ -522,15 +514,10 @@ export function ProfilePanel({
             )}
 
             <ClassYearField classYear={classYear} onSelect={setClassYear} />
-            {unsavedWithoutClassYear && (
-              <p role="status" className="mb-9 font-ui text-[13px] text-gburg-orange">
-                Pick a class year to save your changes.
-              </p>
-            )}
             <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} classYear={classYear} />
             <InterestsField catalogs={catalogs} interests={interests} setInterests={setInterests} />
             {classYear !== INCOMING_STUDENT_CLASS_YEAR && (
-              <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} />
+              <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} pillColumns={1} />
             )}
 
             <div className="mt-2 border-t border-black/[0.06] pt-6">
