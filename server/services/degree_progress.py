@@ -57,32 +57,35 @@ def compute_program_progress(program_id, completed_courses, in_progress_courses,
 
 
 def get_progress_for_session(program_id, token, user_db_path, requirements_db_path, catalog_db_path):
-    """Read-side entry point for Story 3.2's `GET /degree-progress/{program_id}`.
+    """Read-side entry point for Story 3.2's `GET /degree-progress/{program_id}`
+    — in practice, only ever called with `program_id="curriculum"` (the
+    Gettysburg Curriculum panel and the plan PDF); the Major/Minor Progress
+    panels resolve their own program_id(s) server-side via the declared-
+    program functions below instead.
 
     Looks up the session's saved profile via
     `server/stores/session_store.py: get_profile_by_token` (unchanged --
     already returns `courses: [{course_id, code, status}]`), splits its
     `courses` into `completed_courses`/`in_progress_courses` code lists by
-    `status`, and calls `compute_program_progress` unchanged.
+    `status`, and calls `compute_program_progress` unchanged. A session with
+    no saved profile at all (or one saved with nothing filled in) is simply
+    zero completed/in-progress courses, not a special case -- the Gettysburg
+    Curriculum applies to every student regardless of profile completeness,
+    so its checklist (everything "not met") still has real content to show.
 
     Returns a status envelope:
-      - `{"status": "ok", "lines": [...]}` on success.
+      - `{"status": "ok", "lines": [...]}` -- always, once the session
+        itself checks out.
       - `{"status": "error", "reason": "session_not_found"}` if `token`
         matches no session at all (the route maps this to 410, matching
         `require_session`'s own convention for session problems).
-      - `{"status": "no_profile", "lines": []}` if the session is live but
-        has no saved profile yet -- defensive only, since the client never
-        calls this route unless it already knows a profile exists.
     """
     if session_store.get_by_token(user_db_path, token) is None:
         return {"status": "error", "reason": "session_not_found"}
 
     profile = session_store.get_profile_by_token(user_db_path, token)
-    if profile is None:
-        return {"status": "no_profile", "lines": []}
-
-    completed_courses = [course["code"] for course in profile["courses"] if course["status"] == "completed"]
-    in_progress_courses = [course["code"] for course in profile["courses"] if course["status"] == "current"]
+    completed_courses = [c["code"] for c in profile["courses"] if c["status"] == "completed"] if profile else []
+    in_progress_courses = [c["code"] for c in profile["courses"] if c["status"] == "current"] if profile else []
 
     lines = compute_program_progress(
         program_id, completed_courses, in_progress_courses, requirements_db_path, catalog_db_path,

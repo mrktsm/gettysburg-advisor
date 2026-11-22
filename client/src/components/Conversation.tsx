@@ -445,11 +445,15 @@ export function Conversation({
       />
 
       {/* The first instantiation of the shared `DegreeProgressPanel` shell
-          (spec-3-2). */}
+          (spec-3-2). Always enabled, unlike the major/minor instances below —
+          the Gettysburg Curriculum applies to every student regardless of
+          profile completeness (or even whether one exists at all), and the
+          server now evaluates it against zero completed courses rather than
+          returning a no-profile special case. */}
       <DegreeProgressPanel
         programId="curriculum"
         title="Gettysburg Curriculum"
-        enabled={!profileIncomplete}
+        enabled={true}
         open={curriculumPanelOpen}
         onClose={closeCurriculumPanel}
         fetchProgress={() => fetchDegreeProgress('curriculum')}

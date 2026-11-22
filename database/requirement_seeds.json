@@ -449,6 +449,18 @@
       "program_type": "minor",
       "title": "Data Science Minor",
       "source_url": "https://www.gettysburg.edu/academics/all-programs/interdisciplinary-studies/data-science"
+    },
+    {
+      "program_id": "finance-ba",
+      "program_type": "major",
+      "title": "Finance Major, BA",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance"
+    },
+    {
+      "program_id": "finance-bs",
+      "program_type": "major",
+      "title": "Finance Major, BS",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance"
     }
   ],
   "requirement_lines": [
@@ -5945,6 +5957,287 @@
       "satisfying_min_number": null,
       "satisfying_max_number": null,
       "satisfying_subjects": null
+    },
+    {
+      "id": "finance-ba:foundational",
+      "program_id": "finance-ba",
+      "requirement_name": "Foundational Course",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        "MATH 111"
+      ],
+      "min_count": 1,
+      "official_text": "One Foundational Course: MATH 111 Calculus I.",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null
+    },
+    {
+      "id": "finance-ba:core",
+      "program_id": "finance-ba",
+      "requirement_name": "Core Courses",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        "ECON 103",
+        "ECON 104",
+        "MGT 155",
+        [
+          "MGT 235",
+          "ECON 241"
+        ],
+        [
+          "ECON 267",
+          "BUS 267"
+        ]
+      ],
+      "min_count": 5,
+      "official_text": "Five Core Courses: ECON 103 Principles of Microeconomics; ECON 104 Principles of Macroeconomics; MGT 155 Accounting for Management Decisions; MGT 235 Statistical Methods or ECON 241 Introductory Economics and Business Statistics (minimum grade of C required to remain in the Finance BA major; the course cannot be repeated); and the Finance course the department's own page calls \"ECON/MGT 267\" -- the catalog's actual cross-listing for that course is ECON 267/BUS 267 (Principles of Corporate Finance), not MGT 267 (a separate, unrelated course titled \"Finance\"), so ECON 267/BUS 267 is what's listed here.",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null
+    },
+    {
+      "id": "finance-ba:300-level",
+      "program_id": "finance-ba",
+      "requirement_name": "300-Level Required Courses",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        [
+          "MGT 361",
+          "MGT 321"
+        ],
+        "MGT 306"
+      ],
+      "min_count": 2,
+      "official_text": "Two 300-level Required Courses: MGT 361 Marketing Management or MGT 321 Topics in Operations Management; MGT 306 Financial Modeling and Forecasting.",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null
+    },
+    {
+      "id": "finance-ba:electives",
+      "program_id": "finance-ba",
+      "requirement_name": "Finance Electives",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        "ECON 367",
+        "MGT 355",
+        "MGT 368",
+        [
+          "MGT 371",
+          "ECON 371"
+        ],
+        [
+          "MGT 380",
+          "ECON 280"
+        ],
+        [
+          "ECON 265",
+          "MGT 265",
+          "PP 265"
+        ],
+        "MGT 338",
+        "MGT 363",
+        "MGT 395",
+        [
+          "ECON 262",
+          "ECON 362"
+        ],
+        "ECON 303"
+      ],
+      "min_count": 3,
+      "official_text": "Three Finance Electives, chosen primarily from: ECON 367 Applied Finance, MGT 355 Financial Statement Analysis, MGT 368 Investment Management, MGT/ECON 371 Real Estate Finance, MGT 380/ECON 280 Green Finance and Impact Investing -- at most one may instead come from ECON/MGT/PP 265 Financial Regulation Policy, MGT 338 Bandits of Wall Street, MGT 363 Business Law, or MGT 395 Organizational Ethics, and at most one may instead come from ECON 262/362 Monetary Policy or ECON 303 Money and Financial Intermediaries. The per-list caps on the latter two groups aren't separately enforced here (no single resolution_kind captures a combined pool with per-subgroup caps without misrepresenting it) -- any 3 courses from the combined pool count toward this line.",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null
+    },
+    {
+      "id": "finance-ba:capstone",
+      "program_id": "finance-ba",
+      "requirement_name": "Capstone Experience",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        "MGT 418"
+      ],
+      "min_count": 1,
+      "official_text": "One Capstone Experience: MGT 418 Advanced Topics in Finance and Strategy, or an approved internship (the department's page also lists \"MGT 470 Internship\", but no course with that code exists in the catalog -- not included here rather than guessing a replacement).",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null
+    },
+    {
+      "id": "finance-bs:foundational",
+      "program_id": "finance-bs",
+      "requirement_name": "Foundational Courses",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        "MATH 111",
+        "MATH 112",
+        [
+          "MATH 211",
+          "MATH 212",
+          "MATH 225"
+        ],
+        [
+          "CS 107",
+          "DS 256",
+          "CS 111"
+        ]
+      ],
+      "min_count": 4,
+      "official_text": "Four Foundational Courses: MATH 111 Calculus I; MATH 112 Calculus II; one from MATH 211 Multivariable Calculus, MATH 212 Linear Algebra, or MATH 225 Differential Equations; and one from CS 107 Introduction to Scientific Computation or DS 256 Data Science Programming (Computer Science majors or minors may substitute CS 111 Computer Science I -- that substitution isn't conditioned on the student's other major/minor here, so CS 111 is listed as a plain alternative).",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null
+    },
+    {
+      "id": "finance-bs:core",
+      "program_id": "finance-bs",
+      "requirement_name": "Core Courses",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        "ECON 103",
+        "ECON 104",
+        "MGT 155",
+        [
+          "ECON 267",
+          "BUS 267"
+        ],
+        [
+          "ECON 241",
+          "MGT 235"
+        ]
+      ],
+      "min_count": 5,
+      "official_text": "Five Core Courses: ECON 103 Principles of Microeconomics; ECON 104 Principles of Macroeconomics; MGT 155 Accounting for Management Decisions; the Finance course the department's page calls \"ECON/MGT 267\" (the catalog's real cross-listing is ECON 267/BUS 267, not MGT 267 -- see the Finance BA core line's own note); and one Statistics course, ECON 241 Introductory Economics and Business Statistics or MGT 235 Statistical Methods (students who have already taken MATH 107, PSYCH 205, or BIO 260 shouldn't take this one -- a policy note, not evaluated here).",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null
+    },
+    {
+      "id": "finance-bs:econ-required",
+      "program_id": "finance-bs",
+      "requirement_name": "Economics Required Courses",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        [
+          "ECON 243",
+          "ECON 245"
+        ],
+        "ECON 340"
+      ],
+      "min_count": 2,
+      "official_text": "Two Economics Required Courses: ECON 243 Intermediate Macroeconomic Theory or ECON 245 Intermediate Microeconomic Theory; ECON 340 Financial Econometrics.",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null
+    },
+    {
+      "id": "finance-bs:economics-elective",
+      "program_id": "finance-bs",
+      "requirement_name": "Economics Elective",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        [
+          "ECON 262",
+          "ECON 362"
+        ],
+        "ECON 265",
+        "ECON 303",
+        "ECON 309",
+        "ECON 352"
+      ],
+      "min_count": 1,
+      "official_text": "One Economics elective from: ECON 262/362 Monetary Policy, ECON 265 Financial Regulation Policy, ECON 303 Money and Financial Intermediaries, ECON 309 International Finance and Open Economy Macroeconomics, ECON 352 Advanced Econometrics.",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null
+    },
+    {
+      "id": "finance-bs:finance-elective",
+      "program_id": "finance-bs",
+      "requirement_name": "Finance Elective",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        [
+          "ECON 280",
+          "MGT 380"
+        ],
+        "ECON 367",
+        "MGT 355",
+        [
+          "MGT 371",
+          "ECON 371"
+        ]
+      ],
+      "min_count": 1,
+      "official_text": "One Finance elective from: ECON 280/MGT 380 Green Finance and Impact Investing, ECON 367 Applied Finance, MGT 355 Financial Statement Analysis, MGT/ECON 371 Real Estate Finance.",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null
+    },
+    {
+      "id": "finance-bs:quantitative-finance-electives",
+      "program_id": "finance-bs",
+      "requirement_name": "Quantitative Finance Electives",
+      "resolution_kind": "courses",
+      "satisfying_courses": [
+        "ECON 369",
+        "ECON 372"
+      ],
+      "min_count": 2,
+      "official_text": "Two Quantitative Finance electives: ECON 369 Advanced Quantitative Methods for Finance and ECON 372 Financial Derivatives.",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null
+    },
+    {
+      "id": "finance-bs:capstone",
+      "program_id": "finance-bs",
+      "requirement_name": "Capstone Experience",
+      "resolution_kind": "courses",
+      "satisfying_courses": [],
+      "min_count": 1,
+      "official_text": "One Capstone Experience: the department's page lists this as \"ECON 4** Finance Capstone Seminar\" -- the asterisks are the page's own placeholder, meaning no course number has been assigned yet. No matching course exists in the catalog, so this line has nothing to satisfy it against (it will read as not met until the department assigns and the catalog lists a real course number), rather than guessing one.",
+      "source_url": "https://www.gettysburg.edu/academics/all-programs/finance",
+      "satisfying_attribute": null,
+      "satisfying_value": null,
+      "satisfying_subject": null,
+      "satisfying_min_number": null,
+      "satisfying_max_number": null
     }
   ],
   "ambiguous_programs": [

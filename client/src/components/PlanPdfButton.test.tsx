@@ -61,12 +61,19 @@ describe('PlanPdfButton', () => {
 });
 
 describe('PlanPdfButton graduation progress (FR-37)', () => {
-  it('never fetches progress for a profile-less session', async () => {
+  it('still fetches the Gettysburg Curriculum for a profile-less session, but never majors/minors', async () => {
+    fetchDegreeProgressMock.mockResolvedValue({
+      status: 'ok',
+      programs: [{ program: 'Gettysburg Curriculum', programStatus: 'declared', available: true, programId: 'curriculum', title: 'Gettysburg Curriculum', lines: [] }],
+    });
     render(<PlanPdfButton hasProfile={false} />);
     fireEvent.click(screen.getByRole('button', { name: 'Summarize' }));
     await screen.findByRole('dialog');
-    expect(fetchDegreeProgressMock).not.toHaveBeenCalled();
-    expect(createPlanPdfMock).toHaveBeenCalledWith(previewPlan, null, []);
+    expect(fetchDegreeProgressMock).toHaveBeenCalledWith('curriculum');
+    expect(fetchMajorProgressMock).not.toHaveBeenCalled();
+    expect(fetchMinorProgressMock).not.toHaveBeenCalled();
+    const progress = createPlanPdfMock.mock.calls[0][2] as { title: string }[];
+    expect(progress.map((p) => p.title)).toEqual(['Gettysburg Curriculum']);
   });
 
   it('passes the curriculum through and drops an intended major, keeping a declared one', async () => {
