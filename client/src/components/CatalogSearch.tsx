@@ -83,6 +83,13 @@ type CatalogSearchProps<T> = {
    * Profile panel. Omitted (the default) keeps every other field's existing
    * auto-width wrapping behavior unchanged. */
   pillColumns?: 1 | 2;
+  /** Where the selected-item pills render relative to the search box.
+   * Defaults to `'above'`, matching every existing instance's behavior. */
+  pillsPosition?: 'above' | 'below';
+  /** Font size for the search input and its suggestion rows — the My
+   * Profile panel runs one px smaller than the Intake Board. Defaults to
+   * 16, matching every existing instance's behavior. */
+  inputTextSize?: 15 | 16;
 };
 
 /**
@@ -110,6 +117,8 @@ export function CatalogSearch<T>({
   beforeBox,
   dropUp = false,
   pillColumns,
+  pillsPosition = 'above',
+  inputTextSize = 16,
 }: CatalogSearchProps<T>) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -178,42 +187,48 @@ export function CatalogSearch<T>({
     if (closeTimer.current) clearTimeout(closeTimer.current);
   };
 
-  return (
-    <div>
-      {items.length > 0 ? (
-        <div
-          className={cn(
-            'mb-3 gap-2',
-            pillColumns === 2 ? 'grid grid-cols-2' : pillColumns === 1 ? 'grid grid-cols-1' : 'flex flex-wrap',
-          )}
-        >
-          {items.map((item, index) => (
-            <span
-              key={`${getId(item)}-${index}`}
+  const pillsMarginClassName = pillsPosition === 'below' ? 'mt-3' : 'mb-3';
+
+  const pillsBlock =
+    items.length > 0 ? (
+      <div
+        className={cn(
+          pillsMarginClassName,
+          'gap-2',
+          pillColumns === 2 ? 'grid grid-cols-2' : pillColumns === 1 ? 'grid grid-cols-1' : 'flex flex-wrap',
+        )}
+      >
+        {items.map((item, index) => (
+          <span
+            key={`${getId(item)}-${index}`}
+            className={cn(
+              'items-center gap-2 rounded-full bg-gburg-blue py-1.5 pl-4 pr-1.5 font-ui text-[15px] text-white',
+              pillColumns ? 'flex w-full' : 'inline-flex',
+            )}
+          >
+            {getName(item)}
+            {renderPillExtra?.(item)}
+            <button
+              type="button"
+              aria-label={`Remove ${getName(item)}`}
+              onClick={() => onRemove(item)}
               className={cn(
-                'items-center gap-2 rounded-full bg-gburg-blue py-1.5 pl-4 pr-1.5 font-ui text-[15px] text-white',
-                pillColumns ? 'flex w-full' : 'inline-flex',
+                'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white/80 hover:bg-white/15 hover:text-white',
+                pillColumns && 'ml-auto',
               )}
             >
-              {getName(item)}
-              {renderPillExtra?.(item)}
-              <button
-                type="button"
-                aria-label={`Remove ${getName(item)}`}
-                onClick={() => onRemove(item)}
-                className={cn(
-                  'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white/80 hover:bg-white/15 hover:text-white',
-                  pillColumns && 'ml-auto',
-                )}
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </span>
-          ))}
-        </div>
-      ) : (
-        emptyPlaceholder && <p className="mb-3 font-ui text-[15px] text-gburg-gray">{emptyPlaceholder}</p>
-      )}
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </span>
+        ))}
+      </div>
+    ) : (
+      emptyPlaceholder && <p className={cn(pillsMarginClassName, 'font-ui text-[15px] text-gburg-gray')}>{emptyPlaceholder}</p>
+    );
+
+  return (
+    <div>
+      {pillsPosition === 'above' && pillsBlock}
 
       <div className="flex items-center gap-2">
         {beforeBox}
@@ -255,7 +270,10 @@ export function CatalogSearch<T>({
               event.preventDefault();
               handleEnter();
             }}
-            className="min-w-0 flex-1 border-none bg-transparent font-ui text-[16px] text-gburg-ink outline-none placeholder:text-gburg-gray"
+            className={cn(
+              'min-w-0 flex-1 border-none bg-transparent font-ui text-gburg-ink outline-none placeholder:text-gburg-gray',
+              inputTextSize === 15 ? 'text-[15px]' : 'text-[16px]',
+            )}
           />
         </div>
 
@@ -288,7 +306,8 @@ export function CatalogSearch<T>({
                     onClick={() => add(option)}
                     onMouseEnter={() => setHighlightedIndex(index)}
                     className={cn(
-                      'block w-full px-4 py-2.5 text-left font-ui text-[16px] text-gburg-ink hover:bg-gburg-sand',
+                      'block w-full px-4 py-2.5 text-left font-ui text-gburg-ink hover:bg-gburg-sand',
+                      inputTextSize === 15 ? 'text-[15px]' : 'text-[16px]',
                       // The row Enter (or ArrowDown/ArrowUp) would pick, so it's never a silent, invisible choice.
                       index === highlightedIndex && 'bg-gburg-sand',
                     )}
@@ -320,6 +339,8 @@ export function CatalogSearch<T>({
         )}
         </div>
       </div>
+
+      {pillsPosition === 'below' && pillsBlock}
     </div>
   );
 }

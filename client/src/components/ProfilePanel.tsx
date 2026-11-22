@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Upload, X } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { ClassYearField, CoursesField, INCOMING_STUDENT_CLASS_YEAR, InterestsField, MajorsMinorsField } from './ProfileFields';
+import { CLASS_YEARS, CoursesField, INCOMING_STUDENT_CLASS_YEAR, InterestsField, MajorsMinorsField } from './ProfileFields';
 import { apiFetch } from '../lib/apiFetch';
 import {
   fetchCatalogs,
@@ -498,9 +498,9 @@ export function ProfilePanel({
             </div>
 
             {showNameField && (
-              <div className="mb-9">
-                <h2 className="mb-4 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
-                  What's your name?
+              <div className="mb-9 flex items-center gap-3">
+                <h2 className="shrink-0 font-serif text-[20px] font-normal tracking-[-0.01em] text-gburg-blue">
+                  Name:
                 </h2>
                 <input
                   type="text"
@@ -508,16 +508,37 @@ export function ProfilePanel({
                   value={nameDraft}
                   onChange={(event) => setNameDraft(event.target.value)}
                   onBlur={handleNameBlur}
-                  className="max-w-sm rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5 font-ui text-[16px] text-gburg-ink outline-none"
+                  className="min-w-0 flex-1 rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5 font-ui text-[15px] text-gburg-ink outline-none"
                 />
               </div>
             )}
 
-            <ClassYearField classYear={classYear} onSelect={setClassYear} />
-            <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} classYear={classYear} />
-            <InterestsField catalogs={catalogs} interests={interests} setInterests={setInterests} />
+            <div className="mb-9 flex items-center gap-3">
+              <h2 className="shrink-0 font-serif text-[20px] font-normal tracking-[-0.01em] text-gburg-blue">
+                Class year:
+              </h2>
+              <select
+                aria-label="Class year"
+                value={classYear ?? ''}
+                onChange={(event) => setClassYear(event.target.value)}
+                className="min-w-0 flex-1 rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5 font-ui text-[15px] text-gburg-ink outline-none"
+              >
+                <option value="" disabled>Select…</option>
+                {CLASS_YEARS.map((label) => (
+                  <option key={label} value={label}>{label}</option>
+                ))}
+              </select>
+            </div>
+            <MajorsMinorsField
+              catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors}
+              classYear={classYear} showIntro={false}
+            />
+            <InterestsField catalogs={catalogs} interests={interests} setInterests={setInterests} heading="Area(s) of interest" dense />
             {classYear !== INCOMING_STUDENT_CLASS_YEAR && (
-              <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} pillColumns={1} />
+              <CoursesField
+                catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment}
+                pillColumns={1} heading="Course taken" showDepartmentFilter={false} pillsPosition="below" dense
+              />
             )}
 
             <div className="mt-2 border-t border-black/[0.06] pt-6">

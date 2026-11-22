@@ -67,8 +67,8 @@ describe('ProfilePanel opened right after a chat-created profile', () => {
       expect(screen.queryByText('Loading your profile…')).toBeNull();
     });
 
-    const classYearPill = screen.getByRole('radio', { name: 'Incoming Student' });
-    expect(classYearPill.getAttribute('aria-checked')).toBe('true');
+    const classYearSelect = screen.getByLabelText('Class year') as HTMLSelectElement;
+    expect(classYearSelect.value).toBe('Incoming Student');
     expect(screen.getByText('Computer Science - BS')).toBeTruthy();
   });
 
@@ -129,10 +129,10 @@ describe('ProfilePanel nudges the conversation forward on close after a real edi
       <ProfilePanel open onClose={() => {}} onProfileSaved={() => {}} onAsk={onAsk} hasConversation />,
     );
     await waitFor(() => expect(screen.queryByText('Loading your profile…')).toBeNull());
-    fireEvent.click(screen.getByRole('radio', { name: 'Sophomore' }));
+    const select = screen.getByLabelText('Class year') as HTMLSelectElement;
+    fireEvent.change(select, { target: { value: 'Sophomore' } });
     await waitFor(() => {
-      const pill = screen.getByRole('radio', { name: 'Sophomore' });
-      expect(pill.getAttribute('aria-checked')).toBe('true');
+      expect((screen.getByLabelText('Class year') as HTMLSelectElement).value).toBe('Sophomore');
     });
     return { onAsk, rerender };
   }

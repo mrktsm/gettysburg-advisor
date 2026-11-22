@@ -18,7 +18,7 @@ import type { Catalogs, CourseSelection, CourseStatus, ProgramSelection, Program
  * off this exact label). */
 export const INCOMING_STUDENT_CLASS_YEAR = 'Incoming Student';
 
-const CLASS_YEARS = [INCOMING_STUDENT_CLASS_YEAR, 'First-year', 'Sophomore', 'Junior', 'Senior'];
+export const CLASS_YEARS = [INCOMING_STUDENT_CLASS_YEAR, 'First-year', 'Sophomore', 'Junior', 'Senior'];
 
 /** Minimum typed characters before the course field shows suggestions when
  * no department is selected — the course catalog (2260 rows) is 25x any
@@ -283,27 +283,40 @@ type MajorsMinorsFieldProps = {
    * locked rather than merely defaulted, so it can't drift out of sync
    * with the class year while that's still the answer. */
   classYear?: string | null;
+  /** False hides the intro heading/subtext and instead renders "Majors"/
+   * "Minors" as their own headings — used by the My Profile panel, which
+   * doesn't need the explainer intake already gave the student. Defaults to
+   * true, keeping the Intake Board unchanged. */
+  showIntro?: boolean;
 };
 
 /** Majors/minors: each its own `CatalogSearch` over the program catalog.
  * Every new pick defaults to "declared"; its pill's dropdown toggles
  * "intended" — unless `classYear` is `INCOMING_STUDENT_CLASS_YEAR`, where
  * every pick is "intended" and stays that way. Dedupes on add by program name. */
-export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMinors, classYear }: MajorsMinorsFieldProps) {
+export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMinors, classYear, showIntro = true }: MajorsMinorsFieldProps) {
   const forceIntended = classYear === INCOMING_STUDENT_CLASS_YEAR;
   const defaultStatus: ProgramStatus = forceIntended ? 'intended' : 'declared';
+  const labelClassName = showIntro
+    ? 'mb-2 font-ui text-[13px] font-medium text-gburg-gray'
+    : 'mb-2 font-serif text-[20px] font-normal tracking-[-0.01em] text-gburg-blue';
+  const inputTextSize = showIntro ? 16 : 15;
   return (
     <div className="mb-9">
-      <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
-        What is your intended or declared major/minor?
-      </h2>
-      <p className="mb-4 font-ui text-[13px] text-gburg-gray">
-        {forceIntended
-          ? 'Search and add any that apply — every pick counts as "intended" until you\'ve enrolled.'
-          : 'Search and add any that apply. Each new pick defaults to “declared”; use its dropdown to mark “intended”.'}
-      </p>
+      {showIntro && (
+        <>
+          <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
+            What is your intended or declared major/minor?
+          </h2>
+          <p className="mb-4 font-ui text-[13px] text-gburg-gray">
+            {forceIntended
+              ? 'Search and add any that apply — every pick counts as "intended" until you\'ve enrolled.'
+              : 'Search and add any that apply. Each new pick defaults to “declared”; use its dropdown to mark “intended”.'}
+          </p>
+        </>
+      )}
       <div className="mb-6">
-        <p className="mb-2 font-ui text-[13px] font-medium text-gburg-gray">Majors</p>
+        <p className={labelClassName}>Majors</p>
         <CatalogSearch
           label="Search majors"
           placeholder="Search majors…"
@@ -320,10 +333,11 @@ export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMino
           onRemove={(item) => setMajors((current) => current.filter((entry) => entry.program !== item.program))}
           renderPillExtra={renderStatusDropdown(setMajors, forceIntended)}
           emptyPlaceholder="Undecided — search to add a major"
+          inputTextSize={inputTextSize}
         />
       </div>
       <div>
-        <p className="mb-2 font-ui text-[13px] font-medium text-gburg-gray">Minors</p>
+        <p className={labelClassName}>Minors</p>
         <CatalogSearch
           label="Search minors"
           placeholder="Search minors…"
@@ -340,6 +354,7 @@ export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMino
           onRemove={(item) => setMinors((current) => current.filter((entry) => entry.program !== item.program))}
           renderPillExtra={renderStatusDropdown(setMinors, forceIntended)}
           emptyPlaceholder="Undecided — search to add a minor"
+          inputTextSize={inputTextSize}
         />
       </div>
     </div>
@@ -350,15 +365,24 @@ type InterestsFieldProps = {
   catalogs: Catalogs | null;
   interests: string[];
   setInterests: Dispatch<SetStateAction<string[]>>;
+  /** Override for the section heading — the My Profile panel uses a
+   * shorter label than the Intake Board's full question. */
+  heading?: string;
+  /** True runs the heading and search box one px smaller — the My Profile
+   * panel's condensed sizing. Defaults to false, keeping the Intake Board
+   * unchanged. */
+  dense?: boolean;
 };
 
 /** Interests: one `CatalogSearch` over the subject catalog, plus a
  * free-typed custom entry (`allowCustom`). */
-export function InterestsField({ catalogs, interests, setInterests }: InterestsFieldProps) {
+export function InterestsField({
+  catalogs, interests, setInterests, heading = 'What area(s) are you interested in?', dense = false,
+}: InterestsFieldProps) {
   return (
     <div className="mb-9">
-      <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
-        What area(s) are you interested in?
+      <h2 className={cn('mb-1 font-serif font-normal tracking-[-0.01em] text-gburg-blue', dense ? 'text-[20px]' : 'text-[21px]')}>
+        {heading}
       </h2>
       <p className="mb-4 font-ui text-[13px] text-gburg-gray">Search College departments, or add your own.</p>
       <CatalogSearch
@@ -369,6 +393,7 @@ export function InterestsField({ catalogs, interests, setInterests }: InterestsF
         items={interests}
         getId={(name) => name}
         getName={(name) => name}
+        inputTextSize={dense ? 15 : 16}
         onAdd={(option) => setInterests((current) => (current.includes(option.id) ? current : [...current, option.id]))}
         onRemove={(name) => setInterests((current) => current.filter((entry) => entry !== name))}
         allowCustom
@@ -388,6 +413,21 @@ type CoursesFieldProps = {
    * the narrower My Profile panel fits 1. Every other field's pills keep
    * their own default content-sized wrapping; this is courses-only. */
   pillColumns: 1 | 2;
+  /** Override for the section heading — the My Profile panel uses a
+   * shorter label than the Intake Board's full question. */
+  heading?: string;
+  /** False hides the department filter dropdown entirely, leaving only the
+   * free-text course search — the My Profile panel's condensed layout.
+   * Defaults to true, keeping the Intake Board unchanged. */
+  showDepartmentFilter?: boolean;
+  /** Where the selected-course pills render relative to the search box —
+   * the My Profile panel wants them below instead of `CatalogSearch`'s
+   * default above. Omitted keeps that default. */
+  pillsPosition?: 'above' | 'below';
+  /** True runs the heading and search box one px smaller — the My Profile
+   * panel's condensed sizing. Defaults to false, keeping the Intake Board
+   * unchanged. */
+  dense?: boolean;
 };
 
 /** Courses: a department filter plus a `CatalogSearch` over the course
@@ -395,7 +435,13 @@ type CoursesFieldProps = {
  * picked — the catalog is far larger than any other field's). Each pick
  * defaults to "completed", toggled to "current" per pill. Dedupes on add by
  * `(course_id, code)`, since `code` alone isn't unique. */
-export function CoursesField({ catalogs, courses, setCourses, department, setDepartment, pillColumns }: CoursesFieldProps) {
+export function CoursesField({
+  catalogs, courses, setCourses, department, setDepartment, pillColumns,
+  heading = 'Which courses have you completed or are you currently taking?',
+  showDepartmentFilter = true,
+  pillsPosition,
+  dense = false,
+}: CoursesFieldProps) {
   const coursesById = useMemo(() => {
     const map = new Map<string, { course_id: string; code: string; title: string; subject: string }>();
     for (const course of catalogs?.courses ?? []) map.set(courseOptionId(course.course_id, course.code), course);
@@ -436,11 +482,13 @@ export function CoursesField({ catalogs, courses, setCourses, department, setDep
 
   return (
     <div className="mb-10">
-      <h2 className="mb-1 font-serif text-[21px] font-normal tracking-[-0.01em] text-gburg-blue">
-        Which courses have you completed or are you currently taking?
+      <h2 className={cn('mb-1 font-serif font-normal tracking-[-0.01em] text-gburg-blue', dense ? 'text-[20px]' : 'text-[21px]')}>
+        {heading}
       </h2>
       <p className="mb-4 font-ui text-[13px] text-gburg-gray">
-        Pick a department to browse, or search by code or title; mark each as “completed” or “current”.
+        {showDepartmentFilter
+          ? 'Pick a department to browse, or search by code or title; mark each as “completed” or “current”.'
+          : 'Search by code or title; mark each as “completed” or “current”.'}
       </p>
       <CatalogSearch
         label="Search courses"
@@ -449,10 +497,13 @@ export function CoursesField({ catalogs, courses, setCourses, department, setDep
         loading={catalogs === null}
         items={courses}
         beforeBox={
-          <DepartmentDropdown value={department} onChange={setDepartment} options={departments} disabled={catalogs === null} />
+          showDepartmentFilter
+            ? <DepartmentDropdown value={department} onChange={setDepartment} options={departments} disabled={catalogs === null} />
+            : undefined
         }
         getId={(item) => courseOptionId(item.course_id, item.code)}
         getName={(item) => item.code}
+        inputTextSize={dense ? 15 : 16}
         onAdd={(option) => {
           const match = coursesById.get(option.id);
           if (!match) return;
@@ -469,6 +520,7 @@ export function CoursesField({ catalogs, courses, setCourses, department, setDep
         lockedMessage={`Type ${COURSE_SEARCH_MIN_CHARS}+ characters or pick a department to browse.`}
         emptyPlaceholder="No courses added yet"
         pillColumns={pillColumns}
+        pillsPosition={pillsPosition}
       />
     </div>
   );
