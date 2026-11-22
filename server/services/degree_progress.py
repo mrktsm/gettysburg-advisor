@@ -204,13 +204,32 @@ def _remaining_codes_for_line(line, resolved_codes, completed_courses, in_progre
     completed or is currently taking (either one already covers the
     course; it doesn't need to be suggested again) -- the candidates
     `missing_requirements_for_profile` offers as `example_courses`.
+
+    For `resolution_kind == "courses"`, `resolved_codes` is a slot list the
+    same way `evaluate_requirement_line`/`_evaluate_core_slots` reads it --
+    each slot is one specific code or a group of interchangeable
+    alternatives (e.g. `["BIO 212", "BIO 213"]` meaning either one fills
+    this slot). A slot is excluded as a *whole slot* the moment any one of
+    its alternatives is taken -- the other alternative(s) never appear as
+    still-needed, the same way a satisfied "BIO 212 or BIO 213" slot never
+    shows its unused half as missing on the degree-progress panel. Checking
+    satisfaction per slot before flattening is what `_flatten_slot`-then-
+    subtract (the previous approach here) got wrong: it flattened every
+    alternative into one pool first, so an untaken alternative of an
+    already-satisfied slot looked exactly like a genuinely missing course.
+    An elective (pick-N-of-M, no grouping) line is unaffected either way --
+    every one of its "slots" is already just a single code.
     """
-    if line["resolution_kind"] == "courses":
-        pool = [code for slot in resolved_codes for code in _flatten_slot(slot)]
-    else:
-        pool = list(resolved_codes)
     taken = set(completed_courses) | set(in_progress_courses)
-    return [code for code in pool if code not in taken]
+    if line["resolution_kind"] != "courses":
+        return [code for code in resolved_codes if code not in taken]
+    remaining = []
+    for slot in resolved_codes:
+        codes = _flatten_slot(slot)
+        if any(code in taken for code in codes):
+            continue
+        remaining.extend(codes)
+    return remaining
 
 
 # Caps keeping `missing_requirements_for_profile`'s note a short, readable
