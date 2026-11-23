@@ -226,5 +226,34 @@ class InterestVsMajorPromptTests(unittest.TestCase):
                 self.assertIn(rule.lower(), flat)
 
 
+class NoRawMarkupOrInternalFieldsPromptTests(unittest.TestCase):
+    """A real bug report: the model sometimes writes its own fake HTML course card (invisible
+    rendering is disabled client-side, so it shows as literal garbled tag text) and/or recites
+    a raw tool-internal field -- a database term ID, course_id, or a *_at timestamp -- straight
+    into its reply, instead of only ever calling show_courses/show_course_card."""
+
+    def test_the_model_is_told_never_to_write_html_or_hand_build_a_card(self):
+        from server.llm.prompt import SYSTEM_INSTRUCTION
+        flat = " ".join(SYSTEM_INSTRUCTION.split()).lower()
+        for rule in (
+            "never write html tags",
+            "never hand-build your own text or html representation of a course",
+            "the reply surface does not render raw html",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule.lower(), flat)
+
+    def test_the_model_is_told_never_to_repeat_internal_fields_or_raw_term_ids(self):
+        from server.llm.prompt import SYSTEM_INSTRUCTION
+        flat = " ".join(SYSTEM_INSTRUCTION.split()).lower()
+        for rule in (
+            "never repeat a tool result's internal fields to the student verbatim",
+            "translate a term id to its real semester name",
+            "never mention an internal id or timestamp at all",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule.lower(), flat)
+
+
 if __name__ == "__main__":
     unittest.main()
