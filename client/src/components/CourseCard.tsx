@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, ChevronRight, Plus } from 'lucide-react';
+import { ArrowUpRight, Check, Plus } from 'lucide-react';
 import type { CourseCardData } from '../types/course';
 import { parseSchedule, shortSchedule } from '../chat/schedule';
 import { availability } from '../chat/seats';
@@ -30,7 +30,7 @@ export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, on
           <GettysburgLogo />
           <span className="course-row-head">
             <h3 className="course-row-title">
-              {/* The title opens the details too, since it's where people click first. */}
+              {/* The course name opens its full details. */}
               <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={(event) => onToggleOpen(event.currentTarget)} className="course-row-name">
                 {course.title}
               </button>
@@ -45,18 +45,14 @@ export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, on
           {/* Phones give the schedule its own full-width line under the G. */}
           {section && <p aria-hidden="true" className="course-row-when-full">{meetings.length > 0 ? shortSchedule(meetings) : section.schedule}</p>}
           <p className="course-row-reason">{course.reason ?? course.summary}</p>
-          <div className="course-row-actions">
-            <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={(event) => onToggleOpen(event.currentTarget)} className="course-row-link">
-              {open ? 'Hide details' : 'Details'}
-              <ChevronRight aria-hidden="true" />
-            </button>
-            {full && (
+          {full && (
+            <div className="course-row-actions">
               <button type="button" onClick={() => onAsk(`Are there other open sections of ${course.code}, or a similar course with seats?`)} className="course-row-link">
                 Find open sections
                 <ArrowUpRight aria-hidden="true" />
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
         <button
           type="button"

@@ -93,6 +93,32 @@ describe('course references in assistant markdown', () => {
     await waitFor(() => expect(open).toHaveBeenCalledWith(course, [course], link));
   });
 
+  it('links every course in the screenshot, including shorthand and mixed case', async () => {
+    vi.mocked(apiFetch).mockResolvedValue(new Response(JSON.stringify({ cards: [course] })));
+    render(reply('- MATH 353, 366, PHY 240, PSYCH 315, 316, 338\n\n- Formal sciences (not including Math 207 or Math 215)\n\n- Math 111 or above', []));
+    const codes = ['MATH 353', 'MATH 366', 'PHY 240', 'PSYCH 315', 'PSYCH 316', 'PSYCH 338', 'MATH 207', 'MATH 215', 'MATH 111'];
+    expect(screen.getAllByRole('button')).toHaveLength(codes.length);
+    for (const code of codes) expect(screen.getByRole('button', { name: `View details for ${code}` })).toBeTruthy();
+    const shorthand = screen.getByRole('button', { name: 'View details for MATH 366' });
+    expect(shorthand.textContent).toBe('366');
+    fireEvent.click(shorthand);
+    await waitFor(() => expect(open).toHaveBeenCalled());
+    expect(apiFetch).toHaveBeenCalledWith('/courses/cards?code=MATH+366', expect.anything());
+  });
+
+  it('carries a subject through emphasis and conjunctions, then switches to the next subject', () => {
+    render(reply('**Math 353**, *366*, and **368**; psych 315 or 316. CS 216 — Data Structures', []));
+    for (const code of ['MATH 353', 'MATH 366', 'MATH 368', 'PSYCH 315', 'PSYCH 316', 'CS 216']) {
+      expect(screen.getByRole('button', { name: `View details for ${code}` })).toBeTruthy();
+    }
+  });
+
+  it('does not infer courses from ordinary numbers, levels, ranges, or a previous list item', () => {
+    render(reply('- MATH 353, 366\n- 338 credits\n\nChapter 200, 300. Score 100. CS electives at the 200- or 300-level. CS 450–475.\n\nMATH 111 requires 100 credits. In 2027, 215 students enrolled.', []));
+    expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label')))
+      .toEqual(['View details for MATH 353', 'View details for MATH 366', 'View details for MATH 111']);
+  });
+
   it('reports missing courses without opening a card', async () => {
     vi.mocked(apiFetch).mockResolvedValue(new Response('{}', { status: 404 }));
     render(reply('CS 999', []));
