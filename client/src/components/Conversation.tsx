@@ -8,7 +8,6 @@ import { SKIP_INTAKE } from '../config';
 import { cn } from '../lib/utils';
 import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../session/degreeProgress';
 import { ConversationTurn } from './ConversationTurn';
-import { CoursePanelProvider, type PlanRequest } from './CourseDetailsPanel';
 import type { RetentionStatus } from '../session/tabState';
 import { RetentionNotices } from './RetentionNotices';
 import { CoursePanelProvider, type PlanRemovalRequest, type PlanRequest } from './CourseDetailsPanel';

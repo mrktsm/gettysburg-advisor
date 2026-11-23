@@ -72,8 +72,7 @@ type ProviderProps = {
 /** `?preview=plan` starts with a sample plan open, for working on its design. */
 const isPlanPreview = new URLSearchParams(window.location.search).get('preview') === 'plan';
 
-export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, planRequests = [], persistSession = false, rightPanelOpen = false, onPanelOpen, children }: ProviderProps) {
-export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, planRequests = [], planRemovalRequests = [], rightPanelOpen = false, onPanelOpen, children }: ProviderProps) {
+export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, planRequests = [], planRemovalRequests = [], persistSession = false, rightPanelOpen = false, onPanelOpen, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
   const [ownerToken, setOwnerToken] = useState(getToken);
