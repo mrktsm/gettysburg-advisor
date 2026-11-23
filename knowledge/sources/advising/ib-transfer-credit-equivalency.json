@@ -1,0 +1,85 @@
+{
+  "title": "Curriculum: IB Transfer Credit Equivalency",
+  "source_url": "https://www.gettysburg.edu/academics/curriculum/ib-transfer-credit-equivalency",
+  "resolved_url": "https://www.gettysburg.edu/academics/curriculum/ib-transfer-credit-equivalency",
+  "fetched_at": "2026-11-17T17:37:55+00:00",
+  "response_sha256": "09ecff736445d506f8fe3301b9452122b91646fdaa2c17052787c1c2577a31fd",
+  "blocks": [
+    {
+      "kind": "heading",
+      "text": "International Baccalaureate (IB) Credit"
+    },
+    {
+      "kind": "text",
+      "text": "Gettysburg College recognizes the quality of the International Baccalaureate (IB) Diploma in the admissions process. In addition the College awards one course credit in each subject area for higher level examination scores of five or higher."
+    },
+    {
+      "kind": "row",
+      "text": "Subject: Biology\nEquivalent Course Code: BIO 100-IB\nUnits: 1.00\nRequirement Satisfied: MI - Natural Science with lab"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: Chemistry\nEquivalent Course Code: CHEM 100-IB\nUnits: 1.00\nRequirement Satisfied: Elective"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: Economics\nEquivalent Course Code: ECON 103-IB\nUnits: 1.00\nRequirement Satisfied: MI - Social Science"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: English: Literature\nEquivalent Course Code: ENG 103-IB\nUnits: 1.00\nRequirement Satisfied: Elective"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: English: Language\nEquivalent Course Code: ENG 102-IB\nUnits: 1.00\nRequirement Satisfied: Elective"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: Geography\nEquivalent Course Code: ES 121-IB\nUnits: 1.00\nRequirement Satisfied: Elective"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: History - Americas\nEquivalent Course Code: HIST 120-IB\nUnits: 1.00\nRequirement Satisfied: MI - Humanities"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: History - Europe\nEquivalent Course Code: HIST 101-IB\nUnits: 1.00\nRequirement Satisfied: MI - Humanities"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: Mathematics\nEquivalent Course Code: MATH 161-IB\nUnits: 1.00\nRequirement Satisfied: MI – Formal Science"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: Music\nEquivalent Course Code: MUS_CLAS 100-IB\nUnits: 1.00\nRequirement Satisfied: Elective"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: Philosophy\nEquivalent Course Code: PHIL 101-IB\nUnits: 1.00\nRequirement Satisfied: MI - Humanities"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: Physics\nEquivalent Course Code: PHY 100-IB\nUnits: 1.00\nRequirement Satisfied: Elective"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: Psychology\nEquivalent Course Code: PSYCH 102-IB\nUnits: 1.00\nRequirement Satisfied: Social Science"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: Spanish B\nEquivalent Course Code: SPAN 201-IB\nUnits: 1.00\nRequirement Satisfied: Second Language. Counts toward requirement, but does not fulfill"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: Theatre\nEquivalent Course Code: THA 100-IB\nUnits: 1.00\nRequirement Satisfied: Elective"
+    },
+    {
+      "kind": "row",
+      "text": "Subject: Visual Arts Option A\nEquivalent Course Code: ARTS 100-IB\nUnits: 1.00\nRequirement Satisfied: MI - Arts"
+    },
+    {
+      "kind": "text",
+      "text": "Gettysburg College only accepts High Level (HL) with a score of 5 or above."
+    }
+  ]
+}

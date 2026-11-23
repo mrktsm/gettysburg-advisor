@@ -84,6 +84,16 @@ type ProfilePanelProps = {
    * panel's fields live, instead of only showing up the next time it's
    * reopened. */
   profile?: Profile | null;
+  /** Lets this panel nudge the conversation forward after a real edit —
+   * same `send`/`useChat` entry point `CourseRecommendations`' "Suggest
+   * more courses" button uses, via the same `silent` flag so the nudge
+   * never appears as a typed student bubble. Optional so existing tests
+   * that don't care about this behavior can omit it. */
+  onAsk?: (text: string, options?: { silent?: boolean }) => void;
+  /** Whether the conversation already has at least one message. Firing the
+   * on-close nudge before anything has been said would just be a stray
+   * unprompted reply with nothing to continue. */
+  hasConversation?: boolean;
 };
 
 /**
@@ -95,7 +105,9 @@ type ProfilePanelProps = {
  * this and `IntakeBoard` are never mounted at once). Autosaves every
  * add/remove/toggle immediately; there is no Save button.
  */
-export function ProfilePanel({ open, onClose, onProfileSaved, profile = null }: ProfilePanelProps) {
+export function ProfilePanel({
+  open, onClose, onProfileSaved, profile = null, onAsk, hasConversation = false,
+}: ProfilePanelProps) {
   const layout: 'side' | 'sheet' = useMediaQuery(WIDE_QUERY) ? 'side' : 'sheet';
 
   const [catalogs, setCatalogs] = useState<Catalogs | null>(null);
@@ -166,6 +178,13 @@ export function ProfilePanel({ open, onClose, onProfileSaved, profile = null }: 
   // no-op here) from "it changed because something else did" (a real
   // external update to resync from).
   const lastAppliedCapturedAtRef = useRef<string | null>(null);
+  // Set true by a real, successful autosave (never the initial hydration
+  // or an external resync -- both already skip `runSave` entirely). Read
+  // once, on close, to decide whether to nudge the conversation forward --
+  // not on every field change, which would fire mid-edit (e.g. partway
+  // through adding several majors in a row) once per field instead of once
+  // per visit.
+  const changedThisOpenRef = useRef(false);
   // False whenever the panel is closed (or has just been told to close by a
   // session reset elsewhere) — a save already in flight at that moment must
   // not apply its result once it resolves, since it's answering for a
@@ -191,6 +210,13 @@ export function ProfilePanel({ open, onClose, onProfileSaved, profile = null }: 
 
   useEffect(() => {
     if (!open) {
+      // Closing is the one moment that counts as "done editing" -- a
+      // single nudge per visit, only if something actually changed and
+      // there's a conversation for it to continue.
+      if (changedThisOpenRef.current && hasConversation) {
+        onAsk?.('(I just updated my profile in the My Profile panel.)', { silent: true });
+      }
+      changedThisOpenRef.current = false;
       aliveRef.current = false;
       setLoaded(false);
       // Reset every field back to default so a quick reopen can never show
@@ -271,6 +297,7 @@ export function ProfilePanel({ open, onClose, onProfileSaved, profile = null }: 
       if (!aliveRef.current) return;
       setError(null);
       lastAppliedCapturedAtRef.current = saved.captured_at;
+      changedThisOpenRef.current = true;
       onProfileSaved(saved);
     } catch (cause) {
       if (!aliveRef.current) return;

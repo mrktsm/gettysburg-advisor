@@ -1,0 +1,157 @@
+{
+  "title": "Curriculum: AP Exam Equivalency",
+  "source_url": "https://www.gettysburg.edu/academics/curriculum/ap-exam-equivalency",
+  "resolved_url": "https://www.gettysburg.edu/academics/curriculum/ap-exam-equivalency",
+  "fetched_at": "2026-11-17T17:37:55+00:00",
+  "response_sha256": "13cf26cf12c4296bef429113225e96cd77a5178ddb70ffb0fc50ba339667c1ad",
+  "blocks": [
+    {
+      "kind": "heading",
+      "text": "Advanced Placement (AP) Credit"
+    },
+    {
+      "kind": "text",
+      "text": "Students who have taken advanced placement courses in secondary school and wish to be considered for advanced credit or placement must take advanced placement tests of the college board. All entering students who submit a score of four or five on these tests may receive one course credit for each test area toward the 32 course graduation requirement."
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Art History\nGettysburg College Catalog: ARTH 100-AP – Adv Placement Art History\nGC Curricular Requirement: MI – Arts"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Studio Art: Drawing\nGettysburg College Catalog: ARTS 141-AP – Introduction to Drawing\nGC Curricular Requirement: MI – Arts"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Studio Art: 2D Design\nGettysburg College Catalog: ARTS 145-AP – Basic Design 2D\nGC Curricular Requirement: MI – Arts"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Studio Art: 3D Design\nGettysburg College Catalog: ARTS 146-AP – Basic Design 3D\nGC Curricular Requirement: MI – Arts"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Biology\nGettysburg College Catalog: BIO 100-AP – Advanced Placement Biology\nGC Curricular Requirement: MI – Natural Science with labDoes not fulfill major requirement"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Chemistry\nGettysburg College Catalog: CHEM 107-AP – Chemical Structure and Bonding\nGC Curricular Requirement: MI – Natural Science with lab"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Chinese Language & Culture\nGettysburg College Catalog: CHN 202-AP – Chinese Language\nGC Curricular Requirement: Second Language – Counts toward requirement, but does not fulfill"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Computer Science A\nGettysburg College Catalog: CS 111-AP – Computer Science I\nGC Curricular Requirement: MI – Formal Science"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Computer Science Principles\nGettysburg College Catalog: CS 103-AP – Introduction to Computing\nGC Curricular Requirement: MI – Formal Science"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Macroeconomics\nGettysburg College Catalog: ECON 102-AP – Principles of Macroeconomics\nGC Curricular Requirement: MI – Social Science"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Microeconomics\nGettysburg College Catalog: ECON 103-AP – Introductory Economics\nGC Curricular Requirement: MI – Social Science"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP English Literature & Composition\nGettysburg College Catalog: ENG 103-AP – Writing through Literature\nGC Curricular Requirement: Elective"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP English Language & Composition\nGettysburg College Catalog: ENG 102-AP – Introduction to College Writing\nGC Curricular Requirement: Elective"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Environmental Science\nGettysburg College Catalog: ES 102-AP – Environmental Issues\nGC Curricular Requirement: Elective"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP French Language & Culture\nGettysburg College Catalog: FREN 202 – Intermediate French\nGC Curricular Requirement: Second Language – Counts toward requirement, but does not fulfill"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP German Language & Culture\nGettysburg College Catalog: GER 202-AP – Intermediate German\nGC Curricular Requirement: Second Language – Counts toward requirement, but does not fulfill"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP United States Government & Politics\nGettysburg College Catalog: POL 110-AP – U.S. Government & Politics\nGC Curricular Requirement: MI – Social Science"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Comparative Government & Politics\nGettysburg College Catalog: POL 105-AP – Intro to Comparative Politics\nGC Curricular Requirement: MI – Social Science"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Human Geography\nGettysburg College Catalog: ES 161-AP – Physical and Human Geography\nGC Curricular Requirement: MI – Social Science"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP United States History\nGettysburg College Catalog: HIST 131-AP – History of the U.S.\nGC Curricular Requirement: MI – Humanities"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP European History\nGettysburg College Catalog: HIST 101-AP – History of Europe\nGC Curricular Requirement: MI – Humanities"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP World History\nGettysburg College Catalog: HIST 119-AP – World History (AP)\nGC Curricular Requirement: MI – Humanities"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Latin\nGettysburg College Catalog: LAT 202-AP – Intermediate Latin\nGC Curricular Requirement: Second Language – Counts toward requirement, but does not fulfill"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Math AB (4 or 5)\nGettysburg College Catalog: MATH 111-AP – Calculus I\nGC Curricular Requirement: MI – Formal Science"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Math BC (4 or 5)\nGettysburg College Catalog: MATH 112-AP – Calculus II\nGC Curricular Requirement: MI – Formal Science"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Music Theory (4 or 5)\nGettysburg College Catalog: MUS 141-AP – Theory I\nGC Curricular Requirement: MI – ArtsMust have department approval to fulfill major requirements"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Music Theory (4 or 5)\nGettysburg College Catalog: MUS 111-AP – Fundamentals of Music\nGC Curricular Requirement: MI – ArtsMust have department approval to fulfill major requirements"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Physics C: Mechanics\nGettysburg College Catalog: PHY 103-AP – Introductory Modern Physics\nGC Curricular Requirement: MI – Natural Science with lab"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Physics C: Electricity and Magnetism\nGettysburg College Catalog: PHY 104-AP – Introductory Modern Physics\nGC Curricular Requirement: MI – Natural Science with lab"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Psychology\nGettysburg College Catalog: PSYCH 102-AP – General Psychology\nGC Curricular Requirement: MI – Social Science"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Spanish Language & Culture\nGettysburg College Catalog: SPAN 202-AP – Intermediate Spanish\nGC Curricular Requirement: Second Language – Counts toward requirement, but does not fulfill"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Spanish Literature & Culture\nGettysburg College Catalog: SPAN 205-AP – Read in Span & Span-Amer Lit\nGC Curricular Requirement: Second Language – Counts toward requirement, but does not fulfill"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Statistics\nGettysburg College Catalog: MATH 107-AP – Applied Statistics\nGC Curricular Requirement: MI – Formal Science"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Seminar\nGettysburg College Catalog: APTC 102-AP – AP Seminar\nGC Curricular Requirement: Elective"
+    },
+    {
+      "kind": "row",
+      "text": "AP Course Title: AP Research\nGettysburg College Catalog: APTC 101-AP – AP Research\nGC Curricular Requirement: Elective"
+    }
+  ]
+}

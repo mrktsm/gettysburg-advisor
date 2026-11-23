@@ -419,8 +419,8 @@ class GetProfileServiceTests(UserDatabaseFixture, unittest.TestCase):
 class GetCatalogsServiceTests(UserDatabaseFixture, unittest.TestCase):
     def test_catalogs_are_filtered_by_type_and_source(self):
         catalogs = intake_service.get_catalogs(self.catalog_db)
-        self.assertEqual(len(catalogs["majors"]), 46)
-        self.assertEqual(len(catalogs["minors"]), 38)
+        self.assertEqual(len(catalogs["majors"]), 52)
+        self.assertEqual(len(catalogs["minors"]), 39)
         self.assertEqual(len(catalogs["interests"]), 65)
         # degree/concentration/none/prp entries must never leak into majors/minors.
         self.assertNotIn("Bachelor of Arts - BA", catalogs["majors"])
@@ -484,8 +484,8 @@ class IntakeRouteTests(UserDatabaseFixture, unittest.TestCase):
         response = self.client.get("/intake/catalogs")
         self.assertEqual(response.status_code, 200)
         body = response.json()
-        self.assertEqual(len(body["majors"]), 46)
-        self.assertEqual(len(body["minors"]), 38)
+        self.assertEqual(len(body["majors"]), 52)
+        self.assertEqual(len(body["minors"]), 39)
         self.assertEqual(len(body["interests"]), 65)
         codes = [c["code"] for c in body["courses"]]
         self.assertIn("CS 1", codes)

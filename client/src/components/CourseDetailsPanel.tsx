@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { AlignLeft, Ban, Check, ChevronLeft, ChevronRight, Clock, GraduationCap, ListChecks, Plus, Sparkles, X } from 'lucide-react';
 import type { CourseCardData, CourseRef } from '../types/course';
+import type { PlanRemoval } from '../types';
 import { cn } from '../lib/utils';
 import { CoursePanelContext, type CoursePanelLayout, type CoursePanelState } from '../chat/coursePanel';
 import { addCoursesToPlan, bestSection, conflictsFor, describeAddition, moveToSlot, outcomeOf, slotForNew, weekOf, type PlanEntry, type PlanOutcome } from '../chat/plan';
@@ -34,6 +35,9 @@ function useMediaQuery(query: string) {
 /** Courses the advisor was asked to put in the plan. `key` names the reply they came in, so each is applied once. */
 export type PlanRequest = { key: string; courses: CourseCardData[] };
 
+/** Courses the advisor was asked to take back out of the plan (FR-49) — same one-key-per-reply contract as above. */
+export type PlanRemovalRequest = { key: string; courses: PlanRemoval[] };
+
 type ProviderProps = {
   persistSession?: boolean;
   /** Attaches a course to the composer's next message, or clears it (null). */
@@ -46,6 +50,8 @@ type ProviderProps = {
   planActions?: ReactNode;
   /** Courses the student asked the advisor to add to their plan, in the order asked. */
   planRequests?: PlanRequest[];
+  /** Courses the student asked the advisor to take back out of their plan (FR-49), in the order asked. */
+  planRemovalRequests?: PlanRemovalRequest[];
   /** True while a right-edge panel ("My Profile", "Gettysburg Curriculum",
    * "Major Progress", or "Minor Progress") is open — closes course details
    * and the plan the moment one opens, so at most one panel is ever up at
@@ -67,6 +73,7 @@ type ProviderProps = {
 const isPlanPreview = new URLSearchParams(window.location.search).get('preview') === 'plan';
 
 export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, planRequests = [], persistSession = false, rightPanelOpen = false, onPanelOpen, children }: ProviderProps) {
+export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, planRequests = [], planRemovalRequests = [], rightPanelOpen = false, onPanelOpen, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
   const [ownerToken, setOwnerToken] = useState(getToken);
@@ -134,6 +141,19 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
     }
   }, [persistSession, ownerToken, plan, planTerm, planOutcomes, restored]);
   useEffect(() => { retrySave(); }, [retrySave]);
+  // Same one-request-applied-once contract as the add effect above, via its own ref — removal
+  // never needs an "outcome" the way adding does (no already-there/overlap cases to track), so
+  // it only touches `plan` and the notice.
+  const appliedRemovals = useRef(new Set<string>());
+  useEffect(() => {
+    const fresh = planRemovalRequests.filter((request) => !appliedRemovals.current.has(request.key));
+    if (fresh.length === 0) return;
+    fresh.forEach((request) => appliedRemovals.current.add(request.key));
+    const ids = new Set(fresh.flatMap((request) => request.courses.map((course) => course.id)));
+    const codes = fresh.flatMap((request) => request.courses.map((course) => course.code));
+    setPlan((current) => current.filter((entry) => !ids.has(entry.course.id)));
+    if (codes.length > 0) setNotice({ key: Date.now(), text: `${codes.join(', ')} removed from your plan.` });
+  }, [planRemovalRequests]);
 
   useEffect(() => {
     if (!notice) return;

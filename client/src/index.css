@@ -264,6 +264,11 @@
 
 .course-list-title { padding: 20px 24px 4px; color: #747474; font-size: 15px; font-weight: 500; line-height: 1.4; }
 
+/* Bounded and internally-scrollable (FR-45), distinct from the page's own scroll — every card
+   fetched so far stays in the DOM and reachable by scrolling, never paginated behind a reveal
+   step. */
+.course-list-scroll { max-height: 520px; overflow-y: auto; }
+
 .course-list-more {
   display: flex;
   width: 100%;
@@ -326,6 +331,7 @@
 .course-seats-full { color: #9a9a9a; }
 
 .course-row-reason { color: #555; font-size: 16px; line-height: 1.55; }
+.course-row-ineligible { margin-top: 4px; color: #b3261e; font-size: 14px; font-weight: 500; line-height: 1.45; }
 
 .course-row-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: -4px 0 2px -10px; }
 .course-row-link {
@@ -365,6 +371,7 @@
 .course-save:active { transform: scale(0.92); }
 .course-save:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 .course-save-on, .course-save-on:hover { background: #043371; box-shadow: none; color: #fff; }
+.course-save-disabled, .course-save-disabled:hover { background: none; color: #a3a3a0; cursor: not-allowed; }
 
 
 /* Course details: a full-height pane beside the chat on wide screens, set off by a soft
@@ -546,12 +553,24 @@
 
 /* My Profile panel (spec-1-4): a separate implementation of the course
    panel's side/sheet pattern above, not a shared refactor of it — same
-   breakpoint, same non-modal-side / modal-sheet convention. */
-.profile-trigger {
+   breakpoint, same non-modal-side / modal-sheet convention.
+
+   The four trigger pills (My Profile, Gettysburg Curriculum, Major/Minor
+   Progress) live in one flex-column container (`.profile-triggers`)
+   rather than each being independently `position: fixed` with a
+   hardcoded `top` offset — collapsing (while "Your Plan" is open) is
+   then just a class on each pill, reflowing via the container's own
+   `gap` instead of every one needing its own recalculated offset. */
+.profile-triggers {
   position: fixed;
   top: calc(20px + env(safe-area-inset-top));
   left: calc(20px + env(safe-area-inset-left));
   z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.profile-trigger {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -565,11 +584,17 @@
   font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.01em;
-  transition: background-color 150ms, box-shadow 150ms;
+  transition: background-color 150ms, box-shadow 150ms, width 200ms;
 }
 .profile-trigger:hover { background: #f7f7f6; }
 .profile-trigger:focus-visible { outline: 2px solid theme('colors.gburg.blue'); outline-offset: 2px; }
-.profile-trigger svg { width: 18px; height: 18px; }
+.profile-trigger svg { width: 18px; height: 18px; flex: none; }
+
+/* Collapsed automatically while "Your Plan" is open: each pill shrinks to its
+   icon alone, in a 40px circle, and reopens the moment the plan panel closes
+   -- the label stays in the DOM for screen readers (`sr-only`) rather than
+   being removed. */
+.profile-trigger-collapsed { width: 40px; padding: 0; justify-content: center; }
 
 :root { --profile-panel-width: clamp(380px, 32vw, 480px); }
 .profile-panel {
