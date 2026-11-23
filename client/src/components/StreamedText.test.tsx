@@ -1,0 +1,103 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CoursePanelContext, type CoursePanelState } from '../chat/coursePanel';
+import { previewPlan } from '../chat/coursePreview';
+import { apiFetch } from '../lib/apiFetch';
+import { StreamedText } from './StreamedText';
+import { ConversationTurn } from './ConversationTurn';
+import { CoursePanelProvider } from './CourseDetailsPanel';
+
+vi.mock('../lib/apiFetch', () => ({ apiFetch: vi.fn() }));
+const course = previewPlan[0].course;
+const open = vi.fn();
+const panel = { open, openId: null } as unknown as CoursePanelState;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+});
+afterEach(cleanup);
+
+function reply(content: string, courses = [course], term?: string) {
+  return <CoursePanelContext.Provider value={panel}><StreamedText content={content} courses={courses} term={term} /></CoursePanelContext.Provider>;
+}
+
+describe('course references in assistant markdown', () => {
+  it('displays the existing course details dialog when a student clicks a reference', async () => {
+    render(<CoursePanelProvider onAttach={() => {}} onFocusComposer={() => {}} closeKey={0}>
+      {() => <StreamedText content="- CS 216" courses={[course]} />}
+    </CoursePanelProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'View details for CS 216' }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(screen.getByText(course.description)).toBeTruthy();
+    expect(screen.getByText(course.prerequisites)).toBeTruthy();
+  });
+
+  it('opens the existing card from bold list entries and table cells', () => {
+    render(reply('- **CS 216** — Data Structures\n\n| Course |\n| --- |\n| CS-216 |'));
+    const links = screen.getAllByRole('button', { name: 'View details for CS 216' });
+    expect(links).toHaveLength(2);
+    fireEvent.click(links[0]);
+    expect(open).toHaveBeenCalledWith(course, [course], links[0]);
+    expect(apiFetch).not.toHaveBeenCalled();
+  });
+
+  it('preserves normal links and code, and does not match inside longer identifiers', () => {
+    render(reply('[CS 216](https://example.com/CS216) `CS 216`\n\n```\nCS 216\n```\n\nxCS216X CS 2160'));
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByRole('link').getAttribute('href')).toBe('https://example.com/CS216');
+  });
+
+  it('looks up text-only references in their semester and keeps the lookup alive as text streams', async () => {
+    let resolve!: (response: Response) => void;
+    vi.mocked(apiFetch).mockReturnValue(new Promise((done) => { resolve = done; }));
+    const view = render(reply('Spring 2027\n\n- CS 216', []));
+    const link = screen.getByRole('button', { name: 'View details for CS 216 in Spring 2027' });
+    fireEvent.click(link);
+    expect(apiFetch).toHaveBeenCalledWith('/courses/cards?code=CS+216&term=Spring+2027', expect.objectContaining({ signal: expect.any(AbortSignal) }));
+    view.rerender(reply('Spring 2027\n\n- CS 216 — more text', []));
+    await act(async () => resolve(new Response(JSON.stringify({ cards: [course] }))));
+    expect(open).toHaveBeenCalledWith(course, [course], link);
+  });
+
+  it('uses the semester from the student question for plain text replies', async () => {
+    vi.mocked(apiFetch).mockResolvedValue(new Response(JSON.stringify({ cards: [course] })));
+    render(<CoursePanelContext.Provider value={panel}><ConversationTurn
+      turn={{ user: { id: 'u', role: 'user', content: 'Courses for Fall 2026?' }, assistant: { id: 'a', role: 'assistant', content: 'CS 216', parts: [{ type: 'text', text: '- CS 216' }] } }}
+      isLast onAsk={() => {}} onEdit={() => {}} isStreaming={false}
+    /></CoursePanelContext.Provider>);
+    fireEvent.click(screen.getByRole('button', { name: 'View details for CS 216 in Fall 2026' }));
+    await waitFor(() => expect(open).toHaveBeenCalled());
+    expect(apiFetch).toHaveBeenCalledWith('/courses/cards?code=CS+216&term=Fall+2026', expect.anything());
+  });
+
+  it('uses distinct semesters within a reply', async () => {
+    vi.mocked(apiFetch).mockResolvedValue(new Response(JSON.stringify({ cards: [course] })));
+    render(reply('Fall 2026\n\nCS 216\n\nSpring 2027\n\nCS 216', []));
+    expect(screen.getByRole('button', { name: 'View details for CS 216 in Fall 2026' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'View details for CS 216 in Spring 2027' }));
+    await waitFor(() => expect(open).toHaveBeenCalled());
+    expect(apiFetch).toHaveBeenCalledWith('/courses/cards?code=CS+216&term=Spring+2027', expect.anything());
+  });
+
+  it('shows a lookup error and allows retry without changing the conversation', async () => {
+    vi.mocked(apiFetch).mockResolvedValueOnce(new Response('{}', { status: 503 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ cards: [course] })));
+    render(reply('CS 216', []));
+    const link = screen.getByRole('button');
+    fireEvent.click(link);
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(open).not.toHaveBeenCalled();
+    fireEvent.click(link);
+    await waitFor(() => expect(open).toHaveBeenCalledWith(course, [course], link));
+  });
+
+  it('reports missing courses without opening a card', async () => {
+    vi.mocked(apiFetch).mockResolvedValue(new Response('{}', { status: 404 }));
+    render(reply('CS 999', []));
+    fireEvent.click(screen.getByRole('button'));
+    expect((await screen.findByRole('alert')).textContent).toContain('No course details found');
+    expect(open).not.toHaveBeenCalled();
+  });
+});

@@ -2,6 +2,9 @@ import { Children, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Components } from 'react-markdown';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { courseLinks, CourseLinksContext } from '../chat/courseLinks';
+import type { CourseCardData } from '../types/course';
+import { CourseLink } from './CourseLink';
 
 /**
  * How long the reply takes to catch up to what has arrived. The model answers in
@@ -118,16 +121,20 @@ const components: Components = {
   h3: ({ children }) => <h4 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{fadeWords(children)}</h4>,
   h4: ({ children }) => <h5 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{fadeWords(children)}</h5>,
 
-  a: ({ href, children }) => (
-    <a
+  a: ({ href, children }) => {
+    if (href?.startsWith('#course?')) {
+      const params = new URLSearchParams(href.slice('#course?'.length));
+      return <CourseLink key={`${params.get('code')}:${params.get('term')}`} code={params.get('code') ?? ''} term={params.get('term') ?? undefined}>{children}</CourseLink>;
+    }
+    return <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       className="underline decoration-1 underline-offset-[3px]"
     >
       {fadeWords(children)}
-    </a>
-  ),
+    </a>;
+  },
 
   code: ({ children }) => (
     <code className="rounded bg-current/[0.07] px-[0.3em] py-[0.1em] font-mono text-[0.78em]">{children}</code>
@@ -190,14 +197,16 @@ function prepareMarkdown(text: string) {
  *
  * Raw HTML is not enabled, so nothing in a reply can inject markup.
  */
-export function StreamedText({ content }: { content: string }) {
+export function StreamedText({ content, courses = [], term }: { content: string; courses?: CourseCardData[]; term?: string }) {
   const revealed = useRevealed(content);
 
   return (
     <div className="w-full break-words font-serif text-[17px] leading-[1.7] tracking-normal text-gburg-ink [overflow-wrap:anywhere] md:text-[18px]">
-      <Markdown remarkPlugins={remarkPlugins} components={components}>
-        {prepareMarkdown(revealed)}
-      </Markdown>
+      <CourseLinksContext.Provider value={courses}>
+        <Markdown remarkPlugins={remarkPlugins} rehypePlugins={[[courseLinks, { term }]]} components={components}>
+          {prepareMarkdown(revealed)}
+        </Markdown>
+      </CourseLinksContext.Provider>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { CourseRecommendations } from './CourseRecommendations';
 import { PlanAddedNote } from './PlanAddedNote';
 import { ProfileDisclosure } from './ProfileDisclosure';
 import { UserMessage } from './UserMessage';
+import { lastCourseTerm } from '../chat/courseLinks';
 
 type ConversationTurnProps = {
   turn: Turn;
@@ -38,8 +39,9 @@ type ConversationTurnProps = {
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
 export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStreaming, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
-  // Only under the latest turn, and only once it has actual reply content —
-  // never the instant streaming starts, before any parts exist yet.
+  const courses = turn.assistant?.parts?.flatMap((part) => part.type === 'text' ? [] : part.courses) ?? [];
+  let term = lastCourseTerm(turn.user.content) ?? turn.user.about?.term ?? courses[0]?.term;
+  // Only disclose under the latest turn once actual reply content arrives.
   const hasReplyContent = Boolean(turn.assistant?.parts?.length);
   const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile && onProfileSaved;
   return (
@@ -58,17 +60,20 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStre
       <UserMessage content={turn.user.content} disabled={isStreaming} onEdit={(text) => onEdit(turn.user.id, text)} />
 
       {/* The reply in the order it streamed, so text can lead into a course list and follow it. */}
-      {turn.assistant?.parts?.map((part, index) =>
-        part.type === 'text' ? (
+      {turn.assistant?.parts?.map((part, index) => {
+        const initialTerm = term;
+        if (part.type === 'text') term = lastCourseTerm(part.text) ?? term;
+        else term = part.courses[0]?.term ?? term;
+        return part.type === 'text' ? (
           <div key={index} className="mt-5">
-            <StreamedText content={part.text} />
+            <StreamedText content={part.text} courses={courses} term={initialTerm} />
           </div>
         ) : part.type === 'plan' ? (
           <PlanAddedNote key={index} requestKey={`${turn.assistant?.id}:${index}`} courses={part.courses} />
         ) : (
           <CourseRecommendations key={index} courses={part.courses} onAsk={onAsk} />
-        ),
-      )}
+        );
+      })}
 
       {activity && (
         <div className="mt-5">
