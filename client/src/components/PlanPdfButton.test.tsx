@@ -6,7 +6,7 @@ import { previewPlan } from '../chat/coursePreview';
 import { PlanPdfButton } from './PlanPdfButton';
 
 const { createPlanPdfMock, fetchDegreeProgressMock, fetchMajorProgressMock, fetchMinorProgressMock } = vi.hoisted(() => ({
-  createPlanPdfMock: vi.fn(async (_plan: unknown, _studentName: unknown, _progress: unknown) =>
+  createPlanPdfMock: vi.fn(async () =>
     ({ blob: new Blob(['%PDF-'], { type: 'application/pdf' }), filename: 'course-plan-test.pdf' })),
   fetchDegreeProgressMock: vi.fn(),
   fetchMajorProgressMock: vi.fn(),
