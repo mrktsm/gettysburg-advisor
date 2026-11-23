@@ -66,6 +66,8 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
   const dragControls = useDragControls();
   const sheet = layout === 'sheet';
   const [highlight, setHighlight] = useState<string | null>(null);
+  // The course whose details card is open, and what opened it (the card sits beside it, and focus returns to it).
+  const [popover, setPopover] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   // A course being dragged between the week and the alternatives (see usePlanDrag).
   const { drag, grab } = usePlanDrag(() => setPopover(null), (entry, zone) => {
     const slot: Slot = zone === 'alternative' ? 'alternative' : 'week';
@@ -73,8 +75,6 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
     moveInPlan(entry.course.id, slot);
     setHighlight(entry.course.id);
   });
-  // The course whose details card is open, and what opened it (the card sits beside it, and focus returns to it).
-  const [popover, setPopover] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const body = usePaneSize(bodyRef);
   const stacked = body.width > 0 && body.width < SIDE_BY_SIDE;
@@ -556,9 +556,12 @@ function zoneAt(x: number, y: number): DropZone | null {
 function usePlanDrag(onStart: () => void, onDrop: (entry: PlanEntry, zone: DropZone) => void) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const dropRef = useRef(onDrop);
-  dropRef.current = onDrop;
   const startRef = useRef(onStart);
-  startRef.current = onStart;
+  // Active pointer listeners use the callbacks from the latest committed render.
+  useLayoutEffect(() => {
+    dropRef.current = onDrop;
+    startRef.current = onStart;
+  }, [onDrop, onStart]);
 
   const grab = (event: React.PointerEvent<HTMLElement>, entry: PlanEntry) => {
     if (event.button !== 0 || (event.target as HTMLElement).closest('select, label, .plan-row-tools')) return;
