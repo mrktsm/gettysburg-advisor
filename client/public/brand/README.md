@@ -1,3 +1,6 @@
+`favicon-g.png` is the white Gettysburg G on navy (no “1832”), for the browser
+tab icon. Derived from the college’s white G lockup with the year cropped out.
+
 `gettysburg-g.svg` is the college's G mark, traced to vector from the artwork in
 its public logo guide (https://www.gettysburg.edu/brand-guide/logos):
 
