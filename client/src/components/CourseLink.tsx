@@ -64,7 +64,7 @@ export function CourseLink({ code, term, children }: {
         aria-busy={loading}
         disabled={loading}
         onClick={(event) => { void open(event.currentTarget); }}
-        className="inline cursor-pointer rounded-sm text-gburg-blue underline decoration-1 underline-offset-[3px] hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-60"
+        className="inline cursor-pointer rounded-sm text-gburg-blue underline decoration-dotted decoration-1 underline-offset-[3px] hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-60"
       >
         {children}
       </button>
