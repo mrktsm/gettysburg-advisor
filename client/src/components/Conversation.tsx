@@ -65,6 +65,11 @@ type ConversationProps = {
   profilePanelOpen: boolean;
   onOpenProfilePanel: () => void;
   onCloseProfilePanel: () => void;
+  /** True only when this open was triggered by "Complete your profile"
+   * (`onCompleteProfile`), never by the plain "My Profile" trigger pill —
+   * forwarded to `ProfilePanel` so it shows the same "needs a major/course"
+   * validation `IntakeBoard` shows, but only for that nudged visit. */
+  profileCompletionPrompted?: boolean;
   onProfileSaved: (profile: Profile) => void;
   /** The session's current saved profile, as `App.tsx` sees it — including
    * a change the chat's own `update_profile` tool just made. Forwarded to
@@ -127,6 +132,7 @@ export function Conversation({
   profilePanelOpen,
   onOpenProfilePanel,
   onCloseProfilePanel,
+  profileCompletionPrompted = false,
   onProfileSaved,
   profile,
   curriculumPanelOpen,
@@ -442,6 +448,7 @@ export function Conversation({
         profile={profile}
         onAsk={onAsk}
         hasConversation={turnCount > 0}
+        requireCompletion={profileCompletionPrompted}
       />
 
       {/* The first instantiation of the shared `DegreeProgressPanel` shell

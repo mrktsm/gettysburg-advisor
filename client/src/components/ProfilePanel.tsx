@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Upload, X } from 'lucide-react';
+import { ChevronDown, Upload, X } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { CLASS_YEARS, CoursesField, INCOMING_STUDENT_CLASS_YEAR, InterestsField, MajorsMinorsField } from './ProfileFields';
+import { CLASS_YEARS, CLASS_YEARS_REQUIRING_COURSES, CoursesField, INCOMING_STUDENT_CLASS_YEAR, InterestsField, MajorsMinorsField } from './ProfileFields';
 import { apiFetch } from '../lib/apiFetch';
 import {
   fetchCatalogs,
@@ -62,6 +62,110 @@ function useMediaQuery(query: string) {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+/** How long a blur waits before closing, so a click on an option (which
+ * blurs the trigger first) still registers -- same pattern as
+ * `DepartmentDropdown`/`CatalogSearch`'s own blur-close timers. */
+const CLASS_YEAR_BLUR_CLOSE_MS = 120;
+
+/** A click-to-open listbox styled like `CatalogSearch`'s own suggestion
+ * list (rounded white panel, `gburg-sand` hover highlight) instead of a
+ * native `<select>`, whose open popup is the browser's own unstylable
+ * chrome and so never matches the rest of the app's look. Only five fixed
+ * options, so no type-to-filter the way `DepartmentDropdown` needs. */
+function ClassYearDropdown({ value, onChange }: { value: string | null; onChange: (value: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(() => Math.max(CLASS_YEARS.indexOf(value ?? ''), 0));
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const closeSoon = () => {
+    closeTimer.current = setTimeout(() => setOpen(false), CLASS_YEAR_BLUR_CLOSE_MS);
+  };
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  };
+
+  const openAt = (index: number) => {
+    setHighlightedIndex(index);
+    setOpen(true);
+  };
+
+  const pick = (label: string) => {
+    onChange(label);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const moveHighlight = (delta: 1 | -1) => {
+    if (!open) {
+      openAt(Math.max(CLASS_YEARS.indexOf(value ?? ''), 0));
+      return;
+    }
+    setHighlightedIndex((current) => Math.min(Math.max(current + delta, 0), CLASS_YEARS.length - 1));
+  };
+
+  return (
+    <div className="relative min-w-0 flex-1">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="Class year"
+        onClick={() => (open ? setOpen(false) : openAt(Math.max(CLASS_YEARS.indexOf(value ?? ''), 0)))}
+        onBlur={closeSoon}
+        onFocus={cancelClose}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            moveHighlight(1);
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            moveHighlight(-1);
+          } else if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            if (open) pick(CLASS_YEARS[highlightedIndex]);
+            else openAt(Math.max(CLASS_YEARS.indexOf(value ?? ''), 0));
+          } else if (event.key === 'Escape') {
+            setOpen(false);
+          }
+        }}
+        className="flex w-full items-center justify-between gap-1.5 rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5 font-ui text-[15px] text-gburg-ink outline-none"
+      >
+        <span className={value ? 'text-gburg-ink' : 'text-gburg-gray'}>{value ?? 'Select…'}</span>
+        <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-gburg-gray" />
+      </button>
+      {open && (
+        <div
+          // onMouseDown (not onClick) fires before the trigger's onBlur, so a
+          // row click registers before the blur-close timer hides the list.
+          onMouseDown={(event) => event.preventDefault()}
+          role="listbox"
+          aria-label="Class year"
+          className="absolute left-0 top-full z-10 mt-2 w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-white shadow-[0_8px_24px_rgb(1_14_36/0.08)]"
+        >
+          {CLASS_YEARS.map((label, index) => (
+            <button
+              key={label}
+              type="button"
+              role="option"
+              aria-selected={value === label}
+              onClick={() => pick(label)}
+              onMouseEnter={() => setHighlightedIndex(index)}
+              className={cn(
+                'block w-full px-4 py-2.5 text-left font-ui text-[15px] text-gburg-ink hover:bg-gburg-sand',
+                (value === label || highlightedIndex === index) && 'bg-gburg-sand',
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 type ProfilePayload = {
   classYear: string | null;
   name: string | null;
@@ -94,6 +198,12 @@ type ProfilePanelProps = {
    * on-close nudge before anything has been said would just be a stray
    * unprompted reply with nothing to continue. */
   hasConversation?: boolean;
+  /** True only when this open came from the "Complete your profile" nudge,
+   * never the plain "My Profile" trigger — shows the same "needs a
+   * major/course" validation `IntakeBoard` shows for Sophomore/Junior/Senior,
+   * instead of silently saying nothing the way a student just checking an
+   * already-fine profile should see. */
+  requireCompletion?: boolean;
 };
 
 /**
@@ -106,7 +216,7 @@ type ProfilePanelProps = {
  * add/remove/toggle immediately; there is no Save button.
  */
 export function ProfilePanel({
-  open, onClose, onProfileSaved, profile = null, onAsk, hasConversation = false,
+  open, onClose, onProfileSaved, profile = null, onAsk, hasConversation = false, requireCompletion = false,
 }: ProfilePanelProps) {
   const layout: 'side' | 'sheet' = useMediaQuery(WIDE_QUERY) ? 'side' : 'sheet';
 
@@ -122,16 +232,27 @@ export function ProfilePanel({
   // "declared" — every major/minor pick is forced to "intended" (both
   // going forward, via `MajorsMinorsField`'s own `classYear` prop, and
   // retroactively here, so flipping to this class year doesn't leave an
-  // already-"declared" pick stranded out of sync with it). Feeds the
-  // autosave effect below the same as any other edit would.
+  // already-"declared" pick stranded out of sync with it). A Senior is the
+  // opposite case for majors only (not minors) — forced to "declared"
+  // instead, since they're expected to have settled on one by then. Both
+  // feed the autosave effect below the same as any other edit would.
   useEffect(() => {
-    if (classYear !== INCOMING_STUDENT_CLASS_YEAR) return;
-    const toIntended = (list: ProgramSelection[]) =>
-      list.some((entry) => entry.status !== 'intended')
-        ? list.map((entry) => ({ ...entry, status: 'intended' as const }))
-        : list;
-    setMajors(toIntended);
-    setMinors(toIntended);
+    if (classYear === INCOMING_STUDENT_CLASS_YEAR) {
+      const toIntended = (list: ProgramSelection[]) =>
+        list.some((entry) => entry.status !== 'intended')
+          ? list.map((entry) => ({ ...entry, status: 'intended' as const }))
+          : list;
+      setMajors(toIntended);
+      setMinors(toIntended);
+      return;
+    }
+    if (classYear === 'Senior') {
+      setMajors((current) =>
+        current.some((entry) => entry.status !== 'declared')
+          ? current.map((entry) => ({ ...entry, status: 'declared' as const }))
+          : current,
+      );
+    }
   }, [classYear]);
   // False until the open-fetch (catalogs + current profile) resolves — the
   // autosave effect below must never fire on that initial hydration.
@@ -460,6 +581,10 @@ export function ProfilePanel({
     setName(trimmed || null);
   };
 
+  const needsFullProfile = requireCompletion && Boolean(classYear && CLASS_YEARS_REQUIRING_COURSES.includes(classYear));
+  const majorsRequired = needsFullProfile && majors.length === 0;
+  const coursesRequired = needsFullProfile && courses.length === 0;
+
   const content = (
     <>
       <header className="profile-panel-head">
@@ -517,28 +642,32 @@ export function ProfilePanel({
               <h2 className="shrink-0 font-serif text-[20px] font-normal tracking-[-0.01em] text-gburg-blue">
                 Class year:
               </h2>
-              <select
-                aria-label="Class year"
-                value={classYear ?? ''}
-                onChange={(event) => setClassYear(event.target.value)}
-                className="min-w-0 flex-1 rounded-2xl border-[1.5px] border-gburg-blue bg-white px-4 py-2.5 font-ui text-[15px] text-gburg-ink outline-none"
-              >
-                <option value="" disabled>Select…</option>
-                {CLASS_YEARS.map((label) => (
-                  <option key={label} value={label}>{label}</option>
-                ))}
-              </select>
+              <ClassYearDropdown value={classYear} onChange={setClassYear} />
             </div>
             <MajorsMinorsField
               catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors}
               classYear={classYear} showIntro={false}
+              afterMajors={
+                majorsRequired && (
+                  <p role="alert" className="-mt-4 mb-6 font-ui text-[13px] text-red-700">
+                    {classYear}s need at least one declared or intended major on file.
+                  </p>
+                )
+              }
             />
             <InterestsField catalogs={catalogs} interests={interests} setInterests={setInterests} heading="Area(s) of interest" dense />
             {classYear !== INCOMING_STUDENT_CLASS_YEAR && (
-              <CoursesField
-                catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment}
-                pillColumns={1} heading="Course taken" showDepartmentFilter={false} pillsPosition="below" dense
-              />
+              <>
+                <CoursesField
+                  catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment}
+                  pillColumns={1} heading="Course taken" showDepartmentFilter={false} pillsPosition="below" dense
+                />
+                {coursesRequired && (
+                  <p role="alert" className="-mt-7 mb-9 font-ui text-[13px] text-red-700">
+                    {classYear}s need at least one completed or current course on file.
+                  </p>
+                )}
+              </>
             )}
 
             <div className="mt-2 border-t border-black/[0.06] pt-6">

@@ -147,7 +147,8 @@ class RemoveFromPlanToolTests(CourseListFixture, unittest.TestCase):
 
 class ProfilePanelContinuationPromptTests(unittest.TestCase):
     """When a student edits their profile in the My Profile panel (rather than typing in
-    chat), the client sends a silent nudge on close so the advisor can pick back up."""
+    chat), the client sends a silent nudge on close so the advisor can pick back up: either
+    continuing whatever it was waiting on, or just acknowledging the update plainly."""
 
     def test_the_model_is_told_how_to_handle_the_profile_panel_nudge(self):
         from server.llm.prompt import SYSTEM_INSTRUCTION
@@ -156,6 +157,7 @@ class ProfilePanelContinuationPromptTests(unittest.TestCase):
             "(i just updated my profile in the my profile panel.)",
             "not something the student typed or asked",
             "go ahead and do that now, in this reply",
+            "just acknowledge it plainly in one short sentence",
         ):
             with self.subTest(rule=rule):
                 self.assertIn(rule.lower(), flat)

@@ -8,7 +8,7 @@ import { useChat } from './chat/useChat';
 import { Composer } from './components/Composer';
 import { Conversation } from './components/Conversation';
 import { IntakeBoard } from './components/IntakeBoard';
-import { INCOMING_STUDENT_CLASS_YEAR } from './components/ProfileFields';
+import { CLASS_YEARS_REQUIRING_COURSES, INCOMING_STUDENT_CLASS_YEAR } from './components/ProfileFields';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { PlanPdfButton } from './components/PlanPdfButton';
 import { PrivacyGate } from './components/PrivacyNotice';
@@ -32,11 +32,16 @@ const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview;
  * profile that saved with everything left blank (every field is optional at intake)
  * otherwise reads as no profile at all: `profileIncomplete` below, and so the "My
  * Profile"/"complete your profile" prompting, key off this rather than merely
- * `profile !== null`. */
+ * `profile !== null`. Sophomore/Junior/Senior additionally need at least one course
+ * on file (`CLASS_YEARS_REQUIRING_COURSES`) — First-year and Incoming Student don't. */
 export function isProfileComplete(profile: Profile | null): boolean {
   if (!profile) return false;
   if (profile.class_year === INCOMING_STUDENT_CLASS_YEAR) return true;
-  return profile.majors.length > 0;
+  if (profile.majors.length === 0) return false;
+  if (profile.class_year && CLASS_YEARS_REQUIRING_COURSES.includes(profile.class_year)) {
+    return profile.courses.length > 0;
+  }
+  return true;
 }
 
 /** Welcome → Intake → Conversation, replacing the old two-state toggle. */
@@ -72,6 +77,13 @@ export default function App() {
   // the whole session; state living lower down would reset on every
   // remount and could re-auto-open a panel the student deliberately closed.
   const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>(null);
+  // True only when the My Profile panel was opened via the "Complete your
+  // profile" nudge (the empty-state disclosure or a turn's inline CTA) —
+  // never via the persistent "My Profile" trigger pill. Lets `ProfilePanel`
+  // show the same "needs a major/course" validation `IntakeBoard` shows,
+  // without nagging a student who opened their own already-fine profile
+  // just to look at it.
+  const [profileCompletionPrompted, setProfileCompletionPrompted] = useState(false);
   // Derived, not stored separately — `activeRightPanel` is the single
   // source of truth for which (if either) panel is open.
   const profilePanelOpen = activeRightPanel === 'profile';
@@ -228,14 +240,24 @@ export default function App() {
                 studentName={profile?.name ?? null}
                 hasProfile={profile !== null}
                 profileIncomplete={!SKIP_INTAKE && profileLoaded && !isProfileComplete(profile)}
-                onCompleteProfile={() => setActiveRightPanel('profile')}
+                onCompleteProfile={() => {
+                  setProfileCompletionPrompted(true);
+                  setActiveRightPanel('profile');
+                }}
+                profileCompletionPrompted={profileCompletionPrompted}
                 profileName={profile?.name ?? null}
                 profilePanelOpen={profilePanelOpen}
                 // Toggles: clicking the trigger while its own panel is already
                 // open closes it, same as the close button would — clicking
                 // it while the *other* panel is open switches to this one
-                // (closing that one by construction, same as before).
-                onOpenProfilePanel={() => setActiveRightPanel((current) => (current === 'profile' ? null : 'profile'))}
+                // (closing that one by construction, same as before). Always
+                // the plain "My Profile" entry point, never the completion
+                // nudge, so it never shows that panel's "needs a major/course"
+                // validation.
+                onOpenProfilePanel={() => {
+                  setProfileCompletionPrompted(false);
+                  setActiveRightPanel((current) => (current === 'profile' ? null : 'profile'));
+                }}
                 onCloseProfilePanel={() => setActiveRightPanel((current) => (current === 'profile' ? null : current))}
                 onProfileSaved={setProfile}
                 profile={profile}

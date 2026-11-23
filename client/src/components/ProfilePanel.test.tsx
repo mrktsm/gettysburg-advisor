@@ -67,8 +67,8 @@ describe('ProfilePanel opened right after a chat-created profile', () => {
       expect(screen.queryByText('Loading your profile…')).toBeNull();
     });
 
-    const classYearSelect = screen.getByLabelText('Class year') as HTMLSelectElement;
-    expect(classYearSelect.value).toBe('Incoming Student');
+    const classYearButton = screen.getByRole('button', { name: 'Class year' });
+    expect(classYearButton.textContent).toContain('Incoming Student');
     expect(screen.getByText('Computer Science - BS')).toBeTruthy();
   });
 
@@ -129,10 +129,10 @@ describe('ProfilePanel nudges the conversation forward on close after a real edi
       <ProfilePanel open onClose={() => {}} onProfileSaved={() => {}} onAsk={onAsk} hasConversation />,
     );
     await waitFor(() => expect(screen.queryByText('Loading your profile…')).toBeNull());
-    const select = screen.getByLabelText('Class year') as HTMLSelectElement;
-    fireEvent.change(select, { target: { value: 'Sophomore' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Class year' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Sophomore' }));
     await waitFor(() => {
-      expect((screen.getByLabelText('Class year') as HTMLSelectElement).value).toBe('Sophomore');
+      expect(screen.getByRole('button', { name: 'Class year' }).textContent).toContain('Sophomore');
     });
     return { onAsk, rerender };
   }

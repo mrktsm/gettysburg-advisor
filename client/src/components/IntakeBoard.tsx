@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { ClassYearField, CoursesField, INCOMING_STUDENT_CLASS_YEAR, InterestsField, MajorsMinorsField } from './ProfileFields';
+import { CLASS_YEARS_REQUIRING_COURSES, ClassYearField, CoursesField, INCOMING_STUDENT_CLASS_YEAR, InterestsField, MajorsMinorsField } from './ProfileFields';
 import { fetchCatalogs, getRememberedEmailUsername, parseIntakeExport, rememberEmailUsername, submitProfile } from '../session/intake';
 import type { Catalogs, CourseSelection, Profile, ProfileSeed, ProgramSelection } from '../session/intake';
 
@@ -31,10 +31,12 @@ type IntakeBoardProps = {
 };
 
 /** One board, every field visible at once (not a wizard). Every field is
- * optional — Continue only ever blocks on a malformed partial Gettysburg
- * email address typed into the (also optional) email field (e.g. a full
- * address pasted in, which would otherwise double up with the fixed
- * "@gettysburg.edu" suffix). On a successful save, moves straight on to
+ * optional except one conditional rule: a malformed partial Gettysburg email
+ * address typed into the (also optional) email field blocks Continue (e.g. a
+ * full address pasted in, which would otherwise double up with the fixed
+ * "@gettysburg.edu" suffix) — and Sophomore/Junior/Senior additionally need
+ * at least one major and one course on file (`CLASS_YEARS_REQUIRING_COURSES`),
+ * matching `App.tsx`'s `isProfileComplete`. On a successful save, moves straight on to
  * `onSaved` — no "send a copy?" prompt here; that's `ProfilePanel`'s "Export
  * profile" button instead, any time after intake. Composed from `ProfileFields.tsx`'s shared field sections, which
  * `ProfilePanel` (spec-1-4) also composes, so the underlying `CatalogSearch`
@@ -69,15 +71,26 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
   // "declared" — every major/minor pick is forced to "intended" (both
   // going forward, via `MajorsMinorsField`'s own `classYear` prop, and
   // retroactively here, so flipping to this class year doesn't leave an
-  // already-"declared" pick stranded out of sync with it).
+  // already-"declared" pick stranded out of sync with it). A Senior is the
+  // opposite case for majors only (not minors) — forced to "declared"
+  // instead, since they're expected to have settled on one by then.
   useEffect(() => {
-    if (classYear !== INCOMING_STUDENT_CLASS_YEAR) return;
-    const toIntended = (list: ProgramSelection[]) =>
-      list.some((entry) => entry.status !== 'intended')
-        ? list.map((entry) => ({ ...entry, status: 'intended' as const }))
-        : list;
-    setMajors(toIntended);
-    setMinors(toIntended);
+    if (classYear === INCOMING_STUDENT_CLASS_YEAR) {
+      const toIntended = (list: ProgramSelection[]) =>
+        list.some((entry) => entry.status !== 'intended')
+          ? list.map((entry) => ({ ...entry, status: 'intended' as const }))
+          : list;
+      setMajors(toIntended);
+      setMinors(toIntended);
+      return;
+    }
+    if (classYear === 'Senior') {
+      setMajors((current) =>
+        current.some((entry) => entry.status !== 'declared')
+          ? current.map((entry) => ({ ...entry, status: 'declared' as const }))
+          : current,
+      );
+    }
   }, [classYear]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -117,9 +130,12 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
   // double-domain address ("jdoe@gmail.com@gettysburg.edu") and only fail
   // later at send time with a generic message.
   const usernameInvalid = /[\s@]/.test(trimmedUsername);
+  const needsFullProfile = Boolean(classYear && CLASS_YEARS_REQUIRING_COURSES.includes(classYear));
+  const majorsRequired = needsFullProfile && majors.length === 0;
+  const coursesRequired = needsFullProfile && courses.length === 0;
 
   const handleContinue = async () => {
-    if (usernameInvalid || savingRef.current) return;
+    if (usernameInvalid || majorsRequired || coursesRequired || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
     setError(null);
@@ -233,10 +249,24 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
         </div>
 
         <ClassYearField classYear={classYear} onSelect={setClassYear} />
-        <MajorsMinorsField catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} classYear={classYear} />
+        <MajorsMinorsField
+          catalogs={catalogs} majors={majors} setMajors={setMajors} minors={minors} setMinors={setMinors} classYear={classYear}
+          afterMajors={
+            majorsRequired && (
+              <p role="alert" className="-mt-4 mb-6 font-ui text-[13px] text-red-700">
+                {classYear}s need at least one declared or intended major on file before continuing.
+              </p>
+            )
+          }
+        />
         <InterestsField catalogs={catalogs} interests={interests} setInterests={setInterests} />
         {classYear !== INCOMING_STUDENT_CLASS_YEAR && (
           <CoursesField catalogs={catalogs} courses={courses} setCourses={setCourses} department={department} setDepartment={setDepartment} pillColumns={2} />
+        )}
+        {coursesRequired && (
+          <p role="alert" className="-mt-7 mb-9 font-ui text-[13px] text-red-700">
+            {classYear}s need at least one completed or current course on file before continuing.
+          </p>
         )}
 
         {error && (
@@ -249,10 +279,10 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
           <button
             type="button"
             onClick={handleContinue}
-            disabled={usernameInvalid || saving}
+            disabled={usernameInvalid || majorsRequired || coursesRequired || saving}
             className={cn(
               'flex items-center gap-2 rounded-full px-7 py-3.5 font-ui text-[17px] font-medium text-white transition-colors',
-              !usernameInvalid && !saving
+              !usernameInvalid && !majorsRequired && !coursesRequired && !saving
                 ? 'bg-gburg-blue hover:bg-[#0a3f87]'
                 : 'cursor-not-allowed bg-gburg-blue/40',
             )}

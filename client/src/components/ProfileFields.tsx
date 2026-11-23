@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { CatalogSearch, type CatalogOption } from './CatalogSearch';
@@ -19,6 +19,15 @@ import type { Catalogs, CourseSelection, CourseStatus, ProgramSelection, Program
 export const INCOMING_STUDENT_CLASS_YEAR = 'Incoming Student';
 
 export const CLASS_YEARS = [INCOMING_STUDENT_CLASS_YEAR, 'First-year', 'Sophomore', 'Junior', 'Senior'];
+
+/** Sophomore and up have had time to actually take classes, so a profile (or
+ * an intake submission) that still lists none of them isn't a believable
+ * advising starting point the way it is for a First-year a few weeks in —
+ * Junior/Senior especially, where having zero completed/current courses on
+ * file would be an obvious gap. Shared by `App.tsx`'s `isProfileComplete`
+ * and `IntakeBoard`'s own Continue gate, so the rule can't drift between
+ * the two. */
+export const CLASS_YEARS_REQUIRING_COURSES = ['Sophomore', 'Junior', 'Senior'];
 
 /** Minimum typed characters before the course field shows suggestions when
  * no department is selected — the course catalog (2260 rows) is 25x any
@@ -251,11 +260,11 @@ export function ClassYearField({ classYear, onSelect }: ClassYearFieldProps) {
 
 type ListSetter = Dispatch<SetStateAction<ProgramSelection[]>>;
 
-function renderStatusDropdown(setList: ListSetter, forceIntended: boolean) {
+function renderStatusDropdown(setList: ListSetter, locked: boolean) {
   return (item: ProgramSelection) => (
     <select
       value={item.status}
-      disabled={forceIntended}
+      disabled={locked}
       onChange={(event) =>
         setList((current) =>
           current.map((entry) =>
@@ -279,24 +288,36 @@ type MajorsMinorsFieldProps = {
   minors: ProgramSelection[];
   setMinors: ListSetter;
   /** Not yet enrolled (`INCOMING_STUDENT_CLASS_YEAR`) — nothing can be
-   * "declared" yet, so every pick is forced to "intended" and its dropdown
-   * locked rather than merely defaulted, so it can't drift out of sync
-   * with the class year while that's still the answer. */
+   * "declared" yet, so every major/minor pick is forced to "intended" and
+   * its dropdown locked rather than merely defaulted, so it can't drift out
+   * of sync with the class year while that's still the answer. A Senior is
+   * the opposite case — every *major* pick (not minors) is forced to
+   * "declared" and locked there instead, since a Senior is expected to have
+   * settled on one. */
   classYear?: string | null;
   /** False hides the intro heading/subtext and instead renders "Majors"/
    * "Minors" as their own headings — used by the My Profile panel, which
    * doesn't need the explainer intake already gave the student. Defaults to
    * true, keeping the Intake Board unchanged. */
   showIntro?: boolean;
+  /** Rendered right after the Majors search box, before the Minors section
+   * — e.g. a "needs at least one major" validation message, which belongs
+   * directly under the field it's about rather than after the whole
+   * majors+minors block. Omitted renders nothing extra. */
+  afterMajors?: ReactNode;
 };
 
 /** Majors/minors: each its own `CatalogSearch` over the program catalog.
  * Every new pick defaults to "declared"; its pill's dropdown toggles
  * "intended" — unless `classYear` is `INCOMING_STUDENT_CLASS_YEAR`, where
- * every pick is "intended" and stays that way. Dedupes on add by program name. */
-export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMinors, classYear, showIntro = true }: MajorsMinorsFieldProps) {
+ * every pick is "intended" and stays that way, or `'Senior'`, where every
+ * *major* pick (minors unaffected) is "declared" and stays that way.
+ * Dedupes on add by program name. */
+export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMinors, classYear, showIntro = true, afterMajors }: MajorsMinorsFieldProps) {
   const forceIntended = classYear === INCOMING_STUDENT_CLASS_YEAR;
+  const forceDeclaredMajor = classYear === 'Senior';
   const defaultStatus: ProgramStatus = forceIntended ? 'intended' : 'declared';
+  const majorStatusLocked = forceIntended || forceDeclaredMajor;
   const labelClassName = showIntro
     ? 'mb-2 font-ui text-[13px] font-medium text-gburg-gray'
     : 'mb-2 font-serif text-[20px] font-normal tracking-[-0.01em] text-gburg-blue';
@@ -311,7 +332,9 @@ export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMino
           <p className="mb-4 font-ui text-[13px] text-gburg-gray">
             {forceIntended
               ? 'Search and add any that apply — every pick counts as "intended" until you\'ve enrolled.'
-              : 'Search and add any that apply. Each new pick defaults to “declared”; use its dropdown to mark “intended”.'}
+              : forceDeclaredMajor
+                ? 'Search and add any that apply — every major pick counts as "declared"; minors still default to “declared” with the option to mark “intended”.'
+                : 'Search and add any that apply. Each new pick defaults to “declared”; use its dropdown to mark “intended”.'}
           </p>
         </>
       )}
@@ -331,11 +354,12 @@ export function MajorsMinorsField({ catalogs, majors, setMajors, minors, setMino
             )
           }
           onRemove={(item) => setMajors((current) => current.filter((entry) => entry.program !== item.program))}
-          renderPillExtra={renderStatusDropdown(setMajors, forceIntended)}
+          renderPillExtra={renderStatusDropdown(setMajors, majorStatusLocked)}
           emptyPlaceholder="Undecided — search to add a major"
           inputTextSize={inputTextSize}
         />
       </div>
+      {afterMajors}
       <div>
         <p className={labelClassName}>Minors</p>
         <CatalogSearch
