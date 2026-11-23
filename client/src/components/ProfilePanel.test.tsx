@@ -150,6 +150,20 @@ describe('ProfilePanel nudges the conversation forward on close after a real edi
     );
   });
 
+  it('keeps edits when the conversation callback changes and uses the latest callback on close', async () => {
+    const { onAsk, rerender } = await openAndEditClassYear();
+    const latestOnAsk = vi.fn();
+    rerender(<ProfilePanel open onClose={() => {}} onProfileSaved={() => {}} onAsk={latestOnAsk} hasConversation />);
+    expect(screen.queryByText('Loading your profile…')).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Sophomore' }).getAttribute('aria-checked')).toBe('true');
+
+    rerender(<ProfilePanel open={false} onClose={() => {}} onProfileSaved={() => {}} onAsk={latestOnAsk} hasConversation />);
+    expect(onAsk).not.toHaveBeenCalled();
+    expect(latestOnAsk).toHaveBeenCalledExactlyOnceWith(
+      '(I just updated my profile in the My Profile panel.)', { silent: true },
+    );
+  });
+
   it('does not nudge on close when nothing was actually changed', async () => {
     mockBackend(initial);
     const onAsk = vi.fn();

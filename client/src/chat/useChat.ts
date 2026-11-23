@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChatClient, Message, ReplyPart, ToolCall } from '../types';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
+import { getToken } from '../session/tokenStorage';
+import { loadChat, saveTabState, type RetentionStatus } from '../session/tabState';
 
 export type ChatStatus = 'idle' | 'streaming';
 type ActiveRequest = { controller: AbortController; userId: string; replyId: string };
@@ -43,20 +45,36 @@ function appendToReply(message: Message, event: ReplyPart): Message {
  * caller (typically setting `App.tsx`'s own `profile` state) hears about it
  * immediately rather than only after a reload.
  */
-export function useChat(client: ChatClient, initialMessages: Message[] = [], onProfileUpdated?: (profile: Profile) => void) {
-  const [messages, setMessages] = useState<Message[]>(initialMessages);
+export function useChat(client: ChatClient, initialMessages: Message[] = [], onProfileUpdated?: (profile: Profile) => void, persistSession = false) {
+  const [restored] = useState(() => persistSession ? loadChat(getToken()) : null);
+  const [messages, setMessages] = useState<Message[]>(restored?.messages ?? initialMessages);
+  const [retentionStatus, setRetentionStatus] = useState<RetentionStatus>(restored?.trimmed ? 'trimmed' : 'saved');
+  const conversationIdRef = useRef<string | undefined>(restored?.conversationId ?? messages[0]?.id);
+  const historyTrimmedRef = useRef(restored?.trimmed ?? false);
   const [status, setStatus] = useState<ChatStatus>('idle');
   const [tool, setTool] = useState<ToolCall | null>(null);
   const [error, setError] = useState<string | null>(null);
   const messagesRef = useRef(messages);
   const requestRef = useRef<ActiveRequest | null>(null);
 
-  // Keep the history current even when Stop and Send happen before React renders.
+  const saveMessages = useCallback((next: Message[]) => {
+    if (!persistSession) return;
+    const pending = requestRef.current;
+    const result = saveTabState('chat', getToken(), {
+      messages: next, pending: pending ? { userId: pending.userId, replyId: pending.replyId } : null,
+      conversationId: conversationIdRef.current, trimmed: historyTrimmedRef.current,
+    });
+    setRetentionStatus(result);
+  }, [persistSession]);
+
+  // Keep history and its saved copy current even before React renders.
   const updateMessages = useCallback((update: (current: Message[]) => Message[]) => {
     const next = update(messagesRef.current);
     messagesRef.current = next;
     setMessages(next);
-  }, []);
+    saveMessages(next);
+  }, [saveMessages]);
+  const retrySave = useCallback(() => saveMessages(messagesRef.current), [saveMessages]);
 
   const finish = useCallback((request: ActiveRequest) => {
     if (requestRef.current !== request) return;
@@ -74,6 +92,7 @@ export function useChat(client: ChatClient, initialMessages: Message[] = [], onP
 
   const run = useCallback(
     async (history: Message[]) => {
+      conversationIdRef.current ??= history[0]?.id;
       const controller = new AbortController();
       const reply: Message = { id: newId(), role: 'assistant', content: '' };
       const request = { controller, userId: history[history.length - 1].id, replyId: reply.id };
@@ -85,7 +104,7 @@ export function useChat(client: ChatClient, initialMessages: Message[] = [], onP
       updateMessages(() => [...history, reply]);
 
       try {
-        for await (const event of client.stream(history.filter((message) => !message.cancelled), controller.signal)) {
+        for await (const event of client.stream(history.filter((message) => !message.cancelled), controller.signal, conversationIdRef.current)) {
           if (controller.signal.aborted || requestRef.current !== request) break;
           if (event.type === 'context') {
             updateMessages((current) => current.map((message) =>
@@ -170,5 +189,18 @@ export function useChat(client: ChatClient, initialMessages: Message[] = [], onP
     ]);
   }, [run]);
 
-  return { messages, status, tool, error, send, stop, retry, edit };
+  const reset = useCallback(() => {
+    const request = requestRef.current;
+    requestRef.current = null;
+    request?.controller.abort();
+    conversationIdRef.current = undefined;
+    historyTrimmedRef.current = false;
+    updateMessages(() => []);
+    setRetentionStatus('saved');
+    setStatus('idle');
+    setTool(null);
+    setError(null);
+  }, [updateMessages]);
+
+  return { messages, status, tool, error, send, stop, retry, edit, reset, retentionStatus, retrySave };
 }

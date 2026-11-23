@@ -109,8 +109,10 @@ contains no previous tool evidence, so fresh retrieval may be necessary. HTTP 41
 remains reserved for anonymous-session expiration and does not trigger this retry.
 
 Checkpoint IDs act as opaque bearer capabilities; the browser never supplies
-native tool messages. Reloading the page starts a new conversation. Server
-restarts clear all checkpoints. Each server process has its own memory store;
+native tool messages. The browser retains visible messages, course cards, checkpoint IDs, and plan choices
+in tab-scoped `sessionStorage`, so a refresh resumes the conversation screen.
+Reloading mid-reply restores that turn as interrupted; it never automatically
+resends the question or accepts a partial checkpoint. Server restarts clear all checkpoints. Each server process has its own memory store;
 requests routed to another worker fall back to visible history. INFO
 logs include retained turn count, tool-call count, time to first text/course
 response, total duration, and failure status, without logging student content.
@@ -205,3 +207,40 @@ Run the backend tests:
 Tests create temporary databases from database/schema.sql and need no scraped
 database or API credentials. A root `requirements-dev.txt` install already covers
 the full repository test suite.
+
+## Refresh retention and session cleanup
+
+The frontend saves versioned conversation and course-plan snapshots scoped to the
+anonymous session token in browser-tab `sessionStorage`; it does not use
+`localStorage` or add backend transcript tables. This includes course cards,
+completed checkpoint IDs, selected plan sections, week/alternative assignments,
+and applied plan-event IDs so removed courses stay removed after refresh.
+Mock and preview modes do not read or write real-session snapshots.
+
+The app clears saved conversation/plan state, the token, notice acknowledgment,
+and remembered export-email username when it detects an expired or replaced
+session. Browser session restore may retain tab storage after closing/reopening
+a tab, so closing a tab is not a guaranteed deletion action.
+
+`DELETE /sessions` remains available as a programmatic cleanup endpoint using
+`X-Session-Id`; the UI does not expose an End session button. It deletes the
+temporary session/student/profile rows, is idempotent for an already-deleted
+token, and rejects a missing token. Existing idle expiration also deletes
+backend temporary profile/session data.
+
+Expired server checkpoints still use the existing HTTP 409 fallback to bounded
+visible history. Server-native tool context remains temporary in-memory state
+with its existing expiration; this change does not add transcript persistence.
+Malformed, older-version, wrong-session, or oversized stored data is discarded.
+New chat saves enforce the same limits as reads (500 messages and 2,000,000
+serialized characters per snapshot), trimming complete older turns as needed.
+Quota errors retry smaller snapshots while keeping the latest completed
+checkpoint and active turn. The stable conversation ID is saved separately
+from the retained messages. The live message list is not trimmed.
+
+Plans are saved whole (up to 200 entries and the same serialized-size limit),
+including selected sections and applied-event markers. If a write cannot
+succeed, the last usable snapshot is preserved and a persistent UI notice
+warns that refresh may lose recent changes. A local retry action does not
+invoke the model. Shortened chat saves have a separate recent-history notice;
+storage failures do not prevent continued use of the current page.

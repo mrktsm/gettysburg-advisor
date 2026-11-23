@@ -251,3 +251,17 @@ def touch_last_active(db_path, token, now):
         return dict(row) if row else None
     finally:
         connection.close()
+
+
+def end_session(db_path, token):
+    """Explicitly delete the token's session and student/profile data atomically."""
+    connection = connect_readwrite(db_path)
+    try:
+        connection.execute("BEGIN")
+        row = connection.execute("SELECT student_id FROM chat_sessions WHERE token = ?", (token,)).fetchone()
+        if row is not None:
+            connection.execute("DELETE FROM chat_sessions WHERE token = ?", (token,))
+            connection.execute("DELETE FROM students WHERE id = ?", (row["student_id"],))
+        connection.commit()
+    finally:
+        connection.close()

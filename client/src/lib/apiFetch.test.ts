@@ -100,3 +100,15 @@ describe('apiFetch', () => {
     expect(getToken()).toBe('tok-ok');
   });
 });
+
+it('a late 410 from an old token cannot clear a replacement session', async () => {
+  setToken('old-session');
+  let finish!: (response: Response) => void;
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(() => new Promise((resolve) => { finish = resolve; })));
+  const pending = apiFetch('/intake/profile');
+  await Promise.resolve();
+  setToken('new-session');
+  finish(new Response('{}', { status: 410 }));
+  await pending;
+  expect(getToken()).toBe('new-session');
+});
