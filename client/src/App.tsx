@@ -17,7 +17,7 @@ import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
 import { ensureSession } from './session/session';
 import { onSessionChanged, onSessionExpired } from './session/sessionEvents';
 import { fetchProfile } from './session/intake';
-import type { Profile, ProfileSeed } from './session/intake';
+import type { Profile } from './session/intake';
 import { getToken } from './session/tokenStorage';
 import { loadChat } from './session/tabState';
 
@@ -44,12 +44,6 @@ export default function App() {
   // A preview opens on its canned conversation, past the welcome screen.
   const [screen, setScreen] = useState<Screen>(() => isCoursePreview || (privacyGateEnabled && loadChat(getToken())?.messages.length) ? 'conversation' : 'welcome');
   const [profile, setProfile] = useState<Profile | null>(null);
-  // A client-side-parsed emailed-export file (spec-1-7), picked on the
-  // Welcome screen — takes precedence over `profile` when `IntakeBoard`
-  // opens, since choosing a file is a deliberate "resume from this instead"
-  // action. Not persisted anywhere beyond that one open (no localStorage,
-  // no draft).
-  const [uploadSeed, setUploadSeed] = useState<ProfileSeed | null>(null);
   // Which right-edge panel ("My Profile" or "Gettysburg Curriculum") is
   // open, if any — mutually exclusive by construction (spec-3-2 amendment,
   // reversing the original "both can be open at once"). Lives here, not
@@ -127,7 +121,6 @@ export default function App() {
       // conversation screen remounts, without the student having clicked
       // its trigger.
       setActiveRightPanel(null);
-      setUploadSeed(null);
     };
     const unsubscribe = onSessionExpired(clear);
     const unchanged = onSessionChanged(clear);
@@ -136,8 +129,8 @@ export default function App() {
 
   // Typed or clicked-suggestion, with a profile or without one: every
   // submission goes straight to the conversation. Intake is reached only
-  // through an explicit "Complete your profile" action (or resuming from an
-  // uploaded file), never as a detour forced on a typed question.
+  // through an explicit academic-details action, never as a detour forced
+  // on a typed question.
   const handleSubmit = (text: string) => {
     const courseContext = attachment ?? undefined;
     setInput('');
@@ -146,24 +139,13 @@ export default function App() {
     send(text, courseContext);
   };
 
-  // Picking a valid emailed-export file on the Welcome screen opens the
-  // intake board pre-filled from it, same as resuming a saved profile would
-  // (spec-1-7) — the email field is never part of the export, so the
-  // student still types it fresh.
-  const handleResumeFromFile = (seed: ProfileSeed) => {
-    setUploadSeed(seed);
-    setScreen('intake');
-  };
-
-  // "Complete your profile" on the Welcome screen — opens the intake board
-  // directly, without needing a typed question to trigger it first.
+  // Academic details are optional and opened separately from the first question.
   const handleStartIntake = () => {
     setScreen('intake');
   };
 
   const handleProfileSaved = (saved: Profile) => {
     setProfile(saved);
-    setUploadSeed(null);
     setScreen('conversation');
   };
 
@@ -253,16 +235,15 @@ export default function App() {
             ) : screen === 'intake' ? (
               <IntakeBoard
                 key="intake"
-                initialProfile={uploadSeed ?? profile}
+                initialProfile={profile}
                 onSaved={handleProfileSaved}
-                onBack={hasConversation ? () => setScreen('conversation') : undefined}
+                onBack={() => setScreen(hasConversation ? 'conversation' : 'welcome')}
               />
             ) : (
               <WelcomeScreen
                 key="welcome"
                 input={input}
                 renderComposer={(example) => renderComposer('hero', example)}
-                onResumeFromFile={handleResumeFromFile}
                 onStartIntake={handleStartIntake}
               />
             )}
