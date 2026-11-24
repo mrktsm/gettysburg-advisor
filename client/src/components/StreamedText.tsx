@@ -2,6 +2,9 @@ import { Children, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Components } from 'react-markdown';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { courseLinks, CourseLinksContext } from '../chat/courseLinks';
+import type { CourseCardData } from '../types/course';
+import { CourseLink } from './CourseLink';
 
 /**
  * How long the reply takes to catch up to what has arrived. The model answers in
@@ -126,13 +129,11 @@ const components: Components = {
   h3: ({ children }) => <h4 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{fadeWords(children)}</h4>,
   h4: ({ children }) => <h5 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{fadeWords(children)}</h5>,
 
-  // Currently only ever a search_knowledge citation (prompt.py) — the real gettysburg.edu
-  // page, with the URL itself as the link text, so it reads distinctly from body text.
-  // Not run through fadeWords: its word-spans are `inline-block` (needed for their own
-  // fade/rise transform), and `text-decoration` on this `<a>` can't propagate through an
-  // atomic inline-level descendant like that — the underline would never actually render.
-  // A URL has no internal whitespace to fade in word-by-word anyway.
   a: ({ href, children }) => {
+    if (href?.startsWith('#course?')) {
+      const params = new URLSearchParams(href.slice('#course?'.length));
+      return <CourseLink key={`${params.get('code')}:${params.get('term')}`} code={params.get('code') ?? ''} term={params.get('term') ?? undefined}>{children}</CourseLink>;
+    }
     // Wikipedia sources render as a small citation chip, the way chat assistants cite a site.
     if (isWikipedia(href)) {
       return (
@@ -220,14 +221,16 @@ function prepareMarkdown(text: string) {
  *
  * Raw HTML is not enabled, so nothing in a reply can inject markup.
  */
-export function StreamedText({ content }: { content: string }) {
+export function StreamedText({ content, courses = [], term }: { content: string; courses?: CourseCardData[]; term?: string }) {
   const revealed = useRevealed(content);
 
   return (
     <div className="w-full break-words font-serif text-[17px] leading-[1.7] tracking-normal text-gburg-ink [overflow-wrap:anywhere] md:text-[18px]">
-      <Markdown remarkPlugins={remarkPlugins} components={components}>
-        {prepareMarkdown(revealed)}
-      </Markdown>
+      <CourseLinksContext.Provider value={courses}>
+        <Markdown remarkPlugins={remarkPlugins} rehypePlugins={[[courseLinks, { term }]]} components={components}>
+          {prepareMarkdown(revealed)}
+        </Markdown>
+      </CourseLinksContext.Provider>
     </div>
   );
 }
