@@ -346,8 +346,8 @@
   transition: background-color 150ms;
 }
 .course-row-link svg { width: 16px; height: 16px; }
-.course-row-name { border-radius: 4px; text-align: left; text-decoration-color: rgb(34 34 34 / 35%); text-underline-offset: 3px; }
-.course-row-name:hover { text-decoration-line: underline; }
+.course-row-name { border-radius: 4px; text-align: left; text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1px; text-decoration-color: rgb(34 34 34 / 55%); text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.course-row-name:hover { text-decoration-color: currentColor; }
 .course-row-name:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 .course-row-link:hover { background: rgb(4 51 113 / 5%); }
 .course-row-link:focus-visible { outline: 2px solid #043371; outline-offset: 1px; }
