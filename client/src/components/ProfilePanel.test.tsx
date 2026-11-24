@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProfilePanel } from './ProfilePanel';
 import { setToken } from '../session/tokenStorage';
@@ -113,5 +113,73 @@ describe('ProfilePanel live resync while already open', () => {
     // Resyncing from an external change must not autosave it right back out as if it were an edit.
     const postCallsAfter = fetchMock.mock.calls.filter((call) => (call[1] as RequestInit | undefined)?.method === 'POST').length;
     expect(postCallsAfter).toBe(postCallsBefore);
+  });
+});
+
+describe('ProfilePanel nudges the conversation forward on close after a real edit', () => {
+  const initial: Profile = {
+    profile_id: 30, name: null, class_year: 'First-year', captured_at: '2026-11-11T00:00:00Z',
+    interests: [], majors: [], minors: [], courses: [],
+  };
+
+  async function openAndEditClassYear() {
+    mockBackend(initial);
+    const onAsk = vi.fn();
+    const { rerender } = render(
+      <ProfilePanel open onClose={() => {}} onProfileSaved={() => {}} onAsk={onAsk} hasConversation />,
+    );
+    await waitFor(() => expect(screen.queryByText('Loading your profile…')).toBeNull());
+    fireEvent.click(screen.getByRole('radio', { name: 'Sophomore' }));
+    await waitFor(() => {
+      const pill = screen.getByRole('radio', { name: 'Sophomore' });
+      expect(pill.getAttribute('aria-checked')).toBe('true');
+    });
+    return { onAsk, rerender };
+  }
+
+  it('sends a silent nudge once the panel closes, only after a real edit', async () => {
+    const { onAsk, rerender } = await openAndEditClassYear();
+    expect(onAsk).not.toHaveBeenCalled();
+
+    rerender(<ProfilePanel open={false} onClose={() => {}} onProfileSaved={() => {}} onAsk={onAsk} hasConversation />);
+
+    expect(onAsk).toHaveBeenCalledTimes(1);
+    expect(onAsk).toHaveBeenCalledWith(
+      '(I just updated my profile in the My Profile panel.)',
+      { silent: true },
+    );
+  });
+
+  it('keeps edits when the conversation callback changes and uses the latest callback on close', async () => {
+    const { onAsk, rerender } = await openAndEditClassYear();
+    const latestOnAsk = vi.fn();
+    rerender(<ProfilePanel open onClose={() => {}} onProfileSaved={() => {}} onAsk={latestOnAsk} hasConversation />);
+    expect(screen.queryByText('Loading your profile…')).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Sophomore' }).getAttribute('aria-checked')).toBe('true');
+
+    rerender(<ProfilePanel open={false} onClose={() => {}} onProfileSaved={() => {}} onAsk={latestOnAsk} hasConversation />);
+    expect(onAsk).not.toHaveBeenCalled();
+    expect(latestOnAsk).toHaveBeenCalledExactlyOnceWith(
+      '(I just updated my profile in the My Profile panel.)', { silent: true },
+    );
+  });
+
+  it('does not nudge on close when nothing was actually changed', async () => {
+    mockBackend(initial);
+    const onAsk = vi.fn();
+    const { rerender } = render(
+      <ProfilePanel open onClose={() => {}} onProfileSaved={() => {}} onAsk={onAsk} hasConversation />,
+    );
+    await waitFor(() => expect(screen.queryByText('Loading your profile…')).toBeNull());
+
+    rerender(<ProfilePanel open={false} onClose={() => {}} onProfileSaved={() => {}} onAsk={onAsk} hasConversation />);
+
+    expect(onAsk).not.toHaveBeenCalled();
+  });
+
+  it('does not nudge on close when there is no conversation yet', async () => {
+    const { onAsk, rerender } = await openAndEditClassYear();
+    rerender(<ProfilePanel open={false} onClose={() => {}} onProfileSaved={() => {}} onAsk={onAsk} hasConversation={false} />);
+    expect(onAsk).not.toHaveBeenCalled();
   });
 });

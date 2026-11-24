@@ -215,7 +215,7 @@ export default function App() {
                 activity={activity}
                 error={error}
                 onRetry={retry}
-                onAsk={send}
+                onAsk={(text, options) => send(text, undefined, options)}
                 onEdit={edit}
                 isStreaming={status === 'streaming'}
                 onAttach={setAttachment}

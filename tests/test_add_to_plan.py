@@ -75,7 +75,7 @@ class AddToPlanToolTests(CourseListFixture, unittest.TestCase):
         self.assertIsNone(split_display("add_to_plan", {"status": "no_cards", "cards": []})[1])
 
     def test_show_courses_still_sends_a_courses_event(self):
-        result = execute_tool("show_courses", {"term": "fall", "courses": [{"code": "ECON 103", "reason": "Fits."}]}, db_path=self.db)
+        result = execute_tool("show_courses", {"term": "fall", "courses": [{"code": "ECON 103", "reason": "Fits.", "eligible": True}]}, db_path=self.db)
         summary, event = split_display("show_courses", result)
         self.assertEqual(event["type"], "courses")
         self.assertEqual(summary["shown"], ["ECON 103"])
@@ -143,7 +143,7 @@ class ShownOnceTests(CourseListFixture, unittest.TestCase):
     """A card is shown once per reply, in any semester."""
 
     def show(self, shown, *codes, term="fall"):
-        result = execute_tool("show_courses", {"term": term, "courses": [{"code": c, "reason": "Fits."} for c in codes]}, db_path=self.db)
+        result = execute_tool("show_courses", {"term": term, "courses": [{"code": c, "reason": "Fits.", "eligible": True} for c in codes]}, db_path=self.db)
         return split_display("show_courses", result, shown)
 
     def test_a_card_already_shown_is_not_shown_again(self):
@@ -171,7 +171,7 @@ class ShownOnceTests(CourseListFixture, unittest.TestCase):
         self.assertIsNone(event)
 
     def test_without_a_record_every_list_is_shown_as_before(self):
-        result = execute_tool("show_courses", {"term": "fall", "courses": [{"code": "ECON 103", "reason": "Fits."}]}, db_path=self.db)
+        result = execute_tool("show_courses", {"term": "fall", "courses": [{"code": "ECON 103", "reason": "Fits.", "eligible": True}]}, db_path=self.db)
         self.assertEqual(split_display("show_courses", result)[1]["type"], "courses")
         self.assertEqual(split_display("show_courses", result)[1]["type"], "courses")
 
@@ -187,7 +187,7 @@ class GeminiRepeatedListTests(CourseListFixture, unittest.TestCase):
 
     def test_a_list_the_model_shows_twice_reaches_the_student_once(self):
         call = lambda: types.Part(function_call=types.FunctionCall(name="show_courses", args={
-            "term": "fall", "courses": [{"code": "ECON 103", "reason": "Fits."}]}))
+            "term": "fall", "courses": [{"code": "ECON 103", "reason": "Fits.", "eligible": True}]}))
         result, history, _ = self.run_stream([[chunk(call())], [chunk(call())], [chunk(types.Part(text="Done."))]])
         self.assertEqual([e["type"] for e in result if isinstance(e, dict)], ["tool", "courses", "tool"])
         # The second time, the model is told why nothing was shown.
@@ -202,7 +202,7 @@ class EmptyClosingMessageTests(CourseListFixture, unittest.TestCase):
 
     def show_call(self):
         return types.Part(function_call=types.FunctionCall(name="show_courses", args={
-            "term": "fall", "courses": [{"code": "ECON 103", "reason": "Fits."}]}))
+            "term": "fall", "courses": [{"code": "ECON 103", "reason": "Fits.", "eligible": True}]}))
 
     def test_gemini_empty_closing_message_after_cards_is_not_an_error(self):
         result, _, _ = self.run_stream([[chunk(self.show_call())], [chunk(types.Part(text=""))]])

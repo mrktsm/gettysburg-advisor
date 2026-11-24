@@ -23,7 +23,9 @@ const newId = () =>
 function appendToReply(message: Message, event: ReplyPart): Message {
   const parts = message.parts ?? [];
   const last = parts[parts.length - 1];
-  if (event.type === 'courses' || event.type === 'plan') return { ...message, parts: [...parts, event] };
+  if (event.type === 'courses' || event.type === 'course_card' || event.type === 'plan' || event.type === 'plan_removed') {
+    return { ...message, parts: [...parts, event] };
+  }
   return {
     ...message,
     content: message.content + event.text,
@@ -137,11 +139,13 @@ export function useChat(client: ChatClient, initialMessages: Message[] = [], onP
   );
 
   const send = useCallback(
-    (text: string, about?: CourseRef) => {
+    (text: string, about?: CourseRef, options?: { silent?: boolean }) => {
       const content = text.trim();
       if (!content || requestRef.current) return;
 
-      void run([...messagesRef.current, { id: newId(), role: 'user', content, ...(about && { about }) }]);
+      void run([...messagesRef.current, {
+        id: newId(), role: 'user', content, ...(about && { about }), ...(options?.silent && { silent: true }),
+      }]);
     },
     [run],
   );

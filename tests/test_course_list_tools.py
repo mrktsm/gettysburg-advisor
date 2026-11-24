@@ -16,7 +16,7 @@ from test_tools import chunk
 class ShowCoursesToolTests(CourseListFixture, unittest.TestCase):
     def test_dispatch_and_split(self):
         result = execute_tool("show_courses", {"term": "fall", "courses": [
-            {"code": "ECON 103", "reason": "Fits.", "tag": "Gen ed"}]}, db_path=self.db)
+            {"code": "ECON 103", "reason": "Fits.", "tag": "Gen ed", "eligible": True}]}, db_path=self.db)
         summary, event = split_display("show_courses", result)
         self.assertEqual(event["type"], "courses")
         self.assertEqual(event["courses"][0]["code"], "ECON 103")
@@ -43,7 +43,7 @@ class GeminiCourseEventTests(CourseListFixture, unittest.TestCase):
 
     def test_courses_event_follows_tool_event(self):
         call = types.Part(function_call=types.FunctionCall(name="show_courses", args={
-            "term": "fall", "courses": [{"code": "ECON 103", "reason": "Fits."}]}))
+            "term": "fall", "courses": [{"code": "ECON 103", "reason": "Fits.", "eligible": True}]}))
         result, history, _ = self.run_stream([[chunk(call)], [chunk(types.Part(text="Here you go."))]])
         self.assertEqual(result[0]["type"], "tool")
         self.assertEqual((result[1]["type"], result[1]["courses"][0]["code"]), ("courses", "ECON 103"))

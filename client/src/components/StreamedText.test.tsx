@@ -65,7 +65,7 @@ describe('course references in assistant markdown', () => {
     vi.mocked(apiFetch).mockResolvedValue(new Response(JSON.stringify({ cards: [course] })));
     render(<CoursePanelContext.Provider value={panel}><ConversationTurn
       turn={{ user: { id: 'u', role: 'user', content: 'Courses for Fall 2026?' }, assistant: { id: 'a', role: 'assistant', content: 'CS 216', parts: [{ type: 'text', text: '- CS 216' }] } }}
-      isLast onAsk={() => {}} onEdit={() => {}} isStreaming={false}
+      isLast onAsk={() => {}} onEdit={() => {}} isStreaming={false} latestCourseCardKey={null} allRecommendedCourses={[]}
     /></CoursePanelContext.Provider>);
     fireEvent.click(screen.getByRole('button', { name: 'View details for CS 216 in Fall 2026' }));
     await waitFor(() => expect(open).toHaveBeenCalled());
@@ -125,5 +125,32 @@ describe('course references in assistant markdown', () => {
     fireEvent.click(screen.getByRole('button'));
     expect((await screen.findByRole('alert')).textContent).toContain('No course details found');
     expect(open).not.toHaveBeenCalled();
+  });
+});
+
+describe('StreamedText links (search_knowledge citations)', () => {
+  const url = 'https://www.gettysburg.edu/academics/all-programs/finance';
+
+  it('renders the URL itself as the link text, underlined and in the brand blue', () => {
+    render(<StreamedText content={`[${url}](${url})`} />);
+    const link = screen.getByRole('link', { name: url }) as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe(url);
+    expect(link.className).toContain('underline');
+    expect(link.className).toContain('text-gburg-blue');
+  });
+
+  // Each word of ordinary body text is wrapped in its own `inline-block` span (for the
+  // per-word fade/rise animation) -- CSS text-decoration does not propagate through an
+  // atomic inline-level box, so an underline on an ancestor `<a>` would never actually
+  // render under text wrapped that way. The link's own text must bypass that wrapping.
+  it('does not wrap the link text in the word-fade inline-block spans that would hide its underline', () => {
+    render(<StreamedText content={`See [${url}](${url}) for more.`} />);
+    const link = screen.getByRole('link', { name: url });
+    expect(link.querySelector('.inline-block')).toBeNull();
+  });
+
+  it('still wraps ordinary body text word-by-word for the fade animation', () => {
+    render(<StreamedText content="Plain reply text." />);
+    expect(screen.getByText('Plain').className).toContain('inline-block');
   });
 });

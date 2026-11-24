@@ -2,11 +2,14 @@ import type { Ref } from 'react';
 import { CornerDownRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { Turn } from '../types';
+import type { CourseCardData } from '../types/course';
 import type { Profile } from '../session/intake';
 import { ActivityLine } from './ActivityLine';
 import { StreamedText } from './StreamedText';
 import { CourseRecommendations } from './CourseRecommendations';
+import { SingleCourseCard } from './SingleCourseCard';
 import { PlanAddedNote } from './PlanAddedNote';
+import { PlanRemovedNote } from './PlanRemovedNote';
 import { ProfileDisclosure } from './ProfileDisclosure';
 import { UserMessage } from './UserMessage';
 import { lastCourseTerm } from '../chat/courseLinks';
@@ -23,10 +26,18 @@ type ConversationTurnProps = {
    * scroll past the last message.
    */
   isLast: boolean;
-  /** Sends a follow-up question on the student's behalf, e.g. from a course row. */
-  onAsk: (text: string) => void;
+  /** Sends a follow-up question on the student's behalf, e.g. from a course row. `silent`
+   * (used by the My Profile panel's close-triggered nudge) sends it exactly like any other
+   * message, but hides its own user bubble — see `turn.user.silent` below. */
+  onAsk: (text: string, options?: { silent?: boolean }) => void;
   onEdit: (id: string, text: string) => void;
   isStreaming: boolean;
+  /** The one 'courses' part (by its `${assistant.id}:${index}` key) that should render the full
+   * running recommendation list; every earlier one renders nothing, since its cards are already
+   * included in the latest render (FR-45 — see `Conversation.tsx`'s own comment). */
+  latestCourseCardKey: string | null;
+  /** The full running recommendation list itself, for the part matching the key above. */
+  allRecommendedCourses: CourseCardData[];
   /** True whenever this session has no saved profile yet — shows the
    * disclosure + "Complete your profile" action under the latest turn. */
   profileIncomplete?: boolean;
@@ -38,15 +49,16 @@ type ConversationTurnProps = {
 };
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
-export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStreaming, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
-  const courses = turn.assistant?.parts?.flatMap((part) => part.type === 'text' ? [] : part.courses) ?? [];
+export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStreaming, latestCourseCardKey, allRecommendedCourses, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
+  const courses = turn.assistant?.parts?.flatMap((part) => part.type === 'text' || part.type === 'plan_removed' ? [] : part.courses) ?? [];
   let term = lastCourseTerm(turn.user.content) ?? turn.user.about?.term ?? courses[0]?.term;
-  // Only disclose under the latest turn once actual reply content arrives.
+  // Only under the latest turn, and only once it has actual reply content —
+  // never the instant streaming starts, before any parts exist yet.
   const hasReplyContent = Boolean(turn.assistant?.parts?.length);
   const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile && onProfileSaved;
   return (
     <section ref={ref} className={cn('scroll-mt-20 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
-      {turn.user.about && (
+      {!turn.user.silent && turn.user.about && (
         <div className="flex justify-end">
           <p className="course-chip message-chip animate-rise-in">
             <CornerDownRight aria-hidden="true" />
@@ -57,22 +69,32 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStre
           </p>
         </div>
       )}
-      <UserMessage content={turn.user.content} disabled={isStreaming} onEdit={(text) => onEdit(turn.user.id, text)} />
+      {/* A silent ask (the My Profile panel's close-triggered nudge) still goes to the model like
+          any other message, but its own bubble is never shown. */}
+      {!turn.user.silent && (
+        <UserMessage content={turn.user.content} disabled={isStreaming} onEdit={(text) => onEdit(turn.user.id, text)} />
+      )}
 
       {/* The reply in the order it streamed, so text can lead into a course list and follow it. */}
       {turn.assistant?.parts?.map((part, index) => {
         const initialTerm = term;
         if (part.type === 'text') term = lastCourseTerm(part.text) ?? term;
-        else term = part.courses[0]?.term ?? term;
+        else if (part.type !== 'plan_removed') term = part.courses[0]?.term ?? term;
         return part.type === 'text' ? (
           <div key={index} className="mt-5">
             <StreamedText content={part.text} courses={courses} term={initialTerm} />
           </div>
         ) : part.type === 'plan' ? (
           <PlanAddedNote key={index} requestKey={`${turn.assistant?.id}:${index}`} courses={part.courses} />
-        ) : (
-          <CourseRecommendations key={index} courses={part.courses} onAsk={onAsk} />
-        );
+        ) : part.type === 'plan_removed' ? (
+          <PlanRemovedNote key={index} courses={part.courses} />
+        ) : part.type === 'course_card' ? (
+          <SingleCourseCard key={index} course={part.courses[0]} onAsk={onAsk} />
+        ) : part.type === 'courses' ? (
+          `${turn.assistant?.id}:${index}` === latestCourseCardKey && (
+            <CourseRecommendations key={index} courses={allRecommendedCourses} onAsk={onAsk} />
+          )
+        ) : null;
       })}
 
       {activity && (

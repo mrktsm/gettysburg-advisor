@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { AlignLeft, ArrowDownToLine, Check, ArrowUpToLine, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
+import { motion, useDragControls } from 'framer-motion';
+import { AlignLeft, Check, CalendarDays, ChevronDown, Clock, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
-import { byTermDate, conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, WEEK_SIZE, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
+import { byTermDate, conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
 import { shortSchedule, weekdays } from '../chat/schedule';
 import { availability } from '../chat/seats';
 import { cn } from '../lib/utils';
@@ -201,8 +201,7 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
         <div data-drop="week" className={cn('plan-drop', dragged?.slot === 'alternative' && dragTo === 'week' && 'plan-drop-on')}>
         <h3 id="plan-week-label" className="plan-pane-label">
           Your week
-          {/* Out of a usual load; past it, just the count, since more is allowed. */}
-          <span>{week.length > WEEK_SIZE ? `${week.length} courses` : `${week.length} of ${WEEK_SIZE}`}</span>
+          <span>{week.length === 1 ? '1 course' : `${week.length} courses`}</span>
         </h3>
 
         {overlaps.map((overlap) => {
@@ -220,9 +219,6 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
           );
         })}
 
-        {entries.length === 0 && (
-          <p className="course-panel-muted">Nothing here yet. Add courses with the + beside any course the advisor suggests.</p>
-        )}
         {week.length > 0 && (
           <ul className="plan-rows">
             {week.map((entry) => (
@@ -235,7 +231,6 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
                 opened={popover?.id === entry.course.id}
                 onOpen={(anchor) => openCourse(entry.course.id, anchor)}
                 onSection={(section) => chooseSection(entry.course.id, section)}
-                onMove={(slot) => moveInPlan(entry.course.id, slot)}
                 onRemove={() => removeFromPlan(entry.course.id)}
                 dragging={drag?.entry.course.id === entry.course.id}
                 onGrab={(event) => grab(event, entry)}
@@ -243,30 +238,29 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
             ))}
           </ul>
         )}
+        {/* Always visible so the week reads as a drop target, empty or not. */}
+        <p className="plan-drop-slot">
+          {week.length === 0
+            ? 'Drop courses here for your week'
+            : 'Drop here to put it on your week'}
+        </p>
         </div>
-        {/* While a week course is dragged, the alternatives are there to drop it in even when empty. */}
-        <AnimatePresence initial={false}>
-        {(alternatives.length > 0 || dragged?.slot === 'week') && (
-          <motion.section
-            key="alternatives"
-            data-drop="alternative"
-            aria-labelledby="plan-alternatives"
-            // Its gap above opens with it, so the list under the week doesn't jump.
-            initial={{ opacity: 0, height: 0, marginTop: 0 }}
-            animate={{ opacity: 1, height: 'auto', marginTop: 18 }}
-            exit={{ opacity: 0, height: 0, marginTop: 0 }}
-            transition={{ duration: 0.22, ease: EASE }}
-            className={cn('plan-alternatives plan-drop', dragged?.slot === 'week' && dragTo === 'alternative' && 'plan-drop-on')}
-          >
-            <h4 id="plan-alternatives" className="plan-group-label">
-              Alternatives {alternatives.length > 0 && <span>{alternatives.length}</span>}
-            </h4>
-            {alternatives.length > 0 ? (
-              <p className="plan-group-hint">Drag one into your week to try it.</p>
-            ) : (
-              <p className="plan-drop-slot">Drop here to keep it as a backup</p>
+        {/* Always shown — same dashed drop target as the week, so backups stay discoverable. */}
+        <section
+          data-drop="alternative"
+          aria-labelledby="plan-alternatives"
+          className={cn('plan-alternatives plan-drop', dragged?.slot === 'week' && dragTo === 'alternative' && 'plan-drop-on')}
+        >
+          <h4 id="plan-alternatives" className="plan-group-label">
+            Alternatives {alternatives.length > 0 && (
+              <span>{alternatives.length === 1 ? '1 course' : `${alternatives.length} courses`}</span>
             )}
-            {alternatives.length > 0 && <ul className="plan-rows">
+          </h4>
+          {alternatives.length > 0 && (
+            <p className="plan-group-hint">Drag one into your week to try it.</p>
+          )}
+          {alternatives.length > 0 && (
+            <ul className="plan-rows">
               {alternatives.map((entry) => (
                 <PlanRow
                   key={entry.course.id}
@@ -276,17 +270,16 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
                   highlighted={highlight === entry.course.id}
                   opened={popover?.id === entry.course.id}
                   onOpen={(anchor) => openCourse(entry.course.id, anchor)}
-                    onSection={(section) => chooseSection(entry.course.id, section)}
-                  onMove={(slot) => moveInPlan(entry.course.id, slot)}
+                  onSection={(section) => chooseSection(entry.course.id, section)}
                   onRemove={() => removeFromPlan(entry.course.id)}
                   dragging={drag?.entry.course.id === entry.course.id}
                   onGrab={(event) => grab(event, entry)}
                 />
               ))}
-            </ul>}
-          </motion.section>
-        )}
-        </AnimatePresence>
+            </ul>
+          )}
+          <p className="plan-drop-slot">Drop here to keep it as a backup</p>
+        </section>
       </section>
       </div>
 
@@ -299,7 +292,6 @@ export function PlanPanel({ layout, actions, onClose }: PanelProps) {
           anchor={popover.anchor}
           color={opened.slot === 'week' ? colorOf(opened) : undefined}
           overlaps={conflictsFor(opened, week).map((conflict) => conflict.with.course.code)}
-          onMove={(slot) => moveInPlan(opened.course.id, slot)}
           onRemove={() => {
             removeFromPlan(opened.course.id);
             setPopover(null);
@@ -557,7 +549,6 @@ function usePlanDrag(onStart: () => void, onDrop: (entry: PlanEntry, zone: DropZ
   const [drag, setDrag] = useState<Drag | null>(null);
   const dropRef = useRef(onDrop);
   const startRef = useRef(onStart);
-  // Active pointer listeners use the callbacks from the latest committed render.
   useLayoutEffect(() => {
     dropRef.current = onDrop;
     startRef.current = onStart;
@@ -688,7 +679,6 @@ type RowProps = {
   opened: boolean;
   onOpen: (anchor: HTMLElement) => void;
   onSection: (section: string) => void;
-  onMove: (slot: Slot) => void;
   onRemove: () => void;
   /** It's being dragged, and pressing it starts that (see usePlanDrag). */
   dragging: boolean;
@@ -696,12 +686,11 @@ type RowProps = {
 };
 
 /** One course in the plan, like a section row in course details, with its calendar color beside it. */
-function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, onSection, onMove, onRemove, dragging, onGrab }: RowProps) {
+function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, onSection, onRemove, dragging, onGrab }: RowProps) {
   const { course } = entry;
   const section = sectionOf(entry);
   const meetings = meetingsOf(entry);
   const status = section && availability(section);
-  const onWeek = entry.slot === 'week';
 
   return (
     <li
@@ -731,15 +720,6 @@ function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, onSectio
         </p>
       </div>
       <div className="plan-row-tools">
-        {onWeek ? (
-          <button type="button" title="Make it an alternative" aria-label={`Make ${course.code} an alternative`} onClick={() => onMove('alternative')} className="course-panel-close">
-            <ArrowDownToLine aria-hidden="true" />
-          </button>
-        ) : (
-          <button type="button" title="Add to your week" aria-label={`Add ${course.code} to your week`} onClick={() => onMove('week')} className="course-panel-close">
-            <ArrowUpToLine aria-hidden="true" />
-          </button>
-        )}
         <button type="button" title="Remove from plan" aria-label={`Remove ${course.code} from plan`} onClick={onRemove} className="course-panel-close">
           <Trash2 aria-hidden="true" />
         </button>
@@ -753,16 +733,15 @@ type PopoverProps = {
   anchor: HTMLElement;
   color?: Block['color'];
   overlaps: string[];
-  onMove: (slot: Slot) => void;
   onRemove: () => void;
   onClose: () => void;
 };
 
 /**
  * A planned course's details in a card beside the title or block that opened it: when and where it
- * meets, who teaches it, seats, overlaps, and prerequisites, with moving and removing it at the top.
+ * meets, who teaches it, seats, overlaps, and prerequisites, with removing it at the top.
  */
-function PlanCoursePopover({ entry, anchor, color, overlaps, onMove, onRemove, onClose }: PopoverProps) {
+function PlanCoursePopover({ entry, anchor, color, overlaps, onRemove, onClose }: PopoverProps) {
   const { course } = entry;
   const section = sectionOf(entry);
   const status = section && availability(section);
@@ -771,15 +750,6 @@ function PlanCoursePopover({ entry, anchor, color, overlaps, onMove, onRemove, o
   return (
     <CoursePopover anchor={anchor} labelledBy={`plan-pop-${course.id}`} onClose={onClose}>
       <div className="plan-pop-tools">
-        {onWeek ? (
-          <button type="button" title="Make it an alternative" aria-label={`Make ${course.code} an alternative`} onClick={() => onMove('alternative')} className="course-panel-close">
-            <ArrowDownToLine aria-hidden="true" />
-          </button>
-        ) : (
-          <button type="button" title="Add to your week" aria-label={`Add ${course.code} to your week`} onClick={() => onMove('week')} className="course-panel-close">
-            <ArrowUpToLine aria-hidden="true" />
-          </button>
-        )}
         <button type="button" title="Remove from plan" aria-label={`Remove ${course.code} from plan`} onClick={onRemove} className="course-panel-close">
           <Trash2 aria-hidden="true" />
         </button>

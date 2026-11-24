@@ -130,9 +130,9 @@ const components: Components = {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="underline decoration-1 underline-offset-[3px]"
+      className="text-gburg-blue underline decoration-1 underline-offset-[3px] break-all"
     >
-      {fadeWords(children)}
+      {children}
     </a>;
   },
 

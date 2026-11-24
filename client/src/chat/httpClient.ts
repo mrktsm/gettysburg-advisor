@@ -1,5 +1,5 @@
 import { apiFetch } from '../lib/apiFetch';
-import type { ChatClient, ChatEvent, Message } from '../types';
+import type { ChatClient, ChatEvent, Message, PlanRemoval } from '../types';
 import type { CourseCardData } from '../types/course';
 import type { Profile } from '../session/intake';
 
@@ -181,10 +181,16 @@ function parseLine(line: string): ChatEvent | null {
       arguments: typeof args === 'object' && args !== null ? (args as Record<string, unknown>) : {},
     };
   }
-  if (event.type === 'courses' || event.type === 'plan') {
+  if (event.type === 'courses' || event.type === 'course_card' || event.type === 'plan') {
     // The server builds these from the database; anything else is dropped rather than half-rendered.
     return Array.isArray(event.courses) && event.courses.length > 0
       ? { type: event.type, courses: event.courses as CourseCardData[] }
+      : null;
+  }
+  if (event.type === 'plan_removed') {
+    // Just enough to match and remove a plan entry — never the full card shape the above carry.
+    return Array.isArray(event.courses) && event.courses.length > 0
+      ? { type: 'plan_removed', courses: event.courses as PlanRemoval[] }
       : null;
   }
   if (event.type === 'profile') {
