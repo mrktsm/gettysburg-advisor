@@ -44,8 +44,13 @@ describe('CourseRecommendations (FR-45/47)', () => {
     expect(list?.className).toContain('course-list-scroll');
   });
 
-  it('always shows "Suggest more courses", even with just one card, as an ordinary visible ask', () => {
-    const { onAsk } = renderList([card('CS 1')]);
+  it('hides "Suggest more courses" for a single-course list — that reads as a direct lookup', () => {
+    renderList([card('CS 1')]);
+    expect(screen.queryByRole('button', { name: /Suggest more courses/ })).toBeNull();
+  });
+
+  it('shows "Suggest more courses" for an actual batch, as an ordinary visible ask', () => {
+    const { onAsk } = renderList([card('CS 1'), card('CS 2')]);
     const button = screen.getByRole('button', { name: /Suggest more courses/ });
     fireEvent.click(button);
     expect(onAsk).toHaveBeenCalledWith('Can you suggest more courses for Fall 2026?');

@@ -55,3 +55,31 @@ describe('ensureSession', () => {
     expect(getToken()).toBeNull();
   });
 });
+
+describe('ending a session', () => {
+  it('deletes the server session before clearing the token, privacy acknowledgment and tab state', async () => {
+    const { endSession } = await import('./session');
+    const { onSessionExpired } = await import('./sessionEvents');
+    const { saveTabState } = await import('./tabState');
+    setToken('ending-token');
+    saveTabState('chat', 'ending-token', { messages: [], pending: null });
+    const expired = vi.fn();
+    const unsubscribe = onSessionExpired(expired);
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await endSession();
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'DELETE', headers: { 'X-Session-Id': 'ending-token' } });
+    expect(getToken()).toBeNull();
+    expect(sessionStorage.getItem('advisorTab:chat')).toBeNull();
+    expect(expired).toHaveBeenCalledOnce();
+    unsubscribe();
+  });
+
+  it('keeps state so deletion can be retried after a backend failure', async () => {
+    const { endSession } = await import('./session');
+    setToken('keep-until-deleted');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 500 })));
+    await expect(endSession()).rejects.toThrow('Could not end');
+    expect(getToken()).toBe('keep-until-deleted');
+  });
+});

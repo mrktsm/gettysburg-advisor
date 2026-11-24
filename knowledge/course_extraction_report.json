@@ -1,0 +1,573 @@
+{
+  "source_reference": "database/course_advising.db",
+  "total_listings": 2262,
+  "exported_passages": 2242,
+  "exported_listings": 2238,
+  "passage_counts": {
+    "description": 2197,
+    "title_only": 39,
+    "section_topic": 6
+  },
+  "missing_descriptions": [
+    {
+      "course_id": "001127",
+      "code": "FYS 113",
+      "passage_ids": [
+        "course:001127:FYS-113:description"
+      ]
+    },
+    {
+      "course_id": "001213",
+      "code": "FYS 154",
+      "passage_ids": [
+        "course:001213:FYS-154:description"
+      ]
+    },
+    {
+      "course_id": "001214",
+      "code": "FYS 155",
+      "passage_ids": [
+        "course:001214:FYS-155:description"
+      ]
+    },
+    {
+      "course_id": "001221",
+      "code": "FYS 162",
+      "passage_ids": [
+        "course:001221:FYS-162:description"
+      ]
+    },
+    {
+      "course_id": "001248",
+      "code": "GEOG 312",
+      "passage_ids": [
+        "course:001248:GEOG-312:description"
+      ]
+    },
+    {
+      "course_id": "001318",
+      "code": "CHEM 464",
+      "passage_ids": []
+    },
+    {
+      "course_id": "001426",
+      "code": "FYS 137",
+      "passage_ids": [
+        "course:001426:FYS-137:description"
+      ]
+    },
+    {
+      "course_id": "001529",
+      "code": "FYS 117",
+      "passage_ids": [
+        "course:001529:FYS-117:description"
+      ]
+    },
+    {
+      "course_id": "001530",
+      "code": "FYS 175",
+      "passage_ids": [
+        "course:001530:FYS-175:description"
+      ]
+    },
+    {
+      "course_id": "001556",
+      "code": "IDS 150",
+      "passage_ids": []
+    },
+    {
+      "course_id": "005062",
+      "code": "CS 391",
+      "passage_ids": []
+    },
+    {
+      "course_id": "005063",
+      "code": "CS 392",
+      "passage_ids": []
+    },
+    {
+      "course_id": "005194",
+      "code": "FYS 106",
+      "passage_ids": [
+        "course:005194:FYS-106:description"
+      ]
+    },
+    {
+      "course_id": "005385",
+      "code": "LANG 105-HB",
+      "passage_ids": [
+        "course:005385:LANG-105-HB:description"
+      ]
+    },
+    {
+      "course_id": "005569",
+      "code": "WGS 464",
+      "passage_ids": []
+    },
+    {
+      "course_id": "005642",
+      "code": "ENG 466",
+      "passage_ids": []
+    },
+    {
+      "course_id": "005697",
+      "code": "POL 415",
+      "passage_ids": [
+        "course:005697:POL-415:description"
+      ]
+    },
+    {
+      "course_id": "005712",
+      "code": "FYS 198",
+      "passage_ids": [
+        "course:005712:FYS-198:description"
+      ]
+    },
+    {
+      "course_id": "005749",
+      "code": "FYS 102-2",
+      "passage_ids": [
+        "course:005749:FYS-102-2:description"
+      ]
+    },
+    {
+      "course_id": "006147",
+      "code": "FYS 108-2",
+      "passage_ids": [
+        "course:006147:FYS-108-2:description"
+      ]
+    },
+    {
+      "course_id": "006148",
+      "code": "FYS 110-2",
+      "passage_ids": [
+        "course:006148:FYS-110-2:description"
+      ]
+    },
+    {
+      "course_id": "006175",
+      "code": "FYS 111-2",
+      "passage_ids": [
+        "course:006175:FYS-111-2:description"
+      ]
+    },
+    {
+      "course_id": "006196",
+      "code": "IDS 150",
+      "passage_ids": []
+    },
+    {
+      "course_id": "006552",
+      "code": "FYS 164-2",
+      "passage_ids": [
+        "course:006552:FYS-164-2:description"
+      ]
+    },
+    {
+      "course_id": "006908",
+      "code": "FYS 168-2",
+      "passage_ids": [
+        "course:006908:FYS-168-2:description"
+      ]
+    },
+    {
+      "course_id": "006910",
+      "code": "FYS 132",
+      "passage_ids": [
+        "course:006910:FYS-132:description"
+      ]
+    },
+    {
+      "course_id": "006911",
+      "code": "FYS 152",
+      "passage_ids": [
+        "course:006911:FYS-152:description"
+      ]
+    },
+    {
+      "course_id": "006913",
+      "code": "FYS 166",
+      "passage_ids": [
+        "course:006913:FYS-166:description"
+      ]
+    },
+    {
+      "course_id": "006914",
+      "code": "FYS 108-3",
+      "passage_ids": [
+        "course:006914:FYS-108-3:description"
+      ]
+    },
+    {
+      "course_id": "006915",
+      "code": "FYS 117-2",
+      "passage_ids": [
+        "course:006915:FYS-117-2:description"
+      ]
+    },
+    {
+      "course_id": "006916",
+      "code": "FYS 163",
+      "passage_ids": [
+        "course:006916:FYS-163:description"
+      ]
+    },
+    {
+      "course_id": "006918",
+      "code": "FYS 194-2",
+      "passage_ids": [
+        "course:006918:FYS-194-2:description"
+      ]
+    },
+    {
+      "course_id": "006979",
+      "code": "ARTH 100-IB",
+      "passage_ids": []
+    },
+    {
+      "course_id": "007210",
+      "code": "CLA 464",
+      "passage_ids": []
+    },
+    {
+      "course_id": "007757",
+      "code": "EDUC 60",
+      "passage_ids": []
+    },
+    {
+      "course_id": "008432",
+      "code": "ENG 239",
+      "passage_ids": [
+        "course:008432:ENG-239:description"
+      ]
+    },
+    {
+      "course_id": "008534",
+      "code": "POL J33",
+      "passage_ids": [
+        "course:008534:POL-J33:description"
+      ]
+    },
+    {
+      "course_id": "008535",
+      "code": "IDS 100",
+      "passage_ids": []
+    },
+    {
+      "course_id": "008555",
+      "code": "POL J36",
+      "passage_ids": [
+        "course:008555:POL-J36:description"
+      ]
+    },
+    {
+      "course_id": "008574",
+      "code": "POL 222",
+      "passage_ids": [
+        "course:008574:POL-222:description"
+      ]
+    },
+    {
+      "course_id": "008576",
+      "code": "POL 341",
+      "passage_ids": [
+        "course:008576:POL-341:description"
+      ]
+    },
+    {
+      "course_id": "008577",
+      "code": "POL 380",
+      "passage_ids": [
+        "course:008577:POL-380:description"
+      ]
+    },
+    {
+      "course_id": "008578",
+      "code": "POL 261",
+      "passage_ids": [
+        "course:008578:POL-261:description"
+      ]
+    },
+    {
+      "course_id": "008613",
+      "code": "CIMS 471",
+      "passage_ids": []
+    },
+    {
+      "course_id": "008715",
+      "code": "LAS 464",
+      "passage_ids": []
+    },
+    {
+      "course_id": "009187",
+      "code": "FYS 129-3",
+      "passage_ids": [
+        "course:009187:FYS-129-3:description"
+      ]
+    },
+    {
+      "course_id": "009884",
+      "code": "CHN 460",
+      "passage_ids": []
+    },
+    {
+      "course_id": "010029",
+      "code": "PP 460",
+      "passage_ids": []
+    },
+    {
+      "course_id": "010400",
+      "code": "FYS 182-4",
+      "passage_ids": [
+        "course:010400:FYS-182-4:description"
+      ]
+    },
+    {
+      "course_id": "010440",
+      "code": "HBRW 101",
+      "passage_ids": [
+        "course:010440:HBRW-101:description"
+      ]
+    },
+    {
+      "course_id": "010441",
+      "code": "HBRW 102",
+      "passage_ids": [
+        "course:010441:HBRW-102:description"
+      ]
+    },
+    {
+      "course_id": "010505",
+      "code": "HBRW 211-BH",
+      "passage_ids": [
+        "course:010505:HBRW-211-BH:description"
+      ]
+    },
+    {
+      "course_id": "011141",
+      "code": "IA 460",
+      "passage_ids": []
+    },
+    {
+      "course_id": "012121",
+      "code": "COMM 112-BM",
+      "passage_ids": [
+        "course:012121:COMM-112-BM:description"
+      ]
+    },
+    {
+      "course_id": "012239",
+      "code": "MGT 400",
+      "passage_ids": []
+    },
+    {
+      "course_id": "012241",
+      "code": "MGT 410",
+      "passage_ids": []
+    },
+    {
+      "course_id": "013230",
+      "code": "POL 110-AP",
+      "passage_ids": []
+    },
+    {
+      "course_id": "013251",
+      "code": "FREN 362-FX",
+      "passage_ids": [
+        "course:013251:FREN-362-FX:description"
+      ]
+    },
+    {
+      "course_id": "013467",
+      "code": "POL 199-AP",
+      "passage_ids": []
+    },
+    {
+      "course_id": "013469",
+      "code": "ES 102-AP",
+      "passage_ids": []
+    },
+    {
+      "course_id": "013614",
+      "code": "COMM 250",
+      "passage_ids": [
+        "course:013614:COMM-250:topic:2268:81013",
+        "course:013614:COMM-250:topic:2272:20917",
+        "course:013614:COMM-250:topic:2272:20918",
+        "course:013614:COMM-250:topic:2272:20975"
+      ]
+    },
+    {
+      "course_id": "013615",
+      "code": "COMM 350",
+      "passage_ids": [
+        "course:013615:COMM-350:topic:2268:81071",
+        "course:013615:COMM-350:topic:2272:20919"
+      ]
+    },
+    {
+      "course_id": "013728",
+      "code": "PHP 460",
+      "passage_ids": []
+    }
+  ],
+  "skipped_listings": [
+    {
+      "course_id": "001318",
+      "code": "CHEM 464",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "001556",
+      "code": "IDS 150",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "002269",
+      "code": "WW 104",
+      "reason": "administrative_placeholder"
+    },
+    {
+      "course_id": "005062",
+      "code": "CS 391",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "005063",
+      "code": "CS 392",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "005569",
+      "code": "WGS 464",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "005642",
+      "code": "ENG 466",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "006196",
+      "code": "IDS 150",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "006979",
+      "code": "ARTH 100-IB",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "007210",
+      "code": "CLA 464",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "007757",
+      "code": "EDUC 60",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "008535",
+      "code": "IDS 100",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "008613",
+      "code": "CIMS 471",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "008715",
+      "code": "LAS 464",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "009302",
+      "code": "WW 100",
+      "reason": "administrative_placeholder"
+    },
+    {
+      "course_id": "009884",
+      "code": "CHN 460",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "010029",
+      "code": "PP 460",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "011141",
+      "code": "IA 460",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "012239",
+      "code": "MGT 400",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "012241",
+      "code": "MGT 410",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "013230",
+      "code": "POL 110-AP",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "013467",
+      "code": "POL 199-AP",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "013469",
+      "code": "ES 102-AP",
+      "reason": "missing_description"
+    },
+    {
+      "course_id": "013728",
+      "code": "PHP 460",
+      "reason": "missing_description"
+    }
+  ],
+  "duplicate_codes": {
+    "ARTH 322": 2,
+    "CS 450-475": 2,
+    "ENG 302": 2,
+    "ES 242": 2,
+    "FREN 300": 2,
+    "FYS 107": 4,
+    "FYS 112-2": 2,
+    "FYS 118": 2,
+    "FYS 129": 2,
+    "FYS 137": 2,
+    "FYS 143": 2,
+    "FYS 151": 2,
+    "FYS 152": 2,
+    "FYS 162": 2,
+    "FYS 163": 2,
+    "FYS 167": 2,
+    "FYS 176": 2,
+    "FYS 177": 2,
+    "FYS 178": 2,
+    "FYS 181": 2,
+    "FYS 183": 2,
+    "HBRW 101": 2,
+    "HBRW 102": 2,
+    "HS 466": 2,
+    "IDS 150": 2,
+    "IDS 477": 2,
+    "MATH 111": 2,
+    "MATH 112": 2,
+    "MATH 450-475": 2,
+    "MGT 367": 2,
+    "MGT 370": 2,
+    "OMS 350": 2,
+    "POL 200": 2,
+    "POL 261": 2
+  },
+  "scope": "Descriptions, informative titles, and stored section topics; no inferred content or live availability."
+}

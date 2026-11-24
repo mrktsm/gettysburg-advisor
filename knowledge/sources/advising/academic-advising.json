@@ -1,0 +1,89 @@
+{
+  "title": "Academic Advising",
+  "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/advising",
+  "resolved_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/advising",
+  "fetched_at": "2026-11-17T17:37:55+00:00",
+  "response_sha256": "be3c08884c2c406ac229bd6d0ca9e76ceb53b0efcf00cc68fa95c95957014600",
+  "blocks": [
+    {
+      "kind": "heading",
+      "text": "First-Year Students:"
+    },
+    {
+      "kind": "text",
+      "text": "Two Advisors"
+    },
+    {
+      "kind": "text",
+      "text": "Summer Advisor– a staff/faculty member assigned to connect with students over the summer, prior to their first semester at Gettysburg, to help plan their fall course schedule."
+    },
+    {
+      "kind": "text",
+      "text": "This partnership typically ends after the student registers for their fall semester classes."
+    },
+    {
+      "kind": "text",
+      "text": "This person may or may not end up being your Faculty Advisor."
+    },
+    {
+      "kind": "text",
+      "text": "Faculty Advisor – a faculty member who is assigned to new students beginning in August, and continues to serve as the Faculty Advisor until a student declares a major."
+    },
+    {
+      "kind": "text",
+      "text": "The guiding principle for a Faculty Advisor assignment is regular, frequent interaction in one of the four courses a student takes in the first semester or a faculty member from the discipline of interest."
+    },
+    {
+      "kind": "text",
+      "text": "Students will have an opportunity to send their Faculty Advisor information about themselves, their interests, goals, concerns, etc. later in the summer after assignments have been made."
+    },
+    {
+      "kind": "heading",
+      "text": "Sophomores:"
+    },
+    {
+      "kind": "text",
+      "text": "Sophomores may continue their advising relationship with their first-year advisors, or they may select another faculty member in a field they’re considering as a major. Once an academic major is chosen (which must be no later than second semester sophomore year), a member of the student’s major department becomes the student’s advisor."
+    },
+    {
+      "kind": "heading",
+      "text": "Contact a Class Advisor"
+    },
+    {
+      "kind": "row",
+      "text": "Class Year: 2026\nClass Advisor: Christopher Bloomford\nE-mail: cford@gettysburg.edu"
+    },
+    {
+      "kind": "row",
+      "text": "Class Year: 2027\nClass Advisor: Carmine Biancamano\nE-mail: cbiancam@gettysburg.edu"
+    },
+    {
+      "kind": "row",
+      "text": "Class Year: 2028\nClass Advisor: Nicole Kincaid\nE-mail: nkincaid@gettysburg.edu"
+    },
+    {
+      "kind": "row",
+      "text": "Class Year: 2029\nClass Advisor: Andy Hileman\nE-mail: ahileman@gettysburg.edu"
+    },
+    {
+      "kind": "heading",
+      "text": "Advising resources"
+    },
+    {
+      "kind": "text",
+      "text": "First Year Advising and Registration Guide (FYARG)\nLinks: https://www.gettysburg.edu/node/43811"
+    },
+    {
+      "kind": "text",
+      "text": "Resource Guide\nLinks: https://www.gettysburg.edu/faculty/faculty-resource-guide"
+    },
+    {
+      "kind": "text",
+      "text": "Interpreting SAT scores\nLinks: http://sat.collegeboard.org/scores/understanding-sat-scores"
+    },
+    {
+      "kind": "text",
+      "text": "AP, IB, and A-Level Exam Equivalencies\nLinks: https://www.gettysburg.edu/offices/registrar/ap-iba-level-exam-equivalencies"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ChangeEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Upload, X } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -208,14 +208,20 @@ export function ProfilePanel({
   const [nameDraft, setNameDraft] = useState('');
   const [showNameField, setShowNameField] = useState(false);
 
+  // Read the latest conversation callback without reloading the open editor
+  // whenever its parent renders a new callback.
+  const continueAfterEdit = useEffectEvent(() => {
+    if (hasConversation) {
+      onAsk?.('(I just updated my profile in the My Profile panel.)', { silent: true });
+    }
+  });
+
   useEffect(() => {
     if (!open) {
       // Closing is the one moment that counts as "done editing" -- a
       // single nudge per visit, only if something actually changed and
       // there's a conversation for it to continue.
-      if (changedThisOpenRef.current && hasConversation) {
-        onAsk?.('(I just updated my profile in the My Profile panel.)', { silent: true });
-      }
+      if (changedThisOpenRef.current) continueAfterEdit();
       changedThisOpenRef.current = false;
       aliveRef.current = false;
       setLoaded(false);

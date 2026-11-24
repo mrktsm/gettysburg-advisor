@@ -428,3 +428,41 @@ describe('HTTP chat already_shown — a hard, server-checked dedup list', () => 
     expect(payload.already_shown).toEqual(['ANTH 103']);
   });
 });
+
+it('restored checkpoints recover from 409 using visible history without losing the UI state', async () => {
+  const { loadChat, saveTabState } = await import('../session/tabState');
+  setToken('restored-session');
+  const contextId = '97c5b030-8bd9-4ab9-a357-aa624136464b';
+  saveTabState('chat', 'restored-session', { messages: [
+    { id: 'first', role: 'user', content: 'Original question' },
+    { id: 'reply', role: 'assistant', content: 'Original answer', contextId },
+  ], pending: null });
+  const restored = loadChat('restored-session')!.messages;
+  const request = vi.fn().mockResolvedValueOnce(new Response('', { status: 409 }))
+    .mockResolvedValueOnce(new Response('{"type":"text","text":"Recovered answer"}\n'));
+  vi.stubGlobal('fetch', request);
+  const events = [];
+  for await (const event of httpClient.stream([...restored, { id: 'next', role: 'user', content: 'Follow up' }], new AbortController().signal)) events.push(event);
+  expect(JSON.parse(request.mock.calls[0][1].body).context_id).toBe(contextId);
+  const recovery = JSON.parse(request.mock.calls[1][1].body);
+  expect(recovery.context_id).toBeUndefined();
+  expect(recovery.messages.map((m: { content: string }) => m.content)).toEqual(['Original question', 'Original answer', 'Follow up']);
+  expect(loadChat('restored-session')!.messages).toEqual(restored);
+  expect(events).toEqual([{ type: 'text', text: 'Recovered answer' }]);
+});
+
+it('sends the stable conversation ID when saved history no longer includes the first question', async () => {
+  setToken('stable-id-session');
+  const fetch = vi.fn().mockResolvedValue(new Response('{"type":"text","text":"Continued"}\n'));
+  vi.stubGlobal('fetch', fetch);
+  const messages: Message[] = [
+    { id: 'newer-user', role: 'user', content: 'Recent question' },
+    { id: 'newer-answer', role: 'assistant', content: 'Recent answer', contextId: 'completed-checkpoint' },
+    { id: 'followup', role: 'user', content: 'Next question' },
+  ];
+  for await (const event of httpClient.stream(messages, new AbortController().signal, 'original-first-user')) void event;
+  const payload = JSON.parse(fetch.mock.calls[0][1].body);
+  expect(payload.conversation_id).toBe('original-first-user');
+  expect(payload.context_id).toBe('completed-checkpoint');
+  expect(payload.messages).toEqual([{ role: 'user', content: 'Next question' }]);
+});

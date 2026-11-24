@@ -15,9 +15,11 @@ import { mockClient } from './chat/mockClient';
 import { coursePreviewMessages } from './chat/coursePreview';
 import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
 import { ensureSession } from './session/session';
-import { onSessionExpired } from './session/sessionEvents';
+import { onSessionChanged, onSessionExpired } from './session/sessionEvents';
 import { fetchProfile } from './session/intake';
 import type { Profile, ProfileSeed } from './session/intake';
+import { getToken } from './session/tokenStorage';
+import { loadChat } from './session/tabState';
 
 /** `?preview=courses` (or `plan`, with a sample plan open) opens a canned conversation with a course list, for working on its design. */
 const isCoursePreview = ['courses', 'plan'].includes(new URLSearchParams(window.location.search).get('preview') ?? '');
@@ -40,7 +42,7 @@ export default function App() {
   const [attachment, setAttachment] = useState<CourseRef | null>(null);
   const [composerFocus, setComposerFocus] = useState(0);
   // A preview opens on its canned conversation, past the welcome screen.
-  const [screen, setScreen] = useState<Screen>(isCoursePreview ? 'conversation' : 'welcome');
+  const [screen, setScreen] = useState<Screen>(() => isCoursePreview || (privacyGateEnabled && loadChat(getToken())?.messages.length) ? 'conversation' : 'welcome');
   const [profile, setProfile] = useState<Profile | null>(null);
   // A client-side-parsed emailed-export file (spec-1-7), picked on the
   // Welcome screen — takes precedence over `profile` when `IntakeBoard`
@@ -67,10 +69,11 @@ export default function App() {
   // handleSubmit's intake-skip check must not run before this, or a
   // submission landing mid-fetch could be misrouted.
   const [profileLoaded, setProfileLoaded] = useState(false);
-  const { messages, status, tool, error, send, stop, retry, edit } = useChat(
+  const { messages, status, tool, error, send, stop, retry, edit, reset, retentionStatus, retrySave } = useChat(
     isCoursePreview ? mockClient : chatClient,
     isCoursePreview ? coursePreviewMessages : undefined,
     setProfile,
+    privacyGateEnabled,
   );
 
 
@@ -95,9 +98,9 @@ export default function App() {
     let cancelled = false;
     (async () => {
       try {
-        await ensureSession();
+        const token = await ensureSession();
         const loaded = await fetchProfile();
-        if (!cancelled) setProfile(loaded);
+        if (!cancelled && getToken() === token) setProfile(loaded);
       } catch {
         if (!cancelled) setProfile(null);
       } finally {
@@ -113,7 +116,10 @@ export default function App() {
   // session — never silently inherit the old one's profile.
   useEffect(() => {
     if (!privacyGateEnabled) return;
-    return onSessionExpired(() => {
+    const clear = () => {
+      reset();
+      setInput('');
+      setAttachment(null);
       setProfile(null);
       setProfileLoaded(true);
       setScreen('welcome');
@@ -122,8 +128,11 @@ export default function App() {
       // its trigger.
       setActiveRightPanel(null);
       setUploadSeed(null);
-    });
-  }, []);
+    };
+    const unsubscribe = onSessionExpired(clear);
+    const unchanged = onSessionChanged(clear);
+    return () => { unsubscribe(); unchanged(); };
+  }, [reset]);
 
   // Typed or clicked-suggestion, with a profile or without one: every
   // submission goes straight to the conversation. Intake is reached only
@@ -198,6 +207,9 @@ export default function App() {
             {screen === 'conversation' ? (
               <Conversation
                 key="conversation"
+                retentionStatus={retentionStatus}
+                onRetrySave={retrySave}
+                persistSession={privacyGateEnabled}
                 turns={turns}
                 title={title}
                 activity={activity}

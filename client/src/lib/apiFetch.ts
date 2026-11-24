@@ -48,7 +48,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   if (token) headers.set('X-Session-Id', token);
 
   const response = await fetch(`${API_URL}${path}`, { ...init, headers, cache: 'no-store' });
-  if (response.status === 410) {
+  if (response.status === 410 && getToken() === token) {
     clearSession();
     notifySessionExpired();
   }

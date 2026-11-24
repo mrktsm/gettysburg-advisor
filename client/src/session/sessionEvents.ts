@@ -15,3 +15,10 @@ export function onSessionExpired(listener: Listener): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
+
+const changedListeners = new Set<Listener>();
+export function notifySessionChanged(): void { changedListeners.forEach((listener) => listener()); }
+export function onSessionChanged(listener: Listener): () => void {
+  changedListeners.add(listener);
+  return () => { changedListeners.delete(listener); };
+}
