@@ -108,6 +108,13 @@ export function WelcomeScreen({ input, renderComposer, onStartIntake }: WelcomeS
               <span className="sm:hidden">Plan your Gettysburg semester.</span>
               <span className="hidden sm:inline">Find courses. Plan your semester at Gettysburg.</span>
             </p>
+            <button
+              type="button"
+              onClick={onStartIntake}
+              className="animate-hero-fade font-ui text-[13px] text-gburg-ink/65 underline decoration-current/30 underline-offset-4 transition-colors [animation-delay:300ms] hover:text-gburg-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gburg-blue"
+            >
+              Add academic details (optional)
+            </button>
           </div>
 
           <div className="relative w-full max-w-[688px]">
@@ -119,20 +126,10 @@ export function WelcomeScreen({ input, renderComposer, onStartIntake }: WelcomeS
               <CampusPhotos {...carousel} onSwipe={step} />
             </div>
 
-            <div className="animate-hero-fade relative z-20 mt-6 text-center [animation-delay:560ms]">
-              <button
-                type="button"
-                onClick={onStartIntake}
-                className="font-ui text-[13px] text-gburg-ink/65 underline decoration-current/30 underline-offset-4 transition-colors hover:text-gburg-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gburg-blue"
-              >
-                Add academic details (optional)
-              </button>
-            </div>
-
             {/* Own layer above the photo: the photo's long shadow reaches down here,
                 and without z-index it painted over the buttons once their fade-in ended, turning them
                 grey. Fading in with the photo also keeps the panel around them from darkening late. */}
-            <div className="animate-hero-fade relative z-20 mt-6 flex items-center justify-center gap-2.5 [animation-delay:560ms]">
+            <div className="animate-hero-fade relative z-20 mt-10 flex items-center justify-center gap-2.5 [animation-delay:560ms]">
               <button type="button" aria-label="Previous photo" onClick={() => step(-1)} className={controlClass}>
                 <ChevronLeft className="h-5 w-5" />
               </button>
