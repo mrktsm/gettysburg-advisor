@@ -81,3 +81,8 @@ def sweep_idle_sessions(db_path, now=None, idle_minutes=None):
     for session in idle:
         session_store.delete_session(db_path, session["id"], session["student_id"], cutoff)
     logger.info("Session sweep deleted %d idle session(s)", len(idle))
+
+
+def end_session(db_path, token):
+    """End an anonymous session without keeping its profile rows."""
+    session_store.end_session(db_path, token)

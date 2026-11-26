@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import type { RetentionStatus } from '../session/tabState';
 import type { CourseCardData } from '../types/course';
 import type { PlanEntry, PlanOutcome, Slot } from './plan';
 
@@ -6,6 +7,8 @@ import type { PlanEntry, PlanOutcome, Slot } from './plan';
 export type CoursePanelLayout = 'side' | 'modal' | 'sheet';
 
 export type CoursePanelState = {
+  retentionStatus?: RetentionStatus;
+  retrySave?: () => void;
   openId: string | null;
   saved: string[];
   plan: PlanEntry[];

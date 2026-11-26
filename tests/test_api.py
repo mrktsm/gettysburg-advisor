@@ -40,3 +40,27 @@ class ApiTests(CourseDatabaseFixture, unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual([m['course']['course_id'] for m in response.json()['matches']], ['001', '002'])
         self.assertEqual(response.json()['matches'][1]['sections'], [])
+
+    def test_card_links_resolve_names_and_keep_unoffered_catalog_details(self):
+        response = self.client.get("/courses/cards", params={"code": "CS 1", "term": "Fall"})
+        self.assertEqual(response.status_code, 200)
+        card = response.json()["cards"][0]
+        self.assertEqual(card["code"], "CS 1")
+        self.assertEqual(len(card["sections"]), 2)
+        self.assertIn("prerequisites", card)
+        self.assertIn("description", card)
+        self.assertNotIn("reason", card)
+        response = self.client.get("/courses/cards", params={"code": "CS 1", "term": "Empty"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["cards"][0]["sections"], [])
+
+    def test_card_link_default_and_errors(self):
+        response = self.client.get("/courses/cards", params={"code": "CS 1"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["cards"][0]["term"], "Spring")
+        for params, status in [({"code": "CS 1", "term": "unknown"}, 404),
+                               ({"code": "CS 999"}, 404),
+                               ({"code": " "}, 422), ({}, 422)]:
+            self.assertEqual(self.client.get("/courses/cards", params=params).status_code, status)
+        with TestClient(create_app(self.db.parent / "absent.db")) as client:
+            self.assertEqual(client.get("/courses/cards", params={"code": "CS 1"}).status_code, 503)

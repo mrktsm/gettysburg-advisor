@@ -20,7 +20,7 @@ import type { Profile } from '../session/intake';
  * A line with `{"type": "error", "message": "..."}` surfaces as an error in the UI.
  */
 export const httpClient: ChatClient = {
-  async *stream(messages: Message[], signal: AbortSignal) {
+  async *stream(messages: Message[], signal: AbortSignal, conversationId?: string) {
     // UI-only placeholders must never reach the API's nonblank-message validator.
     // Keep course-card-only replies meaningful in the model's text history too.
     let checkpointIndex = -1;
@@ -96,7 +96,7 @@ export const httpClient: ChatClient = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        conversation_id: messages[0]?.id,
+        conversation_id: conversationId ?? messages[0]?.id,
         ...(reuseContext && contextId && { context_id: contextId }),
         messages: serialize(reuseContext && contextId ? messages.slice(checkpointIndex + 1) : messages),
         ...(alreadyShown.length > 0 && { already_shown: alreadyShown }),

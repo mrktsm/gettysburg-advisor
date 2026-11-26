@@ -4,9 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { previewPlan } from '../chat/coursePreview';
 import { PlanPdfButton } from './PlanPdfButton';
+import type { createPlanPdf } from '../pdf/createPlanPdf';
 
 const { createPlanPdfMock, fetchDegreeProgressMock, fetchMajorProgressMock, fetchMinorProgressMock } = vi.hoisted(() => ({
-  createPlanPdfMock: vi.fn(async (_plan: unknown, _studentName: unknown, _progress: unknown) =>
+  createPlanPdfMock: vi.fn<typeof createPlanPdf>(async () =>
     ({ blob: new Blob(['%PDF-'], { type: 'application/pdf' }), filename: 'course-plan-test.pdf' })),
   fetchDegreeProgressMock: vi.fn(),
   fetchMajorProgressMock: vi.fn(),

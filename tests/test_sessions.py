@@ -520,3 +520,32 @@ class ProfileCoursesMigrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EndSessionTests(UserDatabaseFixture, unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        self.client = TestClient(create_app(db_path=self.catalog_db, user_db_path=self.user_db))
+        self.addCleanup(self.client.close)
+
+    def test_end_deletes_only_this_sessions_profile_and_children(self):
+        first = session_service.create_session(self.user_db)
+        other = session_service.create_session(self.user_db)
+        for row in [first, other]:
+            session_store.save_profile(self.user_db, row['token'], 'First-year', ['Science'],
+                                       [{'program': 'Computer Science', 'status': 'intended'}], [],
+                                       datetime.now(timezone.utc).isoformat(), name='Example')
+        response = self.client.delete('/sessions', headers={'X-Session-Id': first['token']})
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(response.content, b'')
+        self.assertIsNone(session_store.get_by_token(self.user_db, first['token']))
+        self.assertIsNone(session_store.get_profile_by_token(self.user_db, first['token']))
+        self.assertIsNotNone(session_store.get_profile_by_token(self.user_db, other['token']))
+        with sqlite3.connect(self.user_db) as db:
+            for table in ['students', 'chat_sessions', 'intake_profiles', 'profile_interests', 'profile_majors']:
+                self.assertEqual(db.execute(f'SELECT count(*) FROM {table}').fetchone()[0], 1, table)
+        self.assertEqual(self.client.delete('/sessions', headers={'X-Session-Id': first['token']}).status_code, 204)
+        self.assertEqual(self.client.get('/intake/profile', headers={'X-Session-Id': first['token']}).status_code, 410)
+
+    def test_end_requires_a_session_token(self):
+        self.assertEqual(self.client.delete('/sessions').status_code, 410)

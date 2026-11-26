@@ -9,6 +9,8 @@ import re
 
 from server.db import connect_readonly
 from server.services.course_lookup import get_course_details
+from server.services.term_lookup import get_term_matches
+from server.stores.catalog_store import list_terms
 
 MAX_CARDS = 8
 TAGS = ("Major", "Minor", "Gen ed", "Elective")
@@ -232,3 +234,33 @@ def build_plan_removals(term, codes, *, db_path):
             seen.add(entry_id)
             removed.append({"id": entry_id, "code": course["code"]})
     return {"status": "ok" if removed else "no_cards", "term": term, "removed": removed, "missing": missing}
+
+
+def lookup_course_cards(code, term=None, *, db_path):
+    """Details opened from prose, including catalog courses without sections.
+
+    An explicit semester must resolve uniquely. Without one, use the newest
+    stored term; its name remains visible on the card.
+    """
+    if term:
+        resolved = get_term_matches(term, db_path=db_path)
+        if resolved["status"] != "ok":
+            return {"status": resolved["status"], "cards": []}
+        selected = resolved["matches"][0]
+    else:
+        terms = list_terms(db_path)
+        if not terms:
+            return {"status": "term_not_found", "cards": []}
+        selected = terms[-1]
+    result = get_course_details(code, selected["term"], db_path=db_path)
+    name = " ".join(selected["term_name"].replace(",", " ").split())
+    cards = []
+    for match in result["matches"]:
+        course = match["course"]
+        if course.get("administrative"):
+            continue
+        card = _card(match, name, {"reason": ""},
+                     _curriculum(course["course_id"], course["code"], db_path))
+        card.pop("reason", None)
+        cards.append(card)
+    return {"status": "ok" if cards else "course_not_found", "cards": cards}

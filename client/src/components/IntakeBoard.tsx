@@ -6,7 +6,7 @@ import { CLASS_YEARS_REQUIRING_COURSES, INCOMING_STUDENT_CLASS_YEAR } from '../s
 import { fetchCatalogs, getRememberedEmailUsername, parseIntakeExport, rememberEmailUsername, submitProfile } from '../session/intake';
 import type { Catalogs, CourseSelection, Profile, ProfileSeed, ProgramSelection } from '../session/intake';
 
-/** Same cap as `WelcomeScreen.tsx`'s own upload picker — an exported intake
+/** Same cap as `ProfilePanel.tsx`'s own upload picker — an exported intake
  * file is tiny text, so anything past this is clearly not one. */
 const MAX_UPLOAD_BYTES = 256 * 1024;
 
@@ -26,8 +26,7 @@ type IntakeBoardProps = {
    * `ProfileSeed` fields are ever read off this. */
   initialProfile: ProfileSeed | null;
   onSaved: (profile: Profile) => void;
-  /** Present only for the mid-conversation "Complete your profile" re-entry —
-   * a way back to the conversation without completing intake. */
+  /** Returns to the chat without requiring academic details. */
   onBack?: () => void;
 };
 
@@ -152,7 +151,7 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
   };
 
   // Reads a previously-exported intake file and replaces every field on the
-  // board with it, same shape-checking as `WelcomeScreen.tsx`'s own picker —
+  // board with it, using the shared export parser —
   // but from inside the board itself, for a student who got here without
   // picking a file first (or wants to restart from one mid-way through).
   const handleFileChosen = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -193,7 +192,7 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
             disabled={saving}
             className="mb-6 flex items-center gap-1.5 font-ui text-[15px] text-gburg-blue hover:underline disabled:cursor-not-allowed disabled:text-gburg-gray disabled:no-underline"
           >
-            <ArrowLeft className="h-4 w-4" /> Back to conversation
+            <ArrowLeft className="h-4 w-4" /> Back to chat
           </button>
         )}
 

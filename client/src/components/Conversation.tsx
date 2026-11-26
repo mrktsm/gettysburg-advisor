@@ -8,6 +8,8 @@ import { SKIP_INTAKE } from '../config';
 import { cn } from '../lib/utils';
 import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../session/degreeProgress';
 import { ConversationTurn } from './ConversationTurn';
+import type { RetentionStatus } from '../session/tabState';
+import { RetentionNotices } from './RetentionNotices';
 import { CoursePanelProvider, type PlanRemovalRequest, type PlanRequest } from './CourseDetailsPanel';
 import { PlanButton } from './PlanPanel';
 import { ChatCornerSummarizeButton } from './PlanPdfButton';
@@ -32,6 +34,9 @@ function useMediaQuery(query: string) {
 }
 
 type ConversationProps = {
+  persistSession?: boolean;
+  retentionStatus?: RetentionStatus;
+  onRetrySave?: () => void;
   turns: Turn[];
   title: string;
   /** What the assistant is doing, while the newest reply has no words yet. */
@@ -112,6 +117,9 @@ type ConversationProps = {
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
 export function Conversation({
+  persistSession = false,
+  retentionStatus = 'saved',
+  onRetrySave,
   turns,
   title,
   activity,
@@ -232,6 +240,7 @@ export function Conversation({
       <h1 className="sr-only">{title}</h1>
 
       <CoursePanelProvider
+        persistSession={persistSession}
         onAttach={onAttach}
         onFocusComposer={onFocusComposer}
         closeKey={turnCount}
@@ -391,6 +400,12 @@ export function Conversation({
                   />
                 ))}
 
+                {!isStreaming && !error && turns.at(-1)?.user.cancelled && (
+                  <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-stone-50 px-4 py-3 text-sm text-gburg-gray">
+                    <span>This reply was interrupted. You can retry or send a new question.</span>
+                    <button type="button" onClick={onRetry} className="shrink-0 rounded-full border bg-white px-3 py-1">Try again</button>
+                  </div>
+                )}
                 {error && (
                   <div
                     role="alert"
@@ -428,7 +443,10 @@ export function Conversation({
               <div className="pointer-events-none absolute inset-0 flex items-center pb-5 pl-4 pt-20">
                 <ChatCornerSummarizeButton studentName={studentName} hasProfile={hasProfile} />
               </div>
-              <div className="pointer-events-auto mx-auto flex w-full max-w-3xl justify-center">{composer}</div>
+              <div className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col gap-2">
+                <RetentionNotices chatStatus={retentionStatus} onRetryChat={onRetrySave} />
+                {composer}
+              </div>
             </div>
           </ChatColumn>
           </>

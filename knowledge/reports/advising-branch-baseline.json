@@ -1,0 +1,40 @@
+{
+  "requested_sources": {
+    "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/first-year-advising-registration-guide": {},
+    "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/advising": {},
+    "https://www.gettysburg.edu/academics/curriculum/degree-requirements": {},
+    "https://www.gettysburg.edu/academics/curriculum/ap-exam-equivalency": {},
+    "https://www.gettysburg.edu/academics/curriculum/ib-transfer-credit-equivalency": {}
+  },
+  "domains": {
+    "courses": {
+      "records": 2247,
+      "duplicate_ids": [],
+      "repeated_content_groups": [
+        [
+          "course:002245:ARTH-322:description",
+          "course:010480:ARTH-322:description"
+        ],
+        [
+          "course:003091:CS-450-475:description",
+          "course:003104:CS-450-475:description"
+        ],
+        [
+          "course:003355:MATH-450-475:description",
+          "course:003368:MATH-450-475:description"
+        ]
+      ]
+    },
+    "general-curriculum": {
+      "records": 5,
+      "duplicate_ids": [],
+      "repeated_content_groups": []
+    },
+    "programs": {
+      "records": 308,
+      "duplicate_ids": [],
+      "repeated_content_groups": []
+    }
+  },
+  "note": "Repeated course descriptions with different catalog course IDs are retained. Degree requirements already have a canonical preparer and source; reuse them. Program-specific first-year recommendations remain in program sources; the requested advising page adds general registration guidance."
+}

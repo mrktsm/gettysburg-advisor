@@ -1,0 +1,32 @@
+{
+  "sources": [
+    {
+      "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/first-year-advising-registration-guide",
+      "records": 33,
+      "table_rows": 4
+    },
+    {
+      "source_url": "https://www.gettysburg.edu/experience/support/center-student-success/academic-support/advising",
+      "records": 7,
+      "table_rows": 4
+    },
+    {
+      "source_url": "https://www.gettysburg.edu/academics/curriculum/ap-exam-equivalency",
+      "records": 36,
+      "table_rows": 35
+    },
+    {
+      "source_url": "https://www.gettysburg.edu/academics/curriculum/ib-transfer-credit-equivalency",
+      "records": 18,
+      "table_rows": 16
+    }
+  ],
+  "total_passages": 94,
+  "duplicate_records": 0,
+  "degree_requirements": "Reused canonical prepare_degree_requirements_knowledge.py; not duplicated here.",
+  "review_notes": [
+    "AP Music Theory has two distinct equivalencies; preserve both without assuming two credits.",
+    "First-year dates are Class of 2030 guidance; source contains July 14/15 wording differences.",
+    "AP/IB curriculum mappings use source terminology; do not infer newer curriculum applicability."
+  ]
+}

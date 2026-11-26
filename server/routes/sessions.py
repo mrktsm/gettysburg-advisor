@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Request, Response
 from pydantic import BaseModel
 
 from server.services import session as session_service
@@ -39,3 +39,12 @@ def require_session(request: Request, x_session_id: str | None = Header(default=
     if row is None:
         raise HTTPException(status_code=410, detail="Session is missing, unknown, or has ended.")
     return row
+
+
+@router.delete("/sessions", status_code=204)
+def end_session(request: Request, x_session_id: str | None = Header(default=None)):
+    """Idempotently end the caller's session, deleting its temporary profile data."""
+    if not x_session_id:
+        raise HTTPException(status_code=410, detail="Session token required.")
+    session_service.end_session(request.app.state.user_database_path, x_session_id)
+    return Response(status_code=204)

@@ -15,9 +15,11 @@ import { mockClient } from './chat/mockClient';
 import { coursePreviewMessages } from './chat/coursePreview';
 import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
 import { ensureSession } from './session/session';
-import { onSessionExpired } from './session/sessionEvents';
+import { onSessionChanged, onSessionExpired } from './session/sessionEvents';
 import { fetchProfile, isProfileComplete } from './session/intake';
-import type { Profile, ProfileSeed } from './session/intake';
+import type { Profile } from './session/intake';
+import { getToken } from './session/tokenStorage';
+import { loadChat } from './session/tabState';
 
 /** `?preview=courses` (or `plan`, with a sample plan open) opens a canned conversation with a course list, for working on its design. */
 const isCoursePreview = ['courses', 'plan'].includes(new URLSearchParams(window.location.search).get('preview') ?? '');
@@ -40,14 +42,8 @@ export default function App() {
   const [attachment, setAttachment] = useState<CourseRef | null>(null);
   const [composerFocus, setComposerFocus] = useState(0);
   // A preview opens on its canned conversation, past the welcome screen.
-  const [screen, setScreen] = useState<Screen>(isCoursePreview ? 'conversation' : 'welcome');
+  const [screen, setScreen] = useState<Screen>(() => isCoursePreview || (privacyGateEnabled && loadChat(getToken())?.messages.length) ? 'conversation' : 'welcome');
   const [profile, setProfile] = useState<Profile | null>(null);
-  // A client-side-parsed emailed-export file (spec-1-7), picked on the
-  // Welcome screen — takes precedence over `profile` when `IntakeBoard`
-  // opens, since choosing a file is a deliberate "resume from this instead"
-  // action. Not persisted anywhere beyond that one open (no localStorage,
-  // no draft).
-  const [uploadSeed, setUploadSeed] = useState<ProfileSeed | null>(null);
   // Which right-edge panel ("My Profile" or "Gettysburg Curriculum") is
   // open, if any — mutually exclusive by construction (spec-3-2 amendment,
   // reversing the original "both can be open at once"). Lives here, not
@@ -74,10 +70,11 @@ export default function App() {
   // handleSubmit's intake-skip check must not run before this, or a
   // submission landing mid-fetch could be misrouted.
   const [profileLoaded, setProfileLoaded] = useState(false);
-  const { messages, status, tool, error, send, stop, retry, edit } = useChat(
+  const { messages, status, tool, error, send, stop, retry, edit, reset, retentionStatus, retrySave } = useChat(
     isCoursePreview ? mockClient : chatClient,
     isCoursePreview ? coursePreviewMessages : undefined,
     setProfile,
+    privacyGateEnabled,
   );
 
 
@@ -102,9 +99,9 @@ export default function App() {
     let cancelled = false;
     (async () => {
       try {
-        await ensureSession();
+        const token = await ensureSession();
         const loaded = await fetchProfile();
-        if (!cancelled) setProfile(loaded);
+        if (!cancelled && getToken() === token) setProfile(loaded);
       } catch {
         if (!cancelled) setProfile(null);
       } finally {
@@ -120,7 +117,10 @@ export default function App() {
   // session — never silently inherit the old one's profile.
   useEffect(() => {
     if (!privacyGateEnabled) return;
-    return onSessionExpired(() => {
+    const clear = () => {
+      reset();
+      setInput('');
+      setAttachment(null);
       setProfile(null);
       setProfileLoaded(true);
       setScreen('welcome');
@@ -128,14 +128,16 @@ export default function App() {
       // conversation screen remounts, without the student having clicked
       // its trigger.
       setActiveRightPanel(null);
-      setUploadSeed(null);
-    });
-  }, []);
+    };
+    const unsubscribe = onSessionExpired(clear);
+    const unchanged = onSessionChanged(clear);
+    return () => { unsubscribe(); unchanged(); };
+  }, [reset]);
 
   // Typed or clicked-suggestion, with a profile or without one: every
   // submission goes straight to the conversation. Intake is reached only
-  // through an explicit "Complete your profile" action (or resuming from an
-  // uploaded file), never as a detour forced on a typed question.
+  // through an explicit academic-details action, never as a detour forced
+  // on a typed question.
   const handleSubmit = (text: string) => {
     const courseContext = attachment ?? undefined;
     setInput('');
@@ -144,24 +146,13 @@ export default function App() {
     send(text, courseContext);
   };
 
-  // Picking a valid emailed-export file on the Welcome screen opens the
-  // intake board pre-filled from it, same as resuming a saved profile would
-  // (spec-1-7) — the email field is never part of the export, so the
-  // student still types it fresh.
-  const handleResumeFromFile = (seed: ProfileSeed) => {
-    setUploadSeed(seed);
-    setScreen('intake');
-  };
-
-  // "Complete your profile" on the Welcome screen — opens the intake board
-  // directly, without needing a typed question to trigger it first.
+  // Academic details are optional and opened separately from the first question.
   const handleStartIntake = () => {
     setScreen('intake');
   };
 
   const handleProfileSaved = (saved: Profile) => {
     setProfile(saved);
-    setUploadSeed(null);
     setScreen('conversation');
   };
 
@@ -205,6 +196,9 @@ export default function App() {
             {screen === 'conversation' ? (
               <Conversation
                 key="conversation"
+                retentionStatus={retentionStatus}
+                onRetrySave={retrySave}
+                persistSession={privacyGateEnabled}
                 turns={turns}
                 title={title}
                 activity={activity}
@@ -258,16 +252,15 @@ export default function App() {
             ) : screen === 'intake' ? (
               <IntakeBoard
                 key="intake"
-                initialProfile={uploadSeed ?? profile}
+                initialProfile={profile}
                 onSaved={handleProfileSaved}
-                onBack={hasConversation ? () => setScreen('conversation') : undefined}
+                onBack={() => setScreen(hasConversation ? 'conversation' : 'welcome')}
               />
             ) : (
               <WelcomeScreen
                 key="welcome"
                 input={input}
                 renderComposer={(example) => renderComposer('hero', example)}
-                onResumeFromFile={handleResumeFromFile}
                 onStartIntake={handleStartIntake}
               />
             )}
