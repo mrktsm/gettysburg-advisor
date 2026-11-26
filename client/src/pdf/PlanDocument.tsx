@@ -13,11 +13,11 @@ const ORANGE = '#CC4E00';
 const INK = '#222222';
 const GRAY = '#747474';
 const LINE = '#e2e4e8';
-/** Not a brand color — a Gettysburg Curriculum-only requirement-status accent (majors/minors
- * keep the plain BLUE/GRAY/ORANGE scheme below): a fully met line stands out green, and a
- * line reflectWeekOnCurriculum upgraded to "to be met" (see planPdf.ts) stands out yellow. */
+/** Not a brand color — a requirement-status accent: a fully met line's status word is green
+ * in every program; a Gettysburg Curriculum line reflectWeekOnCurriculum upgraded to "to be
+ * met" (see planPdf.ts) is yellow. Neither ever highlights anything beyond the status word
+ * itself — no row/name background. */
 const GREEN = '#1a7f37';
-const GREEN_FILL = '#e9f6ec';
 const YELLOW = '#9a7600';
 /** Not a brand color — flags a course as satisfying a Gettysburg Curriculum requirement,
  * on its own card, distinct from every other status/accent color already in use. */
@@ -65,9 +65,7 @@ const styles = StyleSheet.create({
   progressTitle: { fontFamily: 'Helvetica-Bold', fontSize: 12, color: BLUE },
   progressMuted: { marginTop: 4, fontFamily: 'Helvetica-Oblique', fontSize: 8, color: GRAY },
   progressLine: { flexDirection: 'row', alignItems: 'center', marginTop: 5, paddingVertical: 5, paddingHorizontal: 4, borderBottomWidth: 0.5, borderBottomColor: LINE },
-  progressLineMet: { backgroundColor: GREEN_FILL, borderRadius: 3, borderBottomWidth: 0 },
   progressLineName: { flex: 1, fontSize: 8.5, paddingRight: 8 },
-  progressLineNameMet: { fontFamily: 'Helvetica-Bold', color: GREEN },
   progressLineCount: { width: 56, textAlign: 'right', fontSize: 8, color: GRAY },
   progressLineStatus: { width: 64, textAlign: 'right', fontFamily: 'Helvetica-Bold', fontSize: 8 },
 });
@@ -240,16 +238,16 @@ function CardGroup({ title, hint, courses, taking }: { title: string; hint?: str
   );
 }
 
-/** Only a fully `met` line gets a color/highlight — `in_progress` ("To be met") and
- * `not_met` print in plain ink, same as any other text. Majors/minors (`program.title` isn't
- * `CURRICULUM_TITLE`) keep the plain original scheme instead — "To be met"/yellow is a
- * Gettysburg-Curriculum-only distinction (see `reflectWeekOnCurriculum` in `planPdf.ts`,
- * which is also the only place that status ever gets assigned to a curriculum line). */
+/** No row/name highlighting anywhere — just the status word itself colored. `met` is green
+ * for every program, majors/minors included; "To be met"/yellow stays a Gettysburg
+ * Curriculum-only distinction (see `reflectWeekOnCurriculum` in `planPdf.ts`, the only place
+ * that status ever gets assigned to a curriculum line) — a major/minor's own `in_progress`
+ * prints gray, same as always. */
 const STATUS_LABEL: Record<PdfRequirementLine['status'], string> = {
   met: 'Met', in_progress: 'In progress', not_met: 'Not met',
 };
 const STATUS_COLOR: Record<PdfRequirementLine['status'], string> = {
-  met: BLUE, in_progress: GRAY, not_met: ORANGE,
+  met: GREEN, in_progress: GRAY, not_met: ORANGE,
 };
 const CURRICULUM_STATUS_LABEL: Record<PdfRequirementLine['status'], string> = {
   met: 'Met', in_progress: 'To be met', not_met: 'Not met',
@@ -259,9 +257,9 @@ const CURRICULUM_STATUS_COLOR: Record<PdfRequirementLine['status'], string> = {
 };
 
 /** One program's requirement lines as a compact count ("2 of 3") and a status — a
- * summary page, not a full requirements browser (that's what the in-app panel is for). Only
- * the Gettysburg Curriculum gets the green "Met" highlight and yellow "To be met" accent;
- * every major/minor prints the plain original scheme. */
+ * summary page, not a full requirements browser (that's what the in-app panel is for). Every
+ * program (curriculum and major/minor alike) colors just the "Met" word green, nothing else
+ * highlighted; the Gettysburg Curriculum additionally gets a yellow "To be met" accent. */
 function ProgressProgram({ program }: { program: PdfProgramProgress }) {
   const isCurriculum = program.title === 'Gettysburg Curriculum';
   const labels = isCurriculum ? CURRICULUM_STATUS_LABEL : STATUS_LABEL;
@@ -274,18 +272,15 @@ function ProgressProgram({ program }: { program: PdfProgramProgress }) {
       ) : program.lines.length === 0 ? (
         <Text style={styles.progressMuted}>No requirements on file.</Text>
       ) : (
-        program.lines.map((line, index) => {
-          const met = isCurriculum && line.status === 'met';
-          return (
-            <View key={index} style={[styles.progressLine, met && styles.progressLineMet]} wrap={false}>
-              <Text style={[styles.progressLineName, met && styles.progressLineNameMet]}>{line.name}</Text>
-              <Text style={styles.progressLineCount}>{line.satisfyingCount} of {line.minCount}</Text>
-              <Text style={[styles.progressLineStatus, { color: colors[line.status] }]}>
-                {labels[line.status]}
-              </Text>
-            </View>
-          );
-        })
+        program.lines.map((line, index) => (
+          <View key={index} style={styles.progressLine} wrap={false}>
+            <Text style={styles.progressLineName}>{line.name}</Text>
+            <Text style={styles.progressLineCount}>{line.satisfyingCount} of {line.minCount}</Text>
+            <Text style={[styles.progressLineStatus, { color: colors[line.status] }]}>
+              {labels[line.status]}
+            </Text>
+          </View>
+        ))
       )}
     </View>
   );
