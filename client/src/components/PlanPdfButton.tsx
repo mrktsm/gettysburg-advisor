@@ -45,24 +45,27 @@ export function PlanPdfButton({ studentName = null, hasProfile = false }: PlanPd
     setBusy(true);
     setError(null);
     try {
-      // Nothing to fetch for a profile-less session (preview mode included) — every
-      // one of these would just come back `no_profile`/`not_applicable` anyway. A
-      // genuine fetch failure here degrades to an empty progress section rather
-      // than blocking the plan PDF the student actually asked for.
+      // The Gettysburg Curriculum always fetches, profile or not — it applies to
+      // every student regardless, and the server evaluates it against zero
+      // completed courses rather than special-casing "no profile." Majors/minors
+      // only fetch with a profile to resolve them from (preview mode included) —
+      // without one they'd just come back `not_applicable` anyway. A genuine
+      // fetch failure here degrades to an empty progress section rather than
+      // blocking the plan PDF the student actually asked for.
       let progress: ReturnType<typeof buildPdfProgress> = [];
-      if (hasProfile) {
-        try {
-          const [curriculumResult, majorResult, minorResult] = await Promise.all([
-            fetchDegreeProgress('curriculum'), fetchMajorProgress(), fetchMinorProgress(),
-          ]);
-          progress = buildPdfProgress(
-            curriculumResult.status === 'ok' ? curriculumResult.programs : [],
-            majorResult.status === 'ok' ? majorResult.programs : [],
-            minorResult.status === 'ok' ? minorResult.programs : [],
-          );
-        } catch {
-          progress = [];
-        }
+      try {
+        const [curriculumResult, majorResult, minorResult] = await Promise.all([
+          fetchDegreeProgress('curriculum'),
+          hasProfile ? fetchMajorProgress() : Promise.resolve({ status: 'not_applicable' as const }),
+          hasProfile ? fetchMinorProgress() : Promise.resolve({ status: 'not_applicable' as const }),
+        ]);
+        progress = buildPdfProgress(
+          curriculumResult.status === 'ok' ? curriculumResult.programs : [],
+          majorResult.status === 'ok' ? majorResult.programs : [],
+          minorResult.status === 'ok' ? minorResult.programs : [],
+        );
+      } catch {
+        progress = [];
       }
       const { createPlanPdf } = await import('../pdf/createPlanPdf');
       const { blob, filename } = await createPlanPdf(plan, studentName, progress);

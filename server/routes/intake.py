@@ -31,7 +31,7 @@ class CourseSelection(BaseModel):
 
 
 class IntakeSubmission(BaseModel):
-    class_year: str
+    class_year: str | None = None
     name: str | None = None
     interests: list[str] = Field(default_factory=list)
     majors: list[ProgramSelection] = Field(default_factory=list)

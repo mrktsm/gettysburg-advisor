@@ -19,10 +19,15 @@ const MAX_UPLOAD_BYTES = 256 * 1024;
  * doesn't have to open the panel at all just to resume from a file.
  */
 export function ProfileDisclosure({
-  onComplete, onProfileSaved,
+  onComplete, onProfileSaved, message,
 }: {
   onComplete: () => void;
   onProfileSaved: (profile: Profile) => void;
+  /** Overrides the default "this answer is general" leading text — e.g. the
+   * empty-state card shown before any reply exists has nothing to call
+   * "general," so it supplies its own lead-in instead. `null` omits the
+   * leading text entirely, leaving just the action buttons. */
+  message?: string | null;
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -62,7 +67,9 @@ export function ProfileDisclosure({
   return (
     <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-black/[0.06] bg-gburg-sand/50 px-4 py-3 font-ui text-[14px] leading-snug text-gburg-gray">
       <div className="flex flex-wrap items-center gap-3">
-        <span>This answer is general — you haven’t set up a profile yet, so it isn’t tailored to you.</span>
+        {message !== null && (
+          <span>{message ?? "This answer is general — you haven’t set up a profile yet, so it isn’t tailored to you."}</span>
+        )}
         <div className="flex shrink-0 flex-wrap gap-2">
           <button
             type="button"

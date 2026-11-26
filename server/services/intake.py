@@ -13,7 +13,7 @@ from pathlib import Path
 
 from server.stores import catalog_store, session_store
 
-ALLOWED_CLASS_YEARS = ("Incoming Student", "First-year", "Sophomore")
+ALLOWED_CLASS_YEARS = ("Incoming Student", "First-year", "Sophomore", "Junior", "Senior")
 ALLOWED_STATUSES = ("declared", "intended")
 DEFAULT_STATUS = "declared"
 ALLOWED_COURSE_STATUSES = ("completed", "current")
@@ -115,10 +115,13 @@ def _validate_courses(courses, catalog_db_path):
     return None
 
 
-def update_profile(db_path, token, *, class_year, now, name=None, interests=None, majors=None, minors=None,
+def update_profile(db_path, token, *, class_year=None, now, name=None, interests=None, majors=None, minors=None,
                     courses=None, catalog_db_path=None):
     """Validate and save one intake submission — the one function every
     intake-saving entry point calls (AD-4).
+
+    Every field is optional, `class_year` included — a submission with
+    nothing filled in at all is a valid save, not an error.
 
     `name` is optional free-typed text, unvalidated beyond trimming
     whitespace (an empty/whitespace-only value is stored as `None`, never
@@ -151,7 +154,7 @@ def update_profile(db_path, token, *, class_year, now, name=None, interests=None
     courses = [{"course_id": c.get("course_id"), "code": c.get("code"), "status": c.get("status")}
                for c in (courses or [])]
 
-    if class_year not in ALLOWED_CLASS_YEARS:
+    if class_year is not None and class_year not in ALLOWED_CLASS_YEARS:
         return {
             "status": "error",
             "reason": "invalid",
@@ -209,14 +212,9 @@ def apply_profile_update(db_path, token, *, catalog_db_path, now, class_year=Non
     already on the profile has its status updated in place — e.g.
     `current` -> `completed` — while a new one is appended); without one,
     this call creates the first profile from whatever the student has told
-    the assistant so far, same as if they'd filled out the intake board.
-
-    `class_year` is the one field intake itself always requires, so it's
-    the one case this can't paper over: without an existing profile to fall
-    back on, a call with no `class_year` returns
-    `{"status": "error", "reason": "class_year_required", ...}` — the
-    caller should ask the student for it before calling this again, not
-    retry blindly.
+    the assistant so far, same as if they'd filled out the intake board —
+    `class_year` included, which (like every other field) is optional and
+    simply stays unset if the student never mentioned it.
     """
     current = get_profile(db_path, token)
     if current["status"] != "ok":
@@ -224,11 +222,6 @@ def apply_profile_update(db_path, token, *, catalog_db_path, now, class_year=Non
     profile = current["profile"]
 
     resolved_class_year = class_year or (profile["class_year"] if profile else None)
-    if not resolved_class_year:
-        return {
-            "status": "error", "reason": "class_year_required",
-            "message": "A class year is needed before anything else can be saved — ask the student for it.",
-        }
 
     merged_majors = list(profile["majors"]) if profile else []
     for update in (majors or []):

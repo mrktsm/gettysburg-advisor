@@ -13,6 +13,7 @@ import { RetentionNotices } from './RetentionNotices';
 import { CoursePanelProvider, type PlanRemovalRequest, type PlanRequest } from './CourseDetailsPanel';
 import { PlanButton } from './PlanPanel';
 import { ChatCornerSummarizeButton } from './PlanPdfButton';
+import { ProfileDisclosure } from './ProfileDisclosure';
 import { ProfilePanel } from './ProfilePanel';
 import { DegreeProgressPanel } from './DegreeProgressPanel';
 
@@ -69,6 +70,11 @@ type ConversationProps = {
   profilePanelOpen: boolean;
   onOpenProfilePanel: () => void;
   onCloseProfilePanel: () => void;
+  /** True only when this open was triggered by "Complete your profile"
+   * (`onCompleteProfile`), never by the plain "My Profile" trigger pill —
+   * forwarded to `ProfilePanel` so it shows the same "needs a major/course"
+   * validation `IntakeBoard` shows, but only for that nudged visit. */
+  profileCompletionPrompted?: boolean;
   onProfileSaved: (profile: Profile) => void;
   /** The session's current saved profile, as `App.tsx` sees it — including
    * a change the chat's own `update_profile` tool just made. Forwarded to
@@ -134,6 +140,7 @@ export function Conversation({
   profilePanelOpen,
   onOpenProfilePanel,
   onCloseProfilePanel,
+  profileCompletionPrompted = false,
   onProfileSaved,
   profile,
   curriculumPanelOpen,
@@ -356,12 +363,24 @@ export function Conversation({
                     other way into this screen already has at least one turn by the time it mounts
                     (the Welcome screen sends the student's own first message before switching here).
                     Without this, that transition landed on a silently empty chat with no cue to type
-                    anything. Never shown once there's a real turn, or while the profile is still
-                    incomplete (`ProfileDisclosure` covers that case instead, inline under a reply). */}
-                {turnCount === 0 && !profileIncomplete && (
-                  <div className="rounded-2xl border border-black/[0.06] bg-gburg-sand/50 px-4 py-3 font-ui text-[15px] leading-snug text-gburg-gray">
-                    Your profile is all set. Ask me anything — course recommendations, requirement checks, or building your schedule — to get started.
-                  </div>
+                    anything. Never shown once there's a real turn. Branches on `profileIncomplete`
+                    (a saved-but-not-meaningfully-complete profile counts as incomplete too, e.g. one
+                    with no major and not an Incoming Student, see App.tsx) rather than reusing the
+                    generic "answer with no profile" disclosure — there's no answer yet to attach it to. */}
+                {turnCount === 0 && (
+                  profileIncomplete ? (
+                    onCompleteProfile && (
+                      <ProfileDisclosure
+                        onComplete={onCompleteProfile}
+                        onProfileSaved={onProfileSaved}
+                        message="How can I help you with planning your courses? Ask me anything, or complete your profile for recommendations tailored to you."
+                      />
+                    )
+                  ) : (
+                    <div className="rounded-2xl border border-black/[0.06] bg-gburg-sand/50 px-4 py-3 font-ui text-[15px] leading-snug text-gburg-gray">
+                      Your profile is all set. Ask me anything — course recommendations, requirement checks, or building your schedule — to get started.
+                    </div>
+                  )
                 )}
                 {turns.map((turn, index) => (
                   <ConversationTurn
@@ -447,14 +466,19 @@ export function Conversation({
         profile={profile}
         onAsk={onAsk}
         hasConversation={turnCount > 0}
+        requireCompletion={profileCompletionPrompted}
       />
 
       {/* The first instantiation of the shared `DegreeProgressPanel` shell
-          (spec-3-2). */}
+          (spec-3-2). Always enabled, unlike the major/minor instances below —
+          the Gettysburg Curriculum applies to every student regardless of
+          profile completeness (or even whether one exists at all), and the
+          server now evaluates it against zero completed courses rather than
+          returning a no-profile special case. */}
       <DegreeProgressPanel
         programId="curriculum"
         title="Gettysburg Curriculum"
-        enabled={!profileIncomplete}
+        enabled={true}
         open={curriculumPanelOpen}
         onClose={closeCurriculumPanel}
         fetchProgress={() => fetchDegreeProgress('curriculum')}

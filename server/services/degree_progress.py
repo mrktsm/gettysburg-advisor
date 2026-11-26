@@ -57,32 +57,35 @@ def compute_program_progress(program_id, completed_courses, in_progress_courses,
 
 
 def get_progress_for_session(program_id, token, user_db_path, requirements_db_path, catalog_db_path):
-    """Read-side entry point for Story 3.2's `GET /degree-progress/{program_id}`.
+    """Read-side entry point for Story 3.2's `GET /degree-progress/{program_id}`
+    — in practice, only ever called with `program_id="curriculum"` (the
+    Gettysburg Curriculum panel and the plan PDF); the Major/Minor Progress
+    panels resolve their own program_id(s) server-side via the declared-
+    program functions below instead.
 
     Looks up the session's saved profile via
     `server/stores/session_store.py: get_profile_by_token` (unchanged --
     already returns `courses: [{course_id, code, status}]`), splits its
     `courses` into `completed_courses`/`in_progress_courses` code lists by
-    `status`, and calls `compute_program_progress` unchanged.
+    `status`, and calls `compute_program_progress` unchanged. A session with
+    no saved profile at all (or one saved with nothing filled in) is simply
+    zero completed/in-progress courses, not a special case -- the Gettysburg
+    Curriculum applies to every student regardless of profile completeness,
+    so its checklist (everything "not met") still has real content to show.
 
     Returns a status envelope:
-      - `{"status": "ok", "lines": [...]}` on success.
+      - `{"status": "ok", "lines": [...]}` -- always, once the session
+        itself checks out.
       - `{"status": "error", "reason": "session_not_found"}` if `token`
         matches no session at all (the route maps this to 410, matching
         `require_session`'s own convention for session problems).
-      - `{"status": "no_profile", "lines": []}` if the session is live but
-        has no saved profile yet -- defensive only, since the client never
-        calls this route unless it already knows a profile exists.
     """
     if session_store.get_by_token(user_db_path, token) is None:
         return {"status": "error", "reason": "session_not_found"}
 
     profile = session_store.get_profile_by_token(user_db_path, token)
-    if profile is None:
-        return {"status": "no_profile", "lines": []}
-
-    completed_courses = [course["code"] for course in profile["courses"] if course["status"] == "completed"]
-    in_progress_courses = [course["code"] for course in profile["courses"] if course["status"] == "current"]
+    completed_courses = [c["code"] for c in profile["courses"] if c["status"] == "completed"] if profile else []
+    in_progress_courses = [c["code"] for c in profile["courses"] if c["status"] == "current"] if profile else []
 
     lines = compute_program_progress(
         program_id, completed_courses, in_progress_courses, requirements_db_path, catalog_db_path,
@@ -201,13 +204,32 @@ def _remaining_codes_for_line(line, resolved_codes, completed_courses, in_progre
     completed or is currently taking (either one already covers the
     course; it doesn't need to be suggested again) -- the candidates
     `missing_requirements_for_profile` offers as `example_courses`.
+
+    For `resolution_kind == "courses"`, `resolved_codes` is a slot list the
+    same way `evaluate_requirement_line`/`_evaluate_core_slots` reads it --
+    each slot is one specific code or a group of interchangeable
+    alternatives (e.g. `["BIO 212", "BIO 213"]` meaning either one fills
+    this slot). A slot is excluded as a *whole slot* the moment any one of
+    its alternatives is taken -- the other alternative(s) never appear as
+    still-needed, the same way a satisfied "BIO 212 or BIO 213" slot never
+    shows its unused half as missing on the degree-progress panel. Checking
+    satisfaction per slot before flattening is what `_flatten_slot`-then-
+    subtract (the previous approach here) got wrong: it flattened every
+    alternative into one pool first, so an untaken alternative of an
+    already-satisfied slot looked exactly like a genuinely missing course.
+    An elective (pick-N-of-M, no grouping) line is unaffected either way --
+    every one of its "slots" is already just a single code.
     """
-    if line["resolution_kind"] == "courses":
-        pool = [code for slot in resolved_codes for code in _flatten_slot(slot)]
-    else:
-        pool = list(resolved_codes)
     taken = set(completed_courses) | set(in_progress_courses)
-    return [code for code in pool if code not in taken]
+    if line["resolution_kind"] != "courses":
+        return [code for code in resolved_codes if code not in taken]
+    remaining = []
+    for slot in resolved_codes:
+        codes = _flatten_slot(slot)
+        if any(code in taken for code in codes):
+            continue
+        remaining.extend(codes)
+    return remaining
 
 
 # Caps keeping `missing_requirements_for_profile`'s note a short, readable

@@ -6,7 +6,7 @@
       "data/programs/program_sources.json",
       "database/requirement_seeds.json"
     ],
-    "null_program_id_codes": "The 6 needs_review codes from program_sources.json (GS, ITAL-LANG, SPAN-LING, EAS-M, EDST-M, WRIT-M) and the 4 ambiguous_programs codes from requirement_seeds.json (ITAL, CLA-M, CWES-M, MEIS-M) that Story 4.2/4.3 already flagged as never authored -- their notes are carried forward verbatim here rather than re-investigated. Plus FIN, FIN-S, BUS, COMM, COMM-M, PHP, and PSYCH-S, added later: each present in the scrape and in programs.json, but never authored in requirement_seeds.json -- a gap in the original authoring pass, not a scrape or naming gap.",
+    "null_program_id_codes": "The 6 needs_review codes from program_sources.json (GS, ITAL-LANG, SPAN-LING, EAS-M, EDST-M, WRIT-M) and the 4 ambiguous_programs codes from requirement_seeds.json (ITAL, CLA-M, CWES-M, MEIS-M) that Story 4.2/4.3 already flagged as never authored -- their notes are carried forward verbatim here rather than re-investigated. Plus BUS, COMM, COMM-M, PHP, and PSYCH-S, added later: each present in the scrape and in programs.json, but never authored in requirement_seeds.json -- a gap in the original authoring pass, not a scrape or naming gap. (FIN/FIN-S were in this same category until Finance's BA/BS requirements were authored and linked to finance-ba/finance-bs.)",
     "researched_at": "2026-11-03"
   },
   "programs": [
@@ -139,14 +139,14 @@
     {
       "code": "FIN",
       "program_type": "major",
-      "program_id": null,
-      "note": "Confirmed via the scraped page (academics-all-programs-finance.json, labeled 'Finance Major, Bachelor of Arts') that Finance is a real, distinct BA major at Gettysburg, but database/requirement_seeds.json has no authored program for it yet -- a gap in this story's authoring pass, not a naming mismatch or a missing scrape."
+      "program_id": "finance-ba",
+      "note": null
     },
     {
       "code": "FIN-S",
       "program_type": "major",
-      "program_id": null,
-      "note": "Confirmed via the scraped page (academics-all-programs-finance.json, labeled 'Finance Major, Bachelor of Science') that Finance is a real, distinct BS major at Gettysburg (Economics focus track), but database/requirement_seeds.json has no authored program for it yet -- a gap in this story's authoring pass, not a naming mismatch or a missing scrape."
+      "program_id": "finance-bs",
+      "note": null
     },
     {
       "code": "FREN",

@@ -16,7 +16,7 @@ import { coursePreviewMessages } from './chat/coursePreview';
 import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
 import { ensureSession } from './session/session';
 import { onSessionChanged, onSessionExpired } from './session/sessionEvents';
-import { fetchProfile } from './session/intake';
+import { fetchProfile, isProfileComplete } from './session/intake';
 import type { Profile } from './session/intake';
 import { getToken } from './session/tokenStorage';
 import { loadChat } from './session/tabState';
@@ -53,6 +53,13 @@ export default function App() {
   // the whole session; state living lower down would reset on every
   // remount and could re-auto-open a panel the student deliberately closed.
   const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>(null);
+  // True only when the My Profile panel was opened via the "Complete your
+  // profile" nudge (the empty-state disclosure or a turn's inline CTA) —
+  // never via the persistent "My Profile" trigger pill. Lets `ProfilePanel`
+  // show the same "needs a major/course" validation `IntakeBoard` shows,
+  // without nagging a student who opened their own already-fine profile
+  // just to look at it.
+  const [profileCompletionPrompted, setProfileCompletionPrompted] = useState(false);
   // Derived, not stored separately — `activeRightPanel` is the single
   // source of truth for which (if either) panel is open.
   const profilePanelOpen = activeRightPanel === 'profile';
@@ -206,15 +213,25 @@ export default function App() {
                 actions={<PlanPdfButton studentName={profile?.name ?? null} hasProfile={profile !== null} />}
                 studentName={profile?.name ?? null}
                 hasProfile={profile !== null}
-                profileIncomplete={!SKIP_INTAKE && profileLoaded && profile === null}
-                onCompleteProfile={() => setActiveRightPanel('profile')}
+                profileIncomplete={!SKIP_INTAKE && profileLoaded && !isProfileComplete(profile)}
+                onCompleteProfile={() => {
+                  setProfileCompletionPrompted(true);
+                  setActiveRightPanel('profile');
+                }}
+                profileCompletionPrompted={profileCompletionPrompted}
                 profileName={profile?.name ?? null}
                 profilePanelOpen={profilePanelOpen}
                 // Toggles: clicking the trigger while its own panel is already
                 // open closes it, same as the close button would — clicking
                 // it while the *other* panel is open switches to this one
-                // (closing that one by construction, same as before).
-                onOpenProfilePanel={() => setActiveRightPanel((current) => (current === 'profile' ? null : 'profile'))}
+                // (closing that one by construction, same as before). Always
+                // the plain "My Profile" entry point, never the completion
+                // nudge, so it never shows that panel's "needs a major/course"
+                // validation.
+                onOpenProfilePanel={() => {
+                  setProfileCompletionPrompted(false);
+                  setActiveRightPanel((current) => (current === 'profile' ? null : 'profile'));
+                }}
                 onCloseProfilePanel={() => setActiveRightPanel((current) => (current === 'profile' ? null : current))}
                 onProfileSaved={setProfile}
                 profile={profile}
