@@ -8,7 +8,6 @@ import { useChat } from './chat/useChat';
 import { Composer } from './components/Composer';
 import { Conversation } from './components/Conversation';
 import { IntakeBoard } from './components/IntakeBoard';
-import { CLASS_YEARS_REQUIRING_COURSES, INCOMING_STUDENT_CLASS_YEAR } from './components/ProfileFields';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { PlanPdfButton } from './components/PlanPdfButton';
 import { PrivacyGate } from './components/PrivacyNotice';
@@ -17,32 +16,13 @@ import { coursePreviewMessages } from './chat/coursePreview';
 import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
 import { ensureSession } from './session/session';
 import { onSessionExpired } from './session/sessionEvents';
-import { fetchProfile } from './session/intake';
+import { fetchProfile, isProfileComplete } from './session/intake';
 import type { Profile, ProfileSeed } from './session/intake';
 
 /** `?preview=courses` (or `plan`, with a sample plan open) opens a canned conversation with a course list, for working on its design. */
 const isCoursePreview = ['courses', 'plan'].includes(new URLSearchParams(window.location.search).get('preview') ?? '');
 // Neither a real backend to open a session against, so the privacy-notice gate is skipped.
 const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview;
-
-/** A saved profile only counts as complete enough to suggest from once it has a major
- * (declared or intended — either counts, since even an intended pick is a real signal
- * to build on) — an Incoming Student is the one exception, fully optional across the
- * board, since nothing is really "declared" before they've even started classes. A
- * profile that saved with everything left blank (every field is optional at intake)
- * otherwise reads as no profile at all: `profileIncomplete` below, and so the "My
- * Profile"/"complete your profile" prompting, key off this rather than merely
- * `profile !== null`. Sophomore/Junior/Senior additionally need at least one course
- * on file (`CLASS_YEARS_REQUIRING_COURSES`) — First-year and Incoming Student don't. */
-export function isProfileComplete(profile: Profile | null): boolean {
-  if (!profile) return false;
-  if (profile.class_year === INCOMING_STUDENT_CLASS_YEAR) return true;
-  if (profile.majors.length === 0) return false;
-  if (profile.class_year && CLASS_YEARS_REQUIRING_COURSES.includes(profile.class_year)) {
-    return profile.courses.length > 0;
-  }
-  return true;
-}
 
 /** Welcome → Intake → Conversation, replacing the old two-state toggle. */
 type Screen = 'welcome' | 'intake' | 'conversation';

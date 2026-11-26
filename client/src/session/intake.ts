@@ -1,4 +1,5 @@
 import { apiFetch } from '../lib/apiFetch';
+import { CLASS_YEARS_REQUIRING_COURSES, INCOMING_STUDENT_CLASS_YEAR } from './classYears';
 
 /** Remembers the Gettysburg email username across every place that asks
  * for it — the intake board and "My Profile"'s export button both read and
@@ -267,4 +268,23 @@ export async function sendPlanPdfEmail(email: string, pdf: Blob, filename: strin
     throw new Error(body.status === 'error' ? body.message : 'Could not send the email.');
   }
   return { status: body.email_status, message: body.email_message };
+}
+
+/** A saved profile only counts as complete enough to suggest from once it has a major
+ * (declared or intended — either counts, since even an intended pick is a real signal
+ * to build on) — an Incoming Student is the one exception, fully optional across the
+ * board, since nothing is really "declared" before they've even started classes. A
+ * profile that saved with everything left blank (every field is optional at intake)
+ * otherwise reads as no profile at all: `App.tsx`'s `profileIncomplete`, and so the "My
+ * Profile"/"complete your profile" prompting, key off this rather than merely
+ * `profile !== null`. Sophomore/Junior/Senior additionally need at least one course
+ * on file (`CLASS_YEARS_REQUIRING_COURSES`) — First-year and Incoming Student don't. */
+export function isProfileComplete(profile: Profile | null): boolean {
+  if (!profile) return false;
+  if (profile.class_year === INCOMING_STUDENT_CLASS_YEAR) return true;
+  if (profile.majors.length === 0) return false;
+  if (profile.class_year && CLASS_YEARS_REQUIRING_COURSES.includes(profile.class_year)) {
+    return profile.courses.length > 0;
+  }
+  return true;
 }

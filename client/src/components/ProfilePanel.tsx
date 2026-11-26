@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Upload, X } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { CLASS_YEARS, CLASS_YEARS_REQUIRING_COURSES, CoursesField, INCOMING_STUDENT_CLASS_YEAR, InterestsField, MajorsMinorsField } from './ProfileFields';
+import { CoursesField, InterestsField, MajorsMinorsField } from './ProfileFields';
+import { CLASS_YEARS, CLASS_YEARS_REQUIRING_COURSES, INCOMING_STUDENT_CLASS_YEAR } from '../session/classYears';
 import { apiFetch } from '../lib/apiFetch';
 import {
   fetchCatalogs,

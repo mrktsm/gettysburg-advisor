@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type Dispatch, type ReactNode, type SetState
 import { ChevronDown } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { CatalogSearch, type CatalogOption } from './CatalogSearch';
+import { CLASS_YEARS, INCOMING_STUDENT_CLASS_YEAR } from '../session/classYears';
 import type { Catalogs, CourseSelection, CourseStatus, ProgramSelection, ProgramStatus } from '../session/intake';
 
 /**
@@ -11,23 +12,6 @@ import type { Catalogs, CourseSelection, CourseStatus, ProgramSelection, Program
  * not a duplicate of it. Presentation-agnostic: every piece of state and its
  * setter is a prop, never re-fetched or re-derived per host.
  */
-
-/** Not yet enrolled — hasn't started classes, so there's nothing to mark
- * "completed"/"current" and no major/minor is actually declared yet, only
- * intended (see `CoursesField`/`MajorsMinorsField` below, which both key
- * off this exact label). */
-export const INCOMING_STUDENT_CLASS_YEAR = 'Incoming Student';
-
-export const CLASS_YEARS = [INCOMING_STUDENT_CLASS_YEAR, 'First-year', 'Sophomore', 'Junior', 'Senior'];
-
-/** Sophomore and up have had time to actually take classes, so a profile (or
- * an intake submission) that still lists none of them isn't a believable
- * advising starting point the way it is for a First-year a few weeks in —
- * Junior/Senior especially, where having zero completed/current courses on
- * file would be an obvious gap. Shared by `App.tsx`'s `isProfileComplete`
- * and `IntakeBoard`'s own Continue gate, so the rule can't drift between
- * the two. */
-export const CLASS_YEARS_REQUIRING_COURSES = ['Sophomore', 'Junior', 'Senior'];
 
 /** Minimum typed characters before the course field shows suggestions when
  * no department is selected — the course catalog (2260 rows) is 25x any

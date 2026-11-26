@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { isProfileComplete } from './App';
+import { isProfileComplete } from './session/intake';
 import type { Profile } from './session/intake';
 
 function profile(overrides: Partial<Profile> = {}): Profile {

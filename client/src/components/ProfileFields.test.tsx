@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ClassYearField, CoursesField, INCOMING_STUDENT_CLASS_YEAR, MajorsMinorsField } from './ProfileFields';
+import { ClassYearField, CoursesField, MajorsMinorsField } from './ProfileFields';
+import { INCOMING_STUDENT_CLASS_YEAR } from '../session/classYears';
 import type { Catalogs, CourseSelection, ProgramSelection } from '../session/intake';
 
 afterEach(cleanup);
