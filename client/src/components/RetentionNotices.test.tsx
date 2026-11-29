@@ -12,7 +12,7 @@ function tree(chatStatus: RetentionStatus, planStatus: RetentionStatus) {
   const state: CoursePanelState = {
     openId: null, saved: [], plan: [], planOpen: false, planTerm: null, planOutcomes: {},
     open: vi.fn(), close: vi.fn(), toggleSave: vi.fn(), togglePlan: vi.fn(), removeFromPlan: vi.fn(),
-    chooseSection: vi.fn(), moveInPlan: vi.fn(), showPlanTerm: vi.fn(),
+    chooseSection: vi.fn(), moveInPlan: vi.fn(), showPlanTerm: vi.fn(), setCourseSlot: vi.fn(),
     retentionStatus: planStatus, retrySave: retryPlan,
   };
   return <CoursePanelContext.Provider value={state}><RetentionNotices chatStatus={chatStatus} onRetryChat={retryChat} /></CoursePanelContext.Provider>;
