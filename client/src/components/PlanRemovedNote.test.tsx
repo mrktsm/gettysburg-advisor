@@ -10,7 +10,7 @@ function renderNote(planOpen: boolean) {
   const togglePlan = vi.fn();
   const mockPanel: CoursePanelState = {
     openId: null, saved: [], plan: [], planOpen, planTerm: null, planOutcomes: {},
-    showPlanTerm: () => {}, open: () => {}, close: () => {}, toggleSave: () => {}, togglePlan,
+    showPlanTerm: () => {}, open: () => {}, close: () => {}, toggleSave: () => {}, setCourseSlot: () => {}, togglePlan,
     removeFromPlan: () => {}, chooseSection: () => {}, moveInPlan: () => {},
   };
   render(

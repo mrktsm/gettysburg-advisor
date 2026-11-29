@@ -10,17 +10,17 @@ import { useCoursePanel } from '../chat/coursePanel';
  * that control belongs to an actual multi-course batch, never a single direct lookup.
  */
 export function SingleCourseCard({ course, onAsk }: { course: CourseCardData; onAsk: (text: string) => void }) {
-  const { openId, saved, open, toggleSave } = useCoursePanel();
+  const { openId, plan, open, setCourseSlot } = useCoursePanel();
   return (
     <section aria-label="Course" className="course-list mt-6">
       <ul className="course-list-scroll">
         <CourseCard
           course={course}
-          saved={saved.includes(course.id)}
+          slot={plan.find((entry) => entry.course.id === course.id)?.slot ?? null}
           open={course.id === openId}
           onAsk={onAsk}
           onToggleOpen={(anchor) => open(course, [course], anchor)}
-          onToggleSave={() => toggleSave(course)}
+          onSetSlot={(slot) => setCourseSlot(course, slot)}
         />
       </ul>
     </section>

@@ -229,8 +229,6 @@ export default function App() {
                 onFocusComposer={() => setComposerFocus((n) => n + 1)}
                 composer={renderComposer('docked')}
                 actions={<PlanPdfButton studentName={profile?.name ?? null} hasProfile={profile !== null} />}
-                studentName={profile?.name ?? null}
-                hasProfile={profile !== null}
                 profileIncomplete={!SKIP_INTAKE && profileLoaded && !isProfileComplete(profile)}
                 onCompleteProfile={() => {
                   setProfileCompletionPrompted(true);
