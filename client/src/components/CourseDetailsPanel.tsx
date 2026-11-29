@@ -5,7 +5,7 @@ import type { CourseCardData, CourseRef } from '../types/course';
 import type { PlanRemoval } from '../types';
 import { cn } from '../lib/utils';
 import { CoursePanelContext, type CoursePanelLayout, type CoursePanelState } from '../chat/coursePanel';
-import { addCoursesToPlan, bestSection, conflictsFor, describeAddition, moveToSlot, outcomeOf, slotForNew, weekOf, type PlanEntry, type PlanOutcome } from '../chat/plan';
+import { addCoursesToPlan, bestSection, conflictsFor, describeAddition, moveToSlot, outcomeOf, weekOf, type PlanEntry, type PlanOutcome } from '../chat/plan';
 import { previewPlan } from '../chat/coursePreview';
 import { GettysburgLogo } from './GettysburgLogo';
 import { PlanPanel } from './PlanPanel';
@@ -206,9 +206,22 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
         setNotice({ key: Date.now(), text: `${item.code} removed from your plan.` });
         return;
       }
+      state.setCourseSlot(item, 'week');
+    },
+    setCourseSlot: (item, slot) => {
+      const existing = plan.find((entry) => entry.course.id === item.id);
+      if (existing?.slot === slot) {
+        setPlan((current) => current.filter((entry) => entry.course.id !== item.id));
+        setNotice({ key: Date.now(), text: `${item.code} removed from your plan.` });
+        return;
+      }
+      if (existing) {
+        setPlan((current) => moveToSlot(current, item.id, slot));
+        setNotice({ key: Date.now(), text: slot === 'alternative' ? `${item.code} moved to your alternatives.` : `${item.code} moved to your plan.` });
+        return;
+      }
       // Only the week has times that matter: a section is picked to fit it, and only it can clash.
       const week = weekOf(plan, item.term);
-      const slot = slotForNew(plan, item.term);
       const entry = { course: item, section: bestSection(item, week), slot };
       const clash = slot === 'week' ? conflictsFor(entry, week)[0] : undefined;
       setPlan((current) => [...current, entry]);
@@ -216,7 +229,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
       setNotice({
         key: Date.now(),
         text: slot === 'alternative'
-          ? `${item.code} added as an alternative. Your week is full.`
+          ? `${item.code} added as an alternative.`
           : clash ? `${item.code} added. It overlaps ${clash.with.course.code}.` : `${item.code} added to your plan.`,
       });
     },

@@ -9,7 +9,7 @@ afterEach(cleanup);
 
 const mockPanel: CoursePanelState = {
   openId: null, saved: [], plan: [], planOpen: false, planTerm: null, planOutcomes: {},
-  showPlanTerm: () => {}, open: () => {}, close: () => {}, toggleSave: () => {}, togglePlan: () => {},
+  showPlanTerm: () => {}, open: () => {}, close: () => {}, toggleSave: () => {}, setCourseSlot: () => {}, togglePlan: () => {},
   removeFromPlan: () => {}, chooseSection: () => {}, moveInPlan: () => {},
 };
 

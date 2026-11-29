@@ -19,7 +19,7 @@ type CourseRecommendationsProps = {
 };
 
 export function CourseRecommendations({ courses, onAsk }: CourseRecommendationsProps) {
-  const { openId, saved, open, toggleSave } = useCoursePanel();
+  const { openId, plan, open, setCourseSlot } = useCoursePanel();
   const term = courses[0]?.term;
 
   return (
@@ -30,11 +30,11 @@ export function CourseRecommendations({ courses, onAsk }: CourseRecommendationsP
           <CourseCard
             key={course.id}
             course={course}
-            saved={saved.includes(course.id)}
+            slot={plan.find((entry) => entry.course.id === course.id)?.slot ?? null}
             open={course.id === openId}
             onAsk={onAsk}
             onToggleOpen={(anchor) => open(course, courses, anchor)}
-            onToggleSave={() => toggleSave(course)}
+            onSetSlot={(slot) => setCourseSlot(course, slot)}
           />
         ))}
       </ul>

@@ -11,8 +11,8 @@ export type Slot = 'week' | 'alternative';
 export type PlanEntry = { course: CourseCardData; section: string; slot: Slot };
 
 /**
- * A usual full load at Gettysburg. New courses go on the week until it has four, then become
- * alternatives; the student can still move more onto the week themselves, for a heavier term.
+ * A usual full load at Gettysburg. It is only a guide: the week can hold more, and a course goes to
+ * the alternatives only when the student puts it there.
  */
 export const WEEK_SIZE = 4;
 
@@ -30,11 +30,6 @@ export function byTermDate(a: string, b: string) {
 /** The courses on one term's week, in plan order. */
 export function weekOf(plan: PlanEntry[], term: string) {
   return plan.filter((entry) => entry.course.term === term && entry.slot === 'week');
-}
-
-/** Where a newly added course goes: the week while it has room, otherwise the alternatives. */
-export function slotForNew(plan: PlanEntry[], term: string): Slot {
-  return weekOf(plan, term).length < WEEK_SIZE ? 'week' : 'alternative';
 }
 
 /**
@@ -157,7 +152,7 @@ export function weekBlocks(plan: PlanEntry[], colorOf: (entry: PlanEntry) => Blo
 /** What adding a student's chosen courses to the plan did. */
 export type PlanAddition = {
   plan: PlanEntry[];
-  /** Courses that went in, each on the week or among the alternatives. */
+  /** Courses that went in, each on the week. */
   added: PlanEntry[];
   /**
    * Courses that were already in the plan, which are left as they were, and the semester they are
@@ -170,8 +165,7 @@ export type PlanAddition = {
 
 /**
  * Adds courses to the plan one after another, as the student would from the list: each goes on its
- * term's week while that has room, otherwise among the alternatives, in the section that best fits
- * around the week. A course already in the plan, in any semester, is skipped, so asking twice
+ * term's week, in the section that best fits around it. A course already in the plan, in any semester, is skipped, so asking twice
  * changes nothing.
  */
 export function addCoursesToPlan(plan: PlanEntry[], courses: CourseCardData[]): PlanAddition {
@@ -183,8 +177,8 @@ export function addCoursesToPlan(plan: PlanEntry[], courses: CourseCardData[]): 
       continue;
     }
     const week = weekOf(result.plan, course.term);
-    const entry: PlanEntry = { course, section: bestSection(course, week), slot: slotForNew(result.plan, course.term) };
-    const clash = entry.slot === 'week' ? conflictsFor(entry, week)[0] : undefined;
+    const entry: PlanEntry = { course, section: bestSection(course, week), slot: 'week' };
+    const clash = conflictsFor(entry, week)[0];
     if (clash) result.overlaps.push({ course, with: clash.with.course.code });
     result.plan = [...result.plan, entry];
     result.added.push(entry);
@@ -209,12 +203,8 @@ function alreadyText(already: PlanAddition['already']) {
 /** The few words the plan says about an addition: what went in, what was already there, and what to watch. */
 export function describeAddition({ added, already, overlaps }: PlanAddition): string {
   const parts: string[] = [];
-  const onWeek = added.filter((entry) => entry.slot === 'week').map((entry) => entry.course.code);
-  const alternatives = added.filter((entry) => entry.slot === 'alternative').map((entry) => entry.course.code);
+  const onWeek = added.map((entry) => entry.course.code);
   if (onWeek.length > 0) parts.push(`${joinCodes(onWeek)} added to your plan.`);
-  if (alternatives.length > 0) {
-    parts.push(`${joinCodes(alternatives)} added as ${alternatives.length === 1 ? 'an alternative' : 'alternatives'}. Your week is full.`);
-  }
   parts.push(...alreadyText(already));
   for (const overlap of overlaps) parts.push(`${overlap.course.code} overlaps ${overlap.with}.`);
   return parts.join(' ');

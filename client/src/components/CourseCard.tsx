@@ -1,28 +1,35 @@
-import { ArrowUpRight, Ban, Check, Plus } from 'lucide-react';
+import { ArrowUpRight, Bookmark, BookmarkPlus, Check, Plus } from 'lucide-react';
 import type { CourseCardData } from '../types/course';
+import type { Slot } from '../chat/plan';
 import { parseSchedule, shortSchedule } from '../chat/schedule';
 import { cn } from '../lib/utils';
 import { GettysburgLogo } from './GettysburgLogo';
 
 type CourseCardProps = {
   course: CourseCardData;
-  saved: boolean;
+  /** Where the course sits in the student's plan: on the week, among the alternatives, or nowhere. */
+  slot: Slot | null;
   open: boolean;
-  onToggleSave: () => void;
+  /** Puts the course in that place, moves it there from the other, or takes it out if it is already there. */
+  onSetSlot: (slot: Slot) => void;
   /** Opens or closes the course's details; `anchor` is what was clicked, which a details card opens next to. */
   onToggleOpen: (anchor: HTMLElement) => void;
   onAsk: (text: string) => void;
 };
 
-/** One course as a row in the recommendations list, kept as compact as possible — the plan
- *  button, and the title itself, which opens the course's details in the panel beside the chat
- *  (see CourseDetailsPanel) without a separate labeled control taking up its own row. */
-export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, onAsk }: CourseCardProps) {
+/** One course as a row in the recommendations list, kept as compact as possible — the title, which
+ *  opens the course's details in the panel beside the chat (see CourseDetailsPanel), and two buttons:
+ *  one puts the course in the plan, the other keeps it as an alternative. */
+export function CourseCard({ course, slot, open, onSetSlot, onToggleOpen, onAsk }: CourseCardProps) {
   const section = course.sections[0];
   const meetings = section ? parseSchedule(section.schedule) : [];
   const full = course.sections.length > 0 && course.sections.every((item) => item.seats === 0);
-  // Removing an already-added course never needs the eligibility check below — only adding does.
-  const canAdd = saved || course.eligible;
+  // Taking an already-added course back out never needs the eligibility check — only adding does.
+  const canAdd = slot !== null || course.eligible;
+  const ineligibleTitle = !canAdd ? course.ineligible_reason ?? 'Prerequisites not met' : undefined;
+  const notEligible = `not eligible — ${course.ineligible_reason ?? 'prerequisites not met'}`;
+  const inPlan = slot === 'week';
+  const isAlternative = slot === 'alternative';
 
   return (
     <li className={cn('course-row', open && 'course-row-open')}>
@@ -53,6 +60,30 @@ export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, on
             </p>
           )}
           <div className="course-row-actions">
+            <button
+              type="button"
+              aria-label={!canAdd ? `${course.code}: ${notEligible}` : inPlan ? `Remove ${course.code} from plan` : isAlternative ? `Move ${course.code} to plan` : `Add ${course.code} to plan`}
+              aria-pressed={inPlan}
+              disabled={!canAdd}
+              title={ineligibleTitle ?? (inPlan ? 'Remove from plan' : isAlternative ? 'Move to plan' : 'Add to plan')}
+              onClick={() => onSetSlot('week')}
+              className={cn('course-plan-pill', inPlan && 'course-plan-pill-on')}
+            >
+              {inPlan ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+              {inPlan ? 'In plan' : 'Add to plan'}
+            </button>
+            <button
+              type="button"
+              aria-label={!canAdd ? `${course.code} as an alternative: ${notEligible}` : isAlternative ? `Remove ${course.code} from alternatives` : inPlan ? `Move ${course.code} to alternatives` : `Add ${course.code} as an alternative`}
+              aria-pressed={isAlternative}
+              disabled={!canAdd}
+              title={ineligibleTitle ?? (isAlternative ? 'Remove from alternatives' : inPlan ? 'Move to alternatives' : 'Save as an alternative')}
+              onClick={() => onSetSlot('alternative')}
+              className={cn('course-plan-pill', isAlternative && 'course-plan-pill-on')}
+            >
+              {isAlternative ? <Bookmark aria-hidden="true" /> : <BookmarkPlus aria-hidden="true" />}
+              {isAlternative ? 'Alternative' : 'Add as alternative'}
+            </button>
             {full && (
               <button type="button" onClick={() => onAsk(`Are there other open sections of ${course.code}, or a similar course with seats?`)} className="course-row-link">
                 Find open sections
@@ -61,22 +92,6 @@ export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, on
             )}
           </div>
         </div>
-        <button
-          type="button"
-          aria-label={
-            saved ? `Remove ${course.code} from plan`
-              : canAdd ? `Add ${course.code} to plan`
-              : `${course.code}: not eligible — ${course.ineligible_reason ?? 'prerequisites not met'}`
-          }
-          aria-pressed={saved}
-          aria-disabled={!canAdd || undefined}
-          disabled={!canAdd}
-          title={!canAdd ? course.ineligible_reason ?? 'Prerequisites not met' : undefined}
-          onClick={onToggleSave}
-          className={cn('course-save', saved && 'course-save-on', !canAdd && 'course-save-disabled')}
-        >
-          {saved ? <Check aria-hidden="true" /> : canAdd ? <Plus aria-hidden="true" /> : <Ban aria-hidden="true" />}
-        </button>
       </div>
     </li>
   );
