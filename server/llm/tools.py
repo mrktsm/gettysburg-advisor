@@ -186,9 +186,11 @@ SEARCH_KNOWLEDGE_DECLARATION = {
     "name": "search_knowledge",
     "description": (
         "Semantic search over official program requirement text, course "
-        "descriptions, and Gettysburg Curriculum / checksheet rules. Use for "
-        "what a course is about, majors, minors, graduation, and curriculum "
-        "questions. Do not use for seats, sections, times, open/closed, or "
+        "descriptions, Gettysburg Curriculum / checksheet rules, and short "
+        "Wikipedia explanations of concepts that courses teach (hash table, "
+        "recursion, Turing machine). Use for what a course is about, what a "
+        "course topic or concept means, majors, minors, graduation, and "
+        "curriculum questions. Do not use for seats, sections, times, open/closed, or "
         "waitlist alone — use lookup_course / search_courses for those. Pass "
         "a short meaningful query; you may add brief conversation context "
         "(e.g. 'Mathematics minor requirements'). Do not add site:, OR/AND "
