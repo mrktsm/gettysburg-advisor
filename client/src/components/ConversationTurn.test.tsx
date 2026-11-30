@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CoursePanelContext, type CoursePanelState } from '../chat/coursePanel';
 import { ConversationTurn } from './ConversationTurn';
@@ -39,7 +39,7 @@ function turn(userId: string, assistantId: string, courses: CourseCardData[]): T
 describe('ConversationTurn course-card aggregation (FR-45)', () => {
   it('renders the full running list only at the latest "courses" part, nothing at an earlier one', () => {
     const firstBatch = [card('CS 1'), card('CS 2')];
-    const secondBatch = [card('CS 3')];
+    const secondBatch = [card('CS 3'), card('CS 4')];
     const allRecommendedCourses = [...firstBatch, ...secondBatch];
     const latestCourseCardKey = 'reply-2:0';
 
@@ -66,13 +66,11 @@ describe('ConversationTurn course-card aggregation (FR-45)', () => {
       </CoursePanelContext.Provider>,
     );
 
-    // All three cards appear, but only once each — the earlier turn's own (now-superseded)
-    // render contributed nothing; the latest turn's render carries the full aggregate.
+    expect(screen.getAllByRole('list')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
     for (const course of allRecommendedCourses) {
       expect(screen.getAllByText(`${course.code} title`)).toHaveLength(1);
     }
-    // Exactly one "Suggest more courses" control exists, from the single rendered list.
-    expect(screen.getAllByRole('button', { name: /Suggest more courses/ })).toHaveLength(1);
   });
 });
 

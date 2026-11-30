@@ -189,11 +189,7 @@ type ProfilePanelProps = {
    * panel's fields live, instead of only showing up the next time it's
    * reopened. */
   profile?: Profile | null;
-  /** Lets this panel nudge the conversation forward after a real edit —
-   * same `send`/`useChat` entry point `CourseRecommendations`' "Suggest
-   * more courses" button uses, via the same `silent` flag so the nudge
-   * never appears as a typed student bubble. Optional so existing tests
-   * that don't care about this behavior can omit it. */
+  /** Nudges the advisor after a saved edit without adding a student bubble. */
   onAsk?: (text: string, options?: { silent?: boolean }) => void;
   /** Whether the conversation already has at least one message. Firing the
    * on-close nudge before anything has been said would just be a stray

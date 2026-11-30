@@ -1,18 +1,10 @@
-import { Sparkles } from 'lucide-react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CourseCardData } from '../types/course';
 import { CourseCard } from './CourseCard';
 import { useCoursePanel } from '../chat/coursePanel';
 
-/**
- * The recommendation list: every card fetched so far (the first batch, plus any appended by
- * "Suggest more courses"), in one bounded, internally-scrollable container (FR-45) — never
- * paginated behind a reveal step, since scrolling already handles a long list. "Suggest more
- * courses" is the list's only expansion control (FR-47): it sends an ordinary, visible
- * follow-up question — a new turn, the chat's usual thinking indicator, and the growing list
- * rendering below that new message, same as any other ask — and appends the new batch here
- * rather than opening a separate block. Hidden for a single-course case — that reads as a direct
- * lookup, not a batch with more to offer, the same reason `SingleCourseCard` never shows it.
- */
+const PREVIEW_COUNT = 3;
+
 type CourseRecommendationsProps = {
   courses: CourseCardData[];
   onAsk: (text: string, options?: { silent?: boolean }) => void;
@@ -20,13 +12,37 @@ type CourseRecommendationsProps = {
 
 export function CourseRecommendations({ courses, onAsk }: CourseRecommendationsProps) {
   const { openId, plan, open, setCourseSlot } = useCoursePanel();
+  const [expanded, setExpanded] = useState(false);
+  const listId = useId();
+  const listRef = useRef<HTMLUListElement>(null);
   const term = courses[0]?.term;
+  const hasMore = courses.length > PREVIEW_COUNT;
+  const scrollable = hasMore && expanded;
+  const visibleCourses = scrollable ? courses : courses.slice(0, PREVIEW_COUNT);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!scrollable || !list) return;
+    const firstNewCourse = list.children.item(PREVIEW_COUNT);
+    if (firstNewCourse instanceof HTMLElement) {
+      const rowTop = firstNewCourse.offsetTop;
+      const rowBottom = rowTop + firstNewCourse.offsetHeight;
+      list.scrollTop = Math.min(rowTop, Math.max(0, rowBottom - list.clientHeight));
+    }
+    list.focus({ preventScroll: true });
+  }, [scrollable]);
 
   return (
     <section aria-label="Recommended courses" className="course-list mt-6">
       <h2 className="course-list-title">Recommended{term && ` for ${term}`}</h2>
-      <ul className="course-list-scroll">
-        {courses.map((course) => (
+      <ul
+        id={listId}
+        ref={listRef}
+        className={scrollable ? 'course-list-scroll' : undefined}
+        aria-label={scrollable ? 'All recommended courses' : undefined}
+        tabIndex={scrollable ? 0 : undefined}
+      >
+        {visibleCourses.map((course) => (
           <CourseCard
             key={course.id}
             course={course}
@@ -38,15 +54,18 @@ export function CourseRecommendations({ courses, onAsk }: CourseRecommendationsP
           />
         ))}
       </ul>
-      {courses.length > 1 && (
-        <button
-          type="button"
-          onClick={() => onAsk(`Can you suggest more courses${term ? ` for ${term}` : ''}?`)}
-          className="course-list-more"
-        >
-          Suggest more courses
-          <Sparkles aria-hidden="true" />
-        </button>
+      {hasMore && (
+        <div className={scrollable ? 'course-list-footer' : 'course-list-footer course-list-footer-preview'}>
+          <button
+            type="button"
+            aria-expanded={scrollable}
+            aria-controls={listId}
+            onClick={() => setExpanded(!scrollable)}
+            className="course-list-more"
+          >
+            {scrollable ? 'Show less' : 'Show more'}
+          </button>
+        </div>
       )}
     </section>
   );

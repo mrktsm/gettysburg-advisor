@@ -173,12 +173,7 @@ export function Conversation({
   // Courses the advisor took back out of the plan because the student asked (FR-49), the same shape as above.
   const planRemovalRequests: PlanRemovalRequest[] = turns.flatMap(({ assistant }) =>
     (assistant?.parts ?? []).flatMap((part, index) => (part.type === 'plan_removed' ? [{ key: `${assistant!.id}:${index}`, courses: part.courses }] : [])));
-  // Every recommendation card fetched so far, across every "Suggest more courses" batch, in one
-  // running list (FR-45) — a 'courses' part only ever renders this full aggregate at its OWN
-  // position when it is the latest one; an earlier 'courses' part renders nothing, since its own
-  // cards are already included in the latest render. This is what makes "Suggest more courses"
-  // look like it appends to the existing list rather than opening a new block below it, without
-  // literally moving a list across turns that are otherwise immutable once rendered.
+  // Keep batches together in the latest recommendation list (FR-45).
   const courseCardKeys = turns.flatMap(({ assistant }) =>
     (assistant?.parts ?? []).flatMap((part, index) => (part.type === 'courses' ? [`${assistant!.id}:${index}`] : [])));
   const latestCourseCardKey = courseCardKeys[courseCardKeys.length - 1] ?? null;

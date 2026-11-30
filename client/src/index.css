@@ -284,27 +284,44 @@
 
 .course-list-title { padding: 20px 24px 4px; color: #747474; font-size: 15px; font-weight: 500; line-height: 1.4; }
 
-/* Bounded and internally-scrollable (FR-45), distinct from the page's own scroll — every card
-   fetched so far stays in the DOM and reachable by scrolling, never paginated behind a reveal
-   step. */
-.course-list-scroll { max-height: 520px; overflow-y: auto; }
+.course-list-scroll {
+  position: relative;
+  max-height: min(520px, 65dvh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd1da transparent;
+}
+.course-list-scroll:focus-visible { outline: 2px solid #043371; outline-offset: -2px; }
 
+.course-list-footer {
+  position: relative;
+  padding: 8px 24px 18px;
+  background: #fff;
+}
+.course-list-footer-preview::before {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 18px;
+  background: linear-gradient(to bottom, transparent, #fff);
+  pointer-events: none;
+  content: '';
+}
 .course-list-more {
-  display: flex;
+  display: block;
   width: 100%;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 14px 24px;
-  border-top: 1px solid #ededeb;
+  min-height: 42px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #f1f3f6;
   color: #043371;
   font-size: 15px;
   font-weight: 500;
   transition: background-color 150ms;
 }
-.course-list-more svg { width: 16px; height: 16px; }
-.course-list-more:hover { background: rgb(4 51 113 / 5%); }
-.course-list-more:focus-visible { outline: 2px solid #043371; outline-offset: -2px; }
+.course-list-more:hover { background: #e9edf4; }
+.course-list-more:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 
 .course-row { position: relative; /* Clear of the top fade and the composer floating over the bottom. */ scroll-margin: 96px 0 200px; }
 .course-row + .course-row::before { content: ''; position: absolute; top: 0; right: 24px; left: 24px; height: 1px; background: #ededeb; }
@@ -699,6 +716,7 @@
   .course-panel-rows > div { grid-template-columns: 1fr; gap: 2px; }
   .course-list { border-radius: 28px; }
   .course-list-title { padding: 18px 18px 2px; }
+  .course-list-footer { padding-inline: 18px; }
   .course-row + .course-row::before { right: 18px; left: 18px; }
   .course-row-main { padding: 6px; }
   /* Beside the G: the title with its tag, then code and seats. The schedule runs full width below. */
@@ -713,7 +731,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .course-list { animation: none; }
-  .course-row-link, .course-plan-pill { transition: none; }
+  .course-row-link, .course-plan-pill, .course-list-more { transition: none; }
 }
 
 /* The PDF button sits in the plan's header, and its error hangs below it. */

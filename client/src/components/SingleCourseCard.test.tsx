@@ -27,6 +27,7 @@ describe('SingleCourseCard (FR-46/47)', () => {
     );
     expect(screen.getByText('Data Structures')).toBeTruthy();
     expect(screen.queryByText(/Recommended/)).toBeNull();
-    expect(screen.queryByText('Suggest more courses')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
+    expect(screen.getByRole('list').classList.contains('course-list-scroll')).toBe(false);
   });
 });
