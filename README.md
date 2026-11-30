@@ -1,11 +1,13 @@
-# Gettysburg College Course Advisor
+# <img src="client/public/brand/favicon-g.svg" alt="" width="40" align="absmiddle"> Gettysburg College Course Advisor
 
 [![CI](https://github.com/mrktsm/cs440/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mrktsm/cs440/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+An AI course advisor that helps Gettysburg College students find courses and plan their semester, developed by Marko Tsymbaliuk, Kris Nguyen, Onil Morshed, Sunny Ho, and Soikat Saha as our CS440 senior capstone.
+
+[How it works](docs/SETUP.md#how-it-works) · [Run it](#quick-start) · [Full setup](docs/SETUP.md)
 
 ![The advisor recommending courses, adding them to a student's plan, and showing each step it took](docs/images/planner.jpg)
-
-An AI course advisor for Gettysburg College students, built as our CS440 senior capstone. Ask it about courses and requirements in plain English, and it builds a semester plan with you that you can take to your real advisor.
 
 ## What it does
 
