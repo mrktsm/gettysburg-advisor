@@ -1,6 +1,6 @@
 # Gettysburg College Course Advisor
 
-[![Build](https://img.shields.io/github/actions/workflow/status/mrktsm/cs440/ci.yml?branch=main&label=build&logo=github)](https://github.com/mrktsm/cs440/actions/workflows/ci.yml)
+[![build](https://github.com/mrktsm/cs440/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mrktsm/cs440/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 An AI course advisor that helps Gettysburg College students find courses and plan their semester, developed by Marko Tsymbaliuk, Kris Nguyen, Onil Morshed, Sunny Ho, and Soikat Saha as our CS440 senior capstone.
