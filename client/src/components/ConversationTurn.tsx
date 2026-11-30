@@ -24,8 +24,7 @@ type ConversationTurnProps = {
   /**
    * The newest turn is tall enough that its question can sit at the top of the view
    * while the reply streams in below. The number is what's left of the viewport once
-   * the composer (pb-44) and the scroll margin (scroll-mt-20, which clears the title
-   * bar and its fade) are taken out, so there is never more room than that: you can't
+   * the composer (pb-44) and the scroll margin (scroll-mt-16, which clears the top fade) are taken out, so there is never more room than that: you can't
    * scroll past the last message.
    */
   isLast: boolean;
@@ -61,7 +60,7 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStre
   const hasReplyContent = Boolean(turn.assistant?.parts?.length);
   const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile && onProfileSaved;
   return (
-    <section ref={ref} className={cn('scroll-mt-20 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
+    <section ref={ref} className={cn('scroll-mt-16 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
       {!turn.user.silent && turn.user.about && (
         <div className="flex justify-end">
           <p className="course-chip message-chip animate-rise-in">

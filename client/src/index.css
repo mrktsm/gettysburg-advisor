@@ -580,56 +580,67 @@
 }
 .action-tooltip::after { content: ''; position: absolute; top: 100%; left: var(--tooltip-arrow, 50%); transform: translateX(-50%); border: 5px solid transparent; border-top-color: #222; }
 .action-tooltip-below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #222; }
+.action-tooltip-right::after { top: var(--tooltip-arrow, 50%); right: 100%; left: auto; transform: translateY(-50%); border-top-color: transparent; border-right-color: #222; }
 .action-tooltip-pill { border-radius: 999px; }
 .action-tooltip-pill::after { display: none; }
 .action-tooltip-detail { padding: 11px 14px; border-radius: 14px; }
 .action-tooltip small { display: block; margin-top: 3px; color: #d4d4d4; font-size: 12px; font-weight: 400; line-height: 1.45; }
 
 
-/* My Profile panel (spec-1-4): a separate implementation of the course
-   panel's side/sheet pattern above, not a shared refactor of it — same
-   breakpoint, same non-modal-side / modal-sheet convention.
-
-   The four trigger pills (My Profile, Gettysburg Curriculum, Major/Minor
-   Progress) live in one flex-column container (`.profile-triggers`)
-   rather than each being independently `position: fixed` with a
-   hardcoded `top` offset — collapsing (while "Your Plan" is open) is
-   then just a class on each pill, reflowing via the container's own
-   `gap` instead of every one needing its own recalculated offset. */
-.profile-triggers {
-  position: fixed;
-  top: calc(20px + env(safe-area-inset-top));
-  left: calc(20px + env(safe-area-inset-left));
+.conversation-workspace {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+.conversation-tools {
+  display: flex;
+  gap: 5px;
+  min-width: 0;
+  padding: calc(8px + env(safe-area-inset-top)) 64px 8px 12px;
+  border-bottom: 1px solid #e8ebef;
+  background: #f8f9fb;
+}
+.conversation-tool {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 9px;
+  color: #4e5a6a;
+  transition: background-color 150ms, color 150ms;
+}
+.conversation-tool:hover { background: #eef1f5; color: #043371; }
+.conversation-tool[aria-expanded='true'] { background: #e6eef9; color: #043371; }
+.conversation-tool:focus-visible { outline: 2px solid #043371; outline-offset: 1px; }
+.conversation-tool svg { width: 21px; height: 21px; }
+.conversation-plan-action {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  right: 12px;
   z-index: 40;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
-.profile-trigger {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px 0 14px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 8%), 0 0 0 1px rgb(0 0 0 / 6%);
-  color: theme('colors.gburg.blue');
-  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  transition: background-color 150ms, box-shadow 150ms, width 200ms;
-}
-.profile-trigger:hover { background: #f7f7f6; }
-.profile-trigger:focus-visible { outline: 2px solid theme('colors.gburg.blue'); outline-offset: 2px; }
-.profile-trigger svg { width: 18px; height: 18px; flex: none; }
 
-/* Collapsed automatically while "Your Plan" is open: each pill shrinks to its
-   icon alone, in a 40px circle, and reopens the moment the plan panel closes
-   -- the label stays in the DOM for screen readers (`sr-only`) rather than
-   being removed. */
-.profile-trigger-collapsed { width: 40px; padding: 0; justify-content: center; }
+@media (min-width: 768px) {
+  .conversation-workspace { grid-template: minmax(0, 1fr) / 60px minmax(0, 1fr); }
+  .conversation-tools {
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: calc(16px + env(safe-area-inset-top)) 0 12px;
+    overflow-y: auto;
+    border-right: 1px solid #e8ebef;
+    border-bottom: 0;
+  }
+  .conversation-plan-action {
+    top: calc(16px + env(safe-area-inset-top));
+    right: 16px;
+    transition: right 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.conversation-workspace-plan-only { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 
 :root { --profile-panel-width: clamp(380px, 32vw, 480px); }
 .profile-panel {
@@ -705,60 +716,8 @@
   .course-row-link, .course-plan-pill { transition: none; }
 }
 
-/* The plan: a button over the chat's top right, and a panel in the course panel's place. */
-/* Top right of the chat column: the plan button. It moves with the column when the course panel
-   opens beside it. */
 /* The PDF button sits in the plan's header, and its error hangs below it. */
 .plan-pdf-anchor { position: relative; }
-
-.chat-actions {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-/* Beside a side panel they stay above it, so the plan button is never covered while the panel
-   slides in (on phones the plan is a sheet over a dim, which should cover them). */
-@media (min-width: 1024px) {
-  .chat-actions { z-index: 55; }
-}
-
-.plan-button {
-  display: inline-flex;
-  height: 44px;
-  align-items: center;
-  gap: 8px;
-  border-radius: 999px;
-  background: #fff;
-  padding: 0 8px 0 16px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 4%);
-  color: #222;
-  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  transition: background-color 150ms, box-shadow 150ms;
-}
-.plan-button svg { width: 18px; height: 18px; color: #043371; }
-.plan-button:hover { background: #fafaf9; }
-.plan-button:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
-.plan-button-count {
-  display: inline-flex;
-  min-width: 28px;
-  height: 28px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: #043371;
-  padding: 0 8px;
-  color: #fff;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.plan-button-on, .plan-button-on:hover { background: #e9f0fb; box-shadow: none; color: #043371; }
 
 /* The term as the plan's heading, and with more than one, a menu to switch between them. */
 .plan-term-title { position: relative; }
@@ -1016,7 +975,6 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 
 
 @media (max-width: 520px) {
-  .chat-actions { top: 12px; right: 12px; }
 }
 
 /* A narrow week tightens the labels; overlapping classes stack in their slot. */
@@ -1048,7 +1006,7 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plan-row, .plan-block, .plan-button { transition: none; }
+  .plan-row, .plan-block, .conversation-tool, .conversation-plan-action { transition: none; }
 }
 
 /* Touch devices have no hover gesture, so keep message actions discoverable. */

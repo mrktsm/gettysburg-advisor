@@ -14,34 +14,19 @@ import { GettysburgLogo } from './GettysburgLogo';
 /** The course panel's easing, so the plan slides in the same way. */
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** The plan's way in: top right of the chat, once there's something in it. */
 export function PlanButton() {
-  const { plan, planOpen, togglePlan } = useCoursePanel();
-  const count = plan.length;
+  const { planOpen, togglePlan } = useCoursePanel();
   return (
-    <motion.button
-      type="button"
+    <ActionTooltip
+      label="Your plan"
+      aria-label="Your plan"
       aria-expanded={planOpen}
       aria-haspopup="dialog"
       onClick={togglePlan}
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.2, ease: EASE }}
-      className={cn('plan-button', planOpen && 'plan-button-on')}
+      className="conversation-tool"
     >
       <CalendarDays aria-hidden="true" />
-      Your plan
-      {/* Keyed by the count so each add or remove gives it a small bump. Shown even at zero, since the button is visible from the start. */}
-      <motion.span
-        key={count}
-        initial={{ scale: 1.35 }}
-        animate={{ scale: 1 }}
-        transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-        className="plan-button-count"
-      >
-        {count}
-      </motion.span>
-    </motion.button>
+    </ActionTooltip>
   );
 }
 
