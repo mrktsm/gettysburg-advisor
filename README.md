@@ -1,4 +1,4 @@
-# <img src="client/public/brand/favicon-g.svg" alt="" width="40" align="absmiddle"> Gettysburg College Course Advisor
+# Gettysburg College Course Advisor
 
 [![CI](https://github.com/mrktsm/cs440/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mrktsm/cs440/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
