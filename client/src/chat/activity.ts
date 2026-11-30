@@ -45,5 +45,7 @@ export function activityLabel(tool: ToolCall | null): string {
 
   if (tool.name === 'show_courses') return 'Making your list';
 
+  if (tool.name === 'check_schedule') return 'Checking your schedule';
+
   return THINKING;
 }
