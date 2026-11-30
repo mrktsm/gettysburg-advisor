@@ -8,8 +8,8 @@ import type { CourseCardData } from '../types/course';
 afterEach(cleanup);
 
 const mockPanel: CoursePanelState = {
-  openId: null, saved: [], plan: [], planOpen: false, planTerm: null, planOutcomes: {},
-  showPlanTerm: () => {}, open: () => {}, close: () => {}, toggleSave: () => {}, setCourseSlot: () => {}, togglePlan: () => {},
+  openId: null, plan: [], planOpen: false, planTerm: null, planOutcomes: {},
+  showPlanTerm: () => {}, open: () => {}, close: () => {}, setCourseSlot: () => {}, togglePlan: () => {},
   removeFromPlan: () => {}, chooseSection: () => {}, moveInPlan: () => {},
 };
 

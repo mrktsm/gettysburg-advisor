@@ -4,6 +4,8 @@ import { CourseCard } from './CourseCard';
 import { useCoursePanel } from '../chat/coursePanel';
 
 const PREVIEW_COUNT = 3;
+const EXPANDED_COUNT = PREVIEW_COUNT + 1;
+const NEXT_COURSE_PEEK = 44;
 
 type CourseRecommendationsProps = {
   courses: CourseCardData[];
@@ -17,20 +19,27 @@ export function CourseRecommendations({ courses, onAsk }: CourseRecommendationsP
   const listRef = useRef<HTMLUListElement>(null);
   const term = courses[0]?.term;
   const hasMore = courses.length > PREVIEW_COUNT;
-  const scrollable = hasMore && expanded;
-  const visibleCourses = scrollable ? courses : courses.slice(0, PREVIEW_COUNT);
+  const scrollable = expanded && courses.length > EXPANDED_COUNT;
+  const visibleCourses = expanded ? courses : courses.slice(0, PREVIEW_COUNT);
+  const peekCourseId = scrollable ? courses[EXPANDED_COUNT].id : null;
 
   useLayoutEffect(() => {
     const list = listRef.current;
-    if (!scrollable || !list) return;
-    const firstNewCourse = list.children.item(PREVIEW_COUNT);
-    if (firstNewCourse instanceof HTMLElement) {
-      const rowTop = firstNewCourse.offsetTop;
-      const rowBottom = rowTop + firstNewCourse.offsetHeight;
-      list.scrollTop = Math.min(rowTop, Math.max(0, rowBottom - list.clientHeight));
-    }
-    list.focus({ preventScroll: true });
-  }, [scrollable]);
+    const peekCourse = list?.children.item(EXPANDED_COUNT);
+    if (!scrollable || !list || !(peekCourse instanceof HTMLElement)) return;
+
+    const fit = () => {
+      list.style.maxHeight = `${peekCourse.offsetTop + NEXT_COURSE_PEEK}px`;
+    };
+    fit();
+
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+    for (const row of Array.from(list.children).slice(0, EXPANDED_COUNT)) observer?.observe(row);
+    return () => {
+      observer?.disconnect();
+      list.style.removeProperty('max-height');
+    };
+  }, [scrollable, peekCourseId]);
 
   return (
     <section aria-label="Recommended courses" className="course-list mt-6">
@@ -39,7 +48,7 @@ export function CourseRecommendations({ courses, onAsk }: CourseRecommendationsP
         id={listId}
         ref={listRef}
         className={scrollable ? 'course-list-scroll' : undefined}
-        aria-label={scrollable ? 'All recommended courses' : undefined}
+        aria-label={expanded ? 'All recommended courses' : undefined}
         tabIndex={scrollable ? 0 : undefined}
       >
         {visibleCourses.map((course) => (
@@ -55,15 +64,15 @@ export function CourseRecommendations({ courses, onAsk }: CourseRecommendationsP
         ))}
       </ul>
       {hasMore && (
-        <div className={scrollable ? 'course-list-footer' : 'course-list-footer course-list-footer-preview'}>
+        <div className={expanded ? 'course-list-footer' : 'course-list-footer course-list-footer-preview'}>
           <button
             type="button"
-            aria-expanded={scrollable}
+            aria-expanded={expanded}
             aria-controls={listId}
-            onClick={() => setExpanded(!scrollable)}
+            onClick={() => setExpanded((value) => !value)}
             className="course-list-more"
           >
-            {scrollable ? 'Show less' : 'Show more'}
+            {expanded ? 'Show less' : 'Show more'}
           </button>
         </div>
       )}

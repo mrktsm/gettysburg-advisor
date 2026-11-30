@@ -10,7 +10,6 @@ export type CoursePanelState = {
   retentionStatus?: RetentionStatus;
   retrySave?: () => void;
   openId: string | null;
-  saved: string[];
   plan: PlanEntry[];
   planOpen: boolean;
   /** The term the plan shows: the one last added to, until the student picks another. */
@@ -21,12 +20,7 @@ export type CoursePanelState = {
   /** Opens a course from a list; the panel can step through the rest of that list. `anchor` is what was clicked, which its card opens next to. */
   open: (course: CourseCardData, list: CourseCardData[], anchor?: HTMLElement) => void;
   close: () => void;
-  /** The plan button on a course the details show: adds it to the week, or takes it out of the plan. */
-  toggleSave: (course: CourseCardData) => void;
-  /**
-   * The card's two buttons: puts a course on the week or among the alternatives. A course in the other
-   * place moves there; a course already in that place comes out of the plan.
-   */
+  /** Adds a course to a slot, moves it there, or removes it if it is already there. */
   setCourseSlot: (course: CourseCardData, slot: Slot) => void;
   togglePlan: () => void;
   removeFromPlan: (courseId: string) => void;

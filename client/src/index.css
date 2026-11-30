@@ -286,7 +286,6 @@
 
 .course-list-scroll {
   position: relative;
-  max-height: min(520px, 65dvh);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #cbd1da transparent;
@@ -295,6 +294,7 @@
 
 .course-list-footer {
   position: relative;
+  overflow-anchor: none;
   padding: 8px 24px 18px;
   background: #fff;
 }
@@ -330,7 +330,7 @@
 /* The G sits beside the title and facts; the reason and links run the full width beneath. */
 .course-row-body {
   display: grid;
-  grid-template-columns: 29px minmax(0, 1fr);
+  grid-template-columns: 29px minmax(0, 1fr) auto;
   gap: 10px 16px;
   padding: 10px 8px 6px 12px;
 }
@@ -339,8 +339,24 @@
 /* The letter runs from the title's cap height to the baseline of the facts line (measured from the rendered ink). */
 .course-row-body > .course-college-g { grid-column: 1; grid-row: 1; align-self: start; margin-top: 5px; }
 .course-college-g { width: 29px; height: 36px; }
-/* Room for the add button, which sits in the top-right corner. */
 .course-row-head { min-width: 0; }
+.course-row-body > .course-save { grid-area: 1 / 3; align-self: start; }
+.course-save {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: #043371;
+  color: #fff;
+  transition: background-color 150ms, color 150ms;
+}
+.course-save svg { width: 18px; height: 18px; }
+.course-save:hover:not(:disabled) { background: #0a3f87; }
+.course-save[aria-pressed='true'] { background: #e9f0fb; color: #043371; }
+.course-save[aria-pressed='true']:hover { background: #dce8f9; }
+.course-save:disabled { background: #eef0f3; color: #747474; cursor: not-allowed; }
+.course-save:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 
 .course-row-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 18px; font-weight: 500; line-height: 1.35; }
 .course-tag {
@@ -370,7 +386,7 @@
 .course-row-reason { color: #555; font-size: 16px; line-height: 1.55; }
 .course-row-ineligible { margin-top: 4px; color: #b3261e; font-size: 14px; font-weight: 500; line-height: 1.45; }
 
-.course-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 2px; }
+.course-row-open-sections { justify-self: start; margin: -4px 0 0 -10px; }
 .course-row-link {
   display: inline-flex;
   align-items: center;
@@ -550,7 +566,7 @@
 .course-panel-muted { margin-top: 2px; color: #747474; }
 .course-panel-note { margin-top: 6px; color: #747474; font-size: 14px; }
 
-.course-panel-actions { display: flex; align-items: center; gap: 12px; padding: 16px 28px 24px; box-shadow: inset 0 1px 0 #ededeb; }
+.course-panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 28px 24px; box-shadow: inset 0 1px 0 #ededeb; }
 .course-panel-sheet .course-panel-actions { padding: 14px 22px 18px; }
 .course-panel-primary {
   display: inline-flex;
@@ -566,8 +582,9 @@
   transition: background-color 150ms, color 150ms;
 }
 .course-panel-primary svg { width: 18px; height: 18px; }
-.course-panel-primary:hover { background: #0a3f87; }
-.course-panel-primary-on, .course-panel-primary-on:hover { background: #e9f0fb; color: #043371; }
+.course-panel-primary:hover:not(:disabled) { background: #0a3f87; }
+.course-panel-primary-on, .course-panel-primary-on:hover:not(:disabled) { background: #e9f0fb; color: #043371; }
+.course-panel-primary:disabled { background: #eef0f3; color: #747474; cursor: not-allowed; }
 .course-panel-primary:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 
 .course-plan-notice { position: fixed; bottom: 132px; left: 0; z-index: 70; display: grid; justify-items: center; align-items: end; padding: 0 16px; pointer-events: none; }
@@ -720,7 +737,7 @@
   .course-row + .course-row::before { right: 18px; left: 18px; }
   .course-row-main { padding: 6px; }
   /* Beside the G: the title with its tag, then code and seats. The schedule runs full width below. */
-  .course-row-body { grid-template-columns: 28px minmax(0, 1fr); gap: 8px 12px; padding: 10px 6px 6px 12px; }
+  .course-row-body { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px 12px; padding: 10px 6px 6px 12px; }
   /* Phones: cap height of the title's first line to the baseline of its second. */
   .course-college-g { width: 28px; height: 35px; }
   .course-row-title { font-size: 17px; }
@@ -731,7 +748,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .course-list { animation: none; }
-  .course-row-link, .course-plan-pill, .course-list-more { transition: none; }
+  .course-row-link, .course-save, .course-plan-pill, .course-list-more { transition: none; }
 }
 
 /* The PDF button sits in the plan's header, and its error hangs below it. */
@@ -822,7 +839,7 @@
 .plan-pop-section > span:last-child { flex-shrink: 0; font-size: 14px; }
 .plan-pop-note { display: block; margin-top: 4px; color: #747474; font-size: 13.5px; line-height: 1.45; }
 .plan-pop-rows .course-tag { margin-right: 6px; }
-.plan-pop-actions { display: flex; align-items: center; gap: 16px; margin-top: 22px; padding-right: 8px; }
+.plan-pop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 22px; padding-right: 8px; }
 .plan-pop-actions > * { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .plan-pop { transition: none; } }
 /* A course's title opens its details card; the row stays marked while it's open. */
@@ -886,10 +903,12 @@
 .plan-fix:focus-visible { border-radius: 4px; outline: 2px solid #043371; outline-offset: 2px; }
 .plan-block-short .plan-block-title { display: none; }
 /* Discrete cards, not a hairline list — gap replaces the old row separators. */
+/* The cards and dashed destinations share a silhouette within each list. */
+.plan-row, .plan-drop-slot { min-height: 108px; border-radius: 14px; }
 .plan-rows { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .plan-row {
   position: relative; display: flex; align-items: flex-start; gap: 14px;
-  margin: 0; border: 1px solid #e3e5e9; border-radius: 14px; background: #fff;
+  margin: 0; border: 1px solid #e3e5e9; background: #fff;
   padding: 12px 10px 12px 12px; scroll-margin: 16px;
   box-shadow: 0 1px 2px rgb(1 14 36 / 6%);
   transition: background-color 200ms, border-color 200ms, box-shadow 200ms;
@@ -921,7 +940,7 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 @keyframes plan-drag-in { from { opacity: 0.6; transform: scale(0.9); } to { opacity: 1; transform: scale(1.02); } }
 /* Where a dragged course would land. */
 /* Only the list itself lights up, not its heading; the whole group still takes the drop. */
-.plan-drop .plan-rows { border-radius: 16px; padding: 4px; transition: background-color 150ms, box-shadow 150ms; }
+.plan-drop .plan-rows { border-radius: 14px; transition: background-color 150ms, box-shadow 150ms; }
 .plan-drop-on .plan-rows { background: #f1f5fc; box-shadow: 0 0 0 4px #f1f5fc; }
 /* Show destinations at pickup, then strengthen the one under the pointer. Outlines keep rows still. */
 .plan-drop-ready { min-height: 100px; border-radius: 14px; outline: 2px dashed #9bb5d8; outline-offset: 3px; background: #f5f8fd; transition: background-color 150ms, outline-color 150ms; }
@@ -929,15 +948,15 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 .plan-week-ready .plan-week { outline: 2px dashed #9bb5d8; outline-offset: -2px; }
 /* Always-visible drop target under each plan list (week and alternatives). */
 .plan-drop-slot {
-  display: flex; align-items: center; justify-content: center; min-height: 84px; margin: 10px 0 2px;
+  display: flex; align-items: center; justify-content: center; margin: 10px 0 2px;
   padding: 12px;
-  border: 1.5px dashed #d4d7dc; border-radius: 14px; color: #8a8a87; font-size: 14.5px;
+  border: 1.5px dashed #d4d7dc; color: #8a8a87; font-size: 14.5px;
   text-align: center; text-wrap: balance;
   transition: border-color 150ms, background-color 150ms, color 150ms;
 }
 .plan-rows + .plan-drop-slot { margin-top: 8px; }
 .plan-drop-on .plan-drop-slot { border-color: rgb(59 130 246 / 55%); background: #f1f5fc; color: #043371; }
-.plan-drop-slot-study { flex-direction: column; gap: 3px; min-height: 78px; margin: 10px 0 12px; white-space: normal; }
+.plan-drop-slot-study { flex-direction: column; gap: 3px; margin: 10px 0 12px; white-space: normal; }
 .plan-drop-slot-study > span { color: #5f6e82; font-weight: 500; }
 .plan-drop-slot-study small { font-size: 13px; }
 .plan-block.plan-block-preview { opacity: 0.8 !important; border-style: dashed; box-shadow: none; }
