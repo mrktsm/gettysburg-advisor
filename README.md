@@ -5,8 +5,6 @@
 
 An AI course advisor that helps Gettysburg College students find courses and plan their semester, developed by Marko Tsymbaliuk, Kris Nguyen, Onil Morshed, Sunny Ho, and Soikat Saha as our CS440 senior capstone.
 
-[How it works](docs/SETUP.md#how-it-works) · [Run it](#quick-start) · [Full setup](docs/SETUP.md)
-
 ![The advisor recommending courses, adding them to a student's plan, and showing each step it took](docs/images/planner.jpg)
 
 ## What it does
