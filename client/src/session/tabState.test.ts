@@ -5,8 +5,8 @@ import { loadChat, loadPlan, saveTabState } from './tabState';
 import { previewPlan } from '../chat/coursePreview';
 import type { Message } from '../types';
 
-beforeEach(() => { sessionStorage.clear(); setToken('session-one'); });
-afterEach(() => { vi.restoreAllMocks(); sessionStorage.clear(); });
+beforeEach(() => { sessionStorage.clear(); localStorage.clear(); setToken('session-one'); });
+afterEach(() => { vi.restoreAllMocks(); sessionStorage.clear(); localStorage.clear(); });
 
 describe('temporary tab storage', () => {
   it('retains full course cards, attachments and completed checkpoints', () => {
@@ -45,7 +45,8 @@ describe('temporary tab storage', () => {
     sessionStorage.setItem('gettysburg-email-username', 'student');
     setToken('session-two');
     expect(loadChat(getToken())).toBeNull();
-    expect(isNoticeAcknowledged()).toBe(false);
+    // The notice is acknowledged once per browser, so a new session doesn't bring it back.
+    expect(isNoticeAcknowledged()).toBe(true);
     expect(sessionStorage.getItem('gettysburg-email-username')).toBeNull();
     saveTabState('chat', getToken(), { messages: [], pending: null });
     clearSession();

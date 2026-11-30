@@ -22,6 +22,10 @@ DOMAINS = {
                      "passages/general-curriculum/advising.jsonl"],
         "embeddings": "embeddings/general-curriculum/embeddings.jsonl",
     },
+    "concepts": {
+        "passages": "passages/concepts/concepts.jsonl",
+        "embeddings": "embeddings/concepts/embeddings.jsonl",
+    },
 }
 
 

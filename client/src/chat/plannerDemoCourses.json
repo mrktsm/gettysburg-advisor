@@ -1,0 +1,212 @@
+[
+  {
+    "id": "001908-CS 221-Spring 2027",
+    "code": "CS 221",
+    "title": "Computer Organization and Assembly Language Programming",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "tag": "Major",
+    "curriculum": [
+      "Formal Science",
+      "Quantitative Reasoning"
+    ],
+    "summary": "Programming at the machine level, with emphasis on the logical connection of the basic components of the computer and systems programs.",
+    "reason": "A CS course to consider after CS 112; check the listed prerequisites.",
+    "description": "Programming at the machine level, with emphasis on the logical connection of the basic components of the computer and systems programs. Topics include machine and assembly language programming, basic computer operations, data representation, hardware organization, systems software, and compilers. Prerequisite: Computer Science 112.",
+    "prerequisites": "CS 112 with a grade of C- or better",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "Ivaylo Ilinkin",
+        "schedule": "Mon / Wed · 2:35–3:25 PM; Fri · 2:10–3:00 PM",
+        "location": "Glatfelter Hall 112",
+        "seats": 8,
+        "capacity": 16
+      }
+    ]
+  },
+  {
+    "id": "002088-MATH 212-Spring 2027",
+    "code": "MATH 212",
+    "title": "Linear Algebra",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "tag": "Major",
+    "curriculum": [
+      "Formal Science",
+      "Quantitative Reasoning"
+    ],
+    "summary": "Systems of linear equations, algebra of matrices, determinants, abstract vector spaces, linear transformations, eigenvalues, and quadratic forms.",
+    "reason": "A linear algebra option alongside your CS courses.",
+    "description": "Systems of linear equations, algebra of matrices, determinants, abstract vector spaces, linear transformations, eigenvalues, and quadratic forms. Prerequisite: Math 112 with a C- or better.",
+    "prerequisites": "Math 112 with a C- or better",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "Keir Lockridge",
+        "schedule": "Tue / Thu · 11:30 AM–12:45 PM",
+        "location": "To be announced",
+        "seats": 6,
+        "capacity": 25,
+        "notes": "Prerequisite: Math 112 with a C- or better. Reserved seats: FY-5."
+      },
+      {
+        "name": "B",
+        "instructor": "Keir Lockridge",
+        "schedule": "Tue / Thu · 1:10–2:25 PM",
+        "location": "To be announced",
+        "seats": 20,
+        "capacity": 25,
+        "notes": "Prerequisite: Math 112 with a C- or better. Reserved seats: FY-5."
+      }
+    ]
+  },
+  {
+    "id": "005045-PSYCH 101-Spring 2027",
+    "code": "PSYCH 101",
+    "title": "Introduction to Psychology",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "tag": "Gen ed",
+    "curriculum": [
+      "First Year Data & Society"
+    ],
+    "summary": "Introduction to the scientific study of behavior and mental processes, including topics such as cognition, learning, development, personality, social behavior, and psychological disorders.",
+    "reason": "A general education option outside computer science.",
+    "description": "Introduction to the scientific study of behavior and mental processes, including topics such as cognition, learning, development, personality, social behavior, and psychological disorders. The course emphasizes how psychologists collect, analyze, and apply data to understanding individuals and societal issues.",
+    "prerequisites": "No prerequisite information is listed. Confirm requirements with the department.",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "Daniel McCall",
+        "schedule": "Tue / Thu · 10:00–11:15 AM",
+        "location": "To be announced",
+        "seats": 24,
+        "capacity": 30,
+        "notes": "Reserved seats: FY-25; SO/JR/SR-5."
+      },
+      {
+        "name": "B",
+        "instructor": "Katherine Delaney",
+        "schedule": "Tue / Thu · 11:30 AM–12:45 PM",
+        "location": "To be announced",
+        "seats": 25,
+        "capacity": 30,
+        "notes": "Reserved seats: FY-25; SO/JR/SR-5."
+      },
+      {
+        "name": "C",
+        "instructor": "Katherine Delaney",
+        "schedule": "Tue / Thu · 1:10–2:25 PM",
+        "location": "To be announced",
+        "seats": 25,
+        "capacity": 30,
+        "notes": "Reserved seats: FY-25; SO/JR/SR-5."
+      },
+      {
+        "name": "D",
+        "instructor": "Casey Riedmann",
+        "schedule": "Mon / Wed · 2:35–3:50 PM",
+        "location": "To be announced",
+        "seats": 29,
+        "capacity": 30
+      }
+    ]
+  },
+  {
+    "id": "005033-ECON 103-Spring 2027",
+    "code": "ECON 103",
+    "title": "Principles of Microeconomics",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "tag": "Gen ed",
+    "curriculum": [
+      "Social Science"
+    ],
+    "summary": "Courses provide general understanding of economic systems and economic analysis, with emphasis on the operation of the U.S.",
+    "reason": "Explore economics alongside your CS and mathematics courses.",
+    "description": "Courses provide general understanding of economic systems and economic analysis, with emphasis on the operation of the U.S. economy. Topics include the price system, theory of consumer behavior, theory of production, theory of the firm, income distribution, welfare economics, and the micro aspects of international trade.",
+    "prerequisites": "No prerequisite information is listed. Confirm requirements with the department.",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "Catherine Falvey",
+        "schedule": "Mon / Wed / Fri · 10:00–10:50 AM",
+        "location": "To be announced",
+        "seats": 25,
+        "capacity": 30,
+        "notes": "Enrollment Limit: 20 seats for FY; 10 seats total for SOPH/JR/SR. A lab section is also required. Pick one when registering."
+      },
+      {
+        "name": "B",
+        "instructor": "Catherine Falvey",
+        "schedule": "Mon / Wed / Fri · 11:00–11:50 AM",
+        "location": "To be announced",
+        "seats": 29,
+        "capacity": 30,
+        "notes": "Enrollment Limit: 20 seats for FY; 10 seats total for SOPH/JR/SR. A lab section is also required. Pick one when registering."
+      },
+      {
+        "name": "C",
+        "instructor": "John Cadigan",
+        "schedule": "Tue / Thu · 10:00–11:15 AM",
+        "location": "To be announced",
+        "seats": 29,
+        "capacity": 30,
+        "notes": "Enrollment Limit: 20 seats for FY; 10 seats total for SOPH/JR/SR. A lab section is also required. Pick one when registering."
+      },
+      {
+        "name": "D",
+        "instructor": "Monica Zazworsky",
+        "schedule": "Tue / Thu · 1:10–2:25 PM",
+        "location": "To be announced",
+        "seats": 29,
+        "capacity": 30,
+        "notes": "Enrollment Limit: 20 seats for FY; 10 seats total for SOPH/JR/SR. A lab section is also required. Pick one when registering."
+      },
+      {
+        "name": "E",
+        "instructor": "John Cadigan",
+        "schedule": "Tue / Thu · 2:35–3:50 PM",
+        "location": "To be announced",
+        "seats": 30,
+        "capacity": 30,
+        "notes": "Enrollment Limit: 20 seats for FY; 10 seats total for SOPH/JR/SR. A lab section is also required. Pick one when registering."
+      }
+    ]
+  },
+  {
+    "id": "005047-PHIL 101-Spring 2027",
+    "code": "PHIL 101",
+    "title": "Introduction to Philosophy",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "tag": "Gen ed",
+    "curriculum": [
+      "Humanities"
+    ],
+    "summary": "Study of selected philosophical issues that deal with such themes as knowledge, happiness, justice, death, and the nature of reality.",
+    "reason": "Keep a philosophy course as a backup option.",
+    "description": "Study of selected philosophical issues that deal with such themes as knowledge, happiness, justice, death, and the nature of reality. The goals are to develop an ability to read philosophical texts with understanding and, through analysis and reflection, to form arguments regarding philosophical issues.",
+    "prerequisites": "No prerequisite information is listed. Confirm requirements with the department.",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "Gary Mullen",
+        "schedule": "Mon / Wed / Fri · 9:00–9:50 AM",
+        "location": "To be announced",
+        "seats": 19,
+        "capacity": 30,
+        "notes": "Reserved seats:FY-20, SO-10."
+      },
+      {
+        "name": "B",
+        "instructor": "Mercedes Valmisa Oviedo",
+        "schedule": "Tue / Thu · 11:30 AM–12:45 PM",
+        "location": "To be announced",
+        "seats": 11,
+        "capacity": 30
+      }
+    ]
+  }
+]

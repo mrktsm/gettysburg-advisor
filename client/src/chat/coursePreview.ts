@@ -115,7 +115,7 @@ export const previewPlan: PlanEntry[] = [
   { course: courses[1], section: 'A', slot: 'week' },
   { course: courses[3], section: 'B', slot: 'week' },
   { course: courses[4], section: 'A', slot: 'week' },
-  { course: courses[2], section: 'A', slot: 'alternative' },
+  { course: courses[2], section: 'C', slot: 'alternative' },
   { course: springCourses[0], section: 'A', slot: 'week' },
   { course: springCourses[2], section: 'D', slot: 'week' },
 ];

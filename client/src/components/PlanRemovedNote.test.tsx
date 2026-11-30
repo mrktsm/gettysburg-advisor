@@ -9,8 +9,8 @@ afterEach(cleanup);
 function renderNote(planOpen: boolean) {
   const togglePlan = vi.fn();
   const mockPanel: CoursePanelState = {
-    openId: null, saved: [], plan: [], planOpen, planTerm: null, planOutcomes: {},
-    showPlanTerm: () => {}, open: () => {}, close: () => {}, toggleSave: () => {}, setCourseSlot: () => {}, togglePlan,
+    openId: null, plan: [], planOpen, planTerm: null, planOutcomes: {},
+    showPlanTerm: () => {}, open: () => {}, close: () => {}, setCourseSlot: () => {}, togglePlan,
     removeFromPlan: () => {}, chooseSection: () => {}, moveInPlan: () => {},
   };
   render(

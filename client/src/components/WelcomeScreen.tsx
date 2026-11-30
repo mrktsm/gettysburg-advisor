@@ -1,11 +1,12 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, Upload, UserRound } from 'lucide-react';
 import { ADVANCE_EVERY_MS, SCENES, sceneFor } from '../chat/scenes';
 import { parseIntakeExport } from '../session/intake';
 import type { ProfileSeed } from '../session/intake';
 import { CampusPhotos, SLIDE_TRANSITION } from './CampusPhotos';
 import { useCarousel } from './useCarousel';
+import { ActionTooltip } from './ActionTooltip';
 
 /** Wait this long after the last keystroke before matching a photo to what's typed. */
 const TYPING_SETTLE_MS = 350;
@@ -116,9 +117,40 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.985, filter: 'blur(7px)' }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-      className="soft-scroll absolute inset-0 overflow-y-auto pt-2 md:p-8"
+      className="soft-scroll absolute inset-0 overflow-y-auto"
     >
-      <div className="relative isolate flex min-h-full flex-col rounded-[40px] bg-gradient-to-b from-[#f3f3f2] to-[#f8f8f7] pb-10 md:rounded-[48px] md:px-10">
+      <div className="relative isolate flex min-h-full flex-col bg-white pb-10 md:px-10">
+        {/* Setting up a profile is optional, so it waits quietly in the corner instead of
+            competing with the question box. */}
+        <div className="animate-hero-fade absolute right-4 top-4 z-30 flex flex-col items-end gap-1 [animation-delay:300ms]">
+          <div className="flex items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={handleFileChosen}
+            />
+            <ActionTooltip
+              label={parsing ? 'Reading file…' : 'Upload profile'}
+              aria-label={parsing ? 'Reading file…' : 'Upload profile'}
+              onClick={() => fileInputRef.current?.click()}
+              disabled={parsing}
+              className="welcome-corner-upload"
+            >
+              <Upload aria-hidden="true" />
+            </ActionTooltip>
+            <button type="button" onClick={onStartIntake} className="welcome-corner-profile">
+              <UserRound aria-hidden="true" />
+              Set up profile
+            </button>
+          </div>
+          {uploadError && (
+            <p role="alert" className="max-w-[320px] px-2 text-right font-ui text-[13px] text-red-700">
+              {uploadError}
+            </p>
+          )}
+        </div>
         {/* The current photo, blown up and washed out across the whole panel. It fades on the
             slide's own timing, so it changes with the card instead of trailing behind. */}
         {PHOTO_BACKGROUND && (
@@ -140,7 +172,7 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
           </div>
         )}
 
-        <div className="flex flex-1 flex-col items-center justify-center pt-24 md:pt-28">
+        <div className="flex flex-1 flex-col items-center justify-center pt-[104px] md:pt-36">
           {/* On phones the photo runs edge to edge; only the text keeps a 32px margin. */}
           <div className="mb-[60px] flex w-full max-w-[688px] flex-col items-center gap-3 px-8 text-center md:mb-12 md:gap-4 md:px-0">
             {/* Both lines stay unbroken on phones. The shorter mobile subtitle gives
@@ -152,38 +184,12 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
               <span className="sm:hidden">Plan your Gettysburg semester.</span>
               <span className="hidden sm:inline">Find courses. Plan your semester at Gettysburg.</span>
             </p>
-            <div className="animate-hero-fade flex flex-wrap items-center justify-center gap-2.5 [animation-delay:300ms]">
-              <button
-                type="button"
-                onClick={onStartIntake}
-                className="rounded-full border-[1.5px] border-gburg-blue bg-white px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand"
-              >
-                Complete your profile
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/json,.json"
-                className="hidden"
-                onChange={handleFileChosen}
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={parsing}
-                className="rounded-full border-[1.5px] border-gburg-blue bg-white px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {parsing ? 'Reading file…' : 'Upload your profile'}
-              </button>
-            </div>
-            {uploadError && (
-              <p role="alert" className="max-w-[320px] font-ui text-[13px] text-red-700">
-                {uploadError}
-              </p>
-            )}
           </div>
 
-          <div className="relative w-full max-w-[688px]">
+          {/* On wide screens the photo takes a little over half the window, as on America.gov, so
+              it runs past the bottom of the first screen: the question box and the top of the
+              photo are what you see, and its lower corners and the controls wait for a scroll. */}
+          <div className="relative w-full max-w-[688px] lg:max-w-[min(56vw,920px)]">
             <div className="animate-hero-fade absolute inset-x-3 top-3 z-20 [animation-delay:400ms]">
               {renderComposer(scene.example)}
             </div>

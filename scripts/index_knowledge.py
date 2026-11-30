@@ -31,6 +31,10 @@ DOMAINS = {
         "chroma": "vector-database/general-curriculum/chroma",
         "collection": "general-curriculum",
     },
+    "concepts": {
+        "chroma": "vector-database/concepts/chroma",
+        "collection": "concepts",
+    },
 }
 
 

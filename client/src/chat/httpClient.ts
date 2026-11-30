@@ -1,7 +1,8 @@
 import { apiFetch } from '../lib/apiFetch';
 import type { ChatClient, ChatEvent, Message, PlanRemoval } from '../types';
-import type { CourseCardData } from '../types/course';
+import { courseListingId, type CourseCardData } from '../types/course';
 import type { Profile } from '../session/intake';
+import { isPlannerEvent } from '../types/planner';
 
 /**
  * Talks to the Python backend at `POST {VITE_API_URL}/chat`.
@@ -20,7 +21,7 @@ import type { Profile } from '../session/intake';
  * A line with `{"type": "error", "message": "..."}` surfaces as an error in the UI.
  */
 export const httpClient: ChatClient = {
-  async *stream(messages: Message[], signal: AbortSignal, conversationId?: string) {
+  async *stream(messages: Message[], signal: AbortSignal, conversationId, planner) {
     // UI-only placeholders must never reach the API's nonblank-message validator.
     // Keep course-card-only replies meaningful in the model's text history too.
     let checkpointIndex = -1;
@@ -32,7 +33,9 @@ export const httpClient: ChatClient = {
     const serialize = (items: Message[]) => {
       const history = items.map(({ role, content, about, parts }) => {
         const spoken = content.trim() ? content : parts?.flatMap((part) => part.type === 'text' ? [part.text] : []).join('') ?? content;
-        return { role, content: spoken, ...(about && { about }) };
+        const updates = parts?.flatMap((part) => part.type === 'plan_update' ? [part.text] : []) ?? [];
+        const historyText = [spoken, ...(updates.length ? [`Planner changes: ${updates.join(' ')}`] : [])].filter(Boolean).join('\n');
+        return { role, content: historyText, ...(about && { about }) };
       });
 
       // A note on what a past reply showed/added is attached to the NEXT message
@@ -88,7 +91,7 @@ export const httpClient: ChatClient = {
       ...new Set(
         messages.flatMap((message) => message.parts ?? [])
           .flatMap((part) => (part.type === 'courses' ? part.courses : []))
-          .map((course) => course.id || course.code),
+          .map((course) => courseListingId(course) || course.code),
       ),
     ];
 
@@ -99,6 +102,7 @@ export const httpClient: ChatClient = {
         conversation_id: conversationId ?? messages[0]?.id,
         ...(reuseContext && contextId && { context_id: contextId }),
         messages: serialize(reuseContext && contextId ? messages.slice(checkpointIndex + 1) : messages),
+        ...(planner && { planner }),
         ...(alreadyShown.length > 0 && { already_shown: alreadyShown }),
       }),
       signal,
@@ -172,6 +176,10 @@ function parseLine(line: string): ChatEvent | null {
   }
   if (event.type === 'error') {
     throw new Error(event.message ?? 'The backend reported an error.');
+  }
+  if (event.type === 'planner') {
+    if (!isPlannerEvent(event)) throw new Error('The advisor sent an invalid planner update. Your plan was not changed.');
+    return event;
   }
   if (event.type === 'tool' && event.name) {
     const args = event.arguments;

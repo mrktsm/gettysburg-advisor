@@ -28,14 +28,20 @@ function course(x: unknown): x is CourseCardData {
       && typeof s.capacity === 'number' && Number.isFinite(s.capacity) && optionalString(s.notes));
 }
 
+function restoreCourse(card: CourseCardData): CourseCardData {
+  const legacyId = /^\d+-/.test(card.id) && card.id.endsWith(`-${card.code}`);
+  return { ...card, id: legacyId ? `${card.id}-${card.term}` : card.id, eligible: card.eligible ?? true };
+}
+
 function message(x: unknown): x is Message {
   return object(x) && typeof x.id === 'string' && x.id.length > 0
     && (x.role === 'user' || x.role === 'assistant') && typeof x.content === 'string'
     && (x.cancelled === undefined || typeof x.cancelled === 'boolean') && optionalString(x.contextId)
     && (x.about === undefined || (object(x.about) && ['code', 'title', 'term'].every((k) => typeof (x.about as Record<string, unknown>)[k] === 'string')))
     && (x.parts === undefined || (Array.isArray(x.parts) && x.parts.every((p) => object(p)
-      && ((p.type === 'text' && typeof p.text === 'string')
-        || ((p.type === 'courses' || p.type === 'plan') && Array.isArray(p.courses) && p.courses.every(course))))));
+      && (((p.type === 'text' || p.type === 'plan_update') && typeof p.text === 'string')
+        || ((p.type === 'courses' || p.type === 'course_card' || p.type === 'plan') && Array.isArray(p.courses) && p.courses.every(course))
+        || (p.type === 'plan_removed' && Array.isArray(p.courses) && p.courses.every((c) => object(c) && typeof c.id === 'string' && typeof c.code === 'string'))))));
 }
 
 function read<T>(kind: string, token: string | null, validate: (x: unknown) => x is T): T | null {
@@ -120,15 +126,22 @@ export function clearTabState() {
 
 export function loadChat(token: string | null): SavedChat | null {
   const saved = read<SavedChat>('chat', token, isChat);
-  if (!saved?.pending) return saved;
+  if (!saved) return null;
+  const messages = saved.messages.map((m) => ({
+    ...m,
+    parts: m.parts?.map((part) => 'courses' in part && part.type !== 'plan_removed'
+      ? { ...part, courses: part.courses.map(restoreCourse) } : part),
+  }));
+  if (!saved.pending) return { ...saved, messages };
   const { userId, replyId } = saved.pending;
-  return { ...saved, pending: null, messages: saved.messages.flatMap((m) => {
+  return { ...saved, pending: null, messages: messages.flatMap((m) => {
     if (m.id !== userId && m.id !== replyId) return [m];
-    if (m.id === replyId && !m.content.trim() && !m.parts?.some((p) => p.type === 'text' ? p.text.trim() : p.courses.length)) return [];
+    if (m.id === replyId && !m.content.trim() && !m.parts?.some((p) => 'courses' in p ? p.courses.length : p.text.trim())) return [];
     return [{ ...m, cancelled: true, contextId: undefined }];
   }) };
 }
 
 export function loadPlan(token: string | null): SavedPlan | null {
-  return read<SavedPlan>('plan', token, isPlan);
+  const saved = read<SavedPlan>('plan', token, isPlan);
+  return saved ? { ...saved, entries: saved.entries.map((entry) => ({ ...entry, course: restoreCourse(entry.course) })) } : null;
 }

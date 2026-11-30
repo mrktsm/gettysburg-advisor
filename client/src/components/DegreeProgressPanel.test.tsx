@@ -84,3 +84,34 @@ describe('DegreeProgressPanel live refresh', () => {
     expect(fetchProgress).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('DegreeProgressPanel never loads forever', () => {
+  it('explains the empty state instead of loading when there is no profile to check against', () => {
+    const fetchProgress = vi.fn();
+    render(
+      <DegreeProgressPanel
+        programId="major" title="Major Progress" enabled={false} open
+        onClose={() => {}} fetchProgress={fetchProgress}
+        emptyMessage="You haven't declared or indicated an intended major yet."
+        onFirstLoadResolved={() => {}}
+      />,
+    );
+    expect(fetchProgress).not.toHaveBeenCalled();
+    expect(screen.getByText("You haven't declared or indicated an intended major yet.")).toBeTruthy();
+    expect(screen.queryByText('Loading your progress…')).toBeNull();
+  });
+
+  it('shows the error when the request itself fails', async () => {
+    const fetchProgress = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    render(
+      <DegreeProgressPanel
+        programId="curriculum" title="Gettysburg Curriculum" enabled open
+        onClose={() => {}} fetchProgress={fetchProgress}
+        onFirstLoadResolved={() => {}}
+      />,
+    );
+    await waitFor(() => {
+      expect(screen.getByText('Could not load your progress. Try reopening the panel.')).toBeTruthy();
+    });
+  });
+});

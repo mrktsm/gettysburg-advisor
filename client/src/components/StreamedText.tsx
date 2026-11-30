@@ -98,6 +98,14 @@ function fadeWords(children: ReactNode): ReactNode {
   });
 }
 
+function isWikipedia(href?: string) {
+  try {
+    return new URL(href ?? '').hostname.endsWith('wikipedia.org');
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Replies are set in Libre Baskerville, with its real italic for emphasis.
  * Headings and table labels switch to DM Sans in a heavier weight for hierarchy.
@@ -126,14 +134,30 @@ const components: Components = {
       const params = new URLSearchParams(href.slice('#course?'.length));
       return <CourseLink key={`${params.get('code')}:${params.get('term')}`} code={params.get('code') ?? ''} term={params.get('term') ?? undefined}>{children}</CourseLink>;
     }
-    return <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-gburg-blue underline decoration-1 underline-offset-[3px] break-all"
-    >
-      {children}
-    </a>;
+    // Wikipedia sources render as a small citation chip, the way chat assistants cite a site.
+    if (isWikipedia(href)) {
+      return (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={Children.toArray(children).join('')}
+          className="mx-[0.15em] inline-flex items-center rounded-full bg-current/[0.08] px-[0.6em] py-[0.05em] align-baseline font-sans text-[0.7em] font-medium no-underline transition-colors hover:bg-current/[0.16]"
+        >
+          Wikipedia
+        </a>
+      );
+    }
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-gburg-blue underline decoration-1 underline-offset-[3px] break-all"
+      >
+        {children}
+      </a>
+    );
   },
 
   code: ({ children }) => (

@@ -11,12 +11,13 @@ type GateProps = {
 
 /**
  * Starts this tab's anonymous session (`POST /sessions`) and blocks the app
- * behind a privacy notice until it's acknowledged — shown again for every
- * fresh session, including right after a `410 Gone` clears a stale one.
+ * behind a privacy notice until it's acknowledged. The acknowledgement is
+ * remembered for the browser (see tokenStorage), so the notice shows once,
+ * not again for each new tab or after a `410 Gone` starts a fresh session.
  *
  * Blocked whenever NOT (session ready AND acknowledged): during the initial
- * `POST /sessions` round trip, while the notice itself is up, and again
- * right after a 410-triggered restart.
+ * `POST /sessions` round trip (and a 410-triggered restart), and while the
+ * notice itself is up.
  */
 export function PrivacyGate({ enabled, children }: GateProps) {
   const [sessionReady, setSessionReady] = useState(false);
@@ -76,28 +77,17 @@ export function PrivacyGate({ enabled, children }: GateProps) {
       <div aria-hidden={blocked || undefined} inert={blocked}>
         {children}
       </div>
-      {blocked && !error && (sessionReady ? (
+      {/* While the session starts (a fraction of a second) the app just stays inert; a
+          "Starting your session…" box flashing up on every visit was more noise than help. */}
+      {blocked && !error && sessionReady && (
         <NoticeDialog
           onContinue={() => {
             acknowledgeNotice();
             setAcknowledged(true);
           }}
         />
-      ) : (
-        <LoadingDialog />
-      ))}
+      )}
       {error && <SessionErrorDialog message={error} onRetry={restart} />}
-    </>
-  );
-}
-
-function LoadingDialog() {
-  return (
-    <>
-      <div aria-hidden="true" className="privacy-notice-scrim" />
-      <div role="status" aria-live="polite" className="privacy-notice-dialog bg-white text-gburg-ink">
-        <p className="privacy-notice-body text-gburg-gray">Starting your session…</p>
-      </div>
     </>
   );
 }

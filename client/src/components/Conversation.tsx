@@ -2,9 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { motion } from 'framer-motion';
 import { Award, BookMarked, GraduationCap, UserRound } from 'lucide-react';
 import type { Turn } from '../types';
+import type { PlannerController } from '../chat/usePlanner';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
 import { SKIP_INTAKE } from '../config';
+import { isPlannerDemo } from '../chat/preview';
 import { cn } from '../lib/utils';
 import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../session/degreeProgress';
 import { ConversationTurn } from './ConversationTurn';
@@ -12,13 +14,13 @@ import type { RetentionStatus } from '../session/tabState';
 import { RetentionNotices } from './RetentionNotices';
 import { CoursePanelProvider, type PlanRemovalRequest, type PlanRequest } from './CourseDetailsPanel';
 import { PlanButton } from './PlanPanel';
+import { ActionTooltip } from './ActionTooltip';
 import { ProfileDisclosure } from './ProfileDisclosure';
 import { ProfilePanel } from './ProfilePanel';
 import { DegreeProgressPanel } from './DegreeProgressPanel';
 
-/** Matches `ProfilePanel`/`DegreeProgressPanel`'s own breakpoint: only on a
- * wide-enough screen does a side panel sit beside the chat (and so need to
- * push it) rather than cover it as a bottom sheet. */
+/** Matches `ProfilePanel`/`DegreeProgressPanel`'s breakpoint: only this wide does an advising
+ * panel float beside the rail (and so need room); narrower, it's a bottom sheet. */
 const WIDE_QUERY = '(min-width: 1024px)';
 
 function useMediaQuery(query: string) {
@@ -36,6 +38,8 @@ type ConversationProps = {
   persistSession?: boolean;
   retentionStatus?: RetentionStatus;
   onRetrySave?: () => void;
+  planner?: PlannerController;
+  showDropAreas?: boolean;
   turns: Turn[];
   title: string;
   /** What the assistant is doing, while the newest reply has no words yet. */
@@ -56,7 +60,7 @@ type ConversationProps = {
   profileIncomplete?: boolean;
   onCompleteProfile?: () => void;
   /** The student's optional, intake-only name (`Profile.name`) — when set,
-   * customizes the "My Profile" trigger pill to "{name}'s Profile" instead
+   * customizes the "My Profile" button to "{name}'s Profile" instead
    * of the generic default. */
   profileName?: string | null;
   /** The "My Profile" panel (spec-1-4) — an independent overlay hosted here
@@ -65,7 +69,7 @@ type ConversationProps = {
   onOpenProfilePanel: () => void;
   onCloseProfilePanel: () => void;
   /** True only when this open was triggered by "Complete your profile"
-   * (`onCompleteProfile`), never by the plain "My Profile" trigger pill —
+   * (`onCompleteProfile`), never by the plain "My Profile" button —
    * forwarded to `ProfilePanel` so it shows the same "needs a major/course"
    * validation `IntakeBoard` shows, but only for that nudged visit. */
   profileCompletionPrompted?: boolean;
@@ -114,6 +118,8 @@ export function Conversation({
   persistSession = false,
   retentionStatus = 'saved',
   onRetrySave,
+  planner,
+  showDropAreas,
   turns,
   title,
   activity,
@@ -166,21 +172,52 @@ export function Conversation({
   // Courses the advisor took back out of the plan because the student asked (FR-49), the same shape as above.
   const planRemovalRequests: PlanRemovalRequest[] = turns.flatMap(({ assistant }) =>
     (assistant?.parts ?? []).flatMap((part, index) => (part.type === 'plan_removed' ? [{ key: `${assistant!.id}:${index}`, courses: part.courses }] : [])));
-  // Every recommendation card fetched so far, across every "Suggest more courses" batch, in one
-  // running list (FR-45) — a 'courses' part only ever renders this full aggregate at its OWN
-  // position when it is the latest one; an earlier 'courses' part renders nothing, since its own
-  // cards are already included in the latest render. This is what makes "Suggest more courses"
-  // look like it appends to the existing list rather than opening a new block below it, without
-  // literally moving a list across turns that are otherwise immutable once rendered.
+  // Keep batches together in the latest recommendation list (FR-45).
   const courseCardKeys = turns.flatMap(({ assistant }) =>
     (assistant?.parts ?? []).flatMap((part, index) => (part.type === 'courses' ? [`${assistant!.id}:${index}`] : [])));
   const latestCourseCardKey = courseCardKeys[courseCardKeys.length - 1] ?? null;
   const allRecommendedCourses = turns.flatMap(({ assistant }) =>
     (assistant?.parts ?? []).flatMap((part) => (part.type === 'courses' ? part.courses : [])));
   const isWideLayout = useMediaQuery(WIDE_QUERY);
-  // Any right-edge panel being open narrows the conversation column on a
-  // wide layout (spec-3-2 amendment) — mutually exclusive upstream, so only
-  // one of these is ever true at once.
+  const showAdvisingTools = !SKIP_INTAKE && !isPlannerDemo;
+  const toolsInColumn = useMediaQuery('(min-width: 768px)');
+  const tooltipSide = toolsInColumn ? 'right' : undefined;
+  const advisingTools = [
+    {
+      icon: UserRound,
+      id: 'profile',
+      label: profileName ? `${profileName}'s Profile` : 'My Profile',
+      ref: profileTriggerRef,
+      expanded: profilePanelOpen,
+      toggle: onOpenProfilePanel,
+    },
+    {
+      icon: GraduationCap,
+      id: 'curriculum',
+      label: 'Gettysburg Curriculum',
+      ref: curriculumTriggerRef,
+      expanded: curriculumPanelOpen,
+      toggle: onOpenCurriculumPanel,
+    },
+    {
+      icon: Award,
+      id: 'major',
+      label: 'Major Progress',
+      ref: majorTriggerRef,
+      expanded: majorPanelOpen,
+      toggle: onOpenMajorPanel,
+    },
+    {
+      icon: BookMarked,
+      id: 'minor',
+      label: 'Minor Progress',
+      ref: minorTriggerRef,
+      expanded: minorPanelOpen,
+      toggle: onOpenMinorPanel,
+    },
+  ];
+  // One of the advising panels is open. They're mutually exclusive upstream,
+  // and opening one closes the course/plan panel.
   const rightPanelOpen = profilePanelOpen || curriculumPanelOpen || majorPanelOpen || minorPanelOpen;
 
   // However the panel closes (Escape, scrim click, or its own X button —
@@ -221,17 +258,12 @@ export function Conversation({
       transition={{ duration: 0.48, delay: 0.18 }}
       className="absolute inset-0 flex min-h-0 flex-col bg-white"
     >
-      <motion.div
-        aria-hidden="true"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.4, delay: 0.3 }}
-        className="pointer-events-none absolute inset-x-0 top-0 z-30 h-20 bg-gradient-to-b from-white from-[60%] via-white/60 via-[80%] to-transparent"
-      />
       {/* Named for screen readers only; a visible title read as too much. */}
       <h1 className="sr-only">{title}</h1>
 
       <CoursePanelProvider
+        planner={planner}
+        showDropAreas={showDropAreas}
         persistSession={persistSession}
         onAttach={onAttach}
         onFocusComposer={onFocusComposer}
@@ -243,197 +275,124 @@ export function Conversation({
         onPanelOpen={onCloseAnyRightPanel}
       >
         {(panel, kind) => {
-          // True exactly when `ChatColumn`'s own `side` prop below is -- the
-          // chat column is actually narrowed by an open panel (either the
-          // course-details side panel, or a right-edge one on a wide
-          // layout). Only in that case does the centered column's left edge
-          // sit close enough to x=0 to risk running under the top-left
-          // `.profile-triggers` stack (`position: fixed`, ~220px wide
-          // expanded or ~40px collapsed, up to 212px tall) -- at full width
-          // (nothing open), the centered column already starts well clear
-          // of them on its own, so adding this same reservation
-          // unconditionally only threw its normal centering off for no
-          // reason.
-          const narrowed = panel === 'side' || (rightPanelOpen && isWideLayout);
-          // The room on the left is for the top-left triggers, so it goes when they're hidden.
-          const clearTriggers = narrowed && !SKIP_INTAKE;
-          // "Your Plan" collapses the trigger stack to icon-only circles for exactly as long as
-          // it's open, reopening the moment it closes — it already competes hardest for width (the
-          // widest of the side panels), so freeing the space is worth it. No manual toggle: this is
-          // the only thing that ever collapses them. `kind` (not `panel`) is checked because the
-          // plan can also render as a bottom sheet on narrow screens, where this doesn't apply.
-          const showCollapsed = kind === 'plan';
-          // Only `md:pl-16` of clearance is needed once the pills are down to icon-only circles.
-          const triggerClearance = showCollapsed ? 'md:pl-16' : 'md:pl-60';
+          // Profile, curriculum, and progress float beside the rail; the chat makes room for them
+          // on the left the way it does for the course and plan panels on the right.
+          const leftPanel = rightPanelOpen && isWideLayout;
+          const narrowed = panel === 'side' || leftPanel;
+          const chatPadding = narrowed ? 'md:px-6' : 'md:px-12';
+          const widthVar = kind === 'plan' ? '--plan-panel-width' : '--course-panel-width';
           return (
-          <>
-            {/* Always visible whenever the conversation is on screen, regardless of whether a
-                profile exists yet — the one persistent entry point into the profile panel.
-                Hidden along with intake while developing (VITE_SKIP_INTAKE). */}
-            {!SKIP_INTAKE && (
-              <div className="profile-triggers">
-                <button
-                  ref={profileTriggerRef}
-                  type="button"
-                  onClick={onOpenProfilePanel}
-                  aria-expanded={profilePanelOpen}
-                  className={cn('profile-trigger', showCollapsed && 'profile-trigger-collapsed')}
-                >
-                  <UserRound aria-hidden="true" />
-                  <span className={showCollapsed ? 'sr-only' : undefined}>
-                    {profileName ? `${profileName}'s Profile` : 'My Profile'}
-                  </span>
-                </button>
-                {/* Three further, independent triggers (spec-3-2, spec-4-4, spec-4-5) — same
-                    `aria-expanded` pattern as "My Profile" above, each its own panel. Hidden with
-                    intake too, since they need a profile. */}
-                <button
-                  ref={curriculumTriggerRef}
-                  type="button"
-                  onClick={onOpenCurriculumPanel}
-                  aria-expanded={curriculumPanelOpen}
-                  className={cn('profile-trigger', showCollapsed && 'profile-trigger-collapsed')}
-                >
-                  <GraduationCap aria-hidden="true" />
-                  <span className={showCollapsed ? 'sr-only' : undefined}>Gettysburg Curriculum</span>
-                </button>
-                <button
-                  ref={majorTriggerRef}
-                  type="button"
-                  onClick={onOpenMajorPanel}
-                  aria-expanded={majorPanelOpen}
-                  className={cn('profile-trigger', showCollapsed && 'profile-trigger-collapsed')}
-                >
-                  <Award aria-hidden="true" />
-                  <span className={showCollapsed ? 'sr-only' : undefined}>Major Progress</span>
-                </button>
-                <button
-                  ref={minorTriggerRef}
-                  type="button"
-                  onClick={onOpenMinorPanel}
-                  aria-expanded={minorPanelOpen}
-                  className={cn('profile-trigger', showCollapsed && 'profile-trigger-collapsed')}
-                >
-                  <BookMarked aria-hidden="true" />
-                  <span className={showCollapsed ? 'sr-only' : undefined}>Minor Progress</span>
-                </button>
-              </div>
-            )}
-          {/* The course panel takes the right edge on wide screens; the chat recenters in what's left.
-              So does either right-edge panel ("My Profile"/"Gettysburg Curriculum") once open on a wide
-              layout (spec-3-2 amendment — real push-layout, not a fixed overlay floating on top).
-              Its width changes in one step, so the text rewraps once rather than every frame, and then
-              it slides from where it was to its new place alongside the panel (see useSlideOnResize). */}
-          <ChatColumn
-            side={narrowed}
-            // The plan is wider than course details, since it holds the week beside its courses.
-            widthVar={panel === 'side' ? (kind === 'plan' ? '--plan-panel-width' : '--course-panel-width') : '--profile-panel-width'}
-          >
-            <div className="chat-actions">
-              <PlanButton />
-            </div>
-            {/* pt matches the turns' scroll-mt so the first message sits exactly where later ones
-                anchor, and clear of the fade; pb leaves room for the composer floating over the bottom.
-                triggerClearance only while narrowed, reserving extra room on the LEFT only (never
-                shifting the inner max-w-3xl block right via margin -- that would push its RIGHT edge
-                right too, into whichever panel is open); unnarrowed keeps the original symmetric px,
-                centered. Smaller once the trigger pills are themselves collapsed down to icons. */}
-            <div
-              // Beside the course panel the chat is already narrow, so its side margins shrink.
-              className={cn(
-                'soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-20',
-                panel === 'side'
-                  ? (clearTriggers ? `${triggerClearance} md:pr-6` : 'md:px-6')
-                  : clearTriggers ? `${triggerClearance} md:pr-12` : 'md:px-12',
-              )}
-            >
-              {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the composer's 30px
-                  left padding, so message text lines up with the input text. Beside the course panel
-                  the inset goes, as on phones, so messages span the composer's width. */}
-              <div className={cn('mx-auto flex w-full max-w-3xl flex-col', panel !== 'side' && 'md:px-[30px]')}>
-                {/* Reached only right after the intake board saves (or a resumed upload) — every
-                    other way into this screen already has at least one turn by the time it mounts
-                    (the Welcome screen sends the student's own first message before switching here).
-                    Without this, that transition landed on a silently empty chat with no cue to type
-                    anything. Never shown once there's a real turn. Branches on `profileIncomplete`
-                    (a saved-but-not-meaningfully-complete profile counts as incomplete too, e.g. one
-                    with no major and not an Incoming Student, see App.tsx) rather than reusing the
-                    generic "answer with no profile" disclosure — there's no answer yet to attach it to. */}
-                {turnCount === 0 && (
-                  profileIncomplete ? (
-                    onCompleteProfile && (
-                      <ProfileDisclosure
-                        onComplete={onCompleteProfile}
-                        onProfileSaved={onProfileSaved}
-                        message="How can I help you with planning your courses? Ask me anything, or complete your profile for recommendations tailored to you."
-                      />
-                    )
-                  ) : (
-                    <div className="rounded-2xl border border-black/[0.06] bg-gburg-sand/50 px-4 py-3 font-ui text-[15px] leading-snug text-gburg-gray">
-                      Your profile is all set. Ask me anything — course recommendations, requirement checks, or building your schedule — to get started.
-                    </div>
-                  )
-                )}
-                {turns.map((turn, index) => (
-                  <ConversationTurn
-                    key={turn.user.id}
-                    ref={index === turnCount - 1 ? lastTurnRef : undefined}
-                    turn={turn}
-                    activity={index === turnCount - 1 ? activity : null}
-                    isLast={index === turnCount - 1}
-                    onAsk={onAsk}
-                    onEdit={onEdit}
-                    isStreaming={isStreaming}
-                    latestCourseCardKey={latestCourseCardKey}
-                    allRecommendedCourses={allRecommendedCourses}
-                    profileIncomplete={profileIncomplete}
-                    onCompleteProfile={onCompleteProfile}
-                    onProfileSaved={onProfileSaved}
-                  />
-                ))}
-
-                {!isStreaming && !error && turns.at(-1)?.user.cancelled && (
-                  <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-stone-50 px-4 py-3 text-sm text-gburg-gray">
-                    <span>This reply was interrupted. You can retry or send a new question.</span>
-                    <button type="button" onClick={onRetry} className="shrink-0 rounded-full border bg-white px-3 py-1">Try again</button>
-                  </div>
-                )}
-                {error && (
-                  <div
-                    role="alert"
-                    className="-mt-4 mb-6 flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 font-ui text-[16px] text-red-800"
-                  >
-                    <span>{error}</span>
-                    <button
-                      type="button"
-                      onClick={onRetry}
-                      className="shrink-0 rounded-full border border-red-200 bg-white px-3 py-1 font-sans text-[13px] transition-colors hover:bg-red-100"
+            <div className={cn('conversation-workspace', !showAdvisingTools && 'conversation-workspace-plan-only')}>
+              {showAdvisingTools && (
+                <nav className="conversation-tools" aria-label="Advising tools">
+                  {advisingTools.map(({ id, icon: Icon, label, ref, expanded, toggle }) => (
+                    <ActionTooltip
+                      key={id}
+                      ref={ref}
+                      label={label}
+                      side={tooltipSide}
+                      aria-label={label}
+                      aria-expanded={expanded}
+                      aria-haspopup="dialog"
+                      onClick={toggle}
+                      className="conversation-tool"
                     >
-                      Try again
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* The composer floats over the bottom of the chat, which fades out behind it. Mirrors the
-                messages container's own padding exactly (same `narrowed` gate), so the composer and the
-                messages above it share the same left edge. */}
-            <div
-              className={cn(
-                'pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-white via-white/95 to-transparent px-4 pb-5 pt-20',
-                panel === 'side'
-                  ? (clearTriggers ? `${triggerClearance} md:pr-6` : 'md:px-6')
-                  : clearTriggers ? `${triggerClearance} md:pr-12` : 'md:px-12',
+                      <Icon aria-hidden="true" />
+                    </ActionTooltip>
+                  ))}
+                </nav>
               )}
-            >
-              <div className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col gap-2">
-                <RetentionNotices chatStatus={retentionStatus} onRetryChat={onRetrySave} />
-                {composer}
+              <div
+                className="conversation-plan-action"
+                style={panel === 'side' ? { right: `calc(var(${widthVar}) + 16px)` } : undefined}
+              >
+                <PlanButton />
+              </div>
+              <div className="relative min-h-0 min-w-0">
+                <ChatColumn side={panel === 'side'} leftPanel={leftPanel} widthVar={widthVar}>
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-30 h-16 bg-gradient-to-b from-white from-[40%] to-transparent" />
+                  <div className={cn('soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-16', chatPadding)}>
+                    {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the composer's 30px
+                        left padding, so message text lines up with the input text. Beside the course panel
+                        the inset goes, as on phones, so messages span the composer's width. */}
+                    <div className={cn('mx-auto flex w-full max-w-3xl flex-col', panel !== 'side' && 'md:px-[30px]')}>
+                      {/* Reached only right after the intake board saves (or a resumed upload) — every
+                          other way into this screen already has at least one turn by the time it mounts
+                          (the Welcome screen sends the student's own first message before switching here).
+                          Without this, that transition landed on a silently empty chat with no cue to type
+                          anything. Never shown once there's a real turn. Branches on `profileIncomplete`
+                          (a saved-but-not-meaningfully-complete profile counts as incomplete too, e.g. one
+                          with no major and not an Incoming Student, see App.tsx) rather than reusing the
+                          generic "answer with no profile" disclosure — there's no answer yet to attach it to. */}
+                      {turnCount === 0 && (
+                        profileIncomplete ? (
+                          onCompleteProfile && (
+                            <ProfileDisclosure
+                              onComplete={onCompleteProfile}
+                              message="Ask me anything about courses or planning your semester, or set up your profile for tailored recommendations."
+                            />
+                          )
+                        ) : (
+                          <div className="rounded-2xl border border-black/[0.06] bg-gburg-sand/50 px-4 py-3 font-ui text-[15px] leading-snug text-gburg-gray">
+                            Your profile is all set. Ask me anything — course recommendations, requirement checks, or building your schedule — to get started.
+                          </div>
+                        )
+                      )}
+                      {turns.map((turn, index) => (
+                        <ConversationTurn
+                          key={turn.user.id}
+                          ref={index === turnCount - 1 ? lastTurnRef : undefined}
+                          turn={turn}
+                          activity={index === turnCount - 1 ? activity : null}
+                          isLast={index === turnCount - 1}
+                          onAsk={onAsk}
+                          onEdit={onEdit}
+                          isStreaming={isStreaming}
+                          latestCourseCardKey={latestCourseCardKey}
+                          allRecommendedCourses={allRecommendedCourses}
+                          profileIncomplete={profileIncomplete}
+                          onCompleteProfile={onCompleteProfile}
+                        />
+                      ))}
+
+                      {!isStreaming && !error && turns.at(-1)?.user.cancelled && (
+                        <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-stone-50 px-4 py-3 text-sm text-gburg-gray">
+                          <span>This reply was interrupted. You can retry or send a new question.</span>
+                          <button type="button" onClick={onRetry} className="shrink-0 rounded-full border bg-white px-3 py-1">Try again</button>
+                        </div>
+                      )}
+                      {error && (
+                        <div
+                          role="alert"
+                          className="-mt-4 mb-6 flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 font-ui text-[16px] text-red-800"
+                        >
+                          <span>{error}</span>
+                          <button
+                            type="button"
+                            onClick={onRetry}
+                            className="shrink-0 rounded-full border border-red-200 bg-white px-3 py-1 font-sans text-[13px] transition-colors hover:bg-red-100"
+                          >
+                            Try again
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div
+                    className={cn(
+                      'pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-white via-white/95 to-transparent px-4 pb-5 pt-20',
+                      chatPadding,
+                    )}
+                  >
+                    <div className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col gap-2">
+                      <RetentionNotices chatStatus={retentionStatus} onRetryChat={onRetrySave} />
+                      {composer}
+                    </div>
+                  </div>
+                </ChatColumn>
               </div>
             </div>
-          </ChatColumn>
-          </>
           );
         }}
       </CoursePanelProvider>
@@ -504,56 +463,48 @@ export function Conversation({
 }
 
 /**
- * The chat's area, which gives up the right edge to whichever panel is open. Its width changes in
- * one step; to move with the panel instead of jumping, it then slides from its old center to its
- * new one with the panel's timing. Only a transform animates, so nothing rewraps mid-slide.
+ * The chat's area, which gives up the right edge to the course or plan panel and the left edge to
+ * an advising panel. Its size changes in one step; to move with the panel instead of jumping, it
+ * then slides from its old center to its new one with the panel's timing. Only a transform
+ * animates, so nothing rewraps mid-slide.
  */
 function ChatColumn({
   side,
+  leftPanel = false,
   widthVar = '--course-panel-width',
   children,
 }: {
   side: boolean;
-  /** Which CSS width variable to narrow by — the course panel (400–800px), the plan (wider, for
-   * its week), and the profile/curriculum panel (380–480px) are different widths, so the caller
-   * must say which one is actually open. */
-  widthVar?: '--course-panel-width' | '--plan-panel-width' | '--profile-panel-width';
+  /** An advising panel is floating beside the rail; leave its width plus the gap on each side. */
+  leftPanel?: boolean;
+  /** Which CSS width variable to narrow by — the course panel (400–800px) and the plan (wider,
+   * for its week) are different widths, so the caller must say which one is actually open. */
+  widthVar?: '--course-panel-width' | '--plan-panel-width';
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const widthRef = useRef<number | null>(null);
+  const centerRef = useRef<number | null>(null);
 
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const width = element.getBoundingClientRect().width;
-    const previous = widthRef.current;
-    widthRef.current = width;
-    if (previous === null || previous === width || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const { left, width } = element.getBoundingClientRect();
+    const center = left + width / 2;
+    const previous = centerRef.current;
+    centerRef.current = center;
+    if (previous === null || previous === center || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timing = { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
-    // Centered content moves by half the change in width.
-    element.animate([{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }], timing);
-    // The top-right buttons hug the right edge, which moves by the whole change, so they get the
-    // other half on top: they glide with the panel's edge instead of jumping under it.
-    element.querySelector<HTMLElement>('.chat-actions')?.animate(
-      [{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }],
-      timing,
-    );
-    // While moving, the column is a layer of its own, so the buttons' z-index can't lift them over
-    // the panel sliding in, and its edge would cover them for a frame. Opening, the column sits just
-    // left of the panel, so it's raised for the slide; closing, it isn't, as its composer fade spans
-    // the panel's way out.
-    if (previous > width) {
-      element.style.zIndex = '55';
-      window.setTimeout(() => { element.style.zIndex = ''; }, timing.duration);
-    }
-  }, [side, widthVar]);
+    element.animate([{ transform: `translateX(${previous - center}px)` }, { transform: 'none' }], timing);
+  }, [side, leftPanel, widthVar]);
 
   return (
     <div
       ref={ref}
-      className="absolute inset-y-0 left-0"
-      style={{ right: side ? `var(${widthVar})` : 0 }}
+      className="absolute inset-y-0"
+      style={{
+        left: leftPanel ? 'calc(var(--profile-panel-width) + 16px)' : 0,
+        right: side ? `var(${widthVar})` : 0,
+      }}
     >
       {children}
     </div>

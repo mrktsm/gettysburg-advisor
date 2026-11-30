@@ -30,7 +30,7 @@ function renderCard(overrides: Partial<CourseCardData> = {}, slot: Slot | null =
   return { onSetSlot };
 }
 
-describe('CourseCard add-to-plan eligibility gating (FR-48)', () => {
+describe('CourseCard draft planning and prerequisites', () => {
   it('is clickable and labeled "Add" when eligible', () => {
     const { onSetSlot } = renderCard({ eligible: true });
     const button = screen.getByRole('button', { name: 'Add CS 216 to plan' });
@@ -40,32 +40,19 @@ describe('CourseCard add-to-plan eligibility gating (FR-48)', () => {
     expect(onSetSlot).toHaveBeenCalledWith('week');
   });
 
-  it('is disabled and names the reason when not eligible', () => {
-    const { onSetSlot } = renderCard({ eligible: false, ineligible_reason: 'CS 111 not yet completed.' });
-    const button = screen.getByRole('button', { name: 'CS 216: not eligible — CS 111 not yet completed.' });
-    expect(button.hasAttribute('disabled')).toBe(true);
+  it('lets students plan a course with prerequisites and shows the catalog requirement', () => {
+    const { onSetSlot } = renderCard({ eligible: false, ineligible_reason: 'CS 112 not yet completed', prerequisites: 'CS 112 with a C- or better.' });
+    expect(screen.getByText('Prerequisites: CS 112 with a C- or better.')).toBeTruthy();
+    expect(screen.queryByText(/not yet completed/)).toBeNull();
+    const button = screen.getByRole('button', { name: 'Add CS 216 to plan' });
+    expect(button.hasAttribute('disabled')).toBe(false);
     fireEvent.click(button);
-    expect(onSetSlot).not.toHaveBeenCalled();
+    expect(onSetSlot).toHaveBeenCalledWith('week');
   });
 
-  it('falls back to a generic reason when the server gave none', () => {
+  it('points to the catalog if the prerequisite text is unavailable', () => {
     renderCard({ eligible: false });
-    expect(screen.getByRole('button', { name: 'CS 216: not eligible — prerequisites not met' })).toBeTruthy();
-  });
-
-  it('shows a visible warning line naming the missing prerequisite', () => {
-    renderCard({ eligible: false, ineligible_reason: 'CS 111 not yet completed.' });
-    expect(screen.getByRole('status').textContent).toBe("You haven't met this course's prerequisite: CS 111 not yet completed.");
-  });
-
-  it('falls back to a generic warning line when the server gave no reason', () => {
-    renderCard({ eligible: false });
-    expect(screen.getByRole('status').textContent).toBe("You haven't met this course's prerequisite.");
-  });
-
-  it('shows no warning line when eligible', () => {
-    renderCard({ eligible: true });
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByText('Check the catalog for prerequisites.')).toBeTruthy();
   });
 
   it('removing an already-saved course stays available even if it is no longer eligible', () => {
@@ -77,31 +64,45 @@ describe('CourseCard add-to-plan eligibility gating (FR-48)', () => {
   });
 });
 
-describe('CourseCard plan and alternative buttons', () => {
-  it('offers an alternative button next to the plan button', () => {
+describe('CourseCard quick add', () => {
+  it('offers icon-only plan and alternative actions', () => {
     const { onSetSlot } = renderCard();
-    fireEvent.click(screen.getByRole('button', { name: 'Add CS 216 as an alternative' }));
+    const add = screen.getByRole('button', { name: 'Add CS 216 to plan' });
+    const alternative = screen.getByRole('button', { name: 'Add CS 216 as an alternative' });
+    for (const button of [add, alternative]) {
+      expect(button.textContent).toBe('');
+      expect(button.querySelector('svg')).not.toBeNull();
+    }
+    fireEvent.click(alternative);
     expect(onSetSlot).toHaveBeenCalledWith('alternative');
   });
 
-  it('shows a course on the week as in the plan, and offers to move it to the alternatives', () => {
-    const { onSetSlot } = renderCard({}, 'week');
-    expect(screen.getByRole('button', { name: 'Remove CS 216 from plan' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Move CS 216 to alternatives' }).getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(screen.getByRole('button', { name: 'Move CS 216 to alternatives' }));
-    expect(onSetSlot).toHaveBeenCalledWith('alternative');
-  });
-
-  it('shows an alternative as saved, and offers to move it to the plan', () => {
+  it('lets a saved alternative be removed directly from the card', () => {
     const { onSetSlot } = renderCard({}, 'alternative');
-    expect(screen.getByRole('button', { name: 'Remove CS 216 from alternatives' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: 'Move CS 216 to plan' }));
-    expect(onSetSlot).toHaveBeenCalledWith('week');
+    const alternative = screen.getByRole('button', { name: 'Remove CS 216 from alternatives' });
+    expect(alternative.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(alternative);
+    expect(onSetSlot).toHaveBeenCalledWith('alternative');
   });
 
-  it('disables the alternative button too when the student is not eligible', () => {
-    renderCard({ eligible: false, ineligible_reason: 'CS 111 not yet completed.' });
-    const button = screen.getByRole('button', { name: 'CS 216 as an alternative: not eligible — CS 111 not yet completed.' });
-    expect(button.hasAttribute('disabled')).toBe(true);
+  it('lets students save a course as an alternative when prerequisites are flagged', () => {
+    const { onSetSlot } = renderCard({ eligible: false });
+    const alternative = screen.getByRole('button', { name: 'Add CS 216 as an alternative' });
+    expect(alternative.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(alternative);
+    expect(onSetSlot).toHaveBeenCalledWith('alternative');
+  });
+
+  it('shows a course on the week as already in the plan', () => {
+    renderCard({}, 'week');
+    expect(screen.getByRole('button', { name: 'Remove CS 216 from plan' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('moves a course from alternatives to the week through the quick action', () => {
+    const { onSetSlot } = renderCard({}, 'alternative');
+    const button = screen.getByRole('button', { name: 'Move CS 216 to plan' });
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(button);
+    expect(onSetSlot).toHaveBeenCalledWith('week');
   });
 });

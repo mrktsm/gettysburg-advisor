@@ -24,6 +24,15 @@ function reply(content: string, courses = [course], term?: string) {
 }
 
 describe('course references in assistant markdown', () => {
+  it('keeps Wikipedia citations and course details links in the same reply', () => {
+    render(reply('[Hash table](https://en.wikipedia.org/wiki/Hash_table) is covered in CS 216.'));
+    const citation = screen.getByRole('link', { name: 'Wikipedia' });
+    expect(citation.getAttribute('href')).toBe('https://en.wikipedia.org/wiki/Hash_table');
+    const reference = screen.getByRole('button', { name: 'View details for CS 216' });
+    fireEvent.click(reference);
+    expect(open).toHaveBeenCalledWith(course, [course], reference);
+  });
+
   it('displays the existing course details dialog when a student clicks a reference', async () => {
     render(<CoursePanelProvider onAttach={() => {}} onFocusComposer={() => {}} closeKey={0}>
       {() => <StreamedText content="- CS 216" courses={[course]} />}

@@ -1,4 +1,12 @@
-import type { ToolCall } from '../types';
+import type { ActivityTrace, ToolCall } from '../types';
+
+/** Tools that read or edit the student's planner. A reply that uses one gets the activity accordion. */
+export const PLANNER_TOOLS = new Set(['get_plan', 'add_to_plan', 'move_in_plan', 'remove_from_plan', 'choose_plan_section']);
+
+/** The trace worth showing as an accordion: every step of the reply, once any of them touches the planner. */
+export function plannerTrace(trace: ActivityTrace | undefined): ActivityTrace | undefined {
+  return trace?.steps.some((step) => PLANNER_TOOLS.has(step.name)) ? trace : undefined;
+}
 
 /** Longest argument we'll put in a label, so a stray long string can't run off the line. */
 const MAX_ARGUMENT_LENGTH = 40;
@@ -44,6 +52,18 @@ export function activityLabel(tool: ToolCall | null): string {
   if (tool.name === 'search_knowledge') return 'Reading the catalog';
 
   if (tool.name === 'show_courses') return 'Making your list';
+
+  if (tool.name === 'check_schedule') return 'Checking for time conflicts';
+  if (tool.name === 'get_plan') return 'Checking your plan';
+  if (tool.name === 'add_to_plan') {
+    const code = argument(tool, 'code');
+    return code ? `Adding ${code} to your plan` : 'Adding to your plan';
+  }
+  if (tool.name === 'move_in_plan') return tool.arguments.slot === 'alternative' ? 'Moving to alternatives' : 'Adding to your week';
+  if (tool.name === 'remove_from_plan') return 'Removing from your plan';
+  if (tool.name === 'choose_plan_section') return 'Changing your section';
+  if (tool.name === 'show_plan' || tool.name === 'show_plan_course') return 'Opening your planner';
+  if (tool.name === 'hide_plan') return 'Closing your planner';
 
   return THINKING;
 }

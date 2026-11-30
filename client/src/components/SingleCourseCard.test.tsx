@@ -8,8 +8,8 @@ import type { CourseCardData } from '../types/course';
 afterEach(cleanup);
 
 const mockPanel: CoursePanelState = {
-  openId: null, saved: [], plan: [], planOpen: false, planTerm: null, planOutcomes: {},
-  showPlanTerm: () => {}, open: () => {}, close: () => {}, toggleSave: () => {}, setCourseSlot: () => {}, togglePlan: () => {},
+  openId: null, plan: [], planOpen: false, planTerm: null, planOutcomes: {},
+  showPlanTerm: () => {}, open: () => {}, close: () => {}, setCourseSlot: () => {}, togglePlan: () => {},
   removeFromPlan: () => {}, chooseSection: () => {}, moveInPlan: () => {},
 };
 
@@ -27,6 +27,7 @@ describe('SingleCourseCard (FR-46/47)', () => {
     );
     expect(screen.getByText('Data Structures')).toBeTruthy();
     expect(screen.queryByText(/Recommended/)).toBeNull();
-    expect(screen.queryByText('Suggest more courses')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
+    expect(screen.getByRole('list').classList.contains('course-list-scroll')).toBe(false);
   });
 });

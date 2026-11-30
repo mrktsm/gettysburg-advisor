@@ -109,9 +109,9 @@ class AddToPlanEligibilityTests(CourseListFixture, unittest.TestCase):
 class RemoveFromPlanToolTests(CourseListFixture, unittest.TestCase):
     def test_dispatch_and_split_produces_a_plan_removed_event(self):
         result = execute_tool("remove_from_plan", {"term": "fall", "codes": ["ECON 103"]}, db_path=self.db)
-        self.assertEqual(result["removed"], [{"id": "010-ECON 103", "code": "ECON 103"}])
+        self.assertEqual(result["removed"], [{"id": "010-ECON 103-Fall 2026", "code": "ECON 103"}])
         summary, event = split_display("remove_from_plan", result)
-        self.assertEqual(event, {"type": "plan_removed", "courses": [{"id": "010-ECON 103", "code": "ECON 103"}]})
+        self.assertEqual(event, {"type": "plan_removed", "courses": [{"id": "010-ECON 103-Fall 2026", "code": "ECON 103"}]})
         self.assertEqual(summary["removed"], ["ECON 103"])
 
     def test_id_matches_the_same_card_id_format_show_courses_uses(self):
