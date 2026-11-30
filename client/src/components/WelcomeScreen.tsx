@@ -117,12 +117,12 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.985, filter: 'blur(7px)' }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-      className="soft-scroll absolute inset-0 overflow-y-auto pt-2 md:p-8"
+      className="soft-scroll absolute inset-0 overflow-y-auto"
     >
       <div className="relative isolate flex min-h-full flex-col bg-white pb-10 md:px-10">
         {/* Setting up a profile is optional, so it waits quietly in the corner instead of
             competing with the question box. */}
-        <div className="animate-hero-fade absolute right-4 top-3 z-30 flex flex-col items-end gap-1 [animation-delay:300ms] md:right-0 md:top-0">
+        <div className="animate-hero-fade absolute right-4 top-4 z-30 flex flex-col items-end gap-1 [animation-delay:300ms]">
           <div className="flex items-center gap-2">
             <input
               ref={fileInputRef}
@@ -172,7 +172,7 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
           </div>
         )}
 
-        <div className="flex flex-1 flex-col items-center justify-center pt-24 md:pt-28">
+        <div className="flex flex-1 flex-col items-center justify-center pt-[104px] md:pt-36">
           {/* On phones the photo runs edge to edge; only the text keeps a 32px margin. */}
           <div className="mb-[60px] flex w-full max-w-[688px] flex-col items-center gap-3 px-8 text-center md:mb-12 md:gap-4 md:px-0">
             {/* Both lines stay unbroken on phones. The shorter mobile subtitle gives
@@ -186,7 +186,10 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
             </p>
           </div>
 
-          <div className="relative w-full max-w-[688px]">
+          {/* On wide screens the photo takes a little over half the window, as on America.gov, so
+              it runs past the bottom of the first screen: the question box and the top of the
+              photo are what you see, and its lower corners and the controls wait for a scroll. */}
+          <div className="relative w-full max-w-[688px] lg:max-w-[min(56vw,920px)]">
             <div className="animate-hero-fade absolute inset-x-3 top-3 z-20 [animation-delay:400ms]">
               {renderComposer(scene.example)}
             </div>

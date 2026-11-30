@@ -119,9 +119,11 @@ export function CoursePopover({ anchor, clearBottom = EDGE, labelledBy, onClose,
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.16, ease: EASE }}
-      className={cn('plan-pop soft-scroll', !anchor && 'plan-pop-centered')}
+      className={cn('plan-pop soft-scroll scroll-fade-overlay', !anchor && 'plan-pop-centered')}
       style={{ left: place?.left ?? 0, top: place?.top ?? 0, width: place?.width, maxHeight: `calc(100dvh - ${EDGE + clearBottom}px)`, visibility: place ? 'visible' : 'hidden' }}
     >
+      {/* Fades the top edge once the card scrolls (lib/scrollFades.ts); the actions row carries the bottom one. */}
+      <div aria-hidden="true" className="scroll-fade-edge" />
       {children}
     </motion.div>
     </>,

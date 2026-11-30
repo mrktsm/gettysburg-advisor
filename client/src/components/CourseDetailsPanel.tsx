@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { AlignLeft, Ban, Check, ChevronLeft, ChevronRight, Clock, GraduationCap, ListChecks, ListEnd, Plus, Sparkles, X } from 'lucide-react';
+import { AlignLeft, Ban, Check, ChevronLeft, ChevronRight, Clock, GraduationCap, ListChecks, ListEnd, MessageCircle, Plus, Sparkles, X } from 'lucide-react';
 import { courseListingId, type CourseCardData, type CourseRef } from '../types/course';
 import type { PlanRemoval } from '../types';
 import { cn } from '../lib/utils';
@@ -10,6 +10,7 @@ import { previewPlan } from '../chat/coursePreview';
 import { isPlanPreview } from '../chat/preview';
 import { usePlanner, type PlannerController } from '../chat/usePlanner';
 import { GettysburgLogo } from './GettysburgLogo';
+import { ActionTooltip } from './ActionTooltip';
 import { PlanPanel } from './PlanPanel';
 import { CourseInfo } from './CourseInfo';
 import { CoursePopover } from './CoursePopover';
@@ -327,7 +328,16 @@ type DetailsProps = {
   onAskAbout: () => void;
 };
 
-function CourseDetailsActions({ course, onAskAbout }: { course: CourseCardData; onAskAbout: () => void }) {
+/** Asking the advisor about a course: a quiet icon beside the close button, out of the plan actions' way. */
+function AskAboutButton({ onAskAbout }: { onAskAbout: () => void }) {
+  return (
+    <ActionTooltip label="Ask about this course" aria-label="Ask about this course" onClick={onAskAbout} className="course-panel-close">
+      <MessageCircle aria-hidden="true" />
+    </ActionTooltip>
+  );
+}
+
+function CourseDetailsActions({ course }: { course: CourseCardData }) {
   const { plan, setCourseSlot } = useCoursePanel();
   const slot = plan.find((entry) => entry.course.id === course.id)?.slot;
   const inPlan = slot === 'week';
@@ -354,9 +364,6 @@ function CourseDetailsActions({ course, onAskAbout }: { course: CourseCardData; 
       >
         {isAlternative ? <ListChecks aria-hidden="true" /> : <ListEnd aria-hidden="true" />}
         {isAlternative ? 'Alternative' : inPlan ? 'Move to alternatives' : 'Add as alternative'}
-      </button>
-      <button type="button" onClick={onAskAbout} className="course-row-link">
-        Ask about this course
       </button>
     </>
   );
@@ -429,18 +436,19 @@ function CourseDetails({ course, position, onStep, layout, onClose, onAskAbout }
               </button>
             </>
           )}
+          <AskAboutButton onAskAbout={onAskAbout} />
           <button ref={closeRef} type="button" aria-label="Close course details" onClick={onClose} className="course-panel-close">
             <X aria-hidden="true" />
           </button>
         </div>
       </header>
 
-      <div ref={bodyRef} className="course-panel-body soft-scroll">
+      <div ref={bodyRef} className="course-panel-body soft-scroll scroll-fade">
         <CourseInfo course={course} />
       </div>
 
       <footer className="course-panel-actions">
-        <CourseDetailsActions course={course} onAskAbout={onAskAbout} />
+        <CourseDetailsActions course={course} />
       </footer>
     </>
   );
@@ -550,6 +558,7 @@ function CourseDetailsCard({ course, anchor, onClose, onAskAbout }: CardProps) {
   return (
     <CoursePopover anchor={anchor} clearBottom={COMPOSER_ROOM} labelledBy={`course-pop-${course.id}`} onClose={onClose}>
       <div className="plan-pop-tools">
+        <AskAboutButton onAskAbout={onAskAbout} />
         <button type="button" title="Close" aria-label="Close course details" onClick={onClose} className="course-panel-close">
           <X aria-hidden="true" />
         </button>
@@ -600,7 +609,7 @@ function CourseDetailsCard({ course, anchor, onClose, onAskAbout }: CardProps) {
       </ul>
 
       <div className="plan-pop-actions">
-        <CourseDetailsActions course={course} onAskAbout={onAskAbout} />
+        <CourseDetailsActions course={course} />
       </div>
     </CoursePopover>
   );

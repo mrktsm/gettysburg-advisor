@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import {
   ArrowLeftRight,
   BookOpen,
+  CalendarClock,
   CalendarDays,
   CalendarPlus,
   ChevronDown,
@@ -104,6 +105,8 @@ function finishedLabel(step: ActivityStep): string {
       return 'Read the catalog';
     case 'show_courses':
       return 'Made your list';
+    case 'check_schedule':
+      return 'Checked for time conflicts';
     case 'choose_plan_section': {
       const section = sectionLetter(step);
       if (code && section) return `Change ${code} to section ${section}`;
@@ -133,8 +136,11 @@ function toAlternatives(step: ActivityStep) {
   return typeof step.result === 'string' && /\balternatives?\b/i.test(step.result);
 }
 
+/** Tools that change the plan. */
+const EDIT_TOOLS = new Set(['add_to_plan', 'move_in_plan', 'remove_from_plan', 'choose_plan_section']);
+
 /** Read-only steps that can repeat many times in a row; edits always keep a row each. */
-const MERGEABLE = new Set(['get_plan', 'lookup_course', 'lookup_term', 'search_courses', 'search_knowledge', 'show_courses']);
+const MERGEABLE = new Set(['get_plan', 'lookup_course', 'lookup_term', 'search_courses', 'search_knowledge', 'show_courses', 'check_schedule']);
 
 type Row = { step: ActivityStep; label: string; key: string };
 
@@ -185,6 +191,8 @@ function iconFor(step: ActivityStep) {
       return BookOpen;
     case 'show_courses':
       return List;
+    case 'check_schedule':
+      return CalendarClock;
     case 'choose_plan_section':
       return ArrowLeftRight;
     // The planner's own marks: the calendar for the week, the list for alternatives, the bin for removing.
@@ -249,6 +257,14 @@ export function ActivityTree({ trace, isRunning, cancelled }: ActivityTreeProps)
     );
   }
 
+  // A finished reply whose whole trace is one look ("Checked your plan") leaves nothing behind, like
+  // any other answer: a dropdown that opens onto its own title says nothing. Anything with more to
+  // show keeps its collapsed line and chevron — several steps, any change to the plan, or a
+  // reply that didn't finish.
+  const rows = rowsFor(steps);
+  const interrupted = cancelled || trace.outcome === 'stopped' || trace.outcome === 'error' || steps.some((step) => step.status === 'error' || step.status === 'stopped');
+  if (!isRunning && !interrupted && rows.length <= 1 && !steps.some((step) => EDIT_TOOLS.has(step.name))) return null;
+
   const expanded = choice ?? isRunning;
 
   return (
@@ -281,7 +297,7 @@ export function ActivityTree({ trace, isRunning, cancelled }: ActivityTreeProps)
       >
         <div className="activity-tree-clip">
           <ul className="activity-tree-steps">
-            {rowsFor(steps).map(({ step, label, key }) => {
+            {rows.map(({ step, label, key }) => {
               const Icon = iconFor(step);
               const applied = Boolean(successText(step));
               // A call that stopped or failed looks exactly like one that worked without this.

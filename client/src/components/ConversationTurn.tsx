@@ -3,7 +3,6 @@ import { CornerDownRight } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { Turn } from '../types';
 import type { CourseCardData } from '../types/course';
-import type { Profile } from '../session/intake';
 import { ActivityLine } from './ActivityLine';
 import { StreamedText } from './StreamedText';
 import { CourseRecommendations } from './CourseRecommendations';
@@ -44,21 +43,18 @@ type ConversationTurnProps = {
    * disclosure + "Complete your profile" action under the latest turn. */
   profileIncomplete?: boolean;
   onCompleteProfile?: () => void;
-  /** Forwarded straight to `ProfileDisclosure`'s own upload button — see
-   * `Conversation.tsx`'s own prop of the same name. */
-  onProfileSaved?: (profile: Profile) => void;
   ref?: Ref<HTMLElement>;
 };
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
-export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStreaming, latestCourseCardKey, allRecommendedCourses, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
+export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStreaming, latestCourseCardKey, allRecommendedCourses, profileIncomplete, onCompleteProfile, ref }: ConversationTurnProps) {
   const courses = turn.assistant?.parts?.flatMap((part) => 'courses' in part && part.type !== 'plan_removed' ? part.courses : []) ?? [];
   let term = lastCourseTerm(turn.user.content) ?? turn.user.about?.term ?? courses[0]?.term;
   // Only under the latest turn, and only once it has actual reply content —
   // never the instant streaming starts, before any parts exist yet.
   const trace = plannerTrace(turn.assistant?.activity);
   const hasReplyContent = Boolean(turn.assistant?.parts?.length);
-  const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile && onProfileSaved;
+  const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile;
   return (
     <section ref={ref} className={cn('scroll-mt-16 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
       {!turn.user.silent && turn.user.about && (
@@ -110,7 +106,7 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStre
         </div>
       )}
 
-      {showDisclosure && <ProfileDisclosure onComplete={onCompleteProfile!} onProfileSaved={onProfileSaved!} />}
+      {showDisclosure && <ProfileDisclosure onComplete={onCompleteProfile!} />}
     </section>
   );
 }

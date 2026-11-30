@@ -199,7 +199,7 @@ export function PlanPanel({ layout, showDropAreas = false, focusCourseId, focusR
         )}
       </div>
 
-      <section aria-labelledby="plan-week-label" className="plan-list soft-scroll">
+      <section aria-labelledby="plan-week-label" className="plan-list soft-scroll scroll-fade">
         <div data-drop="week" className={cn('plan-drop', dragged?.slot === 'alternative' && 'plan-drop-ready', dragged?.slot === 'alternative' && dragTo === 'week' && 'plan-drop-on')}>
         <h3 id="plan-week-label" className="plan-pane-label">
           Your week

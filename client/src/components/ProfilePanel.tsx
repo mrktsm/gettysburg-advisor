@@ -597,7 +597,7 @@ export function ProfilePanel({
         </button>
       </header>
 
-      <div className="profile-panel-body soft-scroll">
+      <div className="profile-panel-body soft-scroll scroll-fade">
         {catalogs === null && !error && (
           <p className="font-ui text-[15px] text-gburg-gray">Loading your profile…</p>
         )}

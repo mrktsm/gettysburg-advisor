@@ -47,7 +47,7 @@ export function CourseRecommendations({ courses, onAsk }: CourseRecommendationsP
       <ul
         id={listId}
         ref={listRef}
-        className={scrollable ? 'course-list-scroll' : undefined}
+        className={scrollable ? 'course-list-scroll scroll-fade' : undefined}
         aria-label={expanded ? 'All recommended courses' : undefined}
         tabIndex={scrollable ? 0 : undefined}
       >

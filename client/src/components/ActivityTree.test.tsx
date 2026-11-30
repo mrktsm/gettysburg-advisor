@@ -70,3 +70,24 @@ it('keeps a repeating lookup on one row while the next one runs, so rows do not 
   render(<ActivityTree trace={live} isRunning />);
   expect(screen.getAllByRole('listitem')).toHaveLength(2);
 });
+
+it('leaves nothing behind once a reply whose only step read the plan has finished', () => {
+  const read: ActivityTrace = { startedAt: 1, steps: [{ id: 'read', name: 'get_plan', arguments: {}, status: 'running' }] };
+  const { container, rerender } = render(<ActivityTree trace={read} isRunning />);
+  expect(screen.getByText('Updating your plan')).toBeTruthy();
+  const done: ActivityTrace = { ...read, outcome: 'done', steps: [{ ...read.steps[0], status: 'done' }] };
+  rerender(<ActivityTree trace={done} isRunning={false} />);
+  expect(container.innerHTML).toBe('');
+});
+
+it('keeps the collapsed dropdown for a finished reply that looked into several things without changing the plan', () => {
+  const busy: ActivityTrace = { startedAt: 1, outcome: 'done', steps: [
+    { id: 'p', name: 'get_plan', arguments: {}, status: 'done' },
+    { id: 's', name: 'search_courses', arguments: {}, status: 'done' },
+    { id: 'l', name: 'lookup_course', arguments: { code: 'CS 216' }, status: 'done' },
+  ] };
+  render(<ActivityTree trace={busy} isRunning={false} />);
+  expect(screen.getByRole('button').getAttribute('aria-expanded')).toBe('false');
+  fireEvent.click(screen.getByRole('button'));
+  expect(screen.getAllByRole('listitem')).toHaveLength(3);
+});

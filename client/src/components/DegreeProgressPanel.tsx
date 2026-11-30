@@ -271,7 +271,7 @@ export function DegreeProgressPanel({
         </button>
       </header>
 
-      <div className="profile-panel-body soft-scroll">
+      <div className="profile-panel-body soft-scroll scroll-fade">
         {/* Not enabled (no profile yet) means nothing is ever fetched, so say why instead of
             showing a "Loading…" that never ends. */}
         {!enabled && (

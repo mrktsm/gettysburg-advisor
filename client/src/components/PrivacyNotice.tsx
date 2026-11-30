@@ -11,12 +11,13 @@ type GateProps = {
 
 /**
  * Starts this tab's anonymous session (`POST /sessions`) and blocks the app
- * behind a privacy notice until it's acknowledged — shown again for every
- * fresh session, including right after a `410 Gone` clears a stale one.
+ * behind a privacy notice until it's acknowledged. The acknowledgement is
+ * remembered for the browser (see tokenStorage), so the notice shows once,
+ * not again for each new tab or after a `410 Gone` starts a fresh session.
  *
  * Blocked whenever NOT (session ready AND acknowledged): during the initial
- * `POST /sessions` round trip, while the notice itself is up, and again
- * right after a 410-triggered restart.
+ * `POST /sessions` round trip (and a 410-triggered restart), and while the
+ * notice itself is up.
  */
 export function PrivacyGate({ enabled, children }: GateProps) {
   const [sessionReady, setSessionReady] = useState(false);
