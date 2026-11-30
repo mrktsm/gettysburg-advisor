@@ -3,6 +3,7 @@ import { cn } from '../lib/utils';
 import type { Turn } from '../types';
 import { ActivityLine } from './ActivityLine';
 import { StreamedText } from './StreamedText';
+import { CourseRecommendations } from './CourseRecommendations';
 
 type ConversationTurnProps = {
   turn: Turn;
@@ -16,18 +17,19 @@ type ConversationTurnProps = {
    * scroll past the last message.
    */
   isLast: boolean;
+  onAsk: (text: string) => void;
   ref?: Ref<HTMLElement>;
 };
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
-export function ConversationTurn({ turn, activity, isLast, ref }: ConversationTurnProps) {
+export function ConversationTurn({ turn, activity, isLast, onAsk, ref }: ConversationTurnProps) {
   const waiting = Boolean(activity) && !turn.assistant?.content;
 
   return (
     <section ref={ref} className={cn('scroll-mt-20 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
       <div className="flex justify-end">
-        {/* Helvetica at 17/20px has the same x-height as the Mrs Eaves reply at 21/25px. */}
-        <div className="animate-rise-in max-w-[80%] break-words rounded-[32px] bg-gburg-blue/[0.05] px-5 py-3.5 font-ui text-[17px] leading-[1.45] tracking-[-0.01em] text-gburg-ink [overflow-wrap:anywhere] md:text-[20px]">
+        {/* DM Sans keeps student messages distinct from the serif advisor reply. */}
+        <div className="animate-rise-in max-w-[80%] break-words rounded-[32px] bg-gburg-blue/[0.05] px-5 py-3.5 font-ui text-[17px] leading-[1.45] tracking-[-0.01em] text-gburg-ink [overflow-wrap:anywhere] md:text-[18px]">
           {turn.user.content}
         </div>
       </div>
@@ -43,6 +45,7 @@ export function ConversationTurn({ turn, activity, isLast, ref }: ConversationTu
           <StreamedText content={turn.assistant.content} />
         </div>
       )}
+      {turn.assistant?.courses && <CourseRecommendations courses={turn.assistant.courses} onAsk={onAsk} />}
     </section>
   );
 }

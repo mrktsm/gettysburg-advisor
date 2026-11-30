@@ -63,14 +63,17 @@ export function Composer({
       onClick={() => textareaRef.current?.focus()}
       transition={{ layout: { type: 'spring', stiffness: 230, damping: 26, mass: 0.9 } }}
       className={cn(
-        // The welcome pill: 2px dark outline, soft drop shadow, 96px tall on the welcome photo.
-        'flex w-full cursor-text items-end gap-2 rounded-[40px] border-2 border-gburg-ink bg-white shadow-[0_10px_20px_rgba(1,14,36,0.08)]',
+        // A hairline and soft lift instead of an outline, the same as the course list, with a navy ring while typing.
+        'flex w-full cursor-text items-end gap-2 rounded-[40px] bg-white transition-shadow',
+        'shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_rgb(0_0_0/0.04),0_16px_40px_-12px_rgb(0_0_0/0.14)]',
+        'focus-within:shadow-[0_0_0_2px_rgb(4_51_113/0.55),0_2px_6px_rgb(0_0_0/0.04),0_16px_40px_-12px_rgb(0_0_0/0.14)]',
         isHero
-          ? // On phones the text gets its own row and the button drops below it.
-            // Phone sizes: 32px corners, 12px padding, 40px button.
-            'rounded-[32px] p-3 pl-5 max-md:flex-col max-md:items-stretch max-md:gap-1 md:rounded-[48px] md:p-[22px] md:pl-10'
-          : // Shorter when docked. pl-7 + the 2px border is the inset message text lines up with (see Conversation).
-            'p-4 pl-7',
+          ? // On the welcome photo the ring is a little firmer, so the pill keeps a defined edge.
+            // On phones the text gets its own row and the button drops below it.
+            // Phone sizes: 32px corners, 14px padding, 40px button.
+            'shadow-[0_0_0_1.5px_rgb(34_34_34/0.18),0_2px_6px_rgb(0_0_0/0.04),0_16px_40px_-12px_rgb(0_0_0/0.14)] rounded-[32px] p-[14px] pl-[22px] max-md:flex-col max-md:items-stretch max-md:gap-1 md:rounded-[48px] md:p-[24px] md:pl-[42px]'
+          : // Shorter when docked. pl-[30px] is the inset message text lines up with (see Conversation).
+            'p-[18px] pl-[30px]',
       )}
     >
       <div className={cn('relative flex min-w-0 flex-1 self-center', isHero && 'max-md:self-stretch')}>
@@ -88,8 +91,9 @@ export function Composer({
             }
           }}
           className={cn(
-            'min-h-12 w-full resize-none border-none bg-transparent py-[9px] font-ui text-[17px] leading-[30px] tracking-[-0.01em] text-gburg-ink outline-none md:text-[20px]',
-            isHero && 'max-md:min-h-9 max-md:py-[3px]',
+            'min-h-12 w-full resize-none border-none bg-transparent py-[9px] font-ui text-[17px] leading-[30px] tracking-[-0.01em] text-gburg-ink outline-none',
+            // Docked, it matches the conversation text; the welcome pill stays a size up.
+            isHero ? 'max-md:min-h-9 max-md:py-[3px] md:text-[20px]' : 'md:text-[18px]',
           )}
         />
 
@@ -105,8 +109,8 @@ export function Composer({
             aria-hidden="true"
             className={cn(
               // Block, not flex, so the spaces between the word spans survive. Padding matches the textarea's.
-              'pointer-events-none absolute inset-0 overflow-hidden whitespace-nowrap py-[9px] font-ui text-[17px] leading-[30px] tracking-[-0.01em] text-[#666] [mask-image:linear-gradient(to_right,black_85%,transparent)] md:text-[20px]',
-              isHero && 'max-md:py-[3px]',
+              'pointer-events-none absolute inset-0 overflow-hidden whitespace-nowrap py-[9px] font-ui text-[17px] leading-[30px] tracking-[-0.01em] text-[#666] [mask-image:linear-gradient(to_right,black_85%,transparent)]',
+              isHero ? 'max-md:py-[3px] md:text-[20px]' : 'md:text-[18px]',
             )}
           >
             {placeholder.split(' ').map((word, index) => (

@@ -1,9 +1,12 @@
+import type { CourseCardData } from './types/course';
+
 export type Role = 'user' | 'assistant';
 
 export type Message = {
   id: string;
   role: Role;
   content: string;
+  courses?: CourseCardData[];
 };
 
 /** A user message with the assistant reply to it, if there is one yet. */

@@ -12,8 +12,8 @@ const newId = () =>
  * Owns the conversation: sends a message, streams the reply in, and exposes
  * `stop` and `retry`. Swap the backend by passing a different `ChatClient`.
  */
-export function useChat(client: ChatClient) {
-  const [messages, setMessages] = useState<Message[]>([]);
+export function useChat(client: ChatClient, initialMessages: Message[] = []) {
+  const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [status, setStatus] = useState<ChatStatus>('idle');
   const [tool, setTool] = useState<ToolCall | null>(null);
   const [error, setError] = useState<string | null>(null);

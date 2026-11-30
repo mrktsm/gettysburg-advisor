@@ -13,11 +13,13 @@ type ConversationProps = {
   activity?: string | null;
   error: string | null;
   onRetry: () => void;
+  /** Sends a follow-up question on the student's behalf, e.g. from a course row. */
+  onAsk: (text: string) => void;
   composer: ReactNode;
 };
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
-export function Conversation({ turns, title, activity, error, onRetry, composer }: ConversationProps) {
+export function Conversation({ turns, title, activity, error, onRetry, onAsk, composer }: ConversationProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastTurnRef = useRef<HTMLElement>(null);
   const followRef = useRef(false);
@@ -72,7 +74,7 @@ export function Conversation({ turns, title, activity, error, onRetry, composer 
         className="absolute inset-0 overflow-y-auto px-6 pb-44 pt-20 md:px-12"
       >
         {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the
-            composer's pl-7 plus its 2px border, so message text lines up with the input text. */}
+            composer's 30px left padding, so message text lines up with the input text. */}
         <div className="mx-auto flex w-full max-w-3xl flex-col md:px-[30px]">
           {turns.map((turn, index) => (
             <ConversationTurn
@@ -81,6 +83,7 @@ export function Conversation({ turns, title, activity, error, onRetry, composer 
               turn={turn}
               activity={index === turnCount - 1 ? activity : null}
               isLast={index === turnCount - 1}
+              onAsk={onAsk}
             />
           ))}
 

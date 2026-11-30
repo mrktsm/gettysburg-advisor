@@ -96,18 +96,15 @@ function fadeWords(children: ReactNode): ReactNode {
 }
 
 /**
- * Mrs Eaves ships in one weight, so bold has to be expressed some other way.
- * Setting it in the sans puts a geometric face inside a sentence of serif, which
- * is far too loud for the mid-sentence emphasis the model reaches for; Mrs Eaves'
- * real italic is the classical answer and stays in the reading face. The sans is
- * kept for headings, which is what the brand guide gives it.
+ * Replies are set in Libre Baskerville, with its real italic for emphasis.
+ * Headings and table labels switch to DM Sans in a heavier weight for hierarchy.
  *
  * Text inside code keeps its spacing, so it is left unsplit.
  */
 const components: Components = {
   p: ({ children }) => <p className="mb-[0.7em] last:mb-0">{fadeWords(children)}</p>,
 
-  strong: ({ children }) => <strong className="font-normal italic">{fadeWords(children)}</strong>,
+  strong: ({ children }) => <strong className="font-bold">{fadeWords(children)}</strong>,
   em: ({ children }) => <em className="italic">{fadeWords(children)}</em>,
 
   ul: ({ children }) => <ul className="mb-[0.7em] list-disc pl-[1.1em] last:mb-0">{children}</ul>,
@@ -116,10 +113,10 @@ const components: Components = {
     <li className="mb-[0.25em] last:mb-0 [&>ul]:mt-[0.25em] [&>ul]:mb-0">{fadeWords(children)}</li>
   ),
 
-  h1: ({ children }) => <h2 className="mb-[0.3em] mt-[0.9em] font-sans text-[0.84em] first:mt-0">{fadeWords(children)}</h2>,
-  h2: ({ children }) => <h3 className="mb-[0.3em] mt-[0.9em] font-sans text-[0.84em] first:mt-0">{fadeWords(children)}</h3>,
-  h3: ({ children }) => <h4 className="mb-[0.3em] mt-[0.9em] font-sans text-[0.8em] first:mt-0">{fadeWords(children)}</h4>,
-  h4: ({ children }) => <h5 className="mb-[0.3em] mt-[0.9em] font-sans text-[0.8em] first:mt-0">{fadeWords(children)}</h5>,
+  h1: ({ children }) => <h2 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.84em] first:mt-0">{fadeWords(children)}</h2>,
+  h2: ({ children }) => <h3 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.84em] first:mt-0">{fadeWords(children)}</h3>,
+  h3: ({ children }) => <h4 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{fadeWords(children)}</h4>,
+  h4: ({ children }) => <h5 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{fadeWords(children)}</h5>,
 
   a: ({ href, children }) => (
     <a
@@ -152,7 +149,7 @@ const components: Components = {
     </div>
   ),
   th: ({ children }) => (
-    <th className="border-b border-current/20 px-2 py-1 text-left font-sans">{fadeWords(children)}</th>
+    <th className="border-b border-current/20 px-2 py-1 text-left font-sans font-semibold">{fadeWords(children)}</th>
   ),
   td: ({ children }) => <td className="border-b border-current/10 px-2 py-1 align-top">{fadeWords(children)}</td>,
 };
@@ -197,7 +194,7 @@ export function StreamedText({ content }: { content: string }) {
   const revealed = useRevealed(content);
 
   return (
-    <div className="w-full break-words font-serif text-[21px] leading-[1.4] tracking-[-0.025em] text-gburg-ink [overflow-wrap:anywhere] md:text-[25px]">
+    <div className="w-full break-words font-serif text-[17px] leading-[1.7] tracking-normal text-gburg-ink [overflow-wrap:anywhere] md:text-[18px]">
       <Markdown remarkPlugins={remarkPlugins} components={components}>
         {prepareMarkdown(revealed)}
       </Markdown>
