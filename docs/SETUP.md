@@ -34,8 +34,8 @@ Student question
 #### 1. Clone the repository and open the project directory
 
 ```sh
-git clone https://github.com/mrktsm/cs440.git
-cd cs440
+git clone https://github.com/mrktsm/gettysburg-advisor.git
+cd gettysburg-advisor
 ```
 
 #### 2. Create a Python virtual environment and install packages

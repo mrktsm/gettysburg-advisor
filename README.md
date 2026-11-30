@@ -1,6 +1,6 @@
-# Gettysburg College Course Advisor
+# Gettysburg Advisor
 
-[![build](https://github.com/mrktsm/cs440/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mrktsm/cs440/actions/workflows/ci.yml)
+[![build](https://github.com/mrktsm/gettysburg-advisor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mrktsm/gettysburg-advisor/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 An AI course advisor that helps Gettysburg College students find courses and plan their semester, developed by Marko Tsymbaliuk, Kris Nguyen, Onil Morshed, Sunny Ho, and Soikat Saha as our CS440 senior capstone.
@@ -19,7 +19,7 @@ An AI course advisor that helps Gettysburg College students find courses and pla
 You'll need Python 3.10+, Node.js, and an OpenRouter or Gemini API key.
 
 ```sh
-git clone https://github.com/mrktsm/cs440.git && cd cs440
+git clone https://github.com/mrktsm/gettysburg-advisor.git && cd gettysburg-advisor
 python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 cp server/.env.example server/.env   # add your API key
 .venv/bin/python -m uvicorn server.app:app --reload --env-file server/.env
