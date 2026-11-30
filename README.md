@@ -1,5 +1,17 @@
 # Gettysburg College Course Advisor
 
+[![CI](https://github.com/mrktsm/cs440/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mrktsm/cs440/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+![Planning a semester with the advisor: it fills the week, saves a backup, and shows each step it took](docs/images/planner.jpg)
+
+<table>
+  <tr>
+    <td><img src="docs/images/recommendations.jpg" alt="Course recommendations for a CS major" /></td>
+    <td><img src="docs/images/course-card.jpg" alt="Course details with prerequisites, requirements, and sections" /></td>
+  </tr>
+</table>
+
 CS440 senior capstone at Gettysburg College. An AI course-advising chatbot for incoming and current students: explore the catalog, understand major and minor requirements across degree programs, and leave an advising session with a concrete course plan to take to a real advisor.
 
 The app is a React chat UI backed by FastAPI. Course and section knowledge comes from a SQLite catalog built from PeopleSoft data. Major, minor, and graduation requirement text is answered with **retrieval-augmented generation (RAG)**: official pages are turned into passages, embedded with Nomic, stored in Chroma, and retrieved when the model needs policy text.
@@ -182,3 +194,9 @@ CS440 capstone team:
 - Catalog and user databases: [`database/README.md`](database/README.md)
 - Scraping PeopleSoft: [`scraper/README.md`](scraper/README.md)
 - Product and architecture: [`docs/PRD.md`](docs/PRD.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+
+## License
+
+[MIT](LICENSE) © 2026 Marko Tsymbaliuk, Kris Nguyen, Onil Morshed, Sunny Ho, and Soikat Saha.
+
+Gettysburg College's name, logo, campus photographs, and course data belong to the college and aren't covered by the license.
