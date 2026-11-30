@@ -2,9 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { motion } from 'framer-motion';
 import { Award, BookMarked, GraduationCap, UserRound } from 'lucide-react';
 import type { Turn } from '../types';
+import type { PlannerController } from '../chat/usePlanner';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
 import { SKIP_INTAKE } from '../config';
+import { isPlannerDemo } from '../chat/preview';
 import { cn } from '../lib/utils';
 import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../session/degreeProgress';
 import { ConversationTurn } from './ConversationTurn';
@@ -36,6 +38,8 @@ type ConversationProps = {
   persistSession?: boolean;
   retentionStatus?: RetentionStatus;
   onRetrySave?: () => void;
+  planner?: PlannerController;
+  showDropAreas?: boolean;
   turns: Turn[];
   title: string;
   /** What the assistant is doing, while the newest reply has no words yet. */
@@ -114,6 +118,8 @@ export function Conversation({
   persistSession = false,
   retentionStatus = 'saved',
   onRetrySave,
+  planner,
+  showDropAreas,
   turns,
   title,
   activity,
@@ -232,6 +238,8 @@ export function Conversation({
       <h1 className="sr-only">{title}</h1>
 
       <CoursePanelProvider
+        planner={planner}
+        showDropAreas={showDropAreas}
         persistSession={persistSession}
         onAttach={onAttach}
         onFocusComposer={onFocusComposer}
@@ -256,7 +264,7 @@ export function Conversation({
           // reason.
           const narrowed = panel === 'side' || (rightPanelOpen && isWideLayout);
           // The room on the left is for the top-left triggers, so it goes when they're hidden.
-          const clearTriggers = narrowed && !SKIP_INTAKE;
+          const clearTriggers = narrowed && !SKIP_INTAKE && !isPlannerDemo;
           // "Your Plan" collapses the trigger stack to icon-only circles for exactly as long as
           // it's open, reopening the moment it closes — it already competes hardest for width (the
           // widest of the side panels), so freeing the space is worth it. No manual toggle: this is
@@ -270,7 +278,7 @@ export function Conversation({
             {/* Always visible whenever the conversation is on screen, regardless of whether a
                 profile exists yet — the one persistent entry point into the profile panel.
                 Hidden along with intake while developing (VITE_SKIP_INTAKE). */}
-            {!SKIP_INTAKE && (
+            {!SKIP_INTAKE && !isPlannerDemo && (
               <div className="profile-triggers">
                 <button
                   ref={profileTriggerRef}

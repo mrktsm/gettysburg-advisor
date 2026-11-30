@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { AlignLeft, Ban, Check, ChevronLeft, ChevronRight, Clock, GraduationCap, ListChecks, Plus, Sparkles, X } from 'lucide-react';
-import type { CourseCardData, CourseRef } from '../types/course';
+import { courseListingId, type CourseCardData, type CourseRef } from '../types/course';
 import type { PlanRemoval } from '../types';
 import { cn } from '../lib/utils';
 import { CoursePanelContext, type CoursePanelLayout, type CoursePanelState } from '../chat/coursePanel';
-import { addCoursesToPlan, bestSection, conflictsFor, describeAddition, moveToSlot, outcomeOf, weekOf, type PlanEntry, type PlanOutcome } from '../chat/plan';
+import { addCoursesToPlan, bestSection, conflictsFor, describeAddition, moveToSlot, outcomeOf, weekOf, type PlanOutcome } from '../chat/plan';
 import { previewPlan } from '../chat/coursePreview';
+import { isPlanPreview } from '../chat/preview';
+import { usePlanner, type PlannerController } from '../chat/usePlanner';
 import { GettysburgLogo } from './GettysburgLogo';
 import { PlanPanel } from './PlanPanel';
 import { CourseInfo } from './CourseInfo';
@@ -40,6 +42,8 @@ export type PlanRemovalRequest = { key: string; courses: PlanRemoval[] };
 
 type ProviderProps = {
   persistSession?: boolean;
+  planner?: PlannerController;
+  showDropAreas?: boolean;
   /** Attaches a course to the composer's next message, or clears it (null). */
   onAttach: (course: CourseRef | null) => void;
   /** Puts the cursor in the composer. */
@@ -69,20 +73,17 @@ type ProviderProps = {
  * Course details open beside the chat rather than inside the list, so the list keeps
  * its size and the conversation stays usable. The plan is shared by every list in the chat.
  */
-/** `?preview=plan` starts with a sample plan open, for working on its design. */
-const isPlanPreview = new URLSearchParams(window.location.search).get('preview') === 'plan';
 
-export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, planRequests = [], planRemovalRequests = [], persistSession = false, rightPanelOpen = false, onPanelOpen, children }: ProviderProps) {
+export function CoursePanelProvider({ planner: sharedPlanner, showDropAreas = false, onAttach, onFocusComposer, closeKey, planActions, planRequests = [], planRemovalRequests = [], persistSession = false, rightPanelOpen = false, onPanelOpen, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
   const [ownerToken, setOwnerToken] = useState(getToken);
   const [restored] = useState(() => persistSession ? loadPlan(ownerToken) : null);
   const [retentionStatus, setRetentionStatus] = useState<RetentionStatus>('saved');
-  const [plan, setPlan] = useState<PlanEntry[]>(restored?.entries ?? (isPlanPreview ? previewPlan : []));
-  const [planOpen, setPlanOpen] = useState(isPlanPreview);
-  // Follows the term of the latest course added, so adding a Spring course shows Spring.
-  // The preview opens on its full Fall week.
-  const [planTerm, setPlanTerm] = useState<string | null>(restored?.term ?? (isPlanPreview ? 'Fall 2026' : null));
+  const localPlanner = usePlanner(restored?.entries ?? (isPlanPreview ? previewPlan : []), isPlanPreview, restored?.term ?? (isPlanPreview ? 'Fall 2026' : null));
+  const planner = sharedPlanner ?? localPlanner;
+  const { entries: plan, open: planOpen, term: planTerm } = planner.snapshot;
+  const { setPlan, setPlanOpen, setPlanTerm } = planner;
   // Each change to the plan says so for a moment, since the plan itself may be out of view.
   const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
   const [planOutcomes, setPlanOutcomes] = useState<Record<string, PlanOutcome>>(restored?.outcomes ?? {});
@@ -124,7 +125,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
     if (lastTerm) setPlanTerm(lastTerm);
     setPlanOutcomes((existing) => ({ ...existing, ...outcomes }));
     if (texts.length > 0) setNotice({ key: Date.now(), text: texts.join(' ') });
-  }, [planRequests]);
+  }, [planRequests, setPlan, setPlanTerm]);
 
   const retrySave = useCallback(() => {
     if (!persistSession) return;
@@ -150,9 +151,9 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
     fresh.forEach((request) => appliedRemovals.current.add(request.key));
     const ids = new Set(fresh.flatMap((request) => request.courses.map((course) => course.id)));
     const codes = fresh.flatMap((request) => request.courses.map((course) => course.code));
-    setPlan((current) => current.filter((entry) => !ids.has(entry.course.id)));
+    setPlan((current) => current.filter((entry) => !ids.has(entry.course.id) && !ids.has(courseListingId(entry.course))));
     if (codes.length > 0) setNotice({ key: Date.now(), text: `${codes.join(', ')} removed from your plan.` });
-  }, [planRemovalRequests]);
+  }, [planRemovalRequests, setPlan]);
 
   useEffect(() => {
     if (!notice) return;
@@ -168,7 +169,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
     if (!rightPanelOpen) return;
     setCourse(null);
     setPlanOpen(false);
-  }, [rightPanelOpen]);
+  }, [rightPanelOpen, setPlanOpen]);
 
   const closeKeyRef = useRef(closeKey);
   useEffect(() => {
@@ -176,7 +177,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
     if (closeKeyRef.current === closeKey) return;
     closeKeyRef.current = closeKey;
     if (layout !== 'side') setCourse(null);
-    if (planLayout !== 'side') setPlanOpen(false);
+    // Keep the plan visible while discussing it; it shares state with the active AI request.
     // Only a new message should close details, not a change of layout.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [closeKey]);
@@ -257,6 +258,9 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
           <PlanPanel
             key={`plan-${planLayout}`}
             layout={planLayout}
+            showDropAreas={showDropAreas}
+            focusCourseId={planner.focusId}
+            focusRevision={planner.snapshot.revision}
             actions={planActions}
             onClose={() => {
               setPlanOpen(false);
@@ -535,7 +539,7 @@ function CourseDetailsCard({ course, anchor, saved, onToggleSave, onClose, onAsk
   return (
     <CoursePopover anchor={anchor} clearBottom={COMPOSER_ROOM} labelledBy={`course-pop-${course.id}`} onClose={onClose}>
       <div className="plan-pop-tools">
-        <button data-autofocus type="button" title="Close" aria-label="Close course details" onClick={onClose} className="course-panel-close">
+        <button type="button" title="Close" aria-label="Close course details" onClick={onClose} className="course-panel-close">
           <X aria-hidden="true" />
         </button>
       </div>

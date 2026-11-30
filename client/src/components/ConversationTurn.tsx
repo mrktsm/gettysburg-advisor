@@ -13,6 +13,9 @@ import { PlanRemovedNote } from './PlanRemovedNote';
 import { ProfileDisclosure } from './ProfileDisclosure';
 import { UserMessage } from './UserMessage';
 import { lastCourseTerm } from '../chat/courseLinks';
+import { PlannerNotice } from './PlannerNotice';
+import { ActivityTree } from './ActivityTree';
+import { isPlannerActivityTree } from '../chat/preview';
 
 type ConversationTurnProps = {
   turn: Turn;
@@ -50,10 +53,11 @@ type ConversationTurnProps = {
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
 export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStreaming, latestCourseCardKey, allRecommendedCourses, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
-  const courses = turn.assistant?.parts?.flatMap((part) => part.type === 'text' || part.type === 'plan_removed' ? [] : part.courses) ?? [];
+  const courses = turn.assistant?.parts?.flatMap((part) => 'courses' in part && part.type !== 'plan_removed' ? part.courses : []) ?? [];
   let term = lastCourseTerm(turn.user.content) ?? turn.user.about?.term ?? courses[0]?.term;
   // Only under the latest turn, and only once it has actual reply content —
   // never the instant streaming starts, before any parts exist yet.
+  const trace = isPlannerActivityTree && turn.assistant?.activity?.steps.length ? turn.assistant.activity : undefined;
   const hasReplyContent = Boolean(turn.assistant?.parts?.length);
   const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile && onProfileSaved;
   return (
@@ -75,15 +79,19 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStre
         <UserMessage content={turn.user.content} disabled={isStreaming} onEdit={(text) => onEdit(turn.user.id, text)} />
       )}
 
+      {trace && <ActivityTree trace={trace} isRunning={isLast && isStreaming} cancelled={turn.assistant?.cancelled} />}
+
       {/* The reply in the order it streamed, so text can lead into a course list and follow it. */}
       {turn.assistant?.parts?.map((part, index) => {
         const initialTerm = term;
         if (part.type === 'text') term = lastCourseTerm(part.text) ?? term;
-        else if (part.type !== 'plan_removed') term = part.courses[0]?.term ?? term;
+        else if ('courses' in part && part.type !== 'plan_removed') term = part.courses[0]?.term ?? term;
         return part.type === 'text' ? (
           <div key={index} className="mt-5">
             <StreamedText content={part.text} courses={courses} term={initialTerm} />
           </div>
+        ) : part.type === 'plan_update' ? (
+          trace ? null : <PlannerNotice key={index} text={part.text} />
         ) : part.type === 'plan' ? (
           <PlanAddedNote key={index} requestKey={`${turn.assistant?.id}:${index}`} courses={part.courses} />
         ) : part.type === 'plan_removed' ? (
@@ -97,7 +105,7 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStre
         ) : null;
       })}
 
-      {activity && (
+      {activity && !trace && (
         <div className="mt-5">
           <ActivityLine label={activity} />
         </div>

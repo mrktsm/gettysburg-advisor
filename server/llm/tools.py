@@ -12,6 +12,7 @@ from server.services.course_search import search_courses
 from server.services.knowledge_search import search_knowledge
 from server.services.schedule_check import check_schedule
 from server.services.term_lookup import get_term_matches
+from server.llm.planner_tools import PLANNER_DECLARATIONS, PLANNER_MODELS, execute_planner_tool
 
 logger = logging.getLogger(__name__)
 LOOKUP_COURSE_DECLARATION = {
@@ -316,6 +317,12 @@ TOOL_DECLARATIONS = [LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION, LOOKUP_
                      UPDATE_PROFILE_DECLARATION, CHECK_SCHEDULE_DECLARATION]
 
 
+def tool_declarations(*, planner_enabled=False):
+    if not planner_enabled:
+        return TOOL_DECLARATIONS
+    return [declaration for declaration in TOOL_DECLARATIONS if declaration["name"] not in PLANNER_MODELS] + PLANNER_DECLARATIONS
+
+
 class TermArguments(BaseModel):
     model_config = ConfigDict(extra="forbid")
     query: StrictStr
@@ -544,9 +551,17 @@ def _execute_update_profile(arguments, *, catalog_db_path, user_db_path, session
     return {"status": "ok", "profile": result["profile"]}
 
 
-def execute_tool(name, arguments, *, db_path, user_db_path=None, session_token=None):
+def execute_tool(name, arguments, *, db_path, user_db_path=None, session_token=None, planner=None):
     if name == "update_profile":
         return _execute_update_profile(arguments, catalog_db_path=db_path, user_db_path=user_db_path, session_token=session_token)
+    if name in PLANNER_MODELS and (planner is not None or name not in TOOLS):
+        try:
+            return execute_planner_tool(name, arguments, planner=planner, db_path=db_path)
+        except sqlite3.Error:
+            logger.exception("Planner course lookup failed")
+            return {"status": "data_unavailable", "message": "Course data is temporarily unavailable."}
+        except ValueError:
+            return {"status": "invalid_arguments", "message": "Use a valid course code, term, and listed section."}
     if name not in TOOLS:
         return {"status": "unknown_tool", "message": "Unsupported tool."}
     model, run, hint = TOOLS[name]
@@ -590,6 +605,8 @@ def split_display(name, result, shown_ids=None):
     recommendations reflect it immediately, no reload needed), while the model is told only
     that it succeeded — never the whole profile back, so it isn't tempted to repeat it in prose.
     """
+    if result.get("_display"):
+        return {key: value for key, value in result.items() if key != "_display"}, result["_display"]
     if name == "update_profile":
         if result.get("status") != "ok" or "profile" not in result:
             return result, None
@@ -612,10 +629,17 @@ def split_display(name, result, shown_ids=None):
     event_type, verb = DISPLAY_EVENTS[name]
     cards, repeated = result["cards"], []
     if name == "show_courses" and shown_ids is not None:
-        key = lambda card: card.get("id") or card["code"]
-        repeated = [card["code"] for card in cards if key(card) in shown_ids]
-        cards = [card for card in cards if key(card) not in shown_ids]
-        shown_ids.update(key(card) for card in cards)
+        fresh = []
+        for card in cards:
+            card_id = card.get("id") or card["code"]
+            term = card.get("term")
+            listing_id = card_id.removesuffix(f"-{term}") if term else card_id
+            if card_id in shown_ids or listing_id in shown_ids:
+                repeated.append(card["code"])
+            else:
+                fresh.append(card)
+                shown_ids.add(listing_id)
+        cards = fresh
     summary = {key: value for key, value in result.items() if key != "cards"}
     if repeated:
         summary["already_shown"] = repeated

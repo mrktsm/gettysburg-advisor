@@ -1,0 +1,206 @@
+/* The planner's actions for one reply: a single grey line that opens onto the few steps
+   behind it. Everything here is sized under the reply, not beside it — status about the
+   answer, in the UI face, at the body gray, with the college blue kept for the one thing
+   that earns it: a change the planner confirmed. */
+
+.activity-tree {
+  margin-top: 18px;
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Pulled left by its own padding so the text starts on the reply's left edge, while the
+   hit area still extends around it. */
+.activity-tree-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin-left: -6px;
+  border-radius: 8px;
+  padding: 2px 6px;
+  color: #747474;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  transition: color 150ms, background-color 150ms;
+}
+
+.activity-tree-head:hover {
+  background: rgb(4 51 113 / 4%);
+  color: #4a4a4a;
+}
+
+.activity-tree-head:focus-visible {
+  outline: 2px solid #043371;
+  outline-offset: 2px;
+}
+
+/* No steps to open yet, so it isn't a control — just the line. */
+.activity-tree-head-plain {
+  cursor: default;
+}
+
+.activity-tree-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-tree-chevron {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: #a3a3a0;
+  stroke-width: 2;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms;
+}
+
+.activity-tree-head[aria-expanded='true'] .activity-tree-chevron {
+  transform: rotate(180deg);
+}
+
+.activity-tree-head:hover .activity-tree-chevron {
+  color: #747474;
+}
+
+/* Open and close by animating the row area itself (0fr → 1fr), so the steps don't need a
+   measured height and nothing jumps when one arrives mid-animation. */
+.activity-tree-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-out;
+}
+
+.activity-tree-panel[data-open='false'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.activity-tree-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The connector: one hairline down the column, with a short elbow out to each mark. */
+.activity-tree-steps {
+  position: relative;
+  margin: 3px 0 0;
+  padding: 2px 0 2px 7px;
+  list-style: none;
+}
+
+.activity-tree-steps::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 8px;
+  left: 7px;
+  width: 1px;
+  background: #e6e6e3;
+}
+
+.activity-tree-step {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0 3px 15px;
+  animation: activity-step-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.activity-tree-step::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 1px;
+  width: 8px;
+  height: 1px;
+  background: #ebebe8;
+}
+
+@keyframes activity-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+.activity-tree-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: #a8a8a4;
+  stroke-width: 1.75;
+}
+
+.activity-tree-label {
+  min-width: 0;
+  overflow: hidden;
+  color: #747474;
+  font-size: 14px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A change the planner confirmed, so the row carries its own words: a touch of the
+   college blue on the mark and a little more ink in the text. Everything else stays grey. */
+.activity-tree-step[data-applied='true'] .activity-tree-icon {
+  color: rgb(4 51 113 / 60%);
+}
+
+.activity-tree-step[data-applied='true'] .activity-tree-label {
+  color: #555;
+}
+
+/* Stopped or failed, which otherwise reads exactly like a step that worked. */
+.activity-tree-note {
+  flex-shrink: 0;
+  color: #a8a8a4;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.activity-tree-note::before {
+  content: '·';
+  margin-right: 5px;
+  color: #c9c9c5;
+}
+
+.activity-tree-step[data-status='stopped'] .activity-tree-label,
+.activity-tree-step[data-status='stopped'] .activity-tree-icon,
+.activity-tree-step[data-status='error'] .activity-tree-label,
+.activity-tree-step[data-status='error'] .activity-tree-icon {
+  color: #a8a8a4;
+}
+
+/* The running row borrows the reply's shimmer (index.css), tuned to the smaller,
+   quieter type here: a band of ink through grey, not a highlight. */
+.activity-tree .shimmer {
+  --shimmer-base: #747474;
+  --shimmer-highlight: #2a2a2a;
+  display: block;
+}
+
+@media (max-width: 520px) {
+  .activity-tree {
+    margin-top: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-tree-panel,
+  .activity-tree-chevron,
+  .activity-tree-head {
+    transition: none;
+  }
+
+  .activity-tree-step {
+    animation: none;
+  }
+}

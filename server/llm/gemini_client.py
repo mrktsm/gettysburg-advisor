@@ -2,7 +2,7 @@
 import os
 from datetime import datetime, timezone
 from google.genai import Client, types
-from server.llm.tools import TOOL_DECLARATIONS, execute_tool, split_display
+from server.llm.tools import execute_tool, split_display, tool_declarations
 
 from server.llm.budget import BUDGET_SPENT, ToolBudget
 from server.llm.prompt import MAX_TOOL_CALLS, system_instruction
@@ -19,7 +19,7 @@ def _to_contents(messages) -> list[types.Content]:
     ]
 
 def stream_reply(messages, *, db_path, profile=None, user_db_path=None, session_token=None,
-                  requirements_db_path=None, already_shown=None, history=None, on_complete=None):
+                  requirements_db_path=None, already_shown=None, history=None, on_complete=None, planner=None):
     """Stream reply text as plain strings, and each tool call as an event dict.
 
     A tool event is yielded before the call runs, so the UI can say what it is
@@ -30,12 +30,13 @@ def stream_reply(messages, *, db_path, profile=None, user_db_path=None, session_
     start = len(contents)
     contents.extend(_to_contents(messages))
     config = types.GenerateContentConfig(
-        system_instruction=system_instruction(db_path, profile=profile, requirements_db_path=requirements_db_path),
+        system_instruction=system_instruction(db_path, profile=profile, requirements_db_path=requirements_db_path, planner_enabled=planner is not None),
         tools=[types.Tool(function_declarations=[
-            types.FunctionDeclaration(**declaration) for declaration in TOOL_DECLARATIONS
+            types.FunctionDeclaration(**declaration) for declaration in tool_declarations(planner_enabled=planner is not None)
         ])],
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
     )
+    planner_context = {"planner": planner} if planner is not None else {}
     budget = ToolBudget(MAX_TOOL_CALLS)
     # Seeded with every course the client already showed earlier in the
     # conversation (not just this reply) — split_display's own dedup then
@@ -77,6 +78,7 @@ def stream_reply(messages, *, db_path, profile=None, user_db_path=None, session_
                     result, display = split_display(call.name, execute_tool(
                         call.name, call.args, db_path=db_path,
                         user_db_path=user_db_path, session_token=session_token,
+                        **planner_context,
                     ), shown_ids)
                     if display:
                         delivered = True

@@ -12,17 +12,19 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import { PlanPdfButton } from './components/PlanPdfButton';
 import { PrivacyGate } from './components/PrivacyNotice';
 import { mockClient } from './chat/mockClient';
-import { coursePreviewMessages } from './chat/coursePreview';
+import { coursePreviewMessages, previewPlan } from './chat/coursePreview';
+import { isCoursePreview, isPlanPreview, isPlannerDemo, isDropAreaPreview, isPlannerActivityTree, usePreviewMock } from './chat/preview';
+import { createPlannerDemo } from './chat/plannerDemo';
+import { usePlanner } from './chat/usePlanner';
 import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
 import { ensureSession } from './session/session';
 import { onSessionChanged, onSessionExpired } from './session/sessionEvents';
 import { fetchProfile, isProfileComplete } from './session/intake';
 import type { Profile, ProfileSeed } from './session/intake';
 import { getToken } from './session/tokenStorage';
-import { loadChat } from './session/tabState';
+import { loadChat, loadPlan } from './session/tabState';
+import { TooltipPreview } from './components/TooltipPreview';
 
-/** `?preview=courses` (or `plan`, with a sample plan open) opens a canned conversation with a course list, for working on its design. */
-const isCoursePreview = ['courses', 'plan'].includes(new URLSearchParams(window.location.search).get('preview') ?? '');
 // Neither a real backend to open a session against, so the privacy-notice gate is skipped.
 const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview;
 
@@ -37,6 +39,11 @@ type Screen = 'welcome' | 'intake' | 'conversation';
 type RightPanel = 'profile' | 'curriculum' | 'major' | 'minor' | null;
 
 export default function App() {
+  return new URLSearchParams(window.location.search).get('preview') === 'tooltips' ? <TooltipPreview /> : <CourseAdvisorApp />;
+}
+
+function CourseAdvisorApp() {
+  const [demoSeed] = useState(() => isPlannerDemo ? createPlannerDemo() : null);
   const [input, setInput] = useState('');
   // A course from the list attached to the next message (the chip in the composer).
   const [attachment, setAttachment] = useState<CourseRef | null>(null);
@@ -76,11 +83,26 @@ export default function App() {
   // handleSubmit's intake-skip check must not run before this, or a
   // submission landing mid-fetch could be misrouted.
   const [profileLoaded, setProfileLoaded] = useState(false);
+  const [restoredPlan] = useState(() => privacyGateEnabled ? loadPlan(getToken()) : null);
+  const planner = usePlanner(
+    demoSeed?.entries ?? restoredPlan?.entries ?? (isPlanPreview ? previewPlan : []),
+    isPlanPreview,
+    demoSeed?.term ?? restoredPlan?.term ?? (isPlanPreview ? 'Fall 2026' : null),
+  );
+  const resetPlanner = planner.reset;
   const { messages, status, tool, error, send, stop, retry, edit, reset, retentionStatus, retrySave } = useChat(
-    isCoursePreview ? mockClient : chatClient,
-    isCoursePreview ? coursePreviewMessages : undefined,
+    usePreviewMock ? mockClient : chatClient,
+    demoSeed?.messages ?? (isCoursePreview ? coursePreviewMessages : undefined),
     setProfile,
     privacyGateEnabled,
+    {
+      getPlanner: planner.getSnapshot,
+      onPlanner: (event) => {
+        planner.apply(event);
+        if (event.planner.open) setActiveRightPanel(null);
+      },
+    },
+    isPlannerActivityTree,
   );
 
 
@@ -125,6 +147,7 @@ export default function App() {
     if (!privacyGateEnabled) return;
     const clear = () => {
       reset();
+      resetPlanner();
       setInput('');
       setAttachment(null);
       setProfile(null);
@@ -139,7 +162,7 @@ export default function App() {
     const unsubscribe = onSessionExpired(clear);
     const unchanged = onSessionChanged(clear);
     return () => { unsubscribe(); unchanged(); };
-  }, [reset]);
+  }, [reset, resetPlanner]);
 
   // Typed or clicked-suggestion, with a profile or without one: every
   // submission goes straight to the conversation. Intake is reached only
@@ -213,6 +236,8 @@ export default function App() {
           <AnimatePresence initial={false} mode="popLayout">
             {screen === 'conversation' ? (
               <Conversation
+                planner={planner}
+                showDropAreas={isDropAreaPreview}
                 key="conversation"
                 retentionStatus={retentionStatus}
                 onRetrySave={retrySave}
@@ -229,7 +254,7 @@ export default function App() {
                 onFocusComposer={() => setComposerFocus((n) => n + 1)}
                 composer={renderComposer('docked')}
                 actions={<PlanPdfButton studentName={profile?.name ?? null} hasProfile={profile !== null} />}
-                profileIncomplete={!SKIP_INTAKE && profileLoaded && !isProfileComplete(profile)}
+                profileIncomplete={!isPlannerDemo && !SKIP_INTAKE && profileLoaded && !isProfileComplete(profile)}
                 onCompleteProfile={() => {
                   setProfileCompletionPrompted(true);
                   setActiveRightPanel('profile');

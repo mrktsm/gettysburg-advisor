@@ -1,6 +1,12 @@
 /** A course a student attached to a message, so the advisor knows what "it" means. */
 export type CourseRef = { code: string; title: string; term: string };
 
+/** The catalog listing shared by all terms; older saved cards use this as their ID. */
+export function courseListingId(course: Pick<CourseCardData, 'id' | 'term'>): string {
+  const suffix = `-${course.term}`;
+  return course.id.endsWith(suffix) ? course.id.slice(0, -suffix.length) : course.id;
+}
+
 /** What a course counts toward for this student, as judged by the advisor. */
 export type CourseTag = 'Major' | 'Minor' | 'Gen ed' | 'Elective';
 

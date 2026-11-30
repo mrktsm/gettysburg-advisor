@@ -5,6 +5,7 @@ import type { CourseCardData } from '../types/course';
 import { httpClient } from './httpClient';
 import { setToken } from '../session/tokenStorage';
 import { onSessionExpired } from '../session/sessionEvents';
+import { previewPlan } from './coursePreview';
 
 const question: Message = { id: 'user', role: 'user', content: 'What about this course?' };
 const encoder = new TextEncoder();
@@ -31,6 +32,31 @@ afterEach(() => {
 });
 
 describe('HTTP chat cancellation and history', () => {
+  it('sends the current planner and includes applied edits in tool-only history', async () => {
+    const t = transport();
+    t.source.close();
+    const planner = { revision: 4, entries: previewPlan, open: true, term: 'Fall 2026' };
+    const history: Message[] = [
+      { id: 'before', role: 'user', content: 'Move CS 216' },
+      { id: 'receipt', role: 'assistant', content: '', parts: [{ type: 'plan_update', text: 'CS 216 moved to alternatives.' }] },
+      question,
+    ];
+    await httpClient.stream(history, t.signal.signal, undefined, planner)[Symbol.asyncIterator]().next();
+    const payload = JSON.parse(t.fetch.mock.calls[0][1]?.body as string);
+    expect(payload.planner).toEqual(planner);
+    expect(payload.messages[1].content).toBe('Planner changes: CS 216 moved to alternatives.');
+  });
+
+  it('decodes planner events and rejects malformed updates rather than rendering them as text', async () => {
+    const t = transport();
+    const event = { type: 'planner', baseRevision: 0, message: 'Planner opened.', planner: { revision: 1, entries: [], term: null, open: true } };
+    t.source.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
+    const iterator = t.iterator();
+    expect((await iterator.next()).value).toEqual(event);
+    t.source.enqueue(encoder.encode(JSON.stringify({ ...event, planner: { revision: 2, entries: [{}] } }) + '\n'));
+    await expect(iterator.next()).rejects.toThrow('invalid planner update');
+    expect(t.cancel).toHaveBeenCalledOnce();
+  });
   it('sends no empty assistant history and summarizes course-card-only replies', async () => {
     const t = transport();
     t.source.close();

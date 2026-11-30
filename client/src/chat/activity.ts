@@ -46,6 +46,16 @@ export function activityLabel(tool: ToolCall | null): string {
   if (tool.name === 'show_courses') return 'Making your list';
 
   if (tool.name === 'check_schedule') return 'Checking your schedule';
+  if (tool.name === 'get_plan') return 'Checking your plan';
+  if (tool.name === 'add_to_plan') {
+    const code = argument(tool, 'code');
+    return code ? `Adding ${code} to your plan` : 'Adding to your plan';
+  }
+  if (tool.name === 'move_in_plan') return tool.arguments.slot === 'alternative' ? 'Moving to alternatives' : 'Adding to your week';
+  if (tool.name === 'remove_from_plan') return 'Removing from your plan';
+  if (tool.name === 'choose_plan_section') return 'Changing your section';
+  if (tool.name === 'show_plan' || tool.name === 'show_plan_course') return 'Opening your planner';
+  if (tool.name === 'hide_plan') return 'Closing your planner';
 
   return THINKING;
 }
