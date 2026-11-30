@@ -51,7 +51,8 @@ class ToolTests(CourseDatabaseFixture, unittest.TestCase):
         self.assertEqual(history[1][-1].parts[0].function_response.response["matches"][0]["term"], "fall")
         self.assertEqual(history[2][-1].parts[0].function_response.response["status"], "ok")
         declarations = client.models.generate_content_stream.call_args.kwargs["config"].tools[0].function_declarations
-        self.assertEqual({d.name for d in declarations}, {"lookup_course", "lookup_term", "search_courses", "show_courses", "search_knowledge"})
+        self.assertEqual({d.name for d in declarations}, {"lookup_course", "lookup_term", "search_courses", "show_courses", "search_knowledge",
+            "get_plan", "add_to_plan", "move_in_plan", "remove_from_plan", "choose_plan_section", "show_plan", "hide_plan", "show_plan_course"})
 
     def test_matches_and_errors(self):
         with sqlite3.connect(self.db) as con:

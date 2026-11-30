@@ -17,7 +17,7 @@ def _to_contents(messages) -> list[types.Content]:
         for message in messages
     ]
 
-def stream_reply(messages, *, db_path):
+def stream_reply(messages, *, db_path, planner=None):
     """Stream reply text as plain strings, and each tool call as an event dict.
 
     A tool event is yielded before the call runs, so the UI can say what it is
@@ -57,7 +57,8 @@ def stream_reply(messages, *, db_path):
             for call, may_run in zip(calls, allowed):
                 if may_run:
                     yield {"type": "tool", "name": call.name, "arguments": dict(call.args or {})}
-                    result, display = split_display(call.name, execute_tool(call.name, call.args, db_path=db_path))
+                    context = {"planner": planner} if planner is not None else {}
+                    result, display = split_display(call.name, execute_tool(call.name, call.args, db_path=db_path, **context))
                     if display:
                         yield display
                 else:

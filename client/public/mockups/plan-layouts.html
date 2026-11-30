@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan layouts</title>
+<style>
+  @font-face { font-family: 'DM Sans'; src: url('/fonts/dm-sans-latin.woff2') format('woff2'); font-weight: 100 1000; }
+  @font-face { font-family: 'Libre Baskerville'; src: url('/fonts/libre-baskerville-latin.woff2') format('woff2'); }
+  :root {
+    --blue: #043371; --ink: #222; --gray: #747474; --line: #ededeb; --soft: #f7f7f6; --orange: #9a3412;
+    --shadow: 0 10px 30px rgb(1 14 36 / 6%), 0 0 0 1px rgb(0 0 0 / 5%);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif; color: var(--ink); background: #fff; letter-spacing: -0.01em; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* Switcher between the three versions. */
+  .tabs { position: fixed; right: 16px; bottom: 16px; flex-direction: column; border-radius: 18px; z-index: 100; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / 10%), 0 0 0 1px rgb(0 0 0 / 6%); }
+  .tabs a { padding: 7px 12px; border-radius: 12px; color: #444; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+  .tabs a[aria-current="true"] { background: var(--blue); color: #fff; }
+  .view { display: none; height: 100vh; }
+  .view.on { display: flex; }
+
+  /* ---------- Shared pieces ---------- */
+  .g { width: 26px; height: 32px; flex-shrink: 0; }
+  .label { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 600; }
+  .label span { color: #a3a3a0; font-weight: 500; }
+  .hint { color: var(--gray); font-size: 13.5px; margin: 2px 0 8px; }
+  .rows { list-style: none; }
+  .row { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 10px 8px; margin: 0 -8px; border-radius: 12px; }
+  .row + .row::before { content: ''; position: absolute; top: 0; left: 8px; right: 8px; height: 1px; background: var(--line); }
+  .row:hover { background: var(--soft); }
+  .grip { width: 14px; flex-shrink: 0; margin-top: 3px; color: #b9b9b4; cursor: grab; font-size: 13px; letter-spacing: -2px; line-height: 1; }
+  .dot { width: 10px; height: 10px; border-radius: 99px; flex-shrink: 0; margin-top: 6px; }
+  .dot.off { box-shadow: inset 0 0 0 1.5px #b9b9b4; }
+  .rt { font-size: 15px; font-weight: 500; line-height: 1.35; }
+  .rs { color: var(--gray); font-size: 13.5px; margin-top: 1px; }
+  .rs b { color: var(--blue); font-weight: 500; }
+  .rw { font-size: 13.5px; margin-top: 2px; }
+  .rw em { color: var(--orange); font-style: normal; font-weight: 500; }
+  .divider { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; color: var(--gray); font-size: 12.5px; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: repeating-linear-gradient(90deg, #d6d6d2 0 6px, transparent 6px 11px); }
+  .overlap { font-size: 13.5px; line-height: 1.45; color: #444; margin: 2px 0 12px; }
+  .overlap strong { color: var(--orange); font-weight: 500; margin-right: 4px; }
+  .overlap button { color: var(--blue); font-weight: 500; }
+  .drop-ghost { margin-top: 6px; border: 1.5px dashed #c9d6ea; border-radius: 12px; padding: 10px; color: #6b84a8; font-size: 13px; text-align: center; background: #f6f9fd; }
+
+  /* Week grid; blocks are placed by script from the sample plan. */
+  .week { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+  .days { display: grid; grid-template-columns: 46px repeat(5, 1fr); color: var(--gray); font-size: 13.5px; text-align: center; padding-bottom: 8px; }
+  .grid { position: relative; display: grid; grid-template-columns: 46px repeat(5, 1fr); flex: 1; min-height: 0; }
+  .times { position: relative; }
+  .times span { position: absolute; right: 8px; transform: translateY(-50%); color: #9a9a96; font-size: 11.5px; white-space: nowrap; }
+  .day { position: relative; border-left: 1px solid var(--line); }
+  .day:last-child { border-right: 1px solid var(--line); }
+  .hl { position: absolute; left: 0; right: 0; border-top: 1px dashed #e6e6e3; }
+  .blk { position: absolute; left: 3px; right: 3px; border: 1px solid; border-radius: 8px; padding: 4px 6px; overflow: hidden; font-size: 11.5px; line-height: 1.3; }
+  .blk b { display: block; font-size: 12px; }
+  .blk i { font-style: normal; color: #555; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .blk.ghost { background: repeating-linear-gradient(135deg, #f3f6fb 0 6px, #fff 6px 12px) !important; border-style: dashed !important; color: #6b84a8; }
+
+  .phead { display: flex; align-items: center; gap: 12px; }
+  .ptitle { font-size: 18px; font-weight: 600; }
+  .psub { color: var(--gray); font-size: 13.5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .term { display: inline-flex; align-items: center; gap: 4px; color: var(--blue); font-weight: 500; border-radius: 8px; padding: 2px 6px; margin-left: -6px; }
+  .term:hover { background: #eef2f9; }
+  .x { width: 34px; height: 34px; border-radius: 99px; display: grid; place-items: center; color: #555; font-size: 18px; }
+  .x:hover { background: var(--soft); }
+  .primary { background: var(--blue); color: #fff; border-radius: 999px; padding: 10px 16px; font-size: 14.5px; font-weight: 500; white-space: nowrap; }
+  .ghostbtn { border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 500; box-shadow: 0 0 0 1px rgb(0 0 0 / 10%); white-space: nowrap; }
+
+  /* Chat bits. */
+  .bubble { align-self: flex-end; background: #f1f3f6; border-radius: 22px; padding: 10px 16px; font-size: 15px; max-width: 85%; }
+  .reply { font-family: 'Libre Baskerville', Georgia, serif; font-size: 15px; line-height: 1.65; }
+  .card { border-radius: 20px; box-shadow: var(--shadow); padding: 6px 14px; }
+  .crow { display: flex; gap: 10px; align-items: center; padding: 10px 0; }
+  .crow + .crow { border-top: 1px solid var(--line); }
+  .crow .ct { font-size: 14.5px; font-weight: 500; }
+  .crow .cs { color: var(--gray); font-size: 13px; }
+  .plus { margin-left: auto; width: 32px; height: 32px; border-radius: 99px; box-shadow: 0 0 0 1px rgb(0 0 0 / 12%); display: grid; place-items: center; font-size: 18px; color: #333; flex-shrink: 0; }
+  .plus.in { background: var(--blue); color: #fff; box-shadow: none; font-size: 14px; }
+  .composer { border-radius: 999px; box-shadow: var(--shadow); padding: 12px 12px 12px 20px; display: flex; align-items: center; gap: 8px; color: #8a8a86; font-size: 15px; background: #fff; }
+  .composer .send { margin-left: auto; width: 36px; height: 36px; border-radius: 99px; background: #e8edf5; display: grid; place-items: center; color: var(--blue); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: #eef2f9; color: var(--blue); border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 500; }
+  .suggest { border-radius: 16px; background: #f6f9fd; box-shadow: inset 0 0 0 1px #dfe8f5; padding: 12px 14px; font-size: 14px; line-height: 1.5; }
+  .suggest .acts { display: flex; gap: 8px; margin-top: 10px; }
+  .suggest .acts button { border-radius: 999px; padding: 7px 12px; font-size: 13.5px; font-weight: 500; }
+  .suggest .acts .yes { background: var(--blue); color: #fff; }
+  .suggest .acts .no { box-shadow: 0 0 0 1px rgb(0 0 0 / 12%); }
+  .note { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 90; max-width: min(720px, 92vw); background: #222; color: #fff; border-radius: 14px; padding: 10px 14px; font-size: 13.5px; line-height: 1.45; }
+
+  /* ---------- A. Split: chat rail + plan workspace ---------- */
+  #split .rail { width: 380px; flex-shrink: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+  #split .rail-scroll { flex: 1; overflow: auto; padding: 72px 22px 16px; display: flex; flex-direction: column; gap: 16px; }
+  #split .rail-foot { padding: 12px 18px 18px; }
+  #split .work { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 18px 24px 18px; gap: 16px; }
+  #split .cols { flex: 1; min-height: 0; display: flex; gap: 22px; }
+  #split .courses { width: 290px; flex-shrink: 0; overflow: auto; padding-right: 4px; }
+  #split .top-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+  /* ---------- B. Modal over the chat ---------- */
+  #modal { position: relative; }
+  #modal .behind { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 70px 24px 0; gap: 18px; filter: saturate(0.8); }
+  #modal .behind > * { width: min(720px, 100%); }
+  #modal .scrim { position: absolute; inset: 0; background: rgb(17 24 39 / 32%); }
+  #modal .sheet { position: absolute; inset: 40px 56px 112px; background: #fff; border-radius: 28px; box-shadow: 0 30px 80px rgb(0 0 0 / 22%); display: flex; flex-direction: column; padding: 20px 24px 20px; gap: 16px; }
+  #modal .cols { flex: 1; min-height: 0; display: flex; gap: 22px; }
+  #modal .courses { width: 300px; flex-shrink: 0; overflow: auto; }
+  #modal .dock { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); width: min(720px, calc(100% - 48px)); }
+
+  /* ---------- D. Today's side panel, but the courses scroll under the week ---------- */
+  #panel .chat { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 70px 28px 0; gap: 18px; position: relative; }
+  #panel .chat > * { width: min(620px, 100%); }
+  #panel .chat .dock { position: absolute; bottom: 24px; width: min(620px, calc(100% - 56px)); }
+  #panel .side { width: min(52vw, 700px); flex-shrink: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+  #panel .side-scroll { flex: 1; overflow: auto; padding: 20px 24px 24px; }
+  #panel .side .week { height: 430px; flex: none; margin: 18px 0 22px; }
+  #panel .side-foot { border-top: 1px solid var(--line); padding: 14px 24px; display: flex; align-items: center; gap: 14px; color: var(--gray); font-size: 13.5px; }
+
+  /* ---------- E/F. Full page, with a Chat | Your plan switch ---------- */
+  .full { flex-direction: column; position: relative; }
+  .topbar { display: flex; align-items: center; gap: 18px; padding: 16px 28px 6px; }
+  .switch { display: inline-flex; padding: 4px; border-radius: 999px; background: #f1f3f6; }
+  .switch button { padding: 7px 16px; border-radius: 999px; font-size: 14.5px; font-weight: 500; color: #555; display: inline-flex; gap: 6px; align-items: center; }
+  .switch .on { background: #fff; color: var(--blue); box-shadow: 0 1px 3px rgb(0 0 0 / 10%), 0 0 0 1px rgb(0 0 0 / 4%); }
+  .switch .count { background: var(--blue); color: #fff; border-radius: 99px; font-size: 11.5px; min-width: 19px; height: 19px; display: inline-grid; place-items: center; padding: 0 5px; }
+  .full .planhead { display: flex; align-items: flex-end; gap: 14px; padding: 14px 28px 14px; }
+  .full .planhead .ptitle { font-size: 26px; font-family: 'Libre Baskerville', Georgia, serif; font-weight: 400; letter-spacing: -0.02em; }
+  .full .body { flex: 1; min-height: 0; display: flex; gap: 32px; padding: 0 28px 104px; }
+  .full .side { width: 350px; flex-shrink: 0; overflow: auto; padding-right: 6px; }
+  .full .dock { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(720px, calc(100% - 56px)); }
+  .back { color: var(--blue); font-size: 14px; font-weight: 500; display: inline-flex; gap: 6px; margin-bottom: 14px; }
+  .dt { font-size: 21px; font-weight: 600; line-height: 1.3; }
+  .dsub { color: var(--gray); font-size: 14px; margin: 4px 0 12px; }
+  .ddesc { font-size: 14.5px; line-height: 1.6; color: #333; }
+  .dfact { margin-top: 12px; font-size: 14px; line-height: 1.5; }
+  .dfact b { font-weight: 600; }
+  .secs { list-style: none; margin-top: 18px; }
+  .sec { border-radius: 14px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 10px; }
+  .sec.fit { box-shadow: inset 0 0 0 1.5px #b9cdee; background: #f7faff; }
+  .sec .st { display: flex; justify-content: space-between; font-size: 15px; font-weight: 500; }
+  .sec .sw { font-size: 13.5px; color: #444; margin-top: 2px; }
+  .sec .sv { font-size: 13.5px; margin-top: 4px; }
+  .sec .sv.ok { color: #1f7a45; font-weight: 500; }
+  .sec .sv.bad { color: var(--orange); font-weight: 500; }
+  .sec .sa { display: flex; gap: 8px; margin-top: 10px; }
+  .sec .sa button { border-radius: 999px; padding: 7px 12px; font-size: 13.5px; font-weight: 500; }
+  .sec .sa .yes { background: var(--blue); color: #fff; }
+  .sec .sa .no { box-shadow: 0 0 0 1px rgb(0 0 0 / 12%); }
+  .blk.ghost.clash { background: repeating-linear-gradient(135deg, #fdf1ea 0 6px, #fff 6px 12px) !important; border-color: #e9a27a !important; color: #9a3412; }
+  .blk.ghost.fit { background: repeating-linear-gradient(135deg, #eef4fe 0 6px, #fff 6px 12px) !important; border-color: #6f97d6 !important; color: #043371; border-width: 1.5px; }
+
+  /* ---------- C. Phone, mobile first: week on top, courses below ---------- */
+  #phone { justify-content: center; align-items: center; background: #f3f3f1; gap: 40px; }
+  .device { width: 390px; height: 844px; background: #fff; border-radius: 44px; box-shadow: 0 30px 80px rgb(0 0 0 / 18%), 0 0 0 10px #1b1b1b; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .device .scroll { flex: 1; overflow: auto; padding: 54px 18px 120px; }
+  .device .week { height: 360px; flex: none; margin: 14px 0 18px; }
+  .device .days { grid-template-columns: 34px repeat(5, 1fr); font-size: 12.5px; }
+  .device .grid { grid-template-columns: 34px repeat(5, 1fr); }
+  .device .times span { font-size: 10px; right: 4px; }
+  .device .blk { padding: 3px 4px; font-size: 10.5px; }
+  .device .blk b { font-size: 10.5px; }
+  .device .blk i { display: none; }
+  .device .foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 14px 26px; background: linear-gradient(transparent, #fff 30%); }
+  .caption { width: 300px; font-size: 15px; line-height: 1.6; color: #444; }
+  .caption h3 { font-size: 18px; color: var(--ink); margin-bottom: 8px; }
+  .caption li { margin-left: 18px; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<nav class="tabs">
+  <a href="#split">A · Split with chat</a>
+  <a href="#modal">B · Modal over chat</a>
+  <a href="#phone">C · Phone, courses below</a>
+  <a href="#panel">D · Panel, courses below</a>
+  <a href="#full">E · Full page</a>
+  <a href="#details">F · Full page + details</a>
+</nav>
+
+<!-- A. Split -->
+<main id="split" class="view">
+  <aside class="rail">
+    <div class="rail-scroll">
+      <p class="bubble">I like AI and data, what could I take?</p>
+      <p class="reply">Here are a few that fit next to what's already on your week.</p>
+      <div class="card">
+        <div class="crow"><span class="grip">⋮⋮</span><div><div class="ct">Intro to Artificial Intelligence</div><div class="cs">CS 371 · TTh 1:10–2:25</div></div><button class="plus">+</button></div>
+        <div class="crow"><span class="grip">⋮⋮</span><div><div class="ct">Applied Data Science</div><div class="cs">DS 325 · MW 2:35–3:50</div></div><button class="plus">+</button></div>
+        <div class="crow"><span class="grip">⋮⋮</span><div><div class="ct">Data Structures and Algorithms</div><div class="cs">CS 216 · MWF</div></div><button class="plus in">✓</button></div>
+      </div>
+      <p class="bubble">Can I fix the Monday overlap?</p>
+      <div class="suggest">
+        ECON 103 and MATH 211 both meet MWF at 10. Section B of MATH 211 meets MWF at 1:10, which is free.
+        <div class="acts"><button class="yes">Move MATH 211 to B</button><button class="no">Keep it</button></div>
+      </div>
+    </div>
+    <div class="rail-foot"><div class="composer"><span class="chip">Your plan</span>Ask about your plan…<span class="send">→</span></div></div>
+  </aside>
+  <section class="work">
+    <header class="phead">
+      <img class="g" src="/brand/gettysburg-g.svg" alt="">
+      <div>
+        <div class="ptitle">Your plan</div>
+        <div class="psub"><button class="term">Fall 2026 ▾</button>· 4 courses · 4 credits · 1 alternative</div>
+      </div>
+      <div class="top-actions"><button class="ghostbtn">Build a schedule for me</button><button class="x" aria-label="Close plan">×</button></div>
+    </header>
+    <div class="cols">
+      <div class="courses" data-courses></div>
+      <div class="week" data-week></div>
+    </div>
+  </section>
+</main>
+
+<!-- B. Modal -->
+<main id="modal" class="view">
+  <div class="behind">
+    <p class="bubble">I like AI and data, what could I take?</p>
+    <p class="reply">Here are a few that fit next to what's already on your week.</p>
+    <div class="card" style="padding: 6px 18px">
+      <div class="crow"><div><div class="ct">Intro to Artificial Intelligence</div><div class="cs">CS 371 · TTh 1:10–2:25</div></div><button class="plus">+</button></div>
+      <div class="crow"><div><div class="ct">Applied Data Science</div><div class="cs">DS 325 · MW 2:35–3:50</div></div><button class="plus">+</button></div>
+    </div>
+  </div>
+  <div class="scrim"></div>
+  <section class="sheet">
+    <header class="phead">
+      <img class="g" src="/brand/gettysburg-g.svg" alt="">
+      <div>
+        <div class="ptitle">Your plan</div>
+        <div class="psub"><button class="term">Fall 2026 ▾</button>· 4 courses · 4 credits · 1 alternative</div>
+      </div>
+      <div style="margin-left:auto; display:flex; gap:8px"><button class="ghostbtn">Build a schedule for me</button><button class="x">×</button></div>
+    </header>
+    <div class="cols">
+      <div class="courses" data-courses></div>
+      <div class="week" data-week></div>
+    </div>
+  </section>
+  <div class="dock"><div class="composer"><span class="chip">Your plan</span>Ask about your plan…<span class="send">→</span></div></div>
+</main>
+
+<!-- D. Panel, courses below -->
+<main id="panel" class="view">
+  <div class="chat">
+    <p class="bubble">I like AI and data, what could I take?</p>
+    <p class="reply">Here are a few that fit next to what's already on your week.</p>
+    <div class="card" style="padding: 6px 18px">
+      <div class="crow"><span class="grip">⋮⋮</span><div><div class="ct">Intro to Artificial Intelligence</div><div class="cs">CS 371 · TTh 1:10–2:25</div></div><button class="plus">+</button></div>
+      <div class="crow"><span class="grip">⋮⋮</span><div><div class="ct">Applied Data Science</div><div class="cs">DS 325 · MW 2:35–3:50</div></div><button class="plus">+</button></div>
+      <div class="crow"><span class="grip">⋮⋮</span><div><div class="ct">Data Structures and Algorithms</div><div class="cs">CS 216 · MWF</div></div><button class="plus in">✓</button></div>
+    </div>
+    <div class="dock"><div class="composer"><span class="chip">Your plan</span>Ask about your plan…<span class="send">→</span></div></div>
+  </div>
+  <aside class="side">
+    <div class="side-scroll">
+      <header class="phead">
+        <img class="g" src="/brand/gettysburg-g.svg" alt="">
+        <div>
+          <div class="ptitle">Your plan</div>
+          <div class="psub"><button class="term">Fall 2026 ▾</button>· 4 courses · 4 credits · 1 alternative</div>
+        </div>
+        <a class="x" href="#full" title="Open full page" aria-label="Open full page" style="margin-left:auto;text-decoration:none">⤢</a>
+        <button class="x">×</button>
+      </header>
+      <div class="week" data-week></div>
+      <div data-courses></div>
+    </div>
+    <div class="side-foot"><button class="primary">Ask about this plan</button>For planning only. It doesn't register you.</div>
+  </aside>
+</main>
+
+<!-- E. Full page -->
+<main id="full" class="view full">
+  <div class="topbar">
+    <img class="g" src="/brand/gettysburg-g.svg" alt="">
+    <div class="switch" role="tablist"><button>Chat</button><button class="on">Your plan <span class="count">4</span></button></div>
+  </div>
+  <header class="planhead">
+    <div>
+      <div class="ptitle">Your plan</div>
+      <div class="psub" style="margin-top:4px"><button class="term">Fall 2026 ▾</button>· 4 courses · 4 credits · 1 alternative</div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center"><button class="ghostbtn">Build a schedule for me</button><a class="x" href="#panel" title="Back to the side panel" aria-label="Back to the side panel" style="text-decoration:none">⤡</a></div>
+  </header>
+  <div class="body">
+    <div class="side" data-courses data-nodrop></div>
+    <div class="week" data-week data-ghosts="none"></div>
+  </div>
+  <div class="dock"><div class="composer"><span class="chip">Your plan</span>Ask about your plan… the answer opens in Chat<span class="send">→</span></div></div>
+</main>
+
+<!-- F. Full page with course details beside the week -->
+<main id="details" class="view full">
+  <div class="topbar">
+    <img class="g" src="/brand/gettysburg-g.svg" alt="">
+    <div class="switch" role="tablist"><button>Chat</button><button class="on">Your plan <span class="count">4</span></button></div>
+  </div>
+  <header class="planhead">
+    <div>
+      <div class="ptitle">Your plan</div>
+      <div class="psub" style="margin-top:4px"><button class="term">Fall 2026 ▾</button>· 4 courses · 4 credits · 1 alternative</div>
+    </div>
+    <div style="margin-left:auto"><button class="ghostbtn">Build a schedule for me</button></div>
+  </header>
+  <div class="body">
+    <div class="side">
+      <button class="back">← Back to your courses</button>
+      <div class="dt">Introduction to Scientific Computation</div>
+      <div class="dsub">CS 107 · 1 credit · Fall 2026</div>
+      <p class="ddesc">Introduction to computer science with a scientific computation language (e.g., MATLAB or Python). Emphasis is on fundamental programming constructs, algorithmic thinking and problem-solving, fundamental data structures, and recursion. Tailored for non-majors interested in mathematics or the sciences.</p>
+      <p class="dfact"><b>Prerequisites</b> None. No credit after CS 111.</p>
+      <ul class="secs">
+        <li class="sec fit">
+          <div class="st"><span>Section B</span><span style="color:var(--gray);font-weight:400">10 of 20 open</span></div>
+          <div class="sw">MWF 11:00–11:50 AM</div>
+          <div class="sv ok">Fits your week</div>
+          <div class="sa"><button class="yes">Add to your week</button><button class="no">Add as alternative</button></div>
+        </li>
+        <li class="sec">
+          <div class="st"><span>Section A</span><span style="color:var(--gray);font-weight:400">12 of 20 open</span></div>
+          <div class="sw">MWF 10:00–10:50 AM</div>
+          <div class="sv bad">Clashes with ECON 103 and MATH 211</div>
+        </li>
+        <li class="sec">
+          <div class="st"><span>Section C</span><span style="color:var(--gray);font-weight:400">13 of 20 open</span></div>
+          <div class="sw">TTh 10:00–11:15 AM</div>
+          <div class="sv bad">Clashes with ES 196</div>
+        </li>
+      </ul>
+    </div>
+    <div class="week" data-week data-ghosts="cs107"></div>
+  </div>
+  <div class="dock"><div class="composer"><span class="chip">CS 107</span>Ask about this course…<span class="send">→</span></div></div>
+</main>
+
+<!-- C. Phone -->
+<main id="phone" class="view">
+  <div class="device">
+    <div class="scroll">
+      <div class="switch" style="margin-bottom:16px"><button>Chat</button><button class="on">Your plan <span class="count">4</span></button></div>
+      <header class="phead">
+        <img class="g" src="/brand/gettysburg-g.svg" alt="" style="width:22px;height:28px">
+        <div>
+          <div class="ptitle" style="font-size:17px">Your plan</div>
+          <div class="psub"><button class="term">Fall 2026 ▾</button>· 4 courses · 4 credits</div>
+        </div>
+        <button class="x" style="margin-left:auto">×</button>
+      </header>
+      <div class="week" data-week data-compact></div>
+      <div data-courses data-compact></div>
+    </div>
+    <div class="foot"><div class="composer" style="padding:10px 10px 10px 16px; font-size:14.5px"><span class="chip">Your plan</span>Ask about it…<span class="send">→</span></div></div>
+  </div>
+  <div class="caption">
+    <h3>Mobile first</h3>
+    <ul>
+      <li>One scroll: the week on top, your courses right under it. Nothing slides over the calendar.</li>
+      <li>Long-press a course's grip to drag it between your week and alternatives.</li>
+      <li>The composer stays at the bottom with the plan attached, so you can ask about it without leaving.</li>
+      <li>Desktop is the same order turned sideways: courses beside the week.</li>
+    </ul>
+  </div>
+</main>
+
+
+<script>
+  // Sample plan: four on the week, one alternative. Minutes from midnight; days 0-4 = Mon-Fri.
+  const COLORS = [
+    { fill: '#e7effc', border: 'rgb(59 130 246 / 26%)', bar: '#3b82f6' },
+    { fill: '#fdeedf', border: 'rgb(234 120 30 / 28%)', bar: '#f08c35' },
+    { fill: '#e5f4ea', border: 'rgb(34 160 80 / 26%)', bar: '#41ad66' },
+    { fill: '#efe8fc', border: 'rgb(139 92 246 / 26%)', bar: '#9466ee' },
+  ];
+  const m = (h, min = 0) => h * 60 + min;
+  const week = [
+    { code: 'CS 216', title: 'Data Structures and Algorithms', sec: 'A', seats: '2 left', when: 'MW 2:35–3:25, F 2:10–3:00', meets: [[[0, 2], m(14, 35), m(15, 25)], [[4], m(14, 10), m(15)]] },
+    { code: 'ECON 103', title: 'Principles of Microeconomics', sec: 'A', seats: '8 open', when: 'MWF 10:00–10:50', overlap: 'MATH 211', meets: [[[0, 2, 4], m(10), m(10, 50)]] },
+    { code: 'MATH 211', title: 'Multivariable Calculus', sec: 'A', seats: '11 open', when: 'MWF 10:00–10:50', overlap: 'ECON 103', pick: true, meets: [[[0, 2, 4], m(10), m(10, 50)]] },
+    { code: 'ES 196', title: 'Environmental Science', sec: 'A', seats: '9 open', when: 'TTh 10:10–11:25, Th 1:10–4:00', meets: [[[1, 3], m(10, 10), m(11, 25)], [[3], m(13, 10), m(16)]] },
+  ];
+  const alternatives = [
+    { code: 'PSYCH 101', title: 'Introduction to Psychology', sec: 'A', seats: 'Full', when: 'MW 1:10–2:25', meets: [[[0, 2], m(13, 10), m(14, 25)]] },
+  ];
+  const FIRST = 9, LAST = 16, DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  const clock = (h) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+
+  const GHOSTS = {
+    psych: [{ label: 'PSYCH 101', note: 'drop to add', days: [0, 2], s: m(13, 10), e: m(14, 25) }],
+    cs107: [
+      { label: 'CS 107 · A', note: 'clashes', days: [0, 2, 4], s: m(10), e: m(10, 50), kind: 'clash' },
+      { label: 'CS 107 · B', note: 'fits', days: [0, 2, 4], s: m(11), e: m(11, 50), kind: 'fit' },
+      { label: 'CS 107 · C', note: 'clashes', days: [1, 3], s: m(10), e: m(11, 15), kind: 'clash' },
+    ],
+    none: [],
+  };
+  function renderWeek(el) {
+    const compact = el.hasAttribute('data-compact');
+    const ghosts = GHOSTS[el.dataset.ghosts || (compact ? 'none' : 'psych')];
+    // Blocks per day, with overlapping ones sharing the width.
+    const perDay = DAYS.map(() => []);
+    week.forEach((c, i) => c.meets.forEach(([days, s, e]) => days.forEach((d) => perDay[d].push({ c, i, s, e }))));
+    const pct = (min) => ((min - FIRST * 60) / ((LAST - FIRST) * 60)) * 100;
+    let html = `<div class="days"><span></span>${DAYS.map((d) => `<span>${d}</span>`).join('')}</div><div class="grid"><div class="times">`;
+    for (let h = FIRST; h <= LAST; h++) html += `<span style="top:${pct(h * 60)}%">${clock(h)}</span>`;
+    html += '</div>';
+    perDay.forEach((blocks, d) => {
+      html += '<div class="day">';
+      for (let h = FIRST; h <= LAST; h++) html += `<span class="hl" style="top:${pct(h * 60)}%"></span>`;
+      blocks.forEach((b) => {
+        const twins = blocks.filter((o) => o.s < b.e && b.s < o.e);
+        const col = twins.indexOf(b), n = twins.length;
+        const color = COLORS[b.i];
+        const left = `calc(${(col / n) * 100}% + 3px)`, width = `calc(${100 / n}% - 6px)`;
+        html += `<div class="blk" style="top:${pct(b.s)}%;height:${pct(b.e) - pct(b.s)}%;left:${left};width:${width};right:auto;background:${color.fill};border-color:${color.border}"><b>${b.c.code}</b>${compact ? '' : `<i>${b.c.title}</i>`}</div>`;
+      });
+      // Dashed outlines: a course being dragged in, or the sections of a course whose details are open.
+      ghosts.filter((g) => g.days.includes(d)).forEach((g) => {
+        html += `<div class="blk ghost ${g.kind || ''}" style="top:${pct(g.s)}%;height:${pct(g.e) - pct(g.s)}%;${g.kind ? 'left:auto;right:3px;width:calc(50% - 4px);z-index:2' : ''}"><b>${g.label}</b><i>${g.note}</i></div>`;
+      });
+      html += '</div>';
+    });
+    el.innerHTML = html + '</div>';
+  }
+
+  function row(c, color, onWeek) {
+    return `<li class="row">
+      <span class="grip" title="Drag">⋮⋮</span>
+      <span class="dot ${color ? '' : 'off'}" style="${color ? `background:${color.bar}` : ''}"></span>
+      <div style="min-width:0;flex:1">
+        <div class="rt">${c.title}</div>
+        <div class="rs">${c.code} · ${c.pick ? `<b>Section ${c.sec} ▾</b>` : `Section ${c.sec}`} · ${c.seats}</div>
+        <div class="rw">${c.when}${c.overlap ? ` · <em>Overlaps ${c.overlap}</em>` : ''}</div>
+      </div>
+      <button class="x" style="width:28px;height:28px;font-size:16px" aria-label="Remove">×</button>
+    </li>`;
+  }
+
+  function renderCourses(el) {
+    el.innerHTML = `
+      <h3 class="label">Your week <span>${week.length} of 4</span></h3>
+      <p class="overlap"><strong>Overlap</strong> ECON 103 and MATH 211 both meet MWF. <button>Move MATH 211 to section B</button></p>
+      <ul class="rows">${week.map((c, i) => row(c, COLORS[i], true)).join('')}</ul>
+      <div class="divider">drag up to put on your week</div>
+      <h3 class="label">Alternatives <span>${alternatives.length}</span></h3>
+      <p class="hint">Backups, kept off your week.</p>
+      <ul class="rows">${alternatives.map((c) => row(c, null, false)).join('')}</ul>
+      ${el.hasAttribute('data-nodrop') ? '' : '<div class="drop-ghost">Drop a course from the chat here</div>'}`;
+  }
+
+  document.querySelectorAll('[data-week]').forEach(renderWeek);
+  document.querySelectorAll('[data-courses]').forEach(renderCourses);
+
+  const NOTES = {
+    split: 'A · The plan takes over the main area and the chat narrows to a rail beside it. Both stay live: drag a card from the chat into your week, and the advisor sees every change. Its fix shows up as a suggestion you accept.',
+    modal: 'B · The plan opens over the chat, with the composer floating on top. Roomy and focused, but the chat is behind a dim: you can ask, but not see the reply or drag a card in without closing it.',
+    phone: 'C · Phone: one scroll, week first and courses below it, composer at the bottom with the plan attached.',
+    panel: 'D · Today\'s panel without the sheet: the week, then your courses in one scroll beneath it. Smallest change from what we have, and the chat stays as it is.',
+  };
+  function show() {
+    const id = (location.hash || '#split').slice(1);
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === id));
+    document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + id));
+  }
+  addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>

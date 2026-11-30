@@ -11,7 +11,10 @@ import { IntakeBoard } from './components/IntakeBoard';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { PrivacyGate } from './components/PrivacyNotice';
 import { mockClient } from './chat/mockClient';
-import { coursePreviewMessages } from './chat/coursePreview';
+import { coursePreviewMessages, previewPlan } from './chat/coursePreview';
+import { isCoursePreview, isPlanPreview, isPlannerDemo, isDropAreaPreview, isPlannerActivityTree, usePreviewMock } from './chat/preview';
+import { createPlannerDemo } from './chat/plannerDemo';
+import { usePlanner } from './chat/usePlanner';
 import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
 import { ensureSession } from './session/session';
 import { onSessionExpired } from './session/sessionEvents';
@@ -20,10 +23,9 @@ import type { Profile, ProfileSeed } from './session/intake';
 import { canSummarize, fetchSummary, TOO_LITTLE_MESSAGE } from './chat/summary';
 import { SummaryButton } from './components/SummaryButton';
 import { SummaryPanel } from './components/SummaryPanel';
+import { TooltipPreview } from './components/TooltipPreview';
 import type { Summary } from './types/summary';
 
-/** `?preview=courses` (or `plan`, with a sample plan open) opens a canned conversation with a course list, for working on its design. */
-const isCoursePreview = ['courses', 'plan'].includes(new URLSearchParams(window.location.search).get('preview') ?? '');
 // Neither a real backend to open a session against, so the privacy-notice gate is skipped.
 const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview;
 
@@ -42,6 +44,11 @@ type PendingSubmission = { text: string; attachment?: CourseRef };
 type RightPanel = 'profile' | 'curriculum' | 'major' | 'minor' | null;
 
 export default function App() {
+  return new URLSearchParams(window.location.search).get('preview') === 'tooltips' ? <TooltipPreview /> : <CourseAdvisorApp />;
+}
+
+function CourseAdvisorApp() {
+  const [demoSeed] = useState(() => isPlannerDemo ? createPlannerDemo() : null);
   const [input, setInput] = useState('');
   // A course from the list attached to the next message (the chip in the composer).
   const [attachment, setAttachment] = useState<CourseRef | null>(null);
@@ -75,9 +82,13 @@ export default function App() {
   // submission landing mid-fetch could be misrouted.
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [pendingSubmission, setPendingSubmission] = useState<PendingSubmission | null>(null);
+  const planner = usePlanner(demoSeed?.entries ?? (isPlanPreview ? previewPlan : []), isPlanPreview, demoSeed?.term ?? (isPlanPreview ? 'Fall 2026' : null));
+  const resetPlanner = planner.reset;
   const { messages, status, tool, error, send, stop, retry } = useChat(
-    isCoursePreview ? mockClient : chatClient,
-    isCoursePreview ? coursePreviewMessages : undefined,
+    usePreviewMock ? mockClient : chatClient,
+    demoSeed?.messages ?? (isCoursePreview ? coursePreviewMessages : undefined),
+    { getPlanner: planner.getSnapshot, onPlanner: planner.apply },
+    isPlannerActivityTree,
   );
 
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -142,6 +153,7 @@ export default function App() {
   useEffect(() => {
     if (!privacyGateEnabled) return;
     return onSessionExpired(() => {
+      resetPlanner();
       setProfile(null);
       setProfileLoaded(true);
       setScreen('welcome');
@@ -152,7 +164,7 @@ export default function App() {
       setActiveRightPanel(null);
       setUploadSeed(null);
     });
-  }, []);
+  }, [resetPlanner]);
 
   // Resolves a submission that arrived before the profile fetch settled, or
   // one made while still on the welcome screen generally: once the fetch is
@@ -267,10 +279,13 @@ export default function App() {
           <AnimatePresence initial={false} mode="popLayout">
             {screen === 'conversation' ? (
               <Conversation
+                planner={planner}
+                showDropAreas={isDropAreaPreview}
                 key="conversation"
                 turns={turns}
                 title={title}
                 activity={activity}
+                isStreaming={status === 'streaming'}
                 error={error}
                 onRetry={retry}
                 onAsk={send}
@@ -286,7 +301,7 @@ export default function App() {
                     onClick={summarize}
                   />
                 }
-                profileIncomplete={!SKIP_INTAKE && profileLoaded && profile === null}
+                profileIncomplete={!isPlannerDemo && !SKIP_INTAKE && profileLoaded && profile === null}
                 onCompleteProfile={() => setActiveRightPanel('profile')}
                 profileName={profile?.name ?? null}
                 profilePanelOpen={profilePanelOpen}

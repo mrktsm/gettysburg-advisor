@@ -2,9 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { motion } from 'framer-motion';
 import { Award, BookMarked, GraduationCap, UserRound } from 'lucide-react';
 import type { Turn } from '../types';
+import type { PlannerController } from '../chat/usePlanner';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
 import { SKIP_INTAKE } from '../config';
+import { isPlannerDemo } from '../chat/preview';
 import { cn } from '../lib/utils';
 import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../session/degreeProgress';
 import { ConversationTurn } from './ConversationTurn';
@@ -30,10 +32,13 @@ function useMediaQuery(query: string) {
 }
 
 type ConversationProps = {
+  planner: PlannerController;
+  showDropAreas?: boolean;
   turns: Turn[];
   title: string;
   /** What the assistant is doing, while the newest reply has no words yet. */
   activity?: string | null;
+  isStreaming?: boolean;
   error: string | null;
   onRetry: () => void;
   /** Sends a follow-up question on the student's behalf, e.g. from a course row. */
@@ -89,9 +94,12 @@ type ConversationProps = {
 
 /** The chat view: title bar, scrolling turns, and the composer docked at the bottom. */
 export function Conversation({
+  planner,
+  showDropAreas,
   turns,
   title,
   activity,
+  isStreaming,
   error,
   onRetry,
   onAsk,
@@ -183,7 +191,7 @@ export function Conversation({
           whether a profile exists yet — the one persistent entry point into
           the profile panel. */}
       {/* Hidden along with intake while developing (VITE_SKIP_INTAKE). */}
-      {!SKIP_INTAKE && <button
+      {!SKIP_INTAKE && !isPlannerDemo && <button
         ref={profileTriggerRef}
         type="button"
         onClick={onOpenProfilePanel}
@@ -197,7 +205,7 @@ export function Conversation({
       {/* A second, independent trigger (spec-3-2) — same `aria-expanded`
           pattern as the "My Profile" button above, its own panel. The progress triggers are
           hidden with intake too (VITE_SKIP_INTAKE), since they need a profile. */}
-      {!SKIP_INTAKE && <>
+      {!SKIP_INTAKE && !isPlannerDemo && <>
       <button
         ref={curriculumTriggerRef}
         type="button"
@@ -241,7 +249,7 @@ export function Conversation({
       </button>
       </>}
 
-      <CoursePanelProvider onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount} planActions={actions}>
+      <CoursePanelProvider planner={planner} showDropAreas={showDropAreas} onAttach={onAttach} onFocusComposer={onFocusComposer} closeKey={turnCount} planActions={actions}>
         {(panel, kind) => {
           // True exactly when `ChatColumn`'s own `side` prop below is -- the
           // chat column is actually narrowed by an open panel (either the
@@ -255,7 +263,7 @@ export function Conversation({
           // centering off for no reason.
           const narrowed = panel === 'side' || (rightPanelOpen && isWideLayout);
           // The room on the left is for the top-left triggers, so it goes when they're hidden.
-          const clearTriggers = narrowed && !SKIP_INTAKE;
+          const clearTriggers = narrowed && !SKIP_INTAKE && !isPlannerDemo;
           return (
           // The course panel takes the right edge on wide screens; the chat recenters in what's left.
           // So does either right-edge panel ("My Profile"/"Gettysburg Curriculum") once open on a wide
@@ -294,6 +302,7 @@ export function Conversation({
                     ref={index === turnCount - 1 ? lastTurnRef : undefined}
                     turn={turn}
                     activity={index === turnCount - 1 ? activity : null}
+                    isStreaming={index === turnCount - 1 && isStreaming}
                     isLast={index === turnCount - 1}
                     onAsk={onAsk}
                     profileIncomplete={profileIncomplete}

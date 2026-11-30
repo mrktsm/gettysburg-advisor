@@ -4,6 +4,7 @@ from fastapi.responses import StreamingResponse
 from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 from server.services.chat import stream_chat
+from server.services.planner import PlannerState
 
 router = APIRouter(tags=["chat"])
 
@@ -33,6 +34,7 @@ class Message(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=50)
+    planner: PlannerState | None = None
 
     @model_validator(mode="after")
     def validate_conversation(self):
@@ -45,7 +47,7 @@ class ChatRequest(BaseModel):
 @router.post("/chat")
 def chat(request: ChatRequest, http_request: Request):
     def generate():
-        for event in stream_chat(request.messages, db_path=http_request.app.state.database_path):
+        for event in stream_chat(request.messages, db_path=http_request.app.state.database_path, planner=request.planner):
             yield json.dumps(event) + "\n"
 
     return StreamingResponse(generate(), media_type="application/x-ndjson")

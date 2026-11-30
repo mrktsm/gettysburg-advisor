@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChatClient, Message, ReplyPart, ToolCall } from '../types';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ActivityStep, ChatClient, Message, ReplyPart, ToolCall } from '../types';
 import type { CourseRef } from '../types/course';
+import type { PlannerEvent, PlannerSnapshot } from '../types/planner';
 
 export type ChatStatus = 'idle' | 'streaming';
 type ActiveRequest = { controller: AbortController; userId: string; replyId: string };
+type StepOutcome = Exclude<ActivityStep['status'], 'running'>;
+const PLANNER_TOOLS = new Set(['get_plan', 'add_to_plan', 'move_in_plan', 'remove_from_plan', 'choose_plan_section']);
 
 function hasReply(message: Message) {
-  return Boolean(message.content.trim() || message.parts?.some((part) =>
-    part.type === 'text' ? part.text.trim() : part.courses.length > 0,
+  return Boolean(message.activity?.steps.length || message.content.trim() || message.parts?.some((part) =>
+    part.type === 'courses' ? part.courses.length > 0 : part.text.trim(),
   ));
 }
 
@@ -16,11 +19,24 @@ const newId = () =>
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random()}`;
 
+/** A call finishing is distinct from a successful edit, which has an applied result. */
+function settleActivity(message: Message, status: StepOutcome = 'done', result?: string): Message {
+  const trace = message.activity;
+  if (!trace || !trace.steps.some((step) => step.status === 'running')) return message;
+  return { ...message, activity: { ...trace, steps: trace.steps.map((step) => step.status === 'running'
+    ? { ...step, status, ...(result && { result }) } : step) } };
+}
+
+function finishActivity(message: Message, outcome: StepOutcome): Message {
+  const settled = settleActivity(message, outcome);
+  return settled.activity ? { ...settled, activity: { ...settled.activity, endedAt: Date.now(), outcome } } : settled;
+}
+
 /** Adds streamed text to the reply's last text part, or starts a new part after a course list. */
 function appendToReply(message: Message, event: ReplyPart): Message {
   const parts = message.parts ?? [];
   const last = parts[parts.length - 1];
-  if (event.type === 'courses') return { ...message, parts: [...parts, event] };
+  if (event.type !== 'text') return { ...message, parts: [...parts, event] };
   return {
     ...message,
     content: message.content + event.text,
@@ -35,13 +51,17 @@ function appendToReply(message: Message, event: ReplyPart): Message {
  * Owns the conversation: sends a message, streams the reply in, and exposes
  * `stop` and `retry`. Swap the backend by passing a different `ChatClient`.
  */
-export function useChat(client: ChatClient, initialMessages: Message[] = []) {
+type PlannerOptions = { getPlanner: () => PlannerSnapshot; onPlanner: (event: PlannerEvent) => void };
+
+export function useChat(client: ChatClient, initialMessages: Message[] = [], plannerOptions?: PlannerOptions, tracePlanner = false) {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [status, setStatus] = useState<ChatStatus>('idle');
   const [tool, setTool] = useState<ToolCall | null>(null);
   const [error, setError] = useState<string | null>(null);
   const messagesRef = useRef(messages);
   const requestRef = useRef<ActiveRequest | null>(null);
+  const plannerRef = useRef(plannerOptions);
+  useLayoutEffect(() => { plannerRef.current = plannerOptions; }, [plannerOptions]);
 
   // Keep the history current even when Stop and Send happen before React renders.
   const updateMessages = useCallback((update: (current: Message[]) => Message[]) => {
@@ -50,10 +70,11 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
     setMessages(next);
   }, []);
 
-  const finish = useCallback((request: ActiveRequest) => {
+  const finish = useCallback((request: ActiveRequest, outcome: StepOutcome = 'done') => {
     if (requestRef.current !== request) return;
     requestRef.current = null;
-    updateMessages((current) => current.filter((message) => message.id !== request.replyId || hasReply(message)));
+    updateMessages((current) => current.map((message) => message.id === request.replyId ? finishActivity(message, outcome) : message)
+      .filter((message) => message.id !== request.replyId || hasReply(message)));
     setStatus('idle');
     setTool(null);
   }, [updateMessages]);
@@ -75,30 +96,51 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
       setStatus('streaming');
       setTool(null);
       updateMessages(() => [...history, reply]);
+      let outcome: StepOutcome = 'done';
 
       try {
-        for await (const event of client.stream(history.filter((message) => !message.cancelled), controller.signal)) {
+        for await (const event of client.stream(history.filter((message) => !message.cancelled), controller.signal, plannerRef.current?.getPlanner())) {
           if (controller.signal.aborted || requestRef.current !== request) break;
           if (event.type === 'tool') {
             setTool({ name: event.name, arguments: event.arguments });
+            if (tracePlanner) updateMessages((current) => current.map((message) => {
+              if (message.id !== reply.id) return message;
+              const settled = settleActivity(message);
+              if (!PLANNER_TOOLS.has(event.name)) return settled;
+              const step: ActivityStep = { id: newId(), name: event.name, arguments: event.arguments, status: 'running' };
+              return { ...settled, activity: { startedAt: settled.activity?.startedAt ?? Date.now(), steps: [...(settled.activity?.steps ?? []), step] } };
+            }));
+            continue;
+          }
+
+          if (event.type === 'planner') {
+            if (!plannerRef.current) throw new Error('The planner is not connected to this chat.');
+            plannerRef.current.onPlanner(event);
+            setTool(null);
+            updateMessages((current) => current.map((message) => {
+              if (message.id !== reply.id) return message;
+              const settled = settleActivity(message, 'done', event.announce !== false ? event.message : undefined);
+              return event.announce !== false ? appendToReply(settled, { type: 'plan_update', text: event.message }) : settled;
+            }));
             continue;
           }
 
           // Words or a course list mean the waiting is over, whatever it was waiting on.
           setTool(null);
           updateMessages((current) =>
-            current.map((message) => (message.id === reply.id ? appendToReply(message, event) : message)),
+            current.map((message) => (message.id === reply.id ? appendToReply(settleActivity(message), event) : message)),
           );
         }
       } catch (cause) {
         if (!controller.signal.aborted && requestRef.current === request) {
+          outcome = 'error';
           setError(cause instanceof Error ? cause.message : 'Something went wrong.');
         }
       } finally {
-        finish(request);
+        finish(request, outcome);
       }
     },
-    [client, finish, updateMessages],
+    [client, finish, updateMessages, tracePlanner],
   );
 
   const send = useCallback(
@@ -121,7 +163,7 @@ export function useChat(client: ChatClient, initialMessages: Message[] = []) {
         ? { ...message, cancelled: true }
         : message,
     ));
-    finish(request);
+    finish(request, 'stopped');
   }, [finish, updateMessages]);
 
   /** Re-sends the last user message, replacing the failed or stopped reply. */

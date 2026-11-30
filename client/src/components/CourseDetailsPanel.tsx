@@ -4,8 +4,8 @@ import { AlignLeft, Ban, Check, ChevronLeft, ChevronRight, Clock, GraduationCap,
 import type { CourseCardData, CourseRef } from '../types/course';
 import { cn } from '../lib/utils';
 import { CoursePanelContext, type CoursePanelLayout, type CoursePanelState } from '../chat/coursePanel';
-import { bestSection, conflictsFor, moveToSlot, slotForNew, weekOf, type PlanEntry } from '../chat/plan';
-import { previewPlan } from '../chat/coursePreview';
+import { bestSection, conflictsFor, moveToSlot, slotForNew, weekOf } from '../chat/plan';
+import type { PlannerController } from '../chat/usePlanner';
 import { GettysburgLogo } from './GettysburgLogo';
 import { PlanPanel } from './PlanPanel';
 import { CourseInfo } from './CourseInfo';
@@ -30,6 +30,8 @@ function useMediaQuery(query: string) {
 }
 
 type ProviderProps = {
+  planner: PlannerController;
+  showDropAreas?: boolean;
   /** Attaches a course to the composer's next message, or clears it (null). */
   onAttach: (course: CourseRef | null) => void;
   /** Puts the cursor in the composer. */
@@ -46,18 +48,12 @@ type ProviderProps = {
  * Course details open beside the chat rather than inside the list, so the list keeps
  * its size and the conversation stays usable. The plan is shared by every list in the chat.
  */
-/** `?preview=plan` starts with a sample plan open, for working on its design. */
-const isPlanPreview = new URLSearchParams(window.location.search).get('preview') === 'plan';
 
-export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planActions, children }: ProviderProps) {
+export function CoursePanelProvider({ planner, showDropAreas = false, onAttach, onFocusComposer, closeKey, planActions, children }: ProviderProps) {
   const [course, setCourse] = useState<CourseCardData | null>(null);
   const [list, setList] = useState<CourseCardData[]>([]);
-  // A mock for now: the plan lives in memory and is gone on reload.
-  const [plan, setPlan] = useState<PlanEntry[]>(isPlanPreview ? previewPlan : []);
-  const [planOpen, setPlanOpen] = useState(isPlanPreview);
-  // Follows the term of the latest course added, so adding a Spring course shows Spring.
-  // The preview opens on its full Fall week.
-  const [planTerm, setPlanTerm] = useState<string | null>(isPlanPreview ? 'Fall 2026' : null);
+  const { entries: plan, open: planOpen, term: planTerm } = planner.snapshot;
+  const { setPlan, setPlanOpen, setPlanTerm } = planner;
   // Each change to the plan says so for a moment, since the plan itself may be out of view.
   const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
   const wide = useMediaQuery(WIDE_QUERY);
@@ -83,7 +79,7 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
     if (closeKeyRef.current === closeKey) return;
     closeKeyRef.current = closeKey;
     if (layout !== 'side') setCourse(null);
-    if (planLayout !== 'side') setPlanOpen(false);
+    // Keep the plan visible while discussing it; it shares state with the active AI request.
     // Only a new message should close details, not a change of layout.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [closeKey]);
@@ -146,6 +142,9 @@ export function CoursePanelProvider({ onAttach, onFocusComposer, closeKey, planA
           <PlanPanel
             key={`plan-${planLayout}`}
             layout={planLayout}
+            showDropAreas={showDropAreas}
+            focusCourseId={planner.focusId}
+            focusRevision={planner.snapshot.revision}
             actions={planActions}
             onClose={() => {
               setPlanOpen(false);
@@ -424,7 +423,7 @@ function CourseDetailsCard({ course, anchor, saved, onToggleSave, onClose, onAsk
   return (
     <CoursePopover anchor={anchor} clearBottom={COMPOSER_ROOM} labelledBy={`course-pop-${course.id}`} onClose={onClose}>
       <div className="plan-pop-tools">
-        <button data-autofocus type="button" title="Close" aria-label="Close course details" onClick={onClose} className="course-panel-close">
+        <button type="button" title="Close" aria-label="Close course details" onClick={onClose} className="course-panel-close">
           <X aria-hidden="true" />
         </button>
       </div>

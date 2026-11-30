@@ -94,6 +94,22 @@ Replies stream as `application/x-ndjson`, one JSON event per line:
 A `tool` event arrives before each tool call runs. A `courses` event carries
 the course list cards the client renders under the reply.
 
+The client may also send a `planner` snapshot containing `revision`, `entries`
+(`{course, section, slot}`), `term`, and `open`. The advisor can use `get_plan`,
+`add_to_plan`, `move_in_plan`, `remove_from_plan`, `choose_plan_section`,
+`show_plan`, `hide_plan`, and `show_plan_course`. New courses come from the catalog;
+existing courses and sections must be identified by the current snapshot. Course
+card IDs include the term so the same course can be planned in different semesters.
+
+Successful edits stream a `planner` event with `baseRevision`, the updated
+`planner` snapshot, a student-facing `message`, and an optional `focusId` for
+opening course details. The client applies it only if its revision still matches,
+then records course edits in chat. View-only actions use `announce: false` so
+opening or closing the panel doesn't add a redundant receipt. Stopped or stale streams cannot apply late
+edits. Updates already applied before Stop remain in the plan. Both provider loops
+share a request-local working copy so successive tool calls see earlier edits.
+No plan is stored on the server, and a planner edit never registers a student.
+
 An error after streaming starts is an error event within the HTTP 200 response.
 Provider details are logged on the server. Set `LLM_PROVIDER=openrouter`,
 `OPENROUTER_API_KEY`, and `OPENROUTER_MODEL=google/gemini-3.5-flash-lite` in

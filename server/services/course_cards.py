@@ -114,7 +114,7 @@ def _card(match, term_name, pick, curriculum):
     # Open sections first, so the row's schedule and seats describe one a student can get.
     enrollable.sort(key=lambda s: ((s["seats_available"] or 0) <= 0, s["section"]))
     return {
-        "id": f"{course['course_id']}-{course['code']}",
+        "id": f"{course['course_id']}-{course['code']}-{term_name}",
         "code": course["code"],
         "title": course["title"],
         "term": term_name,
@@ -156,7 +156,7 @@ def build_course_cards(term, picks, *, db_path):
             course = match["course"]
             # A code can name several listings (MATH 112 and its honors section), and
             # the model may pick the same code twice; each listing gets one card.
-            if any(card["id"] == f"{course['course_id']}-{course['code']}" for card in cards):
+            if any(card["id"] == f"{course['course_id']}-{course['code']}-{term_name}" for card in cards):
                 continue
             curriculum = _curriculum(course["course_id"], course["code"], db_path)
             if pick.get("tag") == "Gen ed" and not curriculum:

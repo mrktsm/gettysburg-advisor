@@ -8,6 +8,7 @@ from server.services.course_lookup import get_course_details
 from server.services.course_search import search_courses
 from server.services.knowledge_search import search_knowledge
 from server.services.term_lookup import get_term_matches
+from server.llm.planner_tools import PLANNER_DECLARATIONS, PLANNER_MODELS, execute_planner_tool
 
 logger = logging.getLogger(__name__)
 LOOKUP_COURSE_DECLARATION = {
@@ -113,7 +114,7 @@ SEARCH_KNOWLEDGE_DECLARATION = {
 
 TOOL_DECLARATIONS = [LOOKUP_COURSE_DECLARATION, LOOKUP_TERM_DECLARATION,
                      SEARCH_COURSES_DECLARATION, SHOW_COURSES_DECLARATION,
-                     SEARCH_KNOWLEDGE_DECLARATION]
+                     SEARCH_KNOWLEDGE_DECLARATION, *PLANNER_DECLARATIONS]
 
 
 class TermArguments(BaseModel):
@@ -186,7 +187,15 @@ TOOLS = {
 }
 
 
-def execute_tool(name, arguments, *, db_path):
+def execute_tool(name, arguments, *, db_path, planner=None):
+    if name in PLANNER_MODELS:
+        try:
+            return execute_planner_tool(name, arguments, planner=planner, db_path=db_path)
+        except sqlite3.Error:
+            logger.exception("Planner course lookup failed")
+            return {"status": "data_unavailable", "message": "Course data is temporarily unavailable."}
+        except ValueError:
+            return {"status": "invalid_arguments", "message": "Use a valid course code, term, and listed section."}
     if name not in TOOLS:
         return {"status": "unknown_tool", "message": "Unsupported tool."}
     model, run, hint = TOOLS[name]
@@ -211,6 +220,8 @@ def split_display(name, result):
     show_courses cards go to the client as a `courses` event; the model only
     learns which courses were shown, so it doesn't repeat the cards in prose.
     """
+    if result.get("_display"):
+        return {key: value for key, value in result.items() if key != "_display"}, result["_display"]
     if name != "show_courses" or not result.get("cards"):
         return result, None
     event = {"type": "courses", "courses": result["cards"]}

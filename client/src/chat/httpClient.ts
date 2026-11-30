@@ -1,6 +1,7 @@
 import { apiFetch } from '../lib/apiFetch';
 import type { ChatClient, ChatEvent, Message } from '../types';
 import type { CourseCardData } from '../types/course';
+import { isPlannerEvent } from '../types/planner';
 
 /**
  * Talks to the Python backend at `POST {VITE_API_URL}/chat`.
@@ -18,7 +19,7 @@ import type { CourseCardData } from '../types/course';
  * A line with `{"type": "error", "message": "..."}` surfaces as an error in the UI.
  */
 export const httpClient: ChatClient = {
-  async *stream(messages: Message[], signal: AbortSignal) {
+  async *stream(messages: Message[], signal: AbortSignal, planner) {
     // UI-only placeholders must never reach the API's nonblank-message validator.
     // Keep course-card-only replies meaningful in the model's text history too.
     const history = messages.map(({ role, content, about, parts }) => {
@@ -26,13 +27,16 @@ export const httpClient: ChatClient = {
       const text = content.trim() ? content : courses.length
         ? `Courses shown: ${courses.map((course) => `${course.code}: ${course.title} (${course.term})`).join('; ')}`
         : parts?.flatMap((part) => part.type === 'text' ? [part.text] : []).join('') ?? content;
-      return { role, content: text, ...(about && { about }) };
+      const updates = parts?.flatMap((part) => part.type === 'plan_update' ? [part.text] : []) ?? [];
+      const historyText = [text, ...(updates.length ? [`Planner changes: ${updates.join(' ')}`] : [])].filter(Boolean).join('\n');
+      return { role, content: historyText, ...(about && { about }) };
     }).filter((message) => message.role !== 'assistant' || message.content.trim());
     const response = await apiFetch('/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         messages: history,
+        ...(planner && { planner }),
       }),
       signal,
     });
@@ -95,6 +99,10 @@ function parseLine(line: string): ChatEvent | null {
 
   if (event.type === 'error') {
     throw new Error(event.message ?? 'The backend reported an error.');
+  }
+  if (event.type === 'planner') {
+    if (!isPlannerEvent(event)) throw new Error('The advisor sent an invalid planner update. Your plan was not changed.');
+    return event;
   }
   if (event.type === 'tool' && event.name) {
     const args = event.arguments;

@@ -7,11 +7,15 @@ import { ActivityLine } from './ActivityLine';
 import { StreamedText } from './StreamedText';
 import { CourseRecommendations } from './CourseRecommendations';
 import { ProfileDisclosure } from './ProfileDisclosure';
+import { PlannerNotice } from './PlannerNotice';
+import { ActivityTree } from './ActivityTree';
+import { isPlannerActivityTree } from '../chat/preview';
 
 type ConversationTurnProps = {
   turn: Turn;
   /** What the assistant is doing: before the reply starts, or while it pauses for a tool. */
   activity?: string | null;
+  isStreaming?: boolean;
   /**
    * The newest turn is tall enough that its question can sit at the top of the view
    * while the reply streams in below. The number is what's left of the viewport once
@@ -33,9 +37,10 @@ type ConversationTurnProps = {
 };
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
-export function ConversationTurn({ turn, activity, isLast, onAsk, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
+export function ConversationTurn({ turn, activity, isStreaming = false, isLast, onAsk, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
   // Only under the latest turn, and only once it has actual reply content —
   // never the instant streaming starts, before any parts exist yet.
+  const trace = isPlannerActivityTree && turn.assistant?.activity?.steps.length ? turn.assistant.activity : undefined;
   const hasReplyContent = Boolean(turn.assistant?.parts?.length);
   const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile && onProfileSaved;
   return (
@@ -58,18 +63,22 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, profileIncompl
         </div>
       </div>
 
+      {trace && <ActivityTree trace={trace} isRunning={isStreaming} cancelled={turn.assistant?.cancelled} />}
+
       {/* The reply in the order it streamed, so text can lead into a course list and follow it. */}
       {turn.assistant?.parts?.map((part, index) =>
         part.type === 'text' ? (
           <div key={index} className="mt-5">
             <StreamedText content={part.text} />
           </div>
+        ) : part.type === 'plan_update' ? (
+          trace ? null : <PlannerNotice key={index} text={part.text} />
         ) : (
           <CourseRecommendations key={index} courses={part.courses} onAsk={onAsk} />
         ),
       )}
 
-      {activity && (
+      {activity && !trace && (
         <div className="mt-5">
           <ActivityLine label={activity} />
         </div>

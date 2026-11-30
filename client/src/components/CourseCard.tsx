@@ -4,6 +4,7 @@ import { parseSchedule, shortSchedule } from '../chat/schedule';
 import { availability } from '../chat/seats';
 import { cn } from '../lib/utils';
 import { GettysburgLogo } from './GettysburgLogo';
+import { ActionTooltip } from './ActionTooltip';
 
 type CourseCardProps = {
   course: CourseCardData;
@@ -58,15 +59,15 @@ export function CourseCard({ course, saved, open, onToggleSave, onToggleOpen, on
             )}
           </div>
         </div>
-        <button
-          type="button"
+        <ActionTooltip
+          label={saved ? 'Remove from plan' : 'Add to plan'}
           aria-label={`${saved ? 'Remove' : 'Add'} ${course.code} ${saved ? 'from' : 'to'} plan`}
           aria-pressed={saved}
           onClick={onToggleSave}
           className={cn('course-save', saved && 'course-save-on')}
         >
           {saved ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
-        </button>
+        </ActionTooltip>
       </div>
     </li>
   );

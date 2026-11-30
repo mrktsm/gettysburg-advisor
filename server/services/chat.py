@@ -2,6 +2,7 @@
 import logging
 
 from server.llm.provider import stream_reply
+from server.services.planner import PlannerSession
 
 logger = logging.getLogger(__name__)
 
@@ -15,11 +16,12 @@ def _with_course_context(message):
     return message.model_copy(update={"content": f"{note}\n{message.content}"})
 
 
-def stream_chat(messages, *, db_path):
+def stream_chat(messages, *, db_path, planner=None):
     """Yield frontend events; keep provider failure details in server logs."""
     try:
         prepared = [_with_course_context(m) for m in messages]
-        for item in stream_reply(prepared, db_path=db_path):
+        context = {"planner": PlannerSession(planner)} if planner is not None else {}
+        for item in stream_reply(prepared, db_path=db_path, **context):
             if isinstance(item, str):
                 if item:
                     yield {"type": "text", "text": item}
