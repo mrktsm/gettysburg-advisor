@@ -340,7 +340,27 @@
 .course-row-body > .course-college-g { grid-column: 1; grid-row: 1; align-self: start; margin-top: 5px; }
 .course-college-g { width: 29px; height: 36px; }
 .course-row-head { min-width: 0; }
-.course-row-body > .course-save { grid-area: 1 / 3; align-self: start; }
+.course-row-body > .course-row-quick-actions {
+  grid-area: 1 / 3;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.course-save-alternative {
+  display: grid;
+  width: 32px;
+  height: 36px;
+  place-items: center;
+  border-radius: 8px;
+  color: #626d7b;
+  transition: background-color 150ms, color 150ms;
+}
+.course-save-alternative svg { width: 18px; height: 18px; }
+.course-save-alternative:hover:not(:disabled) { background: #eef1f5; color: #043371; }
+.course-save-alternative[aria-pressed='true'] { color: #043371; }
+.course-save-alternative:disabled { color: #a0a6ad; cursor: not-allowed; }
+.course-save-alternative:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 .course-save {
   display: grid;
   width: 36px;
@@ -748,7 +768,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .course-list { animation: none; }
-  .course-row-link, .course-save, .course-plan-pill, .course-list-more { transition: none; }
+  .course-row-link, .course-save, .course-save-alternative, .course-plan-pill, .course-list-more { transition: none; }
 }
 
 /* The PDF button sits in the plan's header, and its error hangs below it. */

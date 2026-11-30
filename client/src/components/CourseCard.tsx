@@ -1,8 +1,9 @@
-import { ArrowUpRight, Check, Plus } from 'lucide-react';
+import { ArrowUpRight, Check, ListChecks, ListPlus, Plus } from 'lucide-react';
 import type { CourseCardData } from '../types/course';
 import type { Slot } from '../chat/plan';
 import { parseSchedule, shortSchedule } from '../chat/schedule';
 import { cn } from '../lib/utils';
+import { ActionTooltip } from './ActionTooltip';
 import { GettysburgLogo } from './GettysburgLogo';
 
 type CourseCardProps = {
@@ -17,7 +18,7 @@ type CourseCardProps = {
   onAsk: (text: string) => void;
 };
 
-/** A compact course row with details on the title and quick access to the week. */
+/** A compact course row with details on the title and quick access to the week and alternatives. */
 export function CourseCard({ course, slot, open, onSetSlot, onToggleOpen, onAsk }: CourseCardProps) {
   const section = course.sections[0];
   const meetings = section ? parseSchedule(section.schedule) : [];
@@ -28,6 +29,7 @@ export function CourseCard({ course, slot, open, onSetSlot, onToggleOpen, onAsk 
   const notEligible = `not eligible — ${course.ineligible_reason ?? 'prerequisites not met'}`;
   const inPlan = slot === 'week';
   const isAlternative = slot === 'alternative';
+  const alternativeLabel = isAlternative ? 'Remove from alternatives' : inPlan ? 'Move to alternatives' : 'Add as alternative';
 
   return (
     <li className={cn('course-row', open && 'course-row-open')}>
@@ -47,17 +49,30 @@ export function CourseCard({ course, slot, open, onSetSlot, onToggleOpen, onAsk 
               <span className="course-row-when">{section ? (meetings.length > 0 ? shortSchedule(meetings) : section.schedule) : 'Sections not yet listed'}</span>
             </span>
           </div>
-          <button
-            type="button"
-            aria-label={!canAdd ? `${course.code}: ${notEligible}` : inPlan ? `Remove ${course.code} from plan` : isAlternative ? `Move ${course.code} to plan` : `Add ${course.code} to plan`}
-            aria-pressed={inPlan}
-            disabled={!canAdd}
-            title={ineligibleTitle ?? (inPlan ? 'Remove from plan' : isAlternative ? 'Move to plan' : 'Add to plan')}
-            onClick={() => onSetSlot('week')}
-            className="course-save"
-          >
-            {inPlan ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
-          </button>
+          <div className="course-row-quick-actions">
+            <ActionTooltip
+              label={alternativeLabel}
+              aria-label={!canAdd ? `${course.code} as an alternative: ${notEligible}` : isAlternative ? `Remove ${course.code} from alternatives` : inPlan ? `Move ${course.code} to alternatives` : `Add ${course.code} as an alternative`}
+              aria-pressed={isAlternative}
+              disabled={!canAdd}
+              title={ineligibleTitle}
+              onClick={() => onSetSlot('alternative')}
+              className="course-save-alternative"
+            >
+              {isAlternative ? <ListChecks aria-hidden="true" /> : <ListPlus aria-hidden="true" />}
+            </ActionTooltip>
+            <button
+              type="button"
+              aria-label={!canAdd ? `${course.code}: ${notEligible}` : inPlan ? `Remove ${course.code} from plan` : isAlternative ? `Move ${course.code} to plan` : `Add ${course.code} to plan`}
+              aria-pressed={inPlan}
+              disabled={!canAdd}
+              title={ineligibleTitle ?? (inPlan ? 'Remove from plan' : isAlternative ? 'Move to plan' : 'Add to plan')}
+              onClick={() => onSetSlot('week')}
+              className="course-save"
+            >
+              {inPlan ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+            </button>
+          </div>
           {/* Phones give the schedule its own full-width line under the G. */}
           {section && <p aria-hidden="true" className="course-row-when-full">{meetings.length > 0 ? shortSchedule(meetings) : section.schedule}</p>}
           <p className="course-row-reason">{course.reason ?? course.summary}</p>

@@ -78,12 +78,32 @@ describe('CourseCard add-to-plan eligibility gating (FR-48)', () => {
 });
 
 describe('CourseCard quick add', () => {
-  it('shows an icon-only add button and leaves alternatives to the course details', () => {
-    renderCard();
-    const button = screen.getByRole('button', { name: 'Add CS 216 to plan' });
-    expect(button.textContent).toBe('');
-    expect(button.querySelector('svg')).not.toBeNull();
-    expect(screen.queryByRole('button', { name: /alternative/ })).toBeNull();
+  it('offers icon-only plan and alternative actions', () => {
+    const { onSetSlot } = renderCard();
+    const add = screen.getByRole('button', { name: 'Add CS 216 to plan' });
+    const bookmark = screen.getByRole('button', { name: 'Add CS 216 as an alternative' });
+    for (const button of [add, bookmark]) {
+      expect(button.textContent).toBe('');
+      expect(button.querySelector('svg')).not.toBeNull();
+    }
+    fireEvent.click(bookmark);
+    expect(onSetSlot).toHaveBeenCalledWith('alternative');
+  });
+
+  it('lets a saved alternative be removed directly from the card', () => {
+    const { onSetSlot } = renderCard({}, 'alternative');
+    const bookmark = screen.getByRole('button', { name: 'Remove CS 216 from alternatives' });
+    expect(bookmark.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(bookmark);
+    expect(onSetSlot).toHaveBeenCalledWith('alternative');
+  });
+
+  it('disables the alternative action when a prerequisite is missing', () => {
+    const { onSetSlot } = renderCard({ eligible: false });
+    const bookmark = screen.getByRole('button', { name: 'CS 216 as an alternative: not eligible — prerequisites not met' });
+    expect(bookmark.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(bookmark);
+    expect(onSetSlot).not.toHaveBeenCalled();
   });
 
   it('shows a course on the week as already in the plan', () => {
