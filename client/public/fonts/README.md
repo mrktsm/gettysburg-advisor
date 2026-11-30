@@ -7,7 +7,7 @@ Typography was checked against the live Gettysburg College site on October 14, 2
 
 This app uses Libre Baskerville for the welcome heading and advisor replies, and DM Sans for interface text and reply headings.
 
-DM Sans normal and Libre Baskerville normal are variable fonts covering weights 400–700. Libre Baskerville italic is used at weight 400. Both latin and latin-ext subsets are included to support accented names. The fonts use `font-display: swap`.
+DM Sans (normal and italic) and Libre Baskerville normal are variable fonts covering weights 400–700. The DM Sans italic subsets come from [Google Fonts](https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@1,400..700). Libre Baskerville italic is used at weight 400. Both latin and latin-ext subsets are included to support accented names. The fonts use `font-display: swap`.
 
 The Google Fonts sources and licenses are available at:
 
