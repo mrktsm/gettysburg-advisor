@@ -8,5 +8,3 @@ export const isPlanPreview = preview === 'plan' || isDropAreaPreview || isPlanne
 export const isCoursePreview = preview === 'courses' || isPlanPreview;
 /** Design previews stay backend-free by default; opt in to the real advisor to exercise its tools. */
 export const usePreviewMock = isCoursePreview && !isPlannerDemo && new URLSearchParams(window.location.search).get('ai') !== 'live';
-/** The classroom demos use compact planner activity; other views can opt in. */
-export const isPlannerActivityTree = isPlannerDemo || new URLSearchParams(window.location.search).get('activity') === 'tree';

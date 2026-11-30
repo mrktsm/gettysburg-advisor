@@ -13,7 +13,7 @@ import { PlanPdfButton } from './components/PlanPdfButton';
 import { PrivacyGate } from './components/PrivacyNotice';
 import { mockClient } from './chat/mockClient';
 import { coursePreviewMessages, previewPlan } from './chat/coursePreview';
-import { isCoursePreview, isPlanPreview, isPlannerDemo, isDropAreaPreview, isPlannerActivityTree, usePreviewMock } from './chat/preview';
+import { isCoursePreview, isPlanPreview, isPlannerDemo, isDropAreaPreview, usePreviewMock } from './chat/preview';
 import { createPlannerDemo } from './chat/plannerDemo';
 import { usePlanner } from './chat/usePlanner';
 import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
@@ -102,7 +102,6 @@ function CourseAdvisorApp() {
         if (event.planner.open) setActiveRightPanel(null);
       },
     },
-    isPlannerActivityTree,
   );
 
 

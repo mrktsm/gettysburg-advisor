@@ -61,7 +61,7 @@ function appendToReply(message: Message, event: ReplyPart): Message {
  */
 type PlannerOptions = { getPlanner: () => PlannerSnapshot; onPlanner: (event: PlannerEvent) => void };
 
-export function useChat(client: ChatClient, initialMessages: Message[] = [], onProfileUpdated?: (profile: Profile) => void, persistSession = false, plannerOptions?: PlannerOptions, tracePlanner = false) {
+export function useChat(client: ChatClient, initialMessages: Message[] = [], onProfileUpdated?: (profile: Profile) => void, persistSession = false, plannerOptions?: PlannerOptions, tracePlanner = plannerOptions !== undefined) {
   const [restored] = useState(() => persistSession ? loadChat(getToken()) : null);
   const [messages, setMessages] = useState<Message[]>(restored?.messages ?? initialMessages);
   const [retentionStatus, setRetentionStatus] = useState<RetentionStatus>(restored?.trimmed ? 'trimmed' : 'saved');

@@ -35,7 +35,7 @@ export type Message = {
   content: string;
   /** An assistant reply as it streamed, so a course list sits between the text around it. */
   parts?: ReplyPart[];
-  /** Actual planner tool calls for the optional compact activity experiment. */
+  /** Planner tool calls and confirmed edits shown in the activity accordion. */
   activity?: ActivityTrace;
   /** A student message asked with a course from the list attached. */
   about?: CourseRef;

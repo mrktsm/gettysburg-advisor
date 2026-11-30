@@ -21,7 +21,7 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-function controlledClient(tracePlanner = false) {
+function controlledClient(tracePlanner?: boolean) {
   const requests: { history: Message[]; planner?: PlannerSnapshot; signal: AbortSignal; next: ReturnType<typeof deferred<ChatEvent | undefined>> }[] = [];
   const client: ChatClient = {
     async *stream(history, signal, _conversationId, planner) {
@@ -44,8 +44,8 @@ function controlledClient(tracePlanner = false) {
 }
 
 describe('shared planner and chat', () => {
-  it('records real planner steps and attaches success only after applying the update', async () => {
-    const { requests, useTest } = controlledClient(true);
+  it('records planner steps by default and attaches success only after applying the update', async () => {
+    const { requests, useTest } = controlledClient();
     const { result } = renderHook(useTest);
     act(() => result.current.chat.send('Move CS 216'));
     await act(async () => requests[0].next.resolve({ type: 'tool', name: 'get_plan', arguments: {} }));

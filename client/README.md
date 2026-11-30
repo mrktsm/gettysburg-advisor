@@ -225,4 +225,4 @@ plan changes cannot be saved, with a retry action. Storage warnings clear after
 a successful save; a shortened-history notice remains when older turns are
 missing from the restored conversation.
 
-Both demo routes show actual planner actions in one collapsible activity tree by default. Other routes can opt in with `?activity=tree`.
+Chat shows planner tool activity in a collapsible accordion. A change is confirmed after the browser applies it.
