@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
-import { AlignLeft, Ban, Bookmark, BookmarkPlus, Check, ChevronLeft, ChevronRight, Clock, GraduationCap, ListChecks, Plus, Sparkles, X } from 'lucide-react';
+import { AlignLeft, Ban, Check, ChevronLeft, ChevronRight, Clock, GraduationCap, ListChecks, ListEnd, Plus, Sparkles, X } from 'lucide-react';
 import { courseListingId, type CourseCardData, type CourseRef } from '../types/course';
 import type { PlanRemoval } from '../types';
 import { cn } from '../lib/utils';
@@ -332,18 +332,15 @@ function CourseDetailsActions({ course, onAskAbout }: { course: CourseCardData; 
   const slot = plan.find((entry) => entry.course.id === course.id)?.slot;
   const inPlan = slot === 'week';
   const isAlternative = slot === 'alternative';
-  const disabled = !slot && !course.eligible;
-  const prerequisite = disabled ? course.ineligible_reason ?? 'Prerequisites not met' : undefined;
 
   return (
     <>
       <button
         type="button"
         aria-pressed={inPlan}
-        disabled={disabled}
-        title={prerequisite ?? (inPlan ? 'Remove from plan' : isAlternative ? 'Move to plan' : undefined)}
+        title={inPlan ? 'Remove from plan' : isAlternative ? 'Move to plan' : undefined}
         onClick={() => setCourseSlot(course, 'week')}
-        className={cn('course-panel-primary', inPlan && 'course-panel-primary-on')}
+        className="course-panel-action course-panel-primary"
       >
         {inPlan ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
         {inPlan ? 'In your plan' : isAlternative ? 'Move to plan' : 'Add to plan'}
@@ -351,12 +348,11 @@ function CourseDetailsActions({ course, onAskAbout }: { course: CourseCardData; 
       <button
         type="button"
         aria-pressed={isAlternative}
-        disabled={disabled}
-        title={prerequisite ?? (isAlternative ? 'Remove from alternatives' : inPlan ? 'Move to alternatives' : undefined)}
+        title={isAlternative ? 'Remove from alternatives' : inPlan ? 'Move to alternatives' : undefined}
         onClick={() => setCourseSlot(course, 'alternative')}
-        className={cn('course-plan-pill', isAlternative && 'course-plan-pill-on')}
+        className="course-panel-action course-panel-secondary"
       >
-        {isAlternative ? <Bookmark aria-hidden="true" /> : <BookmarkPlus aria-hidden="true" />}
+        {isAlternative ? <ListChecks aria-hidden="true" /> : <ListEnd aria-hidden="true" />}
         {isAlternative ? 'Alternative' : inPlan ? 'Move to alternatives' : 'Add as alternative'}
       </button>
       <button type="button" onClick={onAskAbout} className="course-row-link">

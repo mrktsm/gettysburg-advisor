@@ -27,11 +27,9 @@ export type CourseCardData = {
   summary: string;
   /** Why the advisor suggests this course for this student; falls back to the summary. */
   reason?: string;
-  /** Whether the student currently qualifies for this course — the advisor's own judgment,
-   * same as `tag`/`reason`, not a client-side computation. Gates the add-to-plan control. */
+  /** The advisor's eligibility assessment. Draft planning does not depend on it. */
   eligible: boolean;
-  /** Set only when `eligible` is false: the specific missing prerequisite(s), shown in place
-   * of an active add control. */
+  /** Optional rationale supplied with a negative eligibility assessment. */
   ineligible_reason?: string;
   description: string;
   prerequisites: string;

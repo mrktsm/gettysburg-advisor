@@ -1,4 +1,4 @@
-import { CalendarPlus, ListPlus, Trash2 } from 'lucide-react';
+import { CalendarPlus, ListEnd, Trash2 } from 'lucide-react';
 import { ActionTooltip, type TooltipStyle } from './ActionTooltip';
 import './tooltip-preview.css';
 
@@ -31,12 +31,12 @@ export function TooltipPreview() {
               <div className="tooltip-comparison-course">
                 <span className="tooltip-comparison-dot" />
                 <div><h3>Data Structures and Algorithms</h3><p>CS 216 · Section A</p><p>MW 2:35–3:25, F 2:10–3:00 PM</p></div>
-                <ListPlus aria-hidden="true" />
+                <ListEnd aria-hidden="true" />
               </div>
             </div>
             <div className="tooltip-comparison-try">
               <span>Try it</span>
-              <ActionTooltip variant={variant} label="Move to alternatives" description="Keep this course as a backup, off your week." aria-label={`Move to alternatives, ${variant} example`} className="course-panel-close"><ListPlus aria-hidden="true" /></ActionTooltip>
+              <ActionTooltip variant={variant} label="Move to alternatives" description="Keep this course as a backup, off your week." aria-label={`Move to alternatives, ${variant} example`} className="course-panel-close"><ListEnd aria-hidden="true" /></ActionTooltip>
               <ActionTooltip variant={variant} label="Add to your week" description="Put this course on your weekly schedule." aria-label={`Add to your week, ${variant} example`} className="course-panel-close"><CalendarPlus aria-hidden="true" /></ActionTooltip>
               <ActionTooltip variant={variant} label="Remove from plan" description="Remove this course from your week and alternatives." aria-label={`Remove from plan, ${variant} example`} className="course-panel-close"><Trash2 aria-hidden="true" /></ActionTooltip>
             </div>

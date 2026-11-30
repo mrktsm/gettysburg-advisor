@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, ListChecks, ListPlus, Plus } from 'lucide-react';
+import { ArrowUpRight, Check, ListChecks, ListEnd, Plus } from 'lucide-react';
 import type { CourseCardData } from '../types/course';
 import type { Slot } from '../chat/plan';
 import { parseSchedule, shortSchedule } from '../chat/schedule';
@@ -23,10 +23,6 @@ export function CourseCard({ course, slot, open, onSetSlot, onToggleOpen, onAsk 
   const section = course.sections[0];
   const meetings = section ? parseSchedule(section.schedule) : [];
   const full = course.sections.length > 0 && course.sections.every((item) => item.seats === 0);
-  // Taking an already-added course back out never needs the eligibility check — only adding does.
-  const canAdd = slot !== null || course.eligible;
-  const ineligibleTitle = !canAdd ? course.ineligible_reason ?? 'Prerequisites not met' : undefined;
-  const notEligible = `not eligible — ${course.ineligible_reason ?? 'prerequisites not met'}`;
   const inPlan = slot === 'week';
   const isAlternative = slot === 'alternative';
   const alternativeLabel = isAlternative ? 'Remove from alternatives' : inPlan ? 'Move to alternatives' : 'Add as alternative';
@@ -52,21 +48,18 @@ export function CourseCard({ course, slot, open, onSetSlot, onToggleOpen, onAsk 
           <div className="course-row-quick-actions">
             <ActionTooltip
               label={alternativeLabel}
-              aria-label={!canAdd ? `${course.code} as an alternative: ${notEligible}` : isAlternative ? `Remove ${course.code} from alternatives` : inPlan ? `Move ${course.code} to alternatives` : `Add ${course.code} as an alternative`}
+              aria-label={isAlternative ? `Remove ${course.code} from alternatives` : inPlan ? `Move ${course.code} to alternatives` : `Add ${course.code} as an alternative`}
               aria-pressed={isAlternative}
-              disabled={!canAdd}
-              title={ineligibleTitle}
               onClick={() => onSetSlot('alternative')}
               className="course-save-alternative"
             >
-              {isAlternative ? <ListChecks aria-hidden="true" /> : <ListPlus aria-hidden="true" />}
+              {isAlternative ? <ListChecks aria-hidden="true" /> : <ListEnd aria-hidden="true" />}
             </ActionTooltip>
             <button
               type="button"
-              aria-label={!canAdd ? `${course.code}: ${notEligible}` : inPlan ? `Remove ${course.code} from plan` : isAlternative ? `Move ${course.code} to plan` : `Add ${course.code} to plan`}
+              aria-label={inPlan ? `Remove ${course.code} from plan` : isAlternative ? `Move ${course.code} to plan` : `Add ${course.code} to plan`}
               aria-pressed={inPlan}
-              disabled={!canAdd}
-              title={ineligibleTitle ?? (inPlan ? 'Remove from plan' : isAlternative ? 'Move to plan' : 'Add to plan')}
+              title={inPlan ? 'Remove from plan' : isAlternative ? 'Move to plan' : 'Add to plan'}
               onClick={() => onSetSlot('week')}
               className="course-save"
             >
@@ -77,10 +70,8 @@ export function CourseCard({ course, slot, open, onSetSlot, onToggleOpen, onAsk 
           {section && <p aria-hidden="true" className="course-row-when-full">{meetings.length > 0 ? shortSchedule(meetings) : section.schedule}</p>}
           <p className="course-row-reason">{course.reason ?? course.summary}</p>
           {!course.eligible && (
-            <p className="course-row-ineligible" role="status">
-              {course.ineligible_reason
-                ? `You haven't met this course's prerequisite: ${course.ineligible_reason}`
-                : "You haven't met this course's prerequisite."}
+            <p className="course-row-prerequisite">
+              {course.prerequisites ? `Prerequisites: ${course.prerequisites}` : 'Check the catalog for prerequisites.'}
             </p>
           )}
           {full && (

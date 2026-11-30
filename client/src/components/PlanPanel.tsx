@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useDragControls, type HTMLMotionProps } from 'framer-motion';
-import { AlignLeft, Check, CalendarDays, CalendarPlus, ChevronDown, Clock, GripVertical, ListPlus, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
+import { AlignLeft, Check, CalendarDays, CalendarPlus, ChevronDown, Clock, GripVertical, ListEnd, ListChecks, MapPin, TriangleAlert, Trash2, UserRound, Users, X } from 'lucide-react';
 import { useCoursePanel, type CoursePanelLayout } from '../chat/coursePanel';
 import { byTermDate, conflictsFor, dayNames, freeSection, meetingsOf, PLAN_COLORS, sectionOf, weekBlocks, type Block, type PlanEntry, type Slot } from '../chat/plan';
 import { shortSchedule, weekdays } from '../chat/schedule';
@@ -778,7 +778,7 @@ function PlanRow({ entry, color, overlaps, highlighted, opened, onOpen, onSectio
       <div className="plan-row-tools">
         {onWeek ? (
           <ActionTooltip label="Move to alternatives" description="Keep this course as a backup, off your week." aria-label={`Make ${course.code} an alternative`} onClick={() => onMove('alternative')} className="course-panel-close">
-            <ListPlus aria-hidden="true" />
+            <ListEnd aria-hidden="true" />
           </ActionTooltip>
         ) : (
           <ActionTooltip label="Add to your week" description="Put this course on your weekly schedule." aria-label={`Add ${course.code} to your week`} onClick={() => onMove('week')} className="course-panel-close">
@@ -818,7 +818,7 @@ function PlanCoursePopover({ entry, anchor, color, overlaps, onMove, onRemove, o
       <div className="plan-pop-tools">
         {onWeek ? (
           <ActionTooltip label="Move to alternatives" description="Keep this course as a backup, off your week." aria-label={`Make ${course.code} an alternative`} onClick={() => onMove('alternative')} className="course-panel-close">
-            <ListPlus aria-hidden="true" />
+            <ListEnd aria-hidden="true" />
           </ActionTooltip>
         ) : (
           <ActionTooltip label="Add to your week" description="Put this course on your weekly schedule." aria-label={`Add ${course.code} to your week`} onClick={() => onMove('week')} className="course-panel-close">
