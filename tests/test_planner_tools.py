@@ -103,9 +103,12 @@ class PlannerTests(CourseListFixture, unittest.TestCase):
         self.assertEqual(result["status"], "ambiguous")
         self.assertEqual(len(result["matches"]), 2)
         self.assertFalse(self.planner.state.entries)
-        chosen = result["matches"][1]["id"]
+        chosen = next(match["id"] for match in result["matches"] if match["title"] != "Honors")
         self.assertEqual(self.add("CS 1", course_id=chosen)["status"], "ok")
         self.assertEqual(self.planner.state.entries[0].course.id, chosen)
+        self.assertEqual(self.add("CS 1", course_id="wrong")["status"], "listing_not_found")
+        self.assertEqual(self.add("CS 1", course_id="999")["status"], "ok")
+        self.assertEqual(self.planner.state.entries[-1].course.id, "999-CS 1-Fall 2026")
 
     def test_default_capacity_and_explicit_destinations(self):
         # Distinct existing courses occupy the week; adding a fifth defaults to alternatives.

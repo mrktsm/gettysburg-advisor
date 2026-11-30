@@ -55,7 +55,7 @@ PLANNER_DECLARATIONS = [
     declaration("get_plan", "Read the student's current planner across all terms, including manual changes, alternatives, sections, and schedule conflicts. Read before editing; never infer the plan from chat history.", {}),
     declaration("add_to_plan", "Add one database-backed course to the student's planner. Use only when the student asks to plan/save it. Defaults to the week until four courses, then alternatives; set slot to honor an explicit destination. Omitted section picks a compatible section when possible. Does not register the student.",
                 {"code": {"type": "string"}, "term": {"type": "string", "description": "Database term ID from the calendar or lookup_term."},
-                 "course_id": {"type": "string", "description": "Exact id of the desired listing if the tool returned ambiguous matches."},
+                 "course_id": {"type": "string", "description": "Optional. Catalog course_id from lookup_course, or the exact listing ID returned by add_to_plan when it found multiple matches."},
                  "section": {"type": "string"}, "slot": SLOT}, ("code", "term")),
     declaration("move_in_plan", "Move a planned course between the week/calendar and alternatives without removing it from the plan. Keeps the section. Alternatives are backups off the calendar; adding to the week may expose conflicts.",
                 {"course_id": ID, "slot": SLOT}, ("course_id", "slot")),

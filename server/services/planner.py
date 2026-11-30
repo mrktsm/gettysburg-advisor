@@ -133,10 +133,15 @@ class PlannerSession:
             return {"status": "plan_full", "message": "Remove a course before adding another."}
         result = build_course_cards(args.term, [{"code": args.code, "reason": "Added at your request."}], db_path=db_path)
         cards = result["cards"]
-        if args.course_id:
-            cards = [card for card in cards if card["id"] == args.course_id]
         if not cards:
             return {"status": "course_not_found", "message": "No matching enrollable course was found in that term."}
+        if args.course_id:
+            cards = [card for card in cards if card["id"] in {
+                args.course_id, f"{args.course_id}-{card['code']}-{card['term']}",
+            }]
+            if not cards:
+                return {"status": "listing_not_found",
+                        "message": "This ID did not match an offered listing. Use a catalog course_id from lookup_course or omit it to resolve by code and term."}
         if len(cards) > 1:
             return {"status": "ambiguous", "message": "Ask the student which listing they mean.",
                     "matches": [{k: card[k] for k in ("id", "code", "title", "term")} for card in cards]}
