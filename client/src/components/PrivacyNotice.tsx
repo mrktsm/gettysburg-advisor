@@ -76,28 +76,17 @@ export function PrivacyGate({ enabled, children }: GateProps) {
       <div aria-hidden={blocked || undefined} inert={blocked}>
         {children}
       </div>
-      {blocked && !error && (sessionReady ? (
+      {/* While the session starts (a fraction of a second) the app just stays inert; a
+          "Starting your session…" box flashing up on every visit was more noise than help. */}
+      {blocked && !error && sessionReady && (
         <NoticeDialog
           onContinue={() => {
             acknowledgeNotice();
             setAcknowledged(true);
           }}
         />
-      ) : (
-        <LoadingDialog />
-      ))}
+      )}
       {error && <SessionErrorDialog message={error} onRetry={restart} />}
-    </>
-  );
-}
-
-function LoadingDialog() {
-  return (
-    <>
-      <div aria-hidden="true" className="privacy-notice-scrim" />
-      <div role="status" aria-live="polite" className="privacy-notice-dialog bg-white text-gburg-ink">
-        <p className="privacy-notice-body text-gburg-gray">Starting your session…</p>
-      </div>
     </>
   );
 }

@@ -15,6 +15,7 @@ import { UserMessage } from './UserMessage';
 import { lastCourseTerm } from '../chat/courseLinks';
 import { PlannerNotice } from './PlannerNotice';
 import { ActivityTree } from './ActivityTree';
+import { plannerTrace } from '../chat/activity';
 
 type ConversationTurnProps = {
   turn: Turn;
@@ -55,7 +56,7 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStre
   let term = lastCourseTerm(turn.user.content) ?? turn.user.about?.term ?? courses[0]?.term;
   // Only under the latest turn, and only once it has actual reply content —
   // never the instant streaming starts, before any parts exist yet.
-  const trace = turn.assistant?.activity?.steps.length ? turn.assistant.activity : undefined;
+  const trace = plannerTrace(turn.assistant?.activity);
   const hasReplyContent = Boolean(turn.assistant?.parts?.length);
   const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile && onProfileSaved;
   return (

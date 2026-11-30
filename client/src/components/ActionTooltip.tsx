@@ -6,6 +6,14 @@ export type TooltipStyle = 'pill' | 'pointer' | 'detail';
 
 let activeTooltip: { id: string; dismiss: () => void } | null = null;
 
+// Whether the last thing the person did was press a key, rather than click or tap. Focus that
+// comes from a click, or that a closing panel hands back to its trigger, shouldn't pin a tooltip.
+let usingKeyboard = true;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', () => { usingKeyboard = false; }, true);
+  document.addEventListener('keydown', () => { usingKeyboard = true; }, true);
+}
+
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   label: string;
   description?: string;
@@ -35,9 +43,10 @@ export function ActionTooltip({ label, description, variant = 'pointer', side, r
     cancelTimer();
     timer.current = setTimeout(() => setOpen(true), delay);
   };
+  const keyboardFocused = () => usingKeyboard && document.activeElement === buttonRef.current;
   const leave = () => {
     cancelTimer();
-    if (document.activeElement !== buttonRef.current) timer.current = setTimeout(hide, 100);
+    if (!keyboardFocused()) timer.current = setTimeout(hide, 100);
   };
 
   useEffect(() => () => {
@@ -83,7 +92,7 @@ export function ActionTooltip({ label, description, variant = 'pointer', side, r
         aria-describedby={open ? [props['aria-describedby'], id].filter(Boolean).join(' ') : props['aria-describedby']}
         onPointerEnter={(event) => { if (event.pointerType !== 'touch') show(180); }}
         onPointerLeave={leave}
-        onFocus={(event) => { show(); onFocus?.(event); }}
+        onFocus={(event) => { if (usingKeyboard) show(); onFocus?.(event); }}
         onBlur={(event) => { hide(); onBlur?.(event); }}
         onClick={(event) => { hide(); onClick?.(event); }}
       >{children}</button>

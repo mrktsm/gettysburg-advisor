@@ -19,9 +19,8 @@ import { ProfileDisclosure } from './ProfileDisclosure';
 import { ProfilePanel } from './ProfilePanel';
 import { DegreeProgressPanel } from './DegreeProgressPanel';
 
-/** Matches `ProfilePanel`/`DegreeProgressPanel`'s own breakpoint: only on a
- * wide-enough screen does a side panel sit beside the chat (and so need to
- * push it) rather than cover it as a bottom sheet. */
+/** Matches `ProfilePanel`/`DegreeProgressPanel`'s breakpoint: only this wide does an advising
+ * panel float beside the rail (and so need room); narrower, it's a bottom sheet. */
 const WIDE_QUERY = '(min-width: 1024px)';
 
 function useMediaQuery(query: string) {
@@ -217,9 +216,8 @@ export function Conversation({
       toggle: onOpenMinorPanel,
     },
   ];
-  // Any right-edge panel being open narrows the conversation column on a
-  // wide layout (spec-3-2 amendment) — mutually exclusive upstream, so only
-  // one of these is ever true at once.
+  // One of the advising panels is open. They're mutually exclusive upstream,
+  // and opening one closes the course/plan panel.
   const rightPanelOpen = profilePanelOpen || curriculumPanelOpen || majorPanelOpen || minorPanelOpen;
 
   // However the panel closes (Escape, scrim click, or its own X button —
@@ -277,11 +275,12 @@ export function Conversation({
         onPanelOpen={onCloseAnyRightPanel}
       >
         {(panel, kind) => {
-          const narrowed = panel === 'side' || (rightPanelOpen && isWideLayout);
+          // Profile, curriculum, and progress float beside the rail; the chat makes room for them
+          // on the left the way it does for the course and plan panels on the right.
+          const leftPanel = rightPanelOpen && isWideLayout;
+          const narrowed = panel === 'side' || leftPanel;
           const chatPadding = narrowed ? 'md:px-6' : 'md:px-12';
-          const widthVar = panel === 'side'
-            ? (kind === 'plan' ? '--plan-panel-width' : '--course-panel-width')
-            : '--profile-panel-width';
+          const widthVar = kind === 'plan' ? '--plan-panel-width' : '--course-panel-width';
           return (
             <div className={cn('conversation-workspace', !showAdvisingTools && 'conversation-workspace-plan-only')}>
               {showAdvisingTools && (
@@ -305,12 +304,12 @@ export function Conversation({
               )}
               <div
                 className="conversation-plan-action"
-                style={narrowed ? { right: `calc(var(${widthVar}) + 16px)` } : undefined}
+                style={panel === 'side' ? { right: `calc(var(${widthVar}) + 16px)` } : undefined}
               >
                 <PlanButton />
               </div>
               <div className="relative min-h-0 min-w-0">
-                <ChatColumn side={narrowed} widthVar={widthVar}>
+                <ChatColumn side={panel === 'side'} leftPanel={leftPanel} widthVar={widthVar}>
                   <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-30 h-16 bg-gradient-to-b from-white from-[40%] to-transparent" />
                   <div className={cn('soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-16', chatPadding)}>
                     {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the composer's 30px
@@ -466,42 +465,48 @@ export function Conversation({
 }
 
 /**
- * The chat's area, which gives up the right edge to whichever panel is open. Its width changes in
- * one step; to move with the panel instead of jumping, it then slides from its old center to its
- * new one with the panel's timing. Only a transform animates, so nothing rewraps mid-slide.
+ * The chat's area, which gives up the right edge to the course or plan panel and the left edge to
+ * an advising panel. Its size changes in one step; to move with the panel instead of jumping, it
+ * then slides from its old center to its new one with the panel's timing. Only a transform
+ * animates, so nothing rewraps mid-slide.
  */
 function ChatColumn({
   side,
+  leftPanel = false,
   widthVar = '--course-panel-width',
   children,
 }: {
   side: boolean;
-  /** Which CSS width variable to narrow by — the course panel (400–800px), the plan (wider, for
-   * its week), and the profile/curriculum panel (380–480px) are different widths, so the caller
-   * must say which one is actually open. */
-  widthVar?: '--course-panel-width' | '--plan-panel-width' | '--profile-panel-width';
+  /** An advising panel is floating beside the rail; leave its width plus the gap on each side. */
+  leftPanel?: boolean;
+  /** Which CSS width variable to narrow by — the course panel (400–800px) and the plan (wider,
+   * for its week) are different widths, so the caller must say which one is actually open. */
+  widthVar?: '--course-panel-width' | '--plan-panel-width';
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const widthRef = useRef<number | null>(null);
+  const centerRef = useRef<number | null>(null);
 
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const width = element.getBoundingClientRect().width;
-    const previous = widthRef.current;
-    widthRef.current = width;
-    if (previous === null || previous === width || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const { left, width } = element.getBoundingClientRect();
+    const center = left + width / 2;
+    const previous = centerRef.current;
+    centerRef.current = center;
+    if (previous === null || previous === center || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timing = { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
-    // Centered content moves by half the change in width.
-    element.animate([{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }], timing);
-  }, [side, widthVar]);
+    element.animate([{ transform: `translateX(${previous - center}px)` }, { transform: 'none' }], timing);
+  }, [side, leftPanel, widthVar]);
 
   return (
     <div
       ref={ref}
-      className="absolute inset-y-0 left-0"
-      style={{ right: side ? `var(${widthVar})` : 0 }}
+      className="absolute inset-y-0"
+      style={{
+        left: leftPanel ? 'calc(var(--profile-panel-width) + 16px)' : 0,
+        right: side ? `var(${widthVar})` : 0,
+      }}
     >
       {children}
     </div>

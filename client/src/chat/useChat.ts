@@ -5,14 +5,14 @@ import type { Profile } from '../session/intake';
 import { getToken } from '../session/tokenStorage';
 import { loadChat, saveTabState, type RetentionStatus } from '../session/tabState';
 import type { PlannerEvent, PlannerSnapshot } from '../types/planner';
+import { plannerTrace } from './activity';
 
 export type ChatStatus = 'idle' | 'streaming';
 type ActiveRequest = { controller: AbortController; userId: string; replyId: string };
 type StepOutcome = Exclude<ActivityStep['status'], 'running'>;
-const PLANNER_TOOLS = new Set(['get_plan', 'add_to_plan', 'move_in_plan', 'remove_from_plan', 'choose_plan_section']);
 
 function hasReply(message: Message) {
-  return Boolean(message.activity?.steps.length || message.content.trim() || message.parts?.some((part) =>
+  return Boolean(plannerTrace(message.activity) || message.content.trim() || message.parts?.some((part) =>
     'courses' in part ? part.courses.length > 0 : part.text.trim(),
   ));
 }
@@ -137,7 +137,8 @@ export function useChat(client: ChatClient, initialMessages: Message[] = [], onP
             if (tracePlanner) updateMessages((current) => current.map((message) => {
               if (message.id !== reply.id) return message;
               const settled = settleActivity(message);
-              if (!PLANNER_TOOLS.has(event.name)) return settled;
+              // Every step is kept, lookups included, so a reply that goes on to edit the plan shows
+              // the whole run from its first step; replies that never touch the planner don't show it.
               const step: ActivityStep = { id: newId(), name: event.name, arguments: event.arguments, status: 'running' };
               return { ...settled, activity: { startedAt: settled.activity?.startedAt ?? Date.now(), steps: [...(settled.activity?.steps ?? []), step] } };
             }));

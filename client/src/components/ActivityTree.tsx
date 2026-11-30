@@ -3,13 +3,13 @@ import {
   ArrowLeftRight,
   BookOpen,
   CalendarDays,
+  CalendarPlus,
   ChevronDown,
   Circle,
-  CornerDownRight,
   List,
-  Minus,
-  Plus,
+  ListEnd,
   Search,
+  Trash2,
 } from 'lucide-react';
 import type { ActivityStep, ActivityTrace, ToolCall } from '../types';
 import { activityLabel } from '../chat/activity';
@@ -127,6 +127,48 @@ function rowLabel(step: ActivityStep): string {
   return successText(step) ?? finishedLabel(step);
 }
 
+/** Whether an add or move put the course in alternatives rather than on the week. */
+function toAlternatives(step: ActivityStep) {
+  if (step.arguments.slot === 'alternative') return true;
+  return typeof step.result === 'string' && /\balternatives?\b/i.test(step.result);
+}
+
+/** Read-only steps that can repeat many times in a row; edits always keep a row each. */
+const MERGEABLE = new Set(['get_plan', 'lookup_course', 'lookup_term', 'search_courses', 'search_knowledge', 'show_courses']);
+
+type Row = { step: ActivityStep; label: string; key: string };
+
+/**
+ * One row per step, except that a run of the same finished lookup collapses into one row:
+ * "Looked up ECON 103, PHIL 101, ENG 101" or a single "Searched courses", so a long
+ * search doesn't bury the changes it led to.
+ */
+function rowsFor(steps: ActivityStep[]): Row[] {
+  const rows: Row[] = [];
+  let index = 0;
+  while (index < steps.length) {
+    const first = steps[index];
+    let end = index + 1;
+    // The step still running joins its group at once, so the row stays put while it works
+    // instead of appearing on its own and then folding into the row above.
+    const joins = (next: ActivityStep) => next.name === first.name && next.status !== 'error' && next.status !== 'stopped';
+    if (MERGEABLE.has(first.name) && first.status === 'done') {
+      while (end < steps.length && joins(steps[end]) && steps[end - 1].status === 'done') end += 1;
+    }
+    const run = steps.slice(index, end);
+    const step = run[run.length - 1];
+    let label = rowLabel(step);
+    if (run.length > 1 && step.status === 'done' && first.name === 'lookup_course') {
+      const codes = run.map(courseCode).filter((code): code is string => Boolean(code));
+      if (codes.length === run.length) label = clamp(`Looked up ${[...new Set(codes)].join(', ')}`);
+    }
+    // Keyed by the group's first step, so React keeps the same row as the group grows.
+    rows.push({ step, label, key: first.id });
+    index = end;
+  }
+  return rows;
+}
+
 /** Small, quiet marks: one per kind of action, never a tool name. */
 function iconFor(step: ActivityStep) {
   switch (step.name) {
@@ -145,12 +187,12 @@ function iconFor(step: ActivityStep) {
       return List;
     case 'choose_plan_section':
       return ArrowLeftRight;
+    // The planner's own marks: the calendar for the week, the list for alternatives, the bin for removing.
     case 'move_in_plan':
-      return CornerDownRight;
     case 'add_to_plan':
-      return Plus;
+      return toAlternatives(step) ? ListEnd : CalendarPlus;
     case 'remove_from_plan':
-      return Minus;
+      return Trash2;
     default:
       return Circle;
   }
@@ -239,16 +281,15 @@ export function ActivityTree({ trace, isRunning, cancelled }: ActivityTreeProps)
       >
         <div className="activity-tree-clip">
           <ul className="activity-tree-steps">
-            {steps.map((step) => {
+            {rowsFor(steps).map(({ step, label, key }) => {
               const Icon = iconFor(step);
-              const label = rowLabel(step);
               const applied = Boolean(successText(step));
               // A call that stopped or failed looks exactly like one that worked without this.
               const note = step.status === 'error' ? 'didn’t finish' : step.status === 'stopped' ? 'stopped' : null;
 
               return (
                 <li
-                  key={step.id}
+                  key={key}
                   className="activity-tree-step"
                   data-status={step.status}
                   data-applied={applied ? 'true' : undefined}

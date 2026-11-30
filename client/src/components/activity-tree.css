@@ -85,7 +85,9 @@
   overflow: hidden;
 }
 
-/* The connector: one hairline down the column, with a short elbow out to each mark. */
+/* The connector: a hairline down the column, with a short elbow out to each mark. Each row
+   draws its own piece of it, so the line stops at the last row's elbow (└) instead of
+   running on past it as if more steps were coming. */
 .activity-tree-steps {
   position: relative;
   margin: 3px 0 0;
@@ -93,14 +95,18 @@
   list-style: none;
 }
 
-.activity-tree-steps::before {
+.activity-tree-step::after {
   content: '';
   position: absolute;
-  top: 6px;
-  bottom: 8px;
-  left: 7px;
+  top: 0;
+  bottom: 0;
+  left: 0;
   width: 1px;
   background: #e6e6e3;
+}
+
+.activity-tree-step:last-child::after {
+  bottom: 50%;
 }
 
 .activity-tree-step {
@@ -117,10 +123,10 @@
   content: '';
   position: absolute;
   top: 50%;
-  left: 1px;
-  width: 8px;
+  left: 0;
+  width: 9px;
   height: 1px;
-  background: #ebebe8;
+  background: #e6e6e3;
 }
 
 @keyframes activity-step-in {

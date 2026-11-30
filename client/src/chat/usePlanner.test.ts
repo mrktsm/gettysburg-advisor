@@ -44,7 +44,7 @@ function controlledClient(tracePlanner?: boolean) {
 }
 
 describe('shared planner and chat', () => {
-  it('records planner steps by default and attaches success only after applying the update', async () => {
+  it('records every step of a planner reply and attaches success only after applying the update', async () => {
     const { requests, useTest } = controlledClient();
     const { result } = renderHook(useTest);
     act(() => result.current.chat.send('Move CS 216'));
@@ -61,7 +61,7 @@ describe('shared planner and chat', () => {
     await act(async () => requests[0].next.resolve({ type: 'text', text: 'Kept it as a backup.' }));
     await act(async () => requests[0].next.resolve(undefined));
     trace = result.current.chat.messages.at(-1)!.activity!;
-    expect(trace.steps.map((step) => step.name)).toEqual(['get_plan', 'move_in_plan']);
+    expect(trace.steps.map((step) => step.name)).toEqual(['get_plan', 'move_in_plan', 'hide_plan']);
     expect(trace.outcome).toBe('done');
     expect(trace.endedAt).toBeGreaterThanOrEqual(trace.startedAt);
   });
