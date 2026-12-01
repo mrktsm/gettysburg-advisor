@@ -61,7 +61,7 @@ export function CourseCard({ course, slot, open, onSetSlot, onToggleOpen, onAsk 
               aria-pressed={inPlan}
               title={inPlan ? 'Remove from plan' : isAlternative ? 'Move to plan' : 'Add to plan'}
               onClick={() => onSetSlot('week')}
-              className="course-save"
+              className={cn('course-save', isAlternative && 'course-save-off')}
             >
               {inPlan ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
             </button>

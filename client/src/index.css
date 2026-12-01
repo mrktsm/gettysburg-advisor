@@ -343,12 +343,14 @@
   height: 36px;
   place-items: center;
   border-radius: 8px;
+  background: #fff;
   color: #626d7b;
   transition: background-color 150ms, color 150ms;
 }
 .course-save-alternative svg { width: 18px; height: 18px; }
 .course-save-alternative:hover:not(:disabled) { background: #eef1f5; color: #043371; }
-.course-save-alternative[aria-pressed='true'] { color: #043371; }
+.course-save-alternative[aria-pressed='true'] { background: #043371; color: #fff; }
+.course-save-alternative[aria-pressed='true']:hover { background: #0a3f87; }
 .course-save-alternative:disabled { color: #a0a6ad; cursor: not-allowed; }
 .course-save-alternative:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 .course-save {
@@ -357,14 +359,17 @@
   height: 36px;
   place-items: center;
   border-radius: 50%;
-  background: #043371;
-  color: #fff;
+  background: #e9f0fb;
+  color: #043371;
   transition: background-color 150ms, color 150ms;
 }
 .course-save svg { width: 18px; height: 18px; }
-.course-save:hover:not(:disabled) { background: #0a3f87; }
-.course-save[aria-pressed='true'] { background: #e9f0fb; color: #043371; }
-.course-save[aria-pressed='true']:hover { background: #dce8f9; }
+.course-save:hover:not(:disabled) { background: #dce8f9; }
+.course-save[aria-pressed='true'] { background: #043371; color: #fff; }
+.course-save[aria-pressed='true']:hover { background: #0a3f87; }
+/* The other action (add as alternative) is the active one instead, so this one steps back to white. */
+.course-save-off { background: #fff; color: #043371; }
+.course-save-off:hover:not(:disabled) { background: #f5f6f8; }
 .course-save:disabled { background: #eef0f3; color: #747474; cursor: not-allowed; }
 .course-save:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 
