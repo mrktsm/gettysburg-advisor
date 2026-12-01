@@ -15,18 +15,32 @@ import { GettysburgLogo } from './GettysburgLogo';
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function PlanButton() {
-  const { planOpen, togglePlan } = useCoursePanel();
+  const { plan, planOpen, togglePlan } = useCoursePanel();
+  const count = plan.length;
   return (
-    <ActionTooltip
-      label="Your plan"
-      aria-label="Your plan"
+    <motion.button
+      type="button"
       aria-expanded={planOpen}
       aria-haspopup="dialog"
       onClick={togglePlan}
-      className="conversation-tool"
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.2, ease: EASE }}
+      className={cn('plan-button', planOpen && 'plan-button-on')}
     >
       <CalendarDays aria-hidden="true" />
-    </ActionTooltip>
+      Your plan
+      {/* Keyed by the count so each add or remove gives it a small bump. Shown even at zero, since the button is visible from the start. */}
+      <motion.span
+        key={count}
+        initial={{ scale: 1.35 }}
+        animate={{ scale: 1 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+        className="plan-button-count"
+      >
+        {count}
+      </motion.span>
+    </motion.button>
   );
 }
 
