@@ -28,6 +28,10 @@ type IntakeBoardProps = {
   onSaved: (profile: Profile) => void;
   /** Returns to the chat without requiring academic details. */
   onBack?: () => void;
+  /** Fires with the in-progress draft on every field change, so the caller can hand it back as
+   * `initialProfile` if this board unmounts and reopens (e.g. the browser's back button) before
+   * it's saved — this component only ever seeds its fields from `initialProfile` once, on mount. */
+  onDraftChange?: (draft: ProfileSeed) => void;
 };
 
 /** One board, every field visible at once (not a wizard). Every field is
@@ -42,7 +46,7 @@ type IntakeBoardProps = {
  * `ProfilePanel` (spec-1-4) also composes, so the underlying `CatalogSearch`
  * wiring, declared/intended and completed/current toggles, department
  * filter, and dedupe-on-add logic live in one place, not two. */
-export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProps) {
+export function IntakeBoard({ initialProfile, onSaved, onBack, onDraftChange }: IntakeBoardProps) {
   const [catalogs, setCatalogs] = useState<Catalogs | null>(null);
   // Optional, free-typed, collected only here — never shown or editable in
   // "My Profile" (a later profile edit there just forwards whatever was
@@ -109,6 +113,20 @@ export function IntakeBoard({ initialProfile, onSaved, onBack }: IntakeBoardProp
   useEffect(() => {
     if (emailUsername.trim()) rememberEmailUsername(emailUsername.trim());
   }, [emailUsername]);
+
+  useEffect(() => {
+    const trimmedName = name.trim();
+    const trimmedEmail = emailUsername.trim();
+    onDraftChange?.({
+      class_year: classYear,
+      interests,
+      majors,
+      minors,
+      courses,
+      name: trimmedName || undefined,
+      email: trimmedEmail ? `${trimmedEmail}@gettysburg.edu` : undefined,
+    });
+  }, [name, classYear, interests, majors, minors, courses, emailUsername, onDraftChange]);
 
   useEffect(() => {
     let cancelled = false;

@@ -57,6 +57,11 @@ function CourseAdvisorApp() {
   // action. Not persisted anywhere beyond that one open (no localStorage,
   // no draft).
   const [uploadSeed, setUploadSeed] = useState<ProfileSeed | null>(null);
+  // Mirrors whatever's currently typed into the Intake Board, so a trip away from it (the
+  // browser's back button returning to the Welcome screen, see the popstate handler below) and
+  // back doesn't lose it to a remount — `IntakeBoard` itself only seeds its fields from
+  // `initialProfile` once, on mount. Cleared once the profile actually saves.
+  const [draftProfile, setDraftProfile] = useState<ProfileSeed | null>(null);
   // Which right-edge panel ("My Profile" or "Gettysburg Curriculum") is
   // open, if any — mutually exclusive by construction (spec-3-2 amendment,
   // reversing the original "both can be open at once"). Lives here, not
@@ -157,11 +162,25 @@ function CourseAdvisorApp() {
       // its trigger.
       setActiveRightPanel(null);
       setUploadSeed(null);
+      setDraftProfile(null);
     };
     const unsubscribe = onSessionExpired(clear);
     const unchanged = onSessionChanged(clear);
     return () => { unsubscribe(); unchanged(); };
   }, [reset, resetPlanner]);
+
+  // The Intake Board has no URL of its own, so the browser's back button would otherwise just
+  // leave the app (or land on whatever page preceded it). Pushing a history entry the moment it
+  // opens gives back a real, expected action: return to the Welcome screen, same as the board's
+  // own "back" button would for a student who never had a conversation going.
+  useEffect(() => {
+    if (screen === 'intake') window.history.pushState({ appScreen: 'intake' }, '');
+  }, [screen]);
+  useEffect(() => {
+    const onPopState = () => setScreen((current) => (current === 'intake' ? 'welcome' : current));
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Typed or clicked-suggestion, with a profile or without one: every
   // submission goes straight to the conversation. Intake is reached only
@@ -193,6 +212,7 @@ function CourseAdvisorApp() {
   const handleProfileSaved = (saved: Profile) => {
     setProfile(saved);
     setUploadSeed(null);
+    setDraftProfile(null);
     setScreen('conversation');
   };
 
@@ -294,7 +314,8 @@ function CourseAdvisorApp() {
             ) : screen === 'intake' ? (
               <IntakeBoard
                 key="intake"
-                initialProfile={uploadSeed ?? profile}
+                initialProfile={draftProfile ?? uploadSeed ?? profile}
+                onDraftChange={setDraftProfile}
                 onSaved={handleProfileSaved}
                 onBack={() => setScreen(hasConversation ? 'conversation' : 'welcome')}
               />
