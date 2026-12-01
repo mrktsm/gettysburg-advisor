@@ -114,3 +114,21 @@ export function PlanPdfButton({ studentName = null, hasProfile = false }: PlanPd
     </div>
   );
 }
+
+/**
+ * A second way to reach the same summarize action, in the chat's
+ * bottom-left corner, vertically centered against the composer beside it
+ * (see where this is rendered in `Conversation.tsx`) — the plan's own
+ * header already has one once "Your plan" is open (`PlanPdfButton`
+ * above), so this one hides itself exactly then rather than showing a
+ * redundant second control right next to the first.
+ */
+export function ChatCornerSummarizeButton(props: PlanPdfButtonProps) {
+  const { planOpen } = useCoursePanel();
+  if (planOpen) return null;
+  return (
+    <div className="pointer-events-auto">
+      <PlanPdfButton {...props} />
+    </div>
+  );
+}

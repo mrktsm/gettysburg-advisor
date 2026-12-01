@@ -14,6 +14,7 @@ import type { RetentionStatus } from '../session/tabState';
 import { RetentionNotices } from './RetentionNotices';
 import { CoursePanelProvider, type PlanRemovalRequest, type PlanRequest } from './CourseDetailsPanel';
 import { PlanButton } from './PlanPanel';
+import { ChatCornerSummarizeButton } from './PlanPdfButton';
 import { ProfileDisclosure } from './ProfileDisclosure';
 import { ProfilePanel } from './ProfilePanel';
 import { DegreeProgressPanel } from './DegreeProgressPanel';
@@ -55,6 +56,11 @@ type ConversationProps = {
   composer: ReactNode;
   /** Buttons for the plan panel's header (the PDF download). */
   actions?: ReactNode;
+  /** Forwarded to the bottom-left corner "Summarize" button — a second way
+   * to reach the same action as `actions` above, for when "Your plan"
+   * isn't open (see `ChatCornerSummarizeButton`). */
+  studentName?: string | null;
+  hasProfile?: boolean;
   /** True whenever this session has no saved profile yet. */
   profileIncomplete?: boolean;
   onCompleteProfile?: () => void;
@@ -131,6 +137,8 @@ export function Conversation({
   onFocusComposer,
   composer,
   actions,
+  studentName,
+  hasProfile,
   profileIncomplete,
   onCompleteProfile,
   profileName,
@@ -397,6 +405,14 @@ export function Conversation({
                         : clearTriggers ? `${triggerClearance} md:pr-12` : 'md:px-12',
                     )}
                   >
+                    {/* Shares this wrapper's own `pt-20`/`pb-5` as its own padding, so its flex row's
+                        content-box height exactly matches the composer's rendered height below --
+                        the corner Summarize button centers against that real height, never a guessed
+                        pixel offset, and stays correct even as the composer grows for a multi-line
+                        message. */}
+                    <div className="pointer-events-none absolute inset-0 flex items-center pb-5 pl-4 pt-20">
+                      <ChatCornerSummarizeButton studentName={studentName} hasProfile={hasProfile} />
+                    </div>
                     <div className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col gap-2">
                       <RetentionNotices chatStatus={retentionStatus} onRetryChat={onRetrySave} />
                       {composer}
