@@ -294,8 +294,8 @@ export function Conversation({
           // the only thing that ever collapses them. `kind` (not `panel`) is checked because the
           // plan can also render as a bottom sheet on narrow screens, where this doesn't apply.
           const showCollapsed = kind === 'plan';
-          // Only `md:pl-16` of clearance is needed once the pills are down to icon-only circles.
-          const triggerClearance = showCollapsed ? 'md:pl-16' : 'md:pl-60';
+          // The 40px circles sit 20px from the edge. Center them in an 80px chat gutter.
+          const triggerClearance = showCollapsed ? 'md:pl-20' : 'md:pl-60';
           const widthVar = panel === 'side' ? (kind === 'plan' ? '--plan-panel-width' : '--course-panel-width') : '--profile-panel-width';
           return (
             <div className="conversation-workspace">

@@ -2,6 +2,9 @@
 const preview = new URLSearchParams(window.location.search).get('preview');
 const path = window.location.pathname.replace(/\/+$/, '');
 
+export const isClassDemo = path === '/demo/class';
+export const isReadyClassDemo = isClassDemo && new URLSearchParams(window.location.search).get('scene') === 'ready';
+
 export const isPlannerDemo = path === '/demo/planner' || path === '/demo/planner/drop-zones';
 export const isDropAreaPreview = path === '/planner-drop-zones' || path === '/demo/planner/drop-zones';
 export const isPlanPreview = preview === 'plan' || isDropAreaPreview || isPlannerDemo;
