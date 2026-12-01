@@ -404,7 +404,8 @@
 .course-seats-full { color: #9a9a9a; }
 
 .course-row-reason { color: #555; font-size: 16px; line-height: 1.55; }
-.course-row-prerequisite { margin-top: 4px; color: #555; font-size: 14px; font-weight: 500; line-height: 1.45; }
+.course-row-prerequisite { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 4px; color: #555; font-size: 14px; font-weight: 500; line-height: 1.45; }
+.course-row-ineligible { flex: none; margin-left: auto; color: #b3261e; }
 
 .course-row-open-sections { justify-self: start; margin: -4px 0 0 -10px; }
 .course-row-link {
