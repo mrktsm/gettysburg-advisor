@@ -1118,6 +1118,21 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 .welcome-corner-upload svg { width: 17px; height: 17px; }
 .welcome-corner-upload:hover:not(:disabled) { background: #e6eaf0; }
 .welcome-corner-upload:disabled { cursor: not-allowed; opacity: 0.6; }
+/* A smaller variant for tighter spots, like beside the in-chat profile disclosure's own text. */
+/* Matches the profile disclosure's own `bg-gburg-sand/50` card exactly (same color and alpha, not
+   just a visual approximation), so the button reads as part of the card rather than a cutout. */
+/* Same transition as the "Set up profile" button's own Tailwind `transition-colors` utility. */
+.welcome-corner-upload-sm {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #043371;
+  background: transparent;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.welcome-corner-upload-sm svg { width: 13px; height: 13px; }
+.welcome-corner-upload-sm:hover:not(:disabled) { background: rgb(4 51 113 / 5%); }
 :is(.welcome-corner-profile, .welcome-corner-upload):focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 
 /* Soft edges on inner scroll areas (lib/scrollFades.ts sets the two sizes): content fades out at

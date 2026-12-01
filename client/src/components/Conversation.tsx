@@ -347,6 +347,7 @@ export function Conversation({
                           onCompleteProfile && (
                             <ProfileDisclosure
                               onComplete={onCompleteProfile}
+                              onProfileSaved={onProfileSaved}
                               message="Ask me anything about courses or planning your semester, or set up your profile for tailored recommendations."
                             />
                           )
@@ -370,6 +371,7 @@ export function Conversation({
                           allRecommendedCourses={allRecommendedCourses}
                           profileIncomplete={profileIncomplete}
                           onCompleteProfile={onCompleteProfile}
+                          onProfileSaved={onProfileSaved}
                         />
                       ))}
 
