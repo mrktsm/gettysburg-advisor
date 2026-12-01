@@ -61,7 +61,7 @@ export function CourseCard({ course, slot, open, onSetSlot, onToggleOpen, onAsk 
               aria-pressed={inPlan}
               title={inPlan ? 'Remove from plan' : isAlternative ? 'Move to plan' : 'Add to plan'}
               onClick={() => onSetSlot('week')}
-              className="course-save"
+              className={cn('course-save', isAlternative && 'course-save-off')}
             >
               {inPlan ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
             </button>
@@ -71,7 +71,8 @@ export function CourseCard({ course, slot, open, onSetSlot, onToggleOpen, onAsk 
           <p className="course-row-reason">{course.reason ?? course.summary}</p>
           {!course.eligible && (
             <p className="course-row-prerequisite">
-              {course.prerequisites ? `Prerequisites: ${course.prerequisites}` : 'Check the catalog for prerequisites.'}
+              <span>{course.prerequisites ? `Prerequisites: ${course.prerequisites}` : 'Check the catalog for prerequisites.'}</span>
+              <span className="course-row-ineligible">Prerequisite not met</span>
             </p>
           )}
           {full && (

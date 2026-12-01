@@ -253,6 +253,8 @@ function CourseAdvisorApp() {
                 onFocusComposer={() => setComposerFocus((n) => n + 1)}
                 composer={renderComposer('docked')}
                 actions={<PlanPdfButton studentName={profile?.name ?? null} hasProfile={profile !== null} />}
+                studentName={profile?.name ?? null}
+                hasProfile={profile !== null}
                 profileIncomplete={!isPlannerDemo && !SKIP_INTAKE && profileLoaded && !isProfileComplete(profile)}
                 onCompleteProfile={() => {
                   setProfileCompletionPrompted(true);

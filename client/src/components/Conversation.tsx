@@ -14,7 +14,7 @@ import type { RetentionStatus } from '../session/tabState';
 import { RetentionNotices } from './RetentionNotices';
 import { CoursePanelProvider, type PlanRemovalRequest, type PlanRequest } from './CourseDetailsPanel';
 import { PlanButton } from './PlanPanel';
-import { ActionTooltip } from './ActionTooltip';
+import { ChatCornerSummarizeButton } from './PlanPdfButton';
 import { ProfileDisclosure } from './ProfileDisclosure';
 import { ProfilePanel } from './ProfilePanel';
 import { DegreeProgressPanel } from './DegreeProgressPanel';
@@ -56,6 +56,11 @@ type ConversationProps = {
   composer: ReactNode;
   /** Buttons for the plan panel's header (the PDF download). */
   actions?: ReactNode;
+  /** Forwarded to the bottom-left corner "Summarize" button — a second way
+   * to reach the same action as `actions` above, for when "Your plan"
+   * isn't open (see `ChatCornerSummarizeButton`). */
+  studentName?: string | null;
+  hasProfile?: boolean;
   /** True whenever this session has no saved profile yet. */
   profileIncomplete?: boolean;
   onCompleteProfile?: () => void;
@@ -132,6 +137,8 @@ export function Conversation({
   onFocusComposer,
   composer,
   actions,
+  studentName,
+  hasProfile,
   profileIncomplete,
   onCompleteProfile,
   profileName,
@@ -180,8 +187,6 @@ export function Conversation({
     (assistant?.parts ?? []).flatMap((part) => (part.type === 'courses' ? part.courses : [])));
   const isWideLayout = useMediaQuery(WIDE_QUERY);
   const showAdvisingTools = !SKIP_INTAKE && !isPlannerDemo;
-  const toolsInColumn = useMediaQuery('(min-width: 768px)');
-  const tooltipSide = toolsInColumn ? 'right' : undefined;
   const advisingTools = [
     {
       icon: UserRound,
@@ -275,43 +280,56 @@ export function Conversation({
         onPanelOpen={onCloseAnyRightPanel}
       >
         {(panel, kind) => {
-          // Profile, curriculum, and progress float beside the rail; the chat makes room for them
-          // on the left the way it does for the course and plan panels on the right.
-          const leftPanel = rightPanelOpen && isWideLayout;
-          const narrowed = panel === 'side' || leftPanel;
-          const chatPadding = narrowed ? 'md:px-6' : 'md:px-12';
-          const widthVar = kind === 'plan' ? '--plan-panel-width' : '--course-panel-width';
+          // True exactly when the chat column is actually narrowed by an open panel (either the
+          // course-details side panel, or a right-edge profile/curriculum/progress panel). Only in
+          // that case does the centered column's left edge sit close enough to x=0 to risk running
+          // under the top-left `.profile-triggers` stack -- at full width (nothing open), the
+          // centered column already starts well clear of them on its own.
+          const narrowed = panel === 'side' || (rightPanelOpen && isWideLayout);
+          // The room on the left is for the top-left triggers, so it goes when they're hidden.
+          const clearTriggers = narrowed && showAdvisingTools;
+          // "Your Plan" collapses the trigger stack to icon-only circles for exactly as long as
+          // it's open, reopening the moment it closes — it already competes hardest for width (the
+          // widest of the side panels), so freeing the space is worth it. No manual toggle: this is
+          // the only thing that ever collapses them. `kind` (not `panel`) is checked because the
+          // plan can also render as a bottom sheet on narrow screens, where this doesn't apply.
+          const showCollapsed = kind === 'plan';
+          // Only `md:pl-16` of clearance is needed once the pills are down to icon-only circles.
+          const triggerClearance = showCollapsed ? 'md:pl-16' : 'md:pl-60';
+          const widthVar = panel === 'side' ? (kind === 'plan' ? '--plan-panel-width' : '--course-panel-width') : '--profile-panel-width';
           return (
-            <div className={cn('conversation-workspace', !showAdvisingTools && 'conversation-workspace-plan-only')}>
+            <div className="conversation-workspace">
               {showAdvisingTools && (
-                <nav className="conversation-tools" aria-label="Advising tools">
+                <div className="profile-triggers">
                   {advisingTools.map(({ id, icon: Icon, label, ref, expanded, toggle }) => (
-                    <ActionTooltip
+                    <button
                       key={id}
                       ref={ref}
-                      label={label}
-                      side={tooltipSide}
-                      aria-label={label}
+                      type="button"
                       aria-expanded={expanded}
                       aria-haspopup="dialog"
                       onClick={toggle}
-                      className="conversation-tool"
+                      className={cn('profile-trigger', showCollapsed && 'profile-trigger-collapsed')}
                     >
                       <Icon aria-hidden="true" />
-                    </ActionTooltip>
+                      <span className={showCollapsed ? 'sr-only' : undefined}>{label}</span>
+                    </button>
                   ))}
-                </nav>
+                </div>
               )}
-              <div
-                className="conversation-plan-action"
-                style={panel === 'side' ? { right: `calc(var(${widthVar}) + 16px)` } : undefined}
-              >
-                <PlanButton />
-              </div>
               <div className="relative min-h-0 min-w-0">
-                <ChatColumn side={panel === 'side'} leftPanel={leftPanel} widthVar={widthVar}>
-                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-30 h-16 bg-gradient-to-b from-white from-[40%] to-transparent" />
-                  <div className={cn('soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-16', chatPadding)}>
+                <ChatColumn side={narrowed} widthVar={widthVar}>
+                  <div className="chat-actions">
+                    <PlanButton />
+                  </div>
+                  <div
+                    className={cn(
+                      'soft-scroll absolute inset-0 overflow-y-auto px-6 pb-44 pt-20',
+                      panel === 'side'
+                        ? (clearTriggers ? `${triggerClearance} md:pr-6` : 'md:px-6')
+                        : clearTriggers ? `${triggerClearance} md:pr-12` : 'md:px-12',
+                    )}
+                  >
                     {/* Phones: messages sit 24px from the screen edge. Wider: 30px = the composer's 30px
                         left padding, so message text lines up with the input text. Beside the course panel
                         the inset goes, as on phones, so messages span the composer's width. */}
@@ -329,6 +347,7 @@ export function Conversation({
                           onCompleteProfile && (
                             <ProfileDisclosure
                               onComplete={onCompleteProfile}
+                              onProfileSaved={onProfileSaved}
                               message="Ask me anything about courses or planning your semester, or set up your profile for tailored recommendations."
                             />
                           )
@@ -352,6 +371,7 @@ export function Conversation({
                           allRecommendedCourses={allRecommendedCourses}
                           profileIncomplete={profileIncomplete}
                           onCompleteProfile={onCompleteProfile}
+                          onProfileSaved={onProfileSaved}
                         />
                       ))}
 
@@ -382,9 +402,19 @@ export function Conversation({
                   <div
                     className={cn(
                       'pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-white via-white/95 to-transparent px-4 pb-5 pt-20',
-                      chatPadding,
+                      panel === 'side'
+                        ? (clearTriggers ? `${triggerClearance} md:pr-6` : 'md:px-6')
+                        : clearTriggers ? `${triggerClearance} md:pr-12` : 'md:px-12',
                     )}
                   >
+                    {/* Shares this wrapper's own `pt-20`/`pb-5` as its own padding, so its flex row's
+                        content-box height exactly matches the composer's rendered height below --
+                        the corner Summarize button centers against that real height, never a guessed
+                        pixel offset, and stays correct even as the composer grows for a multi-line
+                        message. */}
+                    <div className="pointer-events-none absolute inset-0 flex items-center pb-5 pl-4 pt-20">
+                      <ChatCornerSummarizeButton studentName={studentName} hasProfile={hasProfile} />
+                    </div>
                     <div className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col gap-2">
                       <RetentionNotices chatStatus={retentionStatus} onRetryChat={onRetrySave} />
                       {composer}
@@ -463,49 +493,53 @@ export function Conversation({
 }
 
 /**
- * The chat's area, which gives up the right edge to the course or plan panel and the left edge to
- * an advising panel. Its size changes in one step; to move with the panel instead of jumping, it
- * then slides from its old center to its new one with the panel's timing. Only a transform
- * animates, so nothing rewraps mid-slide.
+ * The chat's area, which gives up the right edge to whichever panel is open (course, plan, or
+ * profile/curriculum/progress). Its size changes in one step; to move with the panel instead of
+ * jumping, it then slides from its old center to its new one with the panel's timing.
  */
 function ChatColumn({
   side,
-  leftPanel = false,
   widthVar = '--course-panel-width',
   children,
 }: {
   side: boolean;
-  /** An advising panel is floating beside the rail; leave its width plus the gap on each side. */
-  leftPanel?: boolean;
-  /** Which CSS width variable to narrow by — the course panel (400–800px) and the plan (wider,
-   * for its week) are different widths, so the caller must say which one is actually open. */
-  widthVar?: '--course-panel-width' | '--plan-panel-width';
+  /** Which CSS width variable to narrow by — the course panel (400–800px), the plan (wider, for
+   * its week), and the profile/curriculum panel (380–480px) are different widths, so the caller
+   * must say which one is actually open. */
+  widthVar?: '--course-panel-width' | '--plan-panel-width' | '--profile-panel-width';
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const centerRef = useRef<number | null>(null);
+  const widthRef = useRef<number | null>(null);
 
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const { left, width } = element.getBoundingClientRect();
-    const center = left + width / 2;
-    const previous = centerRef.current;
-    centerRef.current = center;
-    if (previous === null || previous === center || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const width = element.getBoundingClientRect().width;
+    const previous = widthRef.current;
+    widthRef.current = width;
+    if (previous === null || previous === width || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timing = { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
-    element.animate([{ transform: `translateX(${previous - center}px)` }, { transform: 'none' }], timing);
-  }, [side, leftPanel, widthVar]);
+    // Centered content moves by half the change in width.
+    element.animate([{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }], timing);
+    // The top-right button hugs the right edge, which moves by the whole change, so it gets the
+    // other half on top: it glides with the panel's edge instead of jumping under it.
+    element.querySelector<HTMLElement>('.chat-actions')?.animate(
+      [{ transform: `translateX(${(previous - width) / 2}px)` }, { transform: 'none' }],
+      timing,
+    );
+    // While moving, the column is a layer of its own, so the button's z-index can't lift it over
+    // the panel sliding in, and its edge would cover it for a frame. Opening, the column sits just
+    // left of the panel, so it's raised for the slide; closing, it isn't, as its composer fade spans
+    // the panel's way out.
+    if (previous > width) {
+      element.style.zIndex = '55';
+      window.setTimeout(() => { element.style.zIndex = ''; }, timing.duration);
+    }
+  }, [side, widthVar]);
 
   return (
-    <div
-      ref={ref}
-      className="absolute inset-y-0"
-      style={{
-        left: leftPanel ? 'calc(var(--profile-panel-width) + 16px)' : 0,
-        right: side ? `var(${widthVar})` : 0,
-      }}
-    >
+    <div ref={ref} className="absolute inset-y-0 left-0" style={{ right: side ? `var(${widthVar})` : 0 }}>
       {children}
     </div>
   );

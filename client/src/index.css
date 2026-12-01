@@ -284,44 +284,34 @@
 
 .course-list-title { padding: 20px 24px 4px; color: #747474; font-size: 15px; font-weight: 500; line-height: 1.4; }
 
+/* Bounded and internally-scrollable (FR-45), distinct from the page's own scroll — every card
+   fetched so far stays in the DOM and reachable by scrolling, never paginated behind a reveal
+   step. */
 .course-list-scroll {
   position: relative;
+  max-height: min(520px, 65dvh);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #cbd1da transparent;
 }
 .course-list-scroll:focus-visible { outline: 2px solid #043371; outline-offset: -2px; }
 
-.course-list-footer {
-  position: relative;
-  overflow-anchor: none;
-  padding: 8px 24px 18px;
-  background: #fff;
-}
-.course-list-footer-preview::before {
-  position: absolute;
-  right: 0;
-  bottom: 100%;
-  left: 0;
-  height: 18px;
-  background: linear-gradient(to bottom, transparent, #fff);
-  pointer-events: none;
-  content: '';
-}
 .course-list-more {
-  display: block;
+  display: flex;
   width: 100%;
-  min-height: 42px;
-  padding: 9px 18px;
-  border-radius: 999px;
-  background: #f1f3f6;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 24px;
+  border-top: 1px solid #ededeb;
   color: #043371;
   font-size: 15px;
   font-weight: 500;
   transition: background-color 150ms;
 }
-.course-list-more:hover { background: #e9edf4; }
-.course-list-more:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
+.course-list-more svg { width: 16px; height: 16px; }
+.course-list-more:hover { background: rgb(4 51 113 / 5%); }
+.course-list-more:focus-visible { outline: 2px solid #043371; outline-offset: -2px; }
 
 .course-row { position: relative; /* Clear of the top fade and the composer floating over the bottom. */ scroll-margin: 96px 0 200px; }
 .course-row + .course-row::before { content: ''; position: absolute; top: 0; right: 24px; left: 24px; height: 1px; background: #ededeb; }
@@ -353,12 +343,14 @@
   height: 36px;
   place-items: center;
   border-radius: 8px;
+  background: #fff;
   color: #626d7b;
   transition: background-color 150ms, color 150ms;
 }
 .course-save-alternative svg { width: 18px; height: 18px; }
 .course-save-alternative:hover:not(:disabled) { background: #eef1f5; color: #043371; }
-.course-save-alternative[aria-pressed='true'] { color: #043371; }
+.course-save-alternative[aria-pressed='true'] { background: #043371; color: #fff; }
+.course-save-alternative[aria-pressed='true']:hover { background: #0a3f87; }
 .course-save-alternative:disabled { color: #a0a6ad; cursor: not-allowed; }
 .course-save-alternative:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 .course-save {
@@ -367,14 +359,17 @@
   height: 36px;
   place-items: center;
   border-radius: 50%;
-  background: #043371;
-  color: #fff;
+  background: #e9f0fb;
+  color: #043371;
   transition: background-color 150ms, color 150ms;
 }
 .course-save svg { width: 18px; height: 18px; }
-.course-save:hover:not(:disabled) { background: #0a3f87; }
-.course-save[aria-pressed='true'] { background: #e9f0fb; color: #043371; }
-.course-save[aria-pressed='true']:hover { background: #dce8f9; }
+.course-save:hover:not(:disabled) { background: #dce8f9; }
+.course-save[aria-pressed='true'] { background: #043371; color: #fff; }
+.course-save[aria-pressed='true']:hover { background: #0a3f87; }
+/* The other action (add as alternative) is the active one instead, so this one steps back to white. */
+.course-save-off { background: #fff; color: #043371; }
+.course-save-off:hover:not(:disabled) { background: #f5f6f8; }
 .course-save:disabled { background: #eef0f3; color: #747474; cursor: not-allowed; }
 .course-save:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 
@@ -404,7 +399,8 @@
 .course-seats-full { color: #9a9a9a; }
 
 .course-row-reason { color: #555; font-size: 16px; line-height: 1.55; }
-.course-row-prerequisite { margin-top: 4px; color: #555; font-size: 14px; font-weight: 500; line-height: 1.45; }
+.course-row-prerequisite { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 4px; color: #555; font-size: 14px; font-weight: 500; line-height: 1.45; }
+.course-row-ineligible { flex: none; margin-left: auto; color: #b3261e; }
 
 .course-row-open-sections { justify-self: start; margin: -4px 0 0 -10px; }
 .course-row-link {
@@ -621,60 +617,100 @@
 .action-tooltip small { display: block; margin-top: 3px; color: #d4d4d4; font-size: 12px; font-weight: 400; line-height: 1.45; }
 
 
+/* The pill stack is `position: fixed` (not a grid item), so this grid exists only to give the
+   chat column a positioned full-height cell to fill. */
 .conversation-workspace {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
-.conversation-tools {
-  display: flex;
-  gap: 5px;
-  min-width: 0;
-  padding: calc(8px + env(safe-area-inset-top)) 64px 8px 12px;
-  border-bottom: 1px solid #e8ebef;
-  background: #f8f9fb;
-}
-.conversation-tool {
-  display: grid;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border-radius: 9px;
-  color: #4e5a6a;
-  transition: background-color 150ms, color 150ms;
-}
-.conversation-tool:hover { background: #eef1f5; color: #043371; }
-.conversation-tool[aria-expanded='true'] { background: #e6eef9; color: #043371; }
-.conversation-tool:focus-visible { outline: 2px solid #043371; outline-offset: 1px; }
-.conversation-tool svg { width: 21px; height: 21px; }
-.conversation-plan-action {
-  position: absolute;
-  top: calc(8px + env(safe-area-inset-top));
-  right: 12px;
+
+/* The four advising triggers (My Profile, Gettysburg Curriculum, Major/Minor Progress) float
+   fixed in the top-left corner as pills, the way they did before the icon-rail redesign --
+   one flex-column stack so collapsing them (while "Your Plan" is open) is just a class on
+   each pill, reflowing via the container's own gap instead of every one needing its own
+   recalculated offset. */
+.profile-triggers {
+  position: fixed;
+  top: calc(20px + env(safe-area-inset-top));
+  left: calc(20px + env(safe-area-inset-left));
   z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
-
-@media (min-width: 768px) {
-  .conversation-workspace { grid-template: minmax(0, 1fr) / 60px minmax(0, 1fr); }
-  .conversation-tools {
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    padding: calc(16px + env(safe-area-inset-top)) 0 12px;
-    overflow-y: auto;
-    border-right: 1px solid #e8ebef;
-    border-bottom: 0;
-  }
-  .conversation-plan-action {
-    top: calc(16px + env(safe-area-inset-top));
-    right: 16px;
-    transition: right 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%), 0 0 0 1px rgb(0 0 0 / 6%);
+  color: theme('colors.gburg.blue');
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 150ms, box-shadow 150ms, width 200ms;
 }
+.profile-trigger:hover { background: #f7f7f6; }
+.profile-trigger:focus-visible { outline: 2px solid theme('colors.gburg.blue'); outline-offset: 2px; }
+.profile-trigger svg { width: 18px; height: 18px; flex: none; }
+/* Collapsed automatically while "Your Plan" is open: each pill shrinks to its icon alone, in
+   a 40px circle, and reopens the moment the plan panel closes -- the label stays in the DOM
+   for screen readers (`sr-only`) rather than being removed. */
+.profile-trigger-collapsed { width: 40px; padding: 0; justify-content: center; }
 
-.conversation-workspace-plan-only { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.chat-actions {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Beside a side panel it stays above it, so the plan button is never covered while the panel
+   slides in (on phones the plan is a sheet over a dim, which should cover it). */
+@media (min-width: 1024px) {
+  .chat-actions { z-index: 55; }
+}
+.plan-button {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0 8px 0 16px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 4%);
+  color: #222;
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 150ms, box-shadow 150ms;
+}
+.plan-button svg { width: 18px; height: 18px; color: #043371; }
+.plan-button:hover { background: #fafaf9; }
+.plan-button:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
+.plan-button-count {
+  display: inline-flex;
+  min-width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #043371;
+  padding: 0 8px;
+  color: #fff;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.plan-button-on, .plan-button-on:hover { background: #e9f0fb; box-shadow: none; color: #043371; }
 
 :root { --profile-panel-width: clamp(380px, 32vw, 480px); }
 .profile-panel {
@@ -687,15 +723,12 @@
   font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
   letter-spacing: -0.01em;
 }
-/* Floats over the chat beside the 60px tools rail, without moving the conversation. */
 .profile-panel-side {
-  top: calc(12px + env(safe-area-inset-top));
-  bottom: 12px;
-  left: 68px;
+  top: 0;
+  right: 0;
+  bottom: 0;
   width: var(--profile-panel-width);
-  overflow: hidden;
-  border-radius: 24px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 4%), 0 24px 60px -12px rgb(0 0 0 / 22%);
+  box-shadow: -1px 0 0 rgb(0 0 0 / 4%), -2px 0 6px rgb(0 0 0 / 3%), -16px 0 40px -12px rgb(0 0 0 / 12%);
 }
 .profile-panel-sheet {
   right: 0;
@@ -736,7 +769,6 @@
   .course-panel-rows > div { grid-template-columns: 1fr; gap: 2px; }
   .course-list { border-radius: 28px; }
   .course-list-title { padding: 18px 18px 2px; }
-  .course-list-footer { padding-inline: 18px; }
   .course-row + .course-row::before { right: 18px; left: 18px; }
   .course-row-main { padding: 6px; }
   /* Beside the G: the title with its tag, then code and seats. The schedule runs full width below. */
@@ -1046,7 +1078,7 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plan-row, .plan-block, .conversation-tool, .conversation-plan-action { transition: none; }
+  .plan-row, .plan-block, .plan-button { transition: none; }
 }
 
 /* Touch devices have no hover gesture, so keep message actions discoverable. */
@@ -1086,6 +1118,21 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 .welcome-corner-upload svg { width: 17px; height: 17px; }
 .welcome-corner-upload:hover:not(:disabled) { background: #e6eaf0; }
 .welcome-corner-upload:disabled { cursor: not-allowed; opacity: 0.6; }
+/* A smaller variant for tighter spots, like beside the in-chat profile disclosure's own text. */
+/* Matches the profile disclosure's own `bg-gburg-sand/50` card exactly (same color and alpha, not
+   just a visual approximation), so the button reads as part of the card rather than a cutout. */
+/* Same transition as the "Set up profile" button's own Tailwind `transition-colors` utility. */
+.welcome-corner-upload-sm {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #043371;
+  background: transparent;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.welcome-corner-upload-sm svg { width: 13px; height: 13px; }
+.welcome-corner-upload-sm:hover:not(:disabled) { background: rgb(4 51 113 / 5%); }
 :is(.welcome-corner-profile, .welcome-corner-upload):focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 
 /* Soft edges on inner scroll areas (lib/scrollFades.ts sets the two sizes): content fades out at
