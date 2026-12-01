@@ -1,0 +1,367 @@
+{
+  "profile": {
+    "profile_id": 1,
+    "name": "Alex",
+    "class_year": "Sophomore",
+    "captured_at": "2026-11-30T14:00:00Z",
+    "interests": [
+      "Computer Science",
+      "Mathematics",
+      "Psychology"
+    ],
+    "majors": [
+      {
+        "program": "Computer Science - BS",
+        "status": "declared"
+      }
+    ],
+    "minors": [
+      {
+        "program": "Mathematics-M",
+        "status": "intended"
+      }
+    ],
+    "courses": [
+      {
+        "course_id": "005570",
+        "code": "CS 112",
+        "status": "completed"
+      },
+      {
+        "course_id": "001907",
+        "code": "CS 216",
+        "status": "completed"
+      },
+      {
+        "course_id": "002085",
+        "code": "MATH 112",
+        "status": "completed"
+      },
+      {
+        "course_id": "001975",
+        "code": "FYS 101",
+        "status": "completed"
+      },
+      {
+        "course_id": "001935",
+        "code": "ENG 101",
+        "status": "completed"
+      },
+      {
+        "course_id": "002087",
+        "code": "MATH 211",
+        "status": "current"
+      },
+      {
+        "course_id": "005017",
+        "code": "SPAN 201",
+        "status": "current"
+      }
+    ]
+  },
+  "catalogs": {
+    "interests": [
+      "Computer Science",
+      "Mathematics",
+      "Psychology"
+    ],
+    "majors": [
+      "Computer Science - BS"
+    ],
+    "minors": [
+      "Mathematics-M"
+    ],
+    "courses": [
+      {
+        "course_id": "005570",
+        "code": "CS 112",
+        "title": "Computer Science II",
+        "subject": "CS"
+      },
+      {
+        "course_id": "001907",
+        "code": "CS 216",
+        "title": "Data Structures and Algorithms",
+        "subject": "CS"
+      },
+      {
+        "course_id": "002085",
+        "code": "MATH 112",
+        "title": "Calculus II",
+        "subject": "MATH"
+      },
+      {
+        "course_id": "001975",
+        "code": "FYS 101",
+        "title": "Visions of Space Exploration",
+        "subject": "FYS"
+      },
+      {
+        "course_id": "001935",
+        "code": "ENG 101",
+        "title": "Introduction to College Writing",
+        "subject": "ENG"
+      },
+      {
+        "course_id": "002087",
+        "code": "MATH 211",
+        "title": "Multivariable Calculus",
+        "subject": "MATH"
+      },
+      {
+        "course_id": "005017",
+        "code": "SPAN 201",
+        "title": "Intermediate Spanish",
+        "subject": "SPAN"
+      }
+    ]
+  },
+  "curriculum": {
+    "status": "ok",
+    "lines": [
+      {
+        "requirement_line_id": "curriculum:arts",
+        "requirement_name": "Arts",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:first-year-data-and-society",
+        "requirement_name": "First-Year Data & Society",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:first-year-seminar",
+        "requirement_name": "First-Year Seminar",
+        "status": "met",
+        "satisfying_courses": [
+          "FYS 101"
+        ],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "subject",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:first-year-writing",
+        "requirement_name": "First-Year Writing",
+        "status": "met",
+        "satisfying_courses": [
+          "ENG 101"
+        ],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:formal-science",
+        "requirement_name": "Formal Science",
+        "status": "met",
+        "satisfying_courses": [
+          "CS 112"
+        ],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:humanities",
+        "requirement_name": "Humanities",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:identities-and-cultures",
+        "requirement_name": "Identities & Cultures",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:natural-science-with-lab",
+        "requirement_name": "Natural Science with Lab",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:non-native-language",
+        "requirement_name": "Non-Native Language",
+        "status": "not_met",
+        "satisfying_courses": [
+          "SPAN 201"
+        ],
+        "min_count": 2,
+        "term": null,
+        "resolution_kind": "same_subject",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:race-power-and-equity",
+        "requirement_name": "Race, Power, & Equity",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:social-science",
+        "requirement_name": "Social Science",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:sophomore-year-seminar",
+        "requirement_name": "Sophomore Year Seminar: Communities & Change",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      }
+    ]
+  },
+  "major": {
+    "status": "ok",
+    "programs": [
+      {
+        "program": "Computer Science - BS",
+        "program_status": "declared",
+        "program_id": "computer-science-bs",
+        "title": "Computer Science - BS",
+        "available": true,
+        "lines": [
+          {
+            "requirement_line_id": "computer-science-bs:core",
+            "requirement_name": "Core Courses",
+            "status": "not_met",
+            "satisfying_courses": [
+              "CS 112",
+              "CS 216"
+            ],
+            "min_count": 7,
+            "term": null,
+            "resolution_kind": "courses",
+            "all_courses": [
+              {
+                "code": "CS 111",
+                "status": "not_taken"
+              },
+              {
+                "code": "CS 112",
+                "status": "completed"
+              },
+              {
+                "code": "CS 201 or MATH 215",
+                "status": "not_taken"
+              },
+              {
+                "code": "CS 216",
+                "status": "completed"
+              },
+              {
+                "code": "CS 221",
+                "status": "not_taken"
+              },
+              {
+                "code": "CS 301",
+                "status": "not_taken"
+              },
+              {
+                "code": "CS 440",
+                "status": "not_taken"
+              }
+            ]
+          },
+          {
+            "requirement_line_id": "computer-science-bs:electives",
+            "requirement_name": "CS Elective Courses",
+            "status": "not_met",
+            "satisfying_courses": [],
+            "min_count": 3,
+            "term": null,
+            "resolution_kind": "subject_range",
+            "all_courses": null
+          },
+          {
+            "requirement_line_id": "computer-science-bs:math",
+            "requirement_name": "Math Requirement",
+            "status": "met",
+            "satisfying_courses": [
+              "MATH 112"
+            ],
+            "min_count": 1,
+            "term": null,
+            "resolution_kind": "subject_range",
+            "all_courses": null
+          }
+        ]
+      }
+    ]
+  },
+  "minor": {
+    "status": "ok",
+    "programs": [
+      {
+        "program": "Mathematics-M",
+        "program_status": "intended",
+        "program_id": "mathematics-minor",
+        "title": "Mathematics-M",
+        "available": true,
+        "lines": [
+          {
+            "requirement_line_id": "mathematics-minor:z-300-level",
+            "requirement_name": "300-Level Course",
+            "status": "not_met",
+            "satisfying_courses": [],
+            "min_count": 1,
+            "term": null,
+            "resolution_kind": "subject_range",
+            "all_courses": null
+          },
+          {
+            "requirement_line_id": "mathematics-minor:zz-general",
+            "requirement_name": "Mathematics Courses",
+            "status": "not_met",
+            "satisfying_courses": [
+              "MATH 112",
+              "MATH 211"
+            ],
+            "min_count": 5,
+            "term": null,
+            "resolution_kind": "subject_range",
+            "all_courses": null
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ClipboardEvent } from 'react';
 import type { CourseRef } from './types/course';
 import { AnimatePresence } from 'framer-motion';
 import { activityLabel } from './chat/activity';
@@ -13,8 +13,9 @@ import { PlanPdfButton } from './components/PlanPdfButton';
 import { PrivacyGate } from './components/PrivacyNotice';
 import { mockClient } from './chat/mockClient';
 import { coursePreviewMessages, previewPlan } from './chat/coursePreview';
-import { isCoursePreview, isPlanPreview, isPlannerDemo, isDropAreaPreview, usePreviewMock } from './chat/preview';
+import { isClassDemo, isReadyClassDemo, isCoursePreview, isPlanPreview, isPlannerDemo, isDropAreaPreview, usePreviewMock } from './chat/preview';
 import { createPlannerDemo } from './chat/plannerDemo';
+import { classDemoClient, classDemoProfile, createClassDemo, nextClassDemoPrompt } from './chat/classDemo';
 import { usePlanner } from './chat/usePlanner';
 import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
 import { ensureSession } from './session/session';
@@ -26,7 +27,7 @@ import { loadChat, loadPlan } from './session/tabState';
 import { TooltipPreview } from './components/TooltipPreview';
 
 // Neither a real backend to open a session against, so the privacy-notice gate is skipped.
-const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview;
+const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview && !isClassDemo;
 
 /** Welcome → Intake → Conversation, replacing the old two-state toggle. */
 type Screen = 'welcome' | 'intake' | 'conversation';
@@ -43,14 +44,17 @@ export default function App() {
 }
 
 function CourseAdvisorApp() {
-  const [demoSeed] = useState(() => isPlannerDemo ? createPlannerDemo() : null);
+  const [demoSeed] = useState(() => {
+    if (isClassDemo) return createClassDemo(isReadyClassDemo);
+    return isPlannerDemo ? createPlannerDemo() : null;
+  });
   const [input, setInput] = useState('');
   // A course from the list attached to the next message (the chip in the composer).
   const [attachment, setAttachment] = useState<CourseRef | null>(null);
   const [composerFocus, setComposerFocus] = useState(0);
   // A preview opens on its canned conversation, past the welcome screen.
-  const [screen, setScreen] = useState<Screen>(() => isCoursePreview || (privacyGateEnabled && loadChat(getToken())?.messages.length) ? 'conversation' : 'welcome');
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [screen, setScreen] = useState<Screen>(() => isReadyClassDemo || isCoursePreview || (privacyGateEnabled && loadChat(getToken())?.messages.length) ? 'conversation' : 'welcome');
+  const [profile, setProfile] = useState<Profile | null>(isClassDemo ? classDemoProfile : null);
   // A client-side-parsed emailed-export file (spec-1-7), picked on the
   // Welcome screen — takes precedence over `profile` when `IntakeBoard`
   // opens, since choosing a file is a deliberate "resume from this instead"
@@ -91,12 +95,12 @@ function CourseAdvisorApp() {
   const [restoredPlan] = useState(() => privacyGateEnabled ? loadPlan(getToken()) : null);
   const planner = usePlanner(
     demoSeed?.entries ?? restoredPlan?.entries ?? (isPlanPreview ? previewPlan : []),
-    isPlanPreview,
+    isPlanPreview || (isReadyClassDemo && window.matchMedia('(min-width: 1024px)').matches),
     demoSeed?.term ?? restoredPlan?.term ?? (isPlanPreview ? 'Fall 2026' : null),
   );
   const resetPlanner = planner.reset;
   const { messages, status, tool, error, send, stop, retry, edit, reset, retentionStatus, retrySave } = useChat(
-    usePreviewMock ? mockClient : chatClient,
+    isClassDemo ? classDemoClient : usePreviewMock ? mockClient : chatClient,
     demoSeed?.messages ?? (isCoursePreview ? coursePreviewMessages : undefined),
     setProfile,
     privacyGateEnabled,
@@ -232,6 +236,17 @@ function CourseAdvisorApp() {
   // (spec-4-5).
   const handleMinorFirstLoadResolved = () => {};
 
+  const handleDemoPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    if (status === 'streaming') {
+      event.preventDefault();
+      return;
+    }
+    const prompt = nextClassDemoPrompt(turns, attachment);
+    if (!prompt) return;
+    event.preventDefault();
+    setInput(prompt);
+  };
+
   const renderComposer = (variant: 'hero' | 'docked', suggestion?: string) => (
     <Composer
       value={input}
@@ -243,6 +258,7 @@ function CourseAdvisorApp() {
       onRemoveAttachment={() => setAttachment(null)}
       focusKey={composerFocus}
       onChange={setInput}
+      onPaste={isClassDemo ? handleDemoPaste : undefined}
       onSubmit={handleSubmit}
       onStop={stop}
     />

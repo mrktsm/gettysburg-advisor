@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { AlignLeft, Ban, Check, ChevronLeft, ChevronRight, Clock, GraduationCap, ListChecks, ListEnd, MessageCircle, Plus, Sparkles, X } from 'lucide-react';
 import { courseListingId, type CourseCardData, type CourseRef } from '../types/course';
@@ -372,6 +372,7 @@ function CourseDetailsActions({ course }: { course: CourseCardData }) {
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 function CourseDetails({ course, position, onStep, layout, onClose, onAskAbout }: DetailsProps) {
+  const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   // The sheet drags down to close from its header only, so the body can still scroll.
@@ -417,7 +418,7 @@ function CourseDetails({ course, position, onStep, layout, onClose, onAskAbout }
         {sheet && <span aria-hidden="true" className="course-panel-grabber" />}
         <GettysburgLogo />
         <div className="min-w-0 flex-1">
-          <h2 id={`course-panel-${course.id}`} className="course-panel-title">{course.title}</h2>
+          <h2 id={titleId} className="course-panel-title">{course.title}</h2>
           <p className="course-panel-sub">
             <span>{course.code}</span>
             <span>{course.term}</span>
@@ -459,7 +460,7 @@ function CourseDetails({ course, position, onStep, layout, onClose, onAskAbout }
       <motion.aside
         role="dialog"
         aria-modal="false"
-        aria-labelledby={`course-panel-${course.id}`}
+        aria-labelledby={titleId}
         initial={{ x: '100%' }}
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
@@ -491,7 +492,7 @@ function CourseDetails({ course, position, onStep, layout, onClose, onAskAbout }
         <motion.div
           role="dialog"
           aria-modal="false"
-          aria-labelledby={`course-panel-${course.id}`}
+          aria-labelledby={titleId}
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.97 }}
@@ -518,7 +519,7 @@ function CourseDetails({ course, position, onStep, layout, onClose, onAskAbout }
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-labelledby={`course-panel-${course.id}`}
+        aria-labelledby={titleId}
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
@@ -555,8 +556,9 @@ type CardProps = {
  * and asking about it at the bottom.
  */
 function CourseDetailsCard({ course, anchor, onClose, onAskAbout }: CardProps) {
+  const titleId = useId();
   return (
-    <CoursePopover anchor={anchor} clearBottom={COMPOSER_ROOM} labelledBy={`course-pop-${course.id}`} onClose={onClose}>
+    <CoursePopover anchor={anchor} clearBottom={COMPOSER_ROOM} labelledBy={titleId} onClose={onClose}>
       <div className="plan-pop-tools">
         <AskAboutButton onAskAbout={onAskAbout} />
         <button type="button" title="Close" aria-label="Close course details" onClick={onClose} className="course-panel-close">
@@ -567,7 +569,7 @@ function CourseDetailsCard({ course, anchor, onClose, onAskAbout }: CardProps) {
       <div className="plan-pop-head">
         <GettysburgLogo />
         <div className="min-w-0">
-          <h3 id={`course-pop-${course.id}`} className="plan-pop-title">{course.title}</h3>
+          <h3 id={titleId} className="plan-pop-title">{course.title}</h3>
           <p className="plan-pop-sub">
             {course.code} · {course.term} · {course.credits} {course.credits === 1 ? 'credit' : 'credits'}
           </p>
