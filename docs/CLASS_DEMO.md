@@ -31,7 +31,7 @@ I’m new here. What should I take?
 
 ### 0:40–1:20 · Give the advisor something to work with
 
-*Point to the advisor’s follow-up.*
+*Let the tool activity show the semester check and the catalog lookup. Then point to the advisor’s follow-up.*
 
 > It’s asking what I liked before it gives me a list. I don’t have a major in mind, but I’m curious about politics, and math was one of my stronger subjects in high school. Let’s see where that takes us.
 
@@ -41,15 +41,19 @@ I’m new here. What should I take?
 Maybe political science. I liked math in high school.
 ```
 
+*While it works, point to the separate math and politics searches. Then wait for the course list.*
+
 ### 1:20–2:15 · Ask about a course that catches your eye
 
 > Okay, there’s American Government, which makes sense. But **Mathematical Ideas** caught my eye. I don’t really know what that title means. Let’s ask the advisor what you actually do in that class.
 
-*Open **Mathematical Ideas**, then select **Ask about this course**. Point to the attached course chip. Press **⌘V**, then **Enter**.*
+*Click the highlighted **Mathematical Ideas** in the reply, then select **Ask about this course**. Point to the attached course chip. Press **⌘V**, then **Enter**.*
 
 ```text
 What’s this course about? Does it count toward anything?
 ```
+
+*Let the course lookup and catalog search play out. Point to the course card as it appears.*
 
 *Without the attachment, paste fills “What’s Mathematical Ideas? Does it count toward anything?”*
 
@@ -70,6 +74,8 @@ What’s this course about? Does it count toward anything?
 ```text
 Could I take that with Intro to American Government?
 ```
+
+*Watch the two section checks in the activity panel. Expand **Checked your schedule** if it has collapsed.*
 
 > That gives me a choice. Section A overlaps with Mathematical Ideas, but American Government also meets on Tuesday and Thursday. I’m okay with an earlier class if I can keep both.
 

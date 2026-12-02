@@ -34,6 +34,7 @@ type ConversationTurnProps = {
   onAsk: (text: string, options?: { silent?: boolean }) => void;
   onEdit: (id: string, text: string) => void;
   isStreaming: boolean;
+  showAllToolActivity?: boolean;
   /** The one 'courses' part (by its `${assistant.id}:${index}` key) that should render the full
    * running recommendation list; every earlier one renders nothing, since its cards are already
    * included in the latest render (FR-45 — see `Conversation.tsx`'s own comment). */
@@ -51,12 +52,12 @@ type ConversationTurnProps = {
 };
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
-export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStreaming, latestCourseCardKey, allRecommendedCourses, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
+export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStreaming, showAllToolActivity = false, latestCourseCardKey, allRecommendedCourses, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
   const courses = turn.assistant?.parts?.flatMap((part) => 'courses' in part && part.type !== 'plan_removed' ? part.courses : []) ?? [];
   let term = lastCourseTerm(turn.user.content) ?? turn.user.about?.term ?? courses[0]?.term;
   // Only under the latest turn, and only once it has actual reply content —
   // never the instant streaming starts, before any parts exist yet.
-  const trace = plannerTrace(turn.assistant?.activity);
+  const trace = showAllToolActivity ? turn.assistant?.activity : plannerTrace(turn.assistant?.activity);
   const hasReplyContent = Boolean(turn.assistant?.parts?.length);
   const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile && onProfileSaved;
   return (

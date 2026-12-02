@@ -21,6 +21,25 @@ function argument(tool: ToolCall, key: string) {
   return trimmed ? trimmed.slice(0, MAX_ARGUMENT_LENGTH) : null;
 }
 
+export function courseSearchSubject(tool: ToolCall): string | null {
+  const subject = argument(tool, 'subject');
+  return subject && /^[A-Z]{2,8}$/i.test(subject) ? subject.toUpperCase() : null;
+}
+
+export function checkedSections(tool: ToolCall): string | null {
+  const sections = tool.arguments.sections;
+  if (!Array.isArray(sections) || sections.length !== 2) return null;
+  const labels: string[] = [];
+  for (const entry of sections) {
+    if (!entry || typeof entry !== 'object') return null;
+    const code = typeof entry.code === 'string' ? entry.code.trim().toUpperCase() : '';
+    const section = typeof entry.section === 'string' ? entry.section.trim().toUpperCase() : '';
+    if (!/^[A-Z]{2,5} \d{3}[A-Z]?$/.test(code) || !/^[A-Z0-9]{1,4}$/.test(section)) return null;
+    labels.push(`${code} ${section}`);
+  }
+  return labels.join(' + ');
+}
+
 /**
  * What to show while the assistant works. Falls back to the thinking label
  * whenever a tool's arguments aren't what we expect, so a new tool on the
@@ -44,16 +63,22 @@ export function activityLabel(tool: ToolCall | null): string {
 
   // Only a subject code is short enough to show; the model's search words can run to a phrase.
   if (tool.name === 'search_courses') {
-    const subject = argument(tool, 'subject');
-    return subject && subject.length <= 8 ? `Searching ${subject} courses` : 'Searching courses';
+    const subject = courseSearchSubject(tool);
+    return subject ? `Searching ${subject} courses` : 'Searching courses';
   }
 
   // The model's query is a sentence, too long and too repetitive for the line, so it isn't shown.
   if (tool.name === 'search_knowledge') return 'Reading the catalog';
 
   if (tool.name === 'show_courses') return 'Making your list';
-
-  if (tool.name === 'check_schedule') return 'Checking for time conflicts';
+  if (tool.name === 'show_course_card') {
+    const code = argument(tool, 'code');
+    return code ? `Preparing the ${code} card` : 'Preparing the course card';
+  }
+  if (tool.name === 'check_schedule') {
+    const sections = checkedSections(tool);
+    return sections ? `Checking ${sections}` : 'Checking for time conflicts';
+  }
   if (tool.name === 'get_plan') return 'Checking your plan';
   if (tool.name === 'add_to_plan') {
     const code = argument(tool, 'code');

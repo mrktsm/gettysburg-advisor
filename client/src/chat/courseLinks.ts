@@ -29,6 +29,11 @@ export function lastCourseTerm(text: string): string | undefined {
   return text.match(TERM)?.at(-1)?.replace(/,\s*/, ' ');
 }
 
+export function courseLinkHref(code: string, term?: string) {
+  const params = new URLSearchParams({ code, ...(term && { term }) });
+  return `#course?${params}`;
+}
+
 export function courseLinks(options: { term?: string }) {
   return (tree: Node) => {
     let term = options.term;
@@ -73,10 +78,9 @@ export function courseLinks(options: { term?: string }) {
           gap = '';
           if (!subject) continue;
           const code = `${subject} ${number.toUpperCase()}`;
-          const params = new URLSearchParams({ code, ...(term && { term }) });
           parts.push({ type: 'text', value: text.slice(start, index) });
           parts.push({
-            type: 'element', tagName: 'a', properties: { href: `#course?${params}` },
+            type: 'element', tagName: 'a', properties: { href: courseLinkHref(code, term) },
             children: [{ type: 'text', value: match[0] }],
           });
           start = end;

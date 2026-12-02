@@ -91,3 +91,25 @@ it('keeps the collapsed dropdown for a finished reply that looked into several t
   fireEvent.click(screen.getByRole('button'));
   expect(screen.getAllByRole('listitem')).toHaveLength(3);
 });
+
+it('shows distinct course searches and section checks without folding them together', () => {
+  const one = { code: 'MATH 103', section: 'A' };
+  const government = (section: string) => ({ code: 'POL 101', section });
+  const discovery: ActivityTrace = { startedAt: 1, steps: [
+    { id: 'math', name: 'search_courses', arguments: { subject: 'MATH' }, status: 'done' },
+    { id: 'politics', name: 'search_courses', arguments: { subject: 'POL' }, status: 'running' },
+  ] };
+  const { rerender } = render(<ActivityTree trace={discovery} isRunning />);
+  expect(screen.getByRole('button').textContent).toBe('Checking the catalog');
+  expect(screen.getByText('Searched MATH courses')).toBeTruthy();
+  expect(screen.getByText('Searching POL courses')).toBeTruthy();
+
+  const comparison: ActivityTrace = { startedAt: 1, steps: [
+    { id: 'a', name: 'check_schedule', arguments: { sections: [one, government('A')] }, status: 'done' },
+    { id: 'b', name: 'check_schedule', arguments: { sections: [one, government('B')] }, status: 'running' },
+  ] };
+  rerender(<ActivityTree trace={comparison} isRunning />);
+  expect(screen.getByRole('button').textContent).toBe('Checking your schedule');
+  expect(screen.getByText('Checked MATH 103 A + POL 101 A')).toBeTruthy();
+  expect(screen.getByText('Checking MATH 103 A + POL 101 B')).toBeTruthy();
+});
