@@ -1,12 +1,11 @@
 # Gettysburg Advisor five-minute class demo
 
-Start from a blank conversation. Alex, a sample sophomore, will find courses, build a Spring 2027 schedule, resolve a clash, and leave with a draft to bring to an advising meeting. The prepared replies and tool activity replay locally using the bundled course snapshot.
+Play Alex, an incoming first-year who starts without a major or a schedule. Use Alex’s interest in politics and math to go from a broad question to two specific courses, then check whether they fit together. The prepared replies replay locally using the bundled Spring 2027 snapshot.
 
 ## Before you present
 
 - Open the [blank demo](https://course-advising-chatbot.us.reclaim.cloud/demo/class) in a full-size Chrome window. Keep the [completed walkthrough](https://course-advising-chatbot.us.reclaim.cloud/demo/class?scene=ready) in a second tab.
-- Copy any text once. In the demo chat box, **⌘V** fills the next prepared question. Press **Enter** to send and wait for the reply to finish before pasting again. Reload the blank demo to reset.
-- Start on the welcome screen. Keep this script on your phone or presenter screen. Time cues include room to click, point, and let the audience read.
+- Copy any text once. In the demo chat box, **⌘V** fills the next prepared question. Press **Enter** to send it and let the reply finish before pasting again. Reload the blank demo to reset.
 
 For a local rehearsal, run this in the checkout and open [the local demo](http://127.0.0.1:5178/demo/class).
 
@@ -18,118 +17,80 @@ npm run dev -- --host 127.0.0.1 --port 5178 --strictPort
 
 ## Five-minute script
 
-Read the quoted lines. The italic lines tell you what to do on screen. Let the audience look after each calendar change.
-
-### 0:00–0:35 · Introduce Alex
+### 0:00–0:40 · Start with an open question
 
 *Open on the welcome screen.*
 
-> For this demo, I’m Alex, a sophomore trying to pick my spring classes. I’ve already filled out my profile, so the advisor knows my major and which classes I’ve taken. It can use that to tailor its answers as I go, from suggesting courses to helping me build a schedule.
->
-> I’ve got three questions ready. We’ll start by looking at courses, then spend most of our time in the planner. That’s where our team spent a lot of time.
-
-### 0:35–1:20 · Find courses
-
-> I know I want something in CS and something in math. For the rest of the week, I’m open. Let me ask for a few ideas.
+> For this demo, I’m Alex. I’m a first-year, I haven’t picked a major, and I don’t really know where to start with my spring classes. So I’ll ask the same thing I’d ask if I were just coming here as a student.
 
 *Focus the chat box. Press **⌘V**, then **Enter**.*
 
 ```text
-What should I take this spring if I want some CS, some math, and a class outside my major?
+I’m new here. What should I take?
 ```
 
-> Computer Organization and Linear Algebra both sound good. I’m curious about Psychology, though. Let me see what the class actually covers.
+### 0:40–1:20 · Give the advisor something to work with
 
-*Open **Introduction to Psychology**. Point to the description and scroll to the sections.*
+*Point to the advisor’s follow-up.*
 
-> I can see what it counts toward and which sections are available. I’d rather take Psychology in the afternoon, so I’m going to try section D. The seat counts here come from our course snapshot.
-
-### 1:20–2:00 · Add two courses by hand
-
-*Close the card and open **Your plan**.*
-
-> Here’s my week so far. Completely empty. I know I want Computer Organization, so I’ll hit the plus on that one.
-
-*Click **+** on **CS 221**. Let the blocks appear.*
-
-> There it is on Monday, Wednesday, and Friday. Notice Friday is a different time. Now I’ll add Linear Algebra.
-
-*Click **+** on **MATH 212**. Point to Tuesday and Thursday.*
-
-> Okay, those are the two I know I want. Now I need to see what else fits around them.
-
-### 2:00–3:00 · Fill in the week
-
-> I’m leaning toward Economics and that afternoon Psychology section. I’m also considering Philosophy, so I’ll keep it as a backup while I try this version of the week.
+> It’s asking what I liked before it gives me a list. I don’t have a major in mind, but I’m curious about politics, and math was one of my stronger subjects in high school. Let’s see where that takes us.
 
 *Press **⌘V**, then **Enter**.*
 
 ```text
-Build me a spring plan with CS 221, MATH 212, ECON 103, and PSYCH 101 section D. Keep PHIL 101 as a backup.
+Maybe political science. I liked math in high school.
 ```
 
-*Let the calendar fill in. Expand the activity summary once.*
+### 1:20–2:15 · Ask about a course that catches your eye
 
-> You can see what it did here. It checked my plan, looked up Psychology, put the courses on the week, and checked the meeting times.
->
-> I’ve got four classes on the calendar. Philosophy is down here in Alternatives. If I change my mind, I know where to find it.
+> Okay, there’s American Government, which makes sense. But **Mathematical Ideas** caught my eye. I don’t really know what that title means. Let’s ask the advisor what you actually do in that class.
 
-*Point to the warning, then to the two blocks.*
-
-> Here’s the problem. Psychology and Computer Organization both start at 2:35 on Monday and Wednesday. I’d probably miss that just reading a list of times.
-
-### 3:00–3:55 · Fix the clash
-
-> I still want both classes. Psychology had a few sections when we opened the card, so let’s see if one of those fits.
-
-*Click **PSYCH 101** in the reply and select **Ask about this course**. Point to the chip.*
-
-> See Psychology above the chat box? Now I can just say “this course” and it knows what I mean.
-
-*Press **⌘V**, then **Enter**.*
+*Open **Mathematical Ideas**, then select **Ask about this course**. Point to the attached course chip. Press **⌘V**, then **Enter**.*
 
 ```text
-Can you fix the clash with this course and show me the updated plan?
+What’s this course about? Does it count toward anything?
 ```
 
-*Pause until the Psychology blocks move.*
+*Without the attachment, paste fills “What’s Mathematical Ideas? Does it count toward anything?”*
 
-> Look at Monday and Wednesday again. Computer Organization stayed where it was. Psychology is now on Tuesday and Thursday at ten, and the warning is gone. Philosophy is still there if I want a backup.
->
-> This is what we wanted the planner to do. I can make my own choices, ask for help when I hit a problem, and see exactly what changed.
+> Voting power. I wouldn’t have thought of that as something you’d study in a math class, but it actually connects the two things I’m interested in. And here I can see the Gettysburg Curriculum tags, Formal Science and Quantitative Reasoning. Now I have a reason to pick this class.
 
-*If you miss the attachment, **⌘V** fills a version that names Psychology.*
+### 2:15–3:25 · Put your picks on the week
 
-### 3:55–4:25 · Try the backup
+> I’ve found two classes I’d actually want to take. Now I want to see them next to each other. This is where the planner comes in.
 
-> Now that the week fits, I’m curious where Philosophy would go. Let’s try it for a second.
+*Open **Your plan**. Scroll to the first set of recommendations. Click **+** on **American Government** first, then **+** on **Mathematical Ideas**. Use **Add as an alternative** on **International Relations** to keep it as a backup.*
 
-*In **Alternatives**, click **Add to your week** on PHIL 101. Give the audience a moment to see the new blocks.*
+> There are my two picks. I’ll save International Relations as a backup because I’m still curious about it. And now that the two courses are on the calendar, there’s a problem. Look at Monday and Wednesday. They’re in the exact same time slot. I like both, so I’ll ask if there’s a way to take them together.
 
-> It lands at nine on Monday, Wednesday, and Friday. If I click one of those blocks, I can pull up the section details.
+### 3:25–4:20 · Compare the sections and fix the clash
 
-*Open a Philosophy block, then close the details.*
+*Focus the chat box and send the next prompt with **⌘V**, then **Enter**.*
 
-> I think I’ll stick with the week I had. I’ll move Philosophy back to my backups.
+```text
+Could I take that with Intro to American Government?
+```
 
-*Click **Move to alternatives** on PHIL 101.*
+> That gives me a choice. Section A overlaps with Mathematical Ideas, but American Government also meets on Tuesday and Thursday. I’m okay with an earlier class if I can keep both.
 
-### 4:25–5:00 · Take the plan to an advisor
+*Press **⌘V**, then **Enter**. Watch American Government move to Tuesday and Thursday.*
 
-> Okay, now I’ve got a draft I’d actually want to talk through with my advisor. I’ll hit **Summarize** so we can both look at the same thing.
+```text
+Can you make those fit in my plan?
+```
 
-*Click **Summarize**. Give the PDF preview a second to open, then point to **Download PDF**.*
+> And there it goes. The math course stays where it was, American Government moved, and the overlap is gone. I can still change sections myself or move courses around from here.
 
-> Here’s the week, the backup course, and my progress toward requirements. I could bring this to my meeting and say, “Here’s what I’m thinking for spring. Does this make sense for me?”
+### 4:20–5:00 · Leave with a draft
 
-*If the preview is slow, finish with the same line while the completed calendar is on screen.*
+*If time allows, move International Relations onto the week and back to **Alternatives**. Then click **Summarize** and point to **Download PDF** once the preview opens.*
+
+> I’m still deciding what the rest of my semester should look like. But now I’ve got a starting point and something I can take to my advisor. I could say, “I’m interested in math and politics, these are the two I’m thinking about, and here’s what my week looks like. What would you add?”
 
 ## If you need to jump ahead
 
-Switch to the [completed walkthrough](https://course-advising-chatbot.us.reclaim.cloud/demo/class?scene=ready). Point to Psychology in its new time slot and open the last activity entry to show the schedule check and section change.
+Open the [completed walkthrough](https://course-advising-chatbot.us.reclaim.cloud/demo/class?scene=ready). Point to the two courses, American Government in section B, and International Relations in Alternatives. Open **Summarize** to finish.
 
 ## Intake during questions
 
-If someone asks where personalization comes from, open **Set up profile** from the welcome screen in a separate demo tab. Point to Alex’s major and course history. The form is already filled for the sample student.
-
-> This is where I tell the advisor what I’m studying and which classes I’ve taken. Once I’ve filled this out, it can use those details when I ask for help.
+Open **Set up profile** from the welcome screen in a separate demo tab if someone asks where the advisor gets its context. Alex’s profile shows that an incoming student can start without a major or course history.
