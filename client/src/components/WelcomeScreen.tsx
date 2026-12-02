@@ -117,7 +117,7 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.985, filter: 'blur(7px)' }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-      className="soft-scroll absolute inset-0 overflow-y-auto"
+      className="soft-scroll absolute inset-0 max-h-[100dvh] overflow-y-auto"
     >
       <div className="relative isolate flex min-h-full flex-col bg-white pb-10 md:px-10">
         {/* The current photo, blown up and washed out across the whole panel. It fades on the
@@ -141,12 +141,12 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
           </div>
         )}
 
-        <div className="flex flex-1 flex-col items-center justify-start pt-[64px] md:pt-[100px]">
+        <div className="welcome-hero">
           {/* On phones the photo runs edge to edge; only the text keeps a 32px margin. */}
-          <div className="mb-[60px] flex w-full max-w-[688px] flex-col items-center gap-3 px-8 text-center md:mb-12 md:gap-4 md:px-0">
+          <div className="welcome-intro flex w-full flex-col items-center px-8 text-center md:px-0">
             {/* Both lines stay unbroken on phones. The shorter mobile subtitle gives
                 Gettysburg room without shrinking the text excessively. */}
-            <h1 className="animate-hero-fade whitespace-nowrap font-serif text-[clamp(24px,8.4vw,40px)] font-normal leading-[1.15] tracking-[-0.035em] text-gburg-ink [animation-delay:60ms] md:text-[64px] lg:text-[72px]">
+            <h1 className="welcome-heading animate-hero-fade whitespace-nowrap font-serif font-normal leading-[1.1] tracking-[-0.035em] text-gburg-ink [animation-delay:60ms]">
               Ready for {upcomingTerm()}?
             </h1>
             <p className="animate-hero-fade max-w-[500px] whitespace-nowrap font-ui text-[clamp(14px,4vw,18px)] leading-[1.5] text-gburg-ink/65 [animation-delay:220ms] md:text-[20px]">
@@ -182,38 +182,33 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
             )}
           </div>
 
-          {/* On wide screens the photo takes a little over half the window, as on America.gov, so
-              it runs past the bottom of the first screen: the question box and the top of the
-              photo are what you see, and its lower corners and the controls wait for a scroll. */}
-          <div className="relative w-full max-w-[688px] lg:max-w-[min(56vw,920px)]">
-            <div className="animate-hero-fade absolute inset-x-3 top-3 z-20 [animation-delay:400ms]">
+          <div className="welcome-stage relative flex flex-1 flex-col">
+            <div className="animate-hero-fade absolute inset-x-3 top-3 z-20 [animation-delay:400ms] sm:inset-x-4 sm:top-4">
               {renderComposer(scene.example)}
             </div>
 
-            <div className="animate-hero-fade [animation-delay:560ms]">
+            <div className="animate-hero-fade flex flex-1 flex-col [animation-delay:560ms]">
               <CampusPhotos {...carousel} onSwipe={step} />
             </div>
-
-            {/* Own layer above the photo: the photo's long shadow reaches down here,
-                and without z-index it painted over the buttons once their fade-in ended, turning them
-                grey. Fading in with the photo also keeps the panel around them from darkening late. */}
-            <div className="animate-hero-fade relative z-20 mt-10 flex items-center justify-center gap-2.5 [animation-delay:560ms]">
-              <button type="button" aria-label="Previous photo" onClick={() => step(-1)} className={controlClass}>
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
-                onClick={() => setUserPaused((paused) => !paused)}
-                className={controlClass}
-              >
-                {userPaused ? <Play className="h-5 w-5 fill-current" /> : <Pause className="h-5 w-5 fill-current" />}
-              </button>
-              <button type="button" aria-label="Next photo" onClick={() => step(1)} className={controlClass}>
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </div>
           </div>
+        </div>
+
+        {/* Fade in with the photo and sit above its shadow. */}
+        <div className="animate-hero-fade relative z-20 mt-10 flex items-center justify-center gap-2.5 [animation-delay:560ms]">
+          <button type="button" aria-label="Previous photo" onClick={() => step(-1)} className={controlClass}>
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
+            onClick={() => setUserPaused((paused) => !paused)}
+            className={controlClass}
+          >
+            {userPaused ? <Play className="h-5 w-5 fill-current" /> : <Pause className="h-5 w-5 fill-current" />}
+          </button>
+          <button type="button" aria-label="Next photo" onClick={() => step(1)} className={controlClass}>
+            <ChevronRight className="h-5 w-5" />
+          </button>
         </div>
       </div>
     </motion.section>
