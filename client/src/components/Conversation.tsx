@@ -6,7 +6,7 @@ import type { PlannerController } from '../chat/usePlanner';
 import type { CourseRef } from '../types/course';
 import type { Profile } from '../session/intake';
 import { SKIP_INTAKE } from '../config';
-import { isPlannerDemo } from '../chat/preview';
+import { isClassDemo, isPlannerDemo } from '../chat/preview';
 import { cn } from '../lib/utils';
 import { fetchDegreeProgress, fetchMajorProgress, fetchMinorProgress } from '../session/degreeProgress';
 import { ConversationTurn } from './ConversationTurn';
@@ -367,6 +367,7 @@ export function Conversation({
                           onAsk={onAsk}
                           onEdit={onEdit}
                           isStreaming={isStreaming}
+                          showAllToolActivity={isClassDemo}
                           latestCourseCardKey={latestCourseCardKey}
                           allRecommendedCourses={allRecommendedCourses}
                           profileIncomplete={profileIncomplete}

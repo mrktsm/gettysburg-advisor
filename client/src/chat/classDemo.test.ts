@@ -22,6 +22,8 @@ async function run(content: string, planner?: PlannerSnapshot, about?: Message['
   return events;
 }
 
+const replyText = (events: ChatEvent[]) => events.flatMap((event) => event.type === 'text' ? [event.text] : []).join('');
+
 it('starts empty and seeds a completed first-year walkthrough with a compatible pair', () => {
   expect(classDemoProfile.class_year).toBe('Incoming Student');
   expect(createClassDemo(false)).toMatchObject({ entries: [], messages: [] });
@@ -30,7 +32,7 @@ it('starts empty and seeds a completed first-year walkthrough with a compatible 
   const turns = groupIntoTurns(finished.messages);
   expect(turns).toHaveLength(5);
   expect(turns[2].user.about?.code).toBe('MATH 103');
-  expect(turns[3].assistant?.content).toContain('MATH 103 on Mon, Wed');
+  expect(turns[3].assistant?.content).toContain('on Mon, Wed');
   const week = weekOf(finished.entries, finished.term);
   expect(week.flatMap((entry) => conflictsFor(entry, week))).toEqual([]);
   expect(week.map(({ course, section }) => [course.code, section])).toEqual([
@@ -41,13 +43,18 @@ it('starts empty and seeds a completed first-year walkthrough with a compatible 
 
 it('asks for interests, shows targeted courses, and explains the math behind voting with catalog tags', async () => {
   const start = await run(classDemoPrompts[0]);
-  expect(start).toContainEqual(expect.objectContaining({ type: 'text', text: expect.stringContaining('What did you enjoy') }));
+  expect(start[0]).toMatchObject({ type: 'tool', name: 'lookup_term' });
+  expect(start[1]).toMatchObject({ type: 'tool', name: 'search_knowledge' });
+  expect(replyText(start)).toContain('What did you enjoy');
   const options = (await run(classDemoPrompts[1])).find((event) => event.type === 'courses');
   expect(options?.courses.map(({ code }) => code)).toEqual(['MATH 103', 'POL 101', 'POL 103']);
   const math = options!.courses[0];
   const detail = await run("What's this course about? Does it count toward anything?", undefined, math);
   expect(detail).toContainEqual({ type: 'course_card', courses: [math] });
-  expect(detail).toContainEqual(expect.objectContaining({ type: 'text', text: expect.stringContaining('voting power') }));
+  expect(replyText(detail)).toContain('voting power');
+  expect(replyText(detail)).toContain('[**Mathematical Ideas**](#course?code=MATH+103&term=Spring+2027)');
+  expect(detail.filter(({ type }) => type === 'text').length).toBeGreaterThan(4);
+  expect(detail.map(({ type }) => type).indexOf('text')).toBeLessThan(detail.findIndex(({ type }) => type === 'course_card'));
   expect(math.curriculum).toEqual(['Formal Science', 'Quantitative Reasoning']);
 });
 
@@ -60,7 +67,9 @@ it('compares sections without editing, then changes the saved section or adds a 
 
   const compared = await run(classDemoPrompts[3], conflictingPlan);
   expect(compared.find(isPlannerEvent)).toBeUndefined();
-  expect(compared).toContainEqual(expect.objectContaining({ type: 'text', text: expect.stringContaining('POL 101 section B') }));
+  expect(replyText(compared)).toContain('POL 101 section B');
+  const checks = compared.filter((event) => event.type === 'tool' && event.name === 'check_schedule');
+  expect(checks).toHaveLength(2);
 
   const fixed = await run(classDemoPrompts[4], conflictingPlan);
   expect(fixed).toContainEqual(expect.objectContaining({ type: 'tool', name: 'choose_plan_section' }));
@@ -69,7 +78,7 @@ it('compares sections without editing, then changes the saved section or adds a 
 
   const fromEmpty = await run(classDemoPrompts[4]);
   expect(fromEmpty).toContainEqual(expect.objectContaining({ type: 'tool', name: 'add_to_plan' }));
-  expect(fromEmpty.find(isPlannerEvent)?.planner.entries.map(({ course, section }) => [course.code, section])).toEqual([
+  expect(fromEmpty.filter(isPlannerEvent).at(-1)?.planner.entries.map(({ course, section }) => [course.code, section])).toEqual([
     ['MATH 103', 'A'], ['POL 101', 'B'],
   ]);
 });

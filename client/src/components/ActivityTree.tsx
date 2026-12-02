@@ -13,7 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { ActivityStep, ActivityTrace, ToolCall } from '../types';
-import { activityLabel } from '../chat/activity';
+import { activityLabel, checkedSections, courseSearchSubject, PLANNER_TOOLS } from '../chat/activity';
 import './activity-tree.css';
 
 /** Longest row text we'll render; the row also clips with an ellipsis, this just caps the DOM. */
@@ -99,14 +99,20 @@ function finishedLabel(step: ActivityStep): string {
       return code ? `Looked up ${code}` : 'Looked up the course';
     case 'lookup_term':
       return 'Checked the semester';
-    case 'search_courses':
-      return 'Searched courses';
+    case 'search_courses': {
+      const subject = courseSearchSubject(step);
+      return subject ? `Searched ${subject} courses` : 'Searched courses';
+    }
     case 'search_knowledge':
       return 'Read the catalog';
     case 'show_courses':
       return 'Made your list';
-    case 'check_schedule':
-      return 'Checked for time conflicts';
+    case 'show_course_card':
+      return code ? `Prepared the ${code} card` : 'Prepared the course card';
+    case 'check_schedule': {
+      const sections = checkedSections(step);
+      return sections ? `Checked ${sections}` : 'Checked for time conflicts';
+    }
     case 'choose_plan_section': {
       const section = sectionLetter(step);
       if (code && section) return `Change ${code} to section ${section}`;
@@ -157,7 +163,9 @@ function rowsFor(steps: ActivityStep[]): Row[] {
     let end = index + 1;
     // The step still running joins its group at once, so the row stays put while it works
     // instead of appearing on its own and then folding into the row above.
-    const joins = (next: ActivityStep) => next.name === first.name && next.status !== 'error' && next.status !== 'stopped';
+    const joins = (next: ActivityStep) => next.name === first.name && next.status !== 'error' && next.status !== 'stopped'
+      && (next.name !== 'search_courses' || courseSearchSubject(next) === courseSearchSubject(first))
+      && (next.name !== 'check_schedule' || checkedSections(next) === checkedSections(first));
     if (MERGEABLE.has(first.name) && first.status === 'done') {
       while (end < steps.length && joins(steps[end]) && steps[end - 1].status === 'done') end += 1;
     }
@@ -190,6 +198,7 @@ function iconFor(step: ActivityStep) {
     case 'search_knowledge':
       return BookOpen;
     case 'show_courses':
+    case 'show_course_card':
       return List;
     case 'check_schedule':
       return CalendarClock;
@@ -207,13 +216,23 @@ function iconFor(step: ActivityStep) {
 }
 
 function headline(steps: ActivityStep[], isRunning: boolean, cancelled: boolean | undefined, changes: number, failed: boolean) {
-  if (isRunning) return 'Updating your plan';
+  const hasScheduleCheck = steps.some(({ name }) => name === 'check_schedule');
+  const hasPlannerTool = steps.some(({ name }) => PLANNER_TOOLS.has(name));
+  if (isRunning) {
+    if (steps.some(({ name }) => EDIT_TOOLS.has(name))) return 'Updating your plan';
+    if (hasScheduleCheck) return 'Checking your schedule';
+    return hasPlannerTool || !steps.length ? 'Updating your plan' : 'Checking the catalog';
+  }
 
   const count = `${changes} change${changes === 1 ? '' : 's'}`;
   if (cancelled) return changes ? `Stopped · ${count}` : 'Stopped';
   if (failed || steps.some((step) => step.status === 'error')) return changes ? `Didn’t finish · ${count}` : 'Didn’t finish';
   if (changes) return `Updated your plan · ${count}`;
-  return 'Checked your plan';
+  if (hasScheduleCheck) return 'Checked your schedule';
+  if (hasPlannerTool) return 'Checked your plan';
+  if (steps.some(({ name }) => name === 'show_course_card')) return 'Looked up course details';
+  if (steps.some(({ name }) => name === 'show_courses')) return 'Found course options';
+  return 'Checked advising information';
 }
 
 type ActivityTreeProps = {
@@ -223,7 +242,7 @@ type ActivityTreeProps = {
 };
 
 /**
- * The planner's own actions for one reply, as a disclosure above the answer: a single
+ * Tool activity for one reply, as a disclosure above the answer: a single
  * quiet line the student can open to see the handful of steps behind it, each on a thin
  * connector. DM Sans and the body gray, so it reads as status about the reply rather
  * than part of it, and never as a second copy of the answer.
@@ -241,7 +260,8 @@ export function ActivityTree({ trace, isRunning, cancelled }: ActivityTreeProps)
 
   const steps = trace.steps;
   const changes = steps.reduce((total, step) => (successText(step) ? total + 1 : total), 0);
-  const title = headline(steps, isRunning, cancelled || trace.outcome === 'stopped', changes, trace.outcome === 'error');
+  const waitingOnTool = isRunning && (!steps.length || steps.some(({ status }) => status === 'running'));
+  const title = headline(steps, waitingOnTool, cancelled || trace.outcome === 'stopped', changes, trace.outcome === 'error');
 
   // Nothing ran: no empty disclosure under the question, and none left behind after the reply.
   if (steps.length === 0) {
@@ -276,7 +296,7 @@ export function ActivityTree({ trace, isRunning, cancelled }: ActivityTreeProps)
         aria-controls={panelId}
         onClick={() => setChoice(!expanded)}
       >
-        {isRunning ? (
+        {waitingOnTool ? (
           <span className="activity-tree-text shimmer" data-text={title}>
             {title}
           </span>

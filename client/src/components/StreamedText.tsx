@@ -15,6 +15,7 @@ import { CourseLink } from './CourseLink';
  * falls the faster it reveals, so a long answer never trails its own stream.
  */
 const CATCH_UP_MS = 450;
+const COURSE_MARKDOWN_LINK = /\[[^\]\n]+\]\(#course\?[^)\s]+\)/g;
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -54,6 +55,15 @@ function useRevealed(full: string) {
         // a small step entirely and stall the reveal.
         while (next < text.length && !/\s/.test(text[next])) next += 1;
 
+        // Reveal links atomically once they arrive so partial link syntax stays off screen.
+        for (const match of text.matchAll(COURSE_MARKDOWN_LINK)) {
+          const start = match.index ?? 0;
+          const end = start + match[0].length;
+          if (start < next && next < end) {
+            next = end;
+            break;
+          }
+        }
         return text.slice(0, next);
       });
 
