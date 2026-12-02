@@ -39,7 +39,7 @@ export function CampusPhotos({ current, offsets, animate, fades, onSwipe }: Camp
       onPointerCancel={() => {
         swipeStart.current = null;
       }}
-      className="relative isolate aspect-[400/493] w-full grow cursor-grab touch-pan-y select-none overflow-hidden rounded-[40px] bg-[#e9e9e7] shadow-[0_19px_21px_rgba(0,0,0,0.05),0_76px_38px_rgba(0,0,0,0.04),0_170px_51px_rgba(0,0,0,0.03),0_303px_60px_rgba(0,0,0,0.01)] active:cursor-grabbing sm:aspect-square md:rounded-[64px]"
+      className="relative isolate w-full grow cursor-grab touch-pan-y select-none overflow-hidden rounded-[40px] bg-[#e9e9e7] shadow-[0_19px_21px_rgba(0,0,0,0.05),0_76px_38px_rgba(0,0,0,0.04),0_170px_51px_rgba(0,0,0,0.03),0_303px_60px_rgba(0,0,0,0.01)] active:cursor-grabbing md:rounded-[64px]"
     >
       {SCENES.map((scene, index) => {
         const isCurrent = index === current;
