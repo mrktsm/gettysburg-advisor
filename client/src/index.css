@@ -1086,8 +1086,35 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
   .message-edit-action:not(:disabled) { opacity: 1; }
 }
 
-/* The start screen's optional profile actions, in the corner like sign-in buttons: setting up a
-   profile as the one filled pill, uploading one as a quiet round icon beside it. */
+/* Let the photo extend past the largest visible viewport even on tall, narrow screens. */
+.welcome-hero {
+  display: flex;
+  min-block-size: calc(100lvh + clamp(40px, 7svh, 76px));
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(30px, 5.5svh, 52px);
+  padding-block-start: clamp(52px, 13.5svh, 132px);
+}
+.welcome-intro { gap: 12px; }
+.welcome-heading { font-size: clamp(24px, 8.4vw, 40px); }
+.welcome-stage { inline-size: min(100%, clamp(42rem, 60vw, 65rem)); }
+
+@media (min-width: 768px) {
+  .welcome-hero { padding-block-start: clamp(66px, 18svh, 202px); }
+  .welcome-intro { gap: 18px; }
+  .welcome-heading { font-size: clamp(56px, min(6vw, 9.5svh), 96px); }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .welcome-hero {
+    gap: 20px;
+    padding-block-start: clamp(24px, 8svh, 40px);
+  }
+  .welcome-intro { gap: 8px; }
+  .welcome-heading { font-size: clamp(30px, 10svh, 48px); }
+}
+
+/* The welcome screen's optional profile actions. */
 .welcome-corner-profile {
   display: inline-flex;
   height: 40px;
