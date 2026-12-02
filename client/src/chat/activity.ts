@@ -71,9 +71,10 @@ export function activityLabel(tool: ToolCall | null): string {
   if (tool.name === 'search_knowledge') return 'Reading the catalog';
 
   if (tool.name === 'show_courses') return 'Making your list';
+  // Displaying the card isn't another search, so it keeps the lookup's wording.
   if (tool.name === 'show_course_card') {
     const code = argument(tool, 'code');
-    return code ? `Preparing the ${code} card` : 'Preparing the course card';
+    return code ? `Looking up ${code}` : 'Looking up the course';
   }
   if (tool.name === 'check_schedule') {
     const sections = checkedSections(tool);

@@ -203,7 +203,6 @@ function replyTo(messages: Message[], plan: PlannerSnapshot): ChatEvent[] {
       courseLookup(math),
       tool('search_knowledge', { query: 'Mathematical Ideas voting power and Gettysburg Curriculum requirements' }),
       text(`${courseMention(math)} looks at how math can explain things like voting power. Imagine three groups with 4, 3, and 2 votes. If you need 5 votes to pass something, any two groups can pass it together. In that setup, the group with 2 votes can be just as important as the group with 4.`),
-      tool('show_course_card', { term: springTermId, ...recommendationArgs(math) }),
       { type: 'course_card', courses: [math] },
       text('Topics vary by section. The catalog lists **Formal Science** and **Quantitative Reasoning** for this course. It lists no prerequisites, but students who already have Gettysburg math credit, including AP or transfer credit, can’t enroll.'),
     ];
@@ -229,7 +228,6 @@ const toolWait: Record<string, number> = {
   search_courses: 1350,
   lookup_course: 1150,
   show_courses: 850,
-  show_course_card: 900,
   get_plan: 850,
   check_schedule: 1200,
   choose_plan_section: 1050,

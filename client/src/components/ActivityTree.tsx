@@ -108,7 +108,7 @@ function finishedLabel(step: ActivityStep): string {
     case 'show_courses':
       return 'Made your list';
     case 'show_course_card':
-      return code ? `Prepared the ${code} card` : 'Prepared the course card';
+      return code ? `Looked up ${code}` : 'Looked up the course';
     case 'check_schedule': {
       const sections = checkedSections(step);
       return sections ? `Checked ${sections}` : 'Checked for time conflicts';
@@ -155,7 +155,9 @@ type Row = { step: ActivityStep; label: string; key: string };
  * "Looked up ECON 103, PHIL 101, ENG 101" or a single "Searched courses", so a long
  * search doesn't bury the changes it led to.
  */
-function rowsFor(steps: ActivityStep[]): Row[] {
+function rowsFor(allSteps: ActivityStep[]): Row[] {
+  // Showing a course card only displays what the lookup before it found, so it gets no row.
+  const steps = allSteps.filter(({ name }) => name !== 'show_course_card');
   const rows: Row[] = [];
   let index = 0;
   while (index < steps.length) {
@@ -230,7 +232,7 @@ function headline(steps: ActivityStep[], isRunning: boolean, cancelled: boolean 
   if (changes) return `Updated your plan · ${count}`;
   if (hasScheduleCheck) return 'Checked your schedule';
   if (hasPlannerTool) return 'Checked your plan';
-  if (steps.some(({ name }) => name === 'show_course_card')) return 'Looked up course details';
+  if (steps.some(({ name }) => name === 'show_course_card' || name === 'lookup_course')) return 'Looked up course details';
   if (steps.some(({ name }) => name === 'show_courses')) return 'Found course options';
   return 'Checked advising information';
 }
