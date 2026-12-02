@@ -3,36 +3,36 @@ import type { CourseCardData, CourseRef } from '../types/course';
 import type { PlannerEvent, PlannerSnapshot } from '../types/planner';
 import type { Profile } from '../session/intake';
 import { wait } from './mockClient';
-import { conflictsFor, dayNames, freeSection, weekOf, type PlanEntry } from './plan';
-import { createPlannerDemo, DEMO_TERM } from './plannerDemo';
+import { conflictsFor, dayNames, freeSection, sectionOf, weekOf, type PlanEntry } from './plan';
+import { DEMO_TERM } from './plannerDemo';
+import springCourses from './classDemoCourses.json';
 import student from './classDemoProfile.json';
 
 export const classDemoPrompts = [
-  'What should I take this spring if I want some CS, some math, and a class outside my major?',
-  'Build me a spring plan with CS 221, MATH 212, ECON 103, and PSYCH 101 section D. Keep PHIL 101 as a backup.',
-  'Can you fix the clash with this course and show me the updated plan?',
+  'I’m new here. What should I take?',
+  'Maybe political science. I liked math in high school.',
+  'What’s Mathematical Ideas? Does it count toward anything?',
+  'Could I take that with Intro to American Government?',
+  'Can you make those fit in my plan?',
 ] as const;
 
-const namedFixPrompt = 'Can you fix the Psychology clash and show me the updated plan?';
-
+const attachedCoursePrompt = 'What’s this course about? Does it count toward anything?';
+const moreCoursesPrompt = `Can you suggest more courses for ${DEMO_TERM}?`;
 export const classDemoProfile = student.profile as Profile;
-const { entries } = createPlannerDemo();
-function demoEntry(code: string) {
-  const entry = entries.find(({ course }) => course.code === code);
-  if (!entry) throw new Error(`Missing class demo course ${code}.`);
-  return entry;
+
+const courses = springCourses.map((course): CourseCardData => ({ ...course, tag: 'Gen ed' }));
+function getCourse(code: string) {
+  const course = courses.find((course) => course.code === code);
+  if (!course) throw new Error(`Missing class demo course ${code}.`);
+  return course;
 }
 
-const cs = demoEntry('CS 221');
-const math = demoEntry('MATH 212');
-const psychology = demoEntry('PSYCH 101');
-const economics = { ...demoEntry('ECON 103'), section: 'D' };
-const philosophy = demoEntry('PHIL 101');
-const springPlan = [cs, math, economics, psychology, philosophy];
-const recommendations = [cs.course, math.course, psychology.course, economics.course];
-const initialPlan: PlannerSnapshot = {
-  revision: 0, entries: [], term: null, open: false,
-};
+const math = getCourse('MATH 103');
+const government = getCourse('POL 101');
+const internationalRelations = getCourse('POL 103');
+const comparativePolitics = getCourse('POL 104');
+const recommendations = [math, government, internationalRelations];
+const initialPlan: PlannerSnapshot = { revision: 0, entries: [], term: null, open: false };
 
 function tool(name: string, args: Record<string, unknown> = {}): Extract<ChatEvent, { type: 'tool' }> {
   return { type: 'tool', name, arguments: args };
@@ -42,10 +42,10 @@ function text(value: string): Extract<ChatEvent, { type: 'text' }> {
   return { type: 'text', text: value };
 }
 
-function planChange(before: PlannerSnapshot, nextEntries: PlanEntry[], message: string): PlannerEvent {
+function planChange(before: PlannerSnapshot, entries: PlanEntry[], message: string): PlannerEvent {
   return {
     type: 'planner', baseRevision: before.revision,
-    planner: { revision: before.revision + 1, entries: nextEntries, term: DEMO_TERM, open: true },
+    planner: { revision: before.revision + 1, entries, term: DEMO_TERM, open: true },
     message,
   };
 }
@@ -57,114 +57,131 @@ function scheduleTool(week: PlanEntry[]) {
   });
 }
 
-function conflictText(entry: PlanEntry, week: PlanEntry[]) {
-  return conflictsFor(entry, week)
-    .map(({ with: other, days }) => `${other.course.code} on ${dayNames(days)}`).join(', ');
-}
-
-function recommendCourses(plan: PlannerSnapshot): ChatEvent[] {
-  const springWeek = weekOf(plan.entries, DEMO_TERM);
-  return [
-    tool('get_plan'),
-    tool('search_courses', { query: 'Computer science, mathematics, and courses outside the major' }),
-    tool('show_courses', { courses: recommendations.map(({ code }) => ({ code })) }),
-    text(springWeek.length
-      ? 'Here are four Spring 2027 courses to compare with the ones you’ve already saved.'
-      : 'I’d start with **CS 221** and **MATH 212**. For something outside your major, take a look at **PSYCH 101** or **ECON 103**. Open a card to see what the course covers and when it meets.'),
-    { type: 'courses', courses: recommendations },
-  ];
-}
-
-function buildPlan(plan: PlannerSnapshot): ChatEvent[] {
-  // Apply the requested sections together, preserving any other courses already in the draft.
-  const updated = [
-    ...plan.entries.filter((entry) => !springPlan.some(({ course }) => course.id === entry.course.id)),
-    ...springPlan,
-  ];
-  const week = weekOf(updated, DEMO_TERM);
-  const overlap = conflictText(psychology, week);
-  return [
-    tool('get_plan'),
-    tool('lookup_course', { code: 'PSYCH 101' }),
-    tool('add_to_plan', { term: DEMO_TERM, courses: springPlan.map(({ course, section, slot }) => ({ code: course.code, section, slot })) }),
-    planChange(plan, updated, 'Drafted your spring week and saved PHIL 101 as a backup.'),
-    scheduleTool(week),
-    text(`Your **Spring 2027 draft** is open with ${week.length} courses, and **PHIL 101** is in Alternatives. ${overlap ? `**PSYCH 101 section D** overlaps ${overlap}.` : 'Psychology fits around your other classes.'}`),
-  ];
-}
-
-function fixClash(plan: PlannerSnapshot): ChatEvent[] {
+function draftPair(plan: PlannerSnapshot) {
   const week = weekOf(plan.entries, DEMO_TERM);
-  const current = week.find((entry) => entry.course.id === psychology.course.id);
-  if (!current) return [tool('get_plan'), text('Build the spring plan first to put PSYCH 101 on your week.')];
-  const overlap = conflictText(current, week);
-  if (!overlap) {
-    return [
-      tool('get_plan'),
-      tool('show_plan'),
-      { ...planChange(plan, plan.entries, 'Opened your spring plan.'), announce: false },
-      text(`PSYCH 101 section ${current.section} already fits around the rest of your week.`),
-    ];
-  }
-  const suggested = freeSection(current, week);
-  if (!suggested) {
-    return [tool('get_plan'), scheduleTool(week), text(`PSYCH 101 overlaps ${overlap}. I couldn’t find another section that fits around the rest of your week.`)];
+  const mathEntry = week.find(({ course }) => course.id === math.id)
+    ?? { course: math, section: 'A', slot: 'week' as const };
+  const governmentEntry = week.find(({ course }) => course.id === government.id)
+    ?? { course: government, section: 'A', slot: 'week' as const };
+  const otherCourses = week.filter(({ course }) => course.id !== math.id && course.id !== government.id);
+  return { mathEntry, governmentEntry, week: [...otherCourses, mathEntry, governmentEntry] };
+}
+
+function compareCourses(plan: PlannerSnapshot): ChatEvent[] {
+  const { governmentEntry, week } = draftPair(plan);
+  const conflicts = conflictsFor(governmentEntry, week);
+  const substitute = conflicts.length ? freeSection(governmentEntry, week) : undefined;
+  const check = [tool('get_plan'), tool('lookup_course', { code: government.code }), scheduleTool(week)];
+
+  if (!conflicts.length) {
+    return [...check, text(`Yes. **POL 101 section ${governmentEntry.section}** fits around **MATH 103** and your other courses.`)];
   }
 
-  const corrected = plan.entries.map((entry) => entry === current ? { ...entry, section: suggested.name } : entry);
+  const overlaps = conflicts.map(({ with: other, days }) => `${other.course.code} on ${dayNames(days)}`).join(', ');
+  const note = `**POL 101 section ${governmentEntry.section}** overlaps ${overlaps}.`;
+  if (!substitute) {
+    return [...check, text(`${note} I couldn’t find another American Government section that fits around the rest of the week.`)];
+  }
+
   return [
-    tool('get_plan'),
-    tool('lookup_course', { code: 'PSYCH 101' }),
-    scheduleTool(weekOf(corrected, DEMO_TERM)),
-    tool('choose_plan_section', { code: 'PSYCH 101', section: suggested.name }),
-    planChange(plan, corrected, `Switched PSYCH 101 to section ${suggested.name}.`),
-    text(`I switched **PSYCH 101 to section ${suggested.name}**. It meets **${suggested.schedule}** and clears the overlap with ${overlap}.`),
+    ...check,
+    scheduleTool(week.map((entry) => entry === governmentEntry ? { ...entry, section: substitute.name } : entry)),
+    text(`Yes, if you take **POL 101 section ${substitute.name}**. ${note} Section ${substitute.name} meets **${substitute.schedule}** and fits around the rest of the week.`),
   ];
 }
 
-const normalize = (prompt: string) => prompt.toLowerCase().replace(/[?.!,]+/g, '').trim().replace(/\s+/g, ' ');
-const prompts = classDemoPrompts.map(normalize);
-const namedFixQuestion = normalize(namedFixPrompt);
-
-/** Only a completed scripted result advances the paste shortcut. */
-export function nextClassDemoPrompt(turns: Turn[], attachment: CourseRef | null): string | undefined {
-  const completed = (questions: string[], matches: (step: ActivityStep) => boolean) =>
-    turns.some(({ user, assistant }) => !user.cancelled
-      && questions.includes(normalize(user.content))
-      && assistant?.activity?.outcome === 'done'
-      && assistant.activity.steps.some(matches));
-
-  if (!completed([prompts[0]], (step) => step.name === 'show_courses')) return classDemoPrompts[0];
-  if (!completed([prompts[1]], (step) => step.name === 'add_to_plan' && Boolean(step.result))) return classDemoPrompts[1];
-  if (completed([prompts[2], namedFixQuestion], (step) => step.name === 'show_plan' || (step.name === 'choose_plan_section' && Boolean(step.result)))) {
-    return undefined;
+function fitCourses(plan: PlannerSnapshot): ChatEvent[] {
+  const { mathEntry, governmentEntry, week } = draftPair(plan);
+  const clashes = conflictsFor(governmentEntry, week);
+  const section = clashes.length ? freeSection(governmentEntry, week) : sectionOf(governmentEntry);
+  const read = tool('get_plan');
+  if (!section) {
+    return [read, scheduleTool(week), text('I couldn’t find an American Government section that fits this week. I can help you compare the courses you already have.')];
   }
-  return attachment ? classDemoPrompts[2] : namedFixPrompt;
+
+  const governmentSelection = { ...governmentEntry, section: section.name };
+  const selected = [mathEntry, governmentSelection];
+  const otherEntries = plan.entries.filter(({ course }) => course.id !== math.id && course.id !== government.id);
+  const updated = [...otherEntries, ...selected];
+  const hasBoth = selected.every(({ course }) => plan.entries.some((entry) => entry.course.id === course.id && entry.slot === 'week'));
+  const changed = governmentEntry.section !== section.name;
+  const edit = hasBoth
+    ? changed ? tool('choose_plan_section', { code: government.code, section: section.name }) : tool('show_plan')
+    : tool('add_to_plan', { term: DEMO_TERM, courses: selected.map(({ course, section }) => ({ code: course.code, section })) });
+
+  const receipt = hasBoth
+    ? changed ? `Moved POL 101 to section ${section.name}.` : 'Opened your spring plan.'
+    : `Put MATH 103 and POL 101 section ${section.name} on your week.`;
+  const outcome = changed ? `**POL 101** now meets **${section.schedule}** in section ${section.name}.` : `**POL 101 section ${section.name}** is on your week.`;
+  return [
+    read,
+    scheduleTool(weekOf(updated, DEMO_TERM)),
+    edit,
+    planChange(plan, updated, receipt),
+    text(`${outcome} It fits alongside **Mathematical Ideas**. Your **Spring 2027** draft is open.`),
+  ];
 }
 
-function replyTo(user: Message | undefined, plan: PlannerSnapshot): ChatEvent[] {
+const normalize = (prompt: string) => prompt.toLowerCase().replace(/[’'?.!,]+/g, '').trim().replace(/\s+/g, ' ');
+const questions = classDemoPrompts.map(normalize);
+const attachedQuestion = normalize(attachedCoursePrompt);
+
+function isMathCourse(course?: CourseRef | null) {
+  return course?.code === math.code && course.term === DEMO_TERM;
+}
+
+/** An unfinished or interrupted answer keeps the same question ready to paste again. */
+export function nextClassDemoPrompt(turns: Turn[], attachment: CourseRef | null): string | undefined {
+  const next = questions.findIndex((question, index) => !turns.some(({ user, assistant }) => {
+    const asked = normalize(user.content);
+    if (asked !== question && !(index === 2 && asked === attachedQuestion && isMathCourse(user.about))) return false;
+    if (user.cancelled || !assistant?.content.trim() || (assistant.activity && assistant.activity.outcome !== 'done')) return false;
+    return index !== 4 || assistant.parts?.some(({ type }) => type === 'plan_update');
+  }));
+
+  if (next === 2 && isMathCourse(attachment)) return attachedCoursePrompt;
+  return classDemoPrompts[next];
+}
+
+function replyTo(messages: Message[], plan: PlannerSnapshot): ChatEvent[] {
+  const user = messages.at(-1);
   const question = normalize(user?.content ?? '');
-  if (question === prompts[0]) return recommendCourses(plan);
-  if (question === prompts[1]) return buildPlan(plan);
-  if (question === namedFixQuestion) return fixClash(plan);
-  if (question === prompts[2]) {
-    return user?.about?.code === psychology.course.code && user.about.term === DEMO_TERM
-      ? fixClash(plan)
-      : [text('Open **PSYCH 101** and select **Ask about this course** so I know which course you want me to move.')];
+  if (question === questions[0]) {
+    return [text('A good place to start is an introductory course in a subject you’re curious about, plus courses that help you explore the Gettysburg Curriculum. What did you enjoy in high school, or what would you like to try here?')];
   }
-  if (question === normalize(`Can you suggest more courses for ${DEMO_TERM}?`)) {
+  if (question === questions[1]) {
     return [
-      tool('search_courses', { query: 'Philosophy' }),
-      text('**PHIL 101** is another option if you’d like to explore philosophy or keep a backup for spring.'),
-      { type: 'courses', courses: [philosophy.course] },
+      tool('search_courses', { query: 'Introductory politics courses and mathematical ideas for an incoming student' }),
+      tool('show_courses', { courses: recommendations.map(({ code }) => ({ code })) }),
+      text('Try **Mathematical Ideas** and **Introduction to American Government**. Mathematical Ideas can connect your interests: voting power and representation are examples of how math can help explain political decisions. **Introduction to International Relations** is another option if you’re more interested in how countries interact.'),
+      { type: 'courses', courses: recommendations },
     ];
   }
-  return [text('I can help you look at spring courses, put together a draft schedule, or find another section when courses overlap. What would you like to do?')];
+  if (question === questions[2] || (question === attachedQuestion && isMathCourse(user?.about))) {
+    return [
+      tool('lookup_course', { code: math.code }),
+      tool('show_course_card', { code: math.code }),
+      text('**MATH 103, Mathematical Ideas**, looks at how math can explain things like voting power. For example, a group with fewer votes can still have a lot of influence if its support is what gets a proposal over the line. Topics vary by section. The catalog lists **Formal Science** and **Quantitative Reasoning** for this course. It lists no prerequisites, but students who already have Gettysburg math credit, including AP or transfer credit, can’t enroll.'),
+      { type: 'course_card', courses: [math] },
+    ];
+  }
+  if (question === questions[3]) return compareCourses(plan);
+  if (question === questions[4]) return fitCourses(plan);
+  if (question === normalize(moreCoursesPrompt)) {
+    const alreadyOffered = messages.some((message) => message.parts?.some((part) => part.type === 'courses' && part.courses.some(({ id }) => id === comparativePolitics.id)));
+    if (alreadyOffered) return [text('Of the options we’ve looked at, which sounds most like something you’d want to try?')];
+    return [
+      tool('search_courses', { query: 'Introduction to Comparative Politics' }),
+      text('**POL 104**, Introduction to Comparative Politics, is another option if you’d like to compare how governments work across countries.'),
+      { type: 'courses', courses: [comparativePolitics] },
+    ];
+  }
+  return [text('I can help you explore introductory courses or check which sections fit together. What would you like to look at first?')];
 }
 
 export const classDemoClient: ChatClient = {
   async *stream(messages, signal, _conversationId, planner = initialPlan) {
-    const events = replyTo(messages.at(-1), planner);
+    const events = replyTo(messages, planner);
     await wait(240, signal);
     for (const event of events) {
       signal.throwIfAborted();
@@ -183,13 +200,14 @@ function savedReply(id: string, events: ChatEvent[]): Message {
     } else if (event.type === 'planner' && event.announce !== false) {
       const step = steps.at(-1);
       if (step) step.result = event.message;
-    } else if (event.type === 'text' || event.type === 'courses') {
+      parts.push({ type: 'plan_update', text: event.message });
+    } else if (event.type === 'text' || event.type === 'courses' || event.type === 'course_card') {
       parts.push(event);
     }
   }
   return {
     id, role: 'assistant', content: parts.flatMap((part) => part.type === 'text' ? [part.text] : []).join(''), parts,
-    activity: { steps, startedAt: 0, endedAt: 2000, outcome: 'done' },
+    ...(steps.length && { activity: { steps, startedAt: 0, endedAt: 2000, outcome: 'done' } }),
   };
 }
 
@@ -198,12 +216,19 @@ export function createClassDemo(ready: boolean): { entries: PlanEntry[]; message
   const messages: Message[] = [];
   if (ready) {
     for (const [index, prompt] of classDemoPrompts.entries()) {
-      const about = index === 2 ? { code: psychology.course.code, title: psychology.course.title, term: DEMO_TERM } : undefined;
-      const user: Message = { id: `class-demo-student-${index}`, role: 'user', content: prompt, about };
-      const events = replyTo(user, plan);
+      if (index === 3) {
+        const { week } = draftPair(plan);
+        plan = {
+          entries: [...week, { course: internationalRelations, section: 'A', slot: 'alternative' }],
+          open: true, term: DEMO_TERM, revision: plan.revision + 1,
+        };
+      }
+      const about = index === 2 ? { code: math.code, title: math.title, term: math.term } : undefined;
+      messages.push({ id: `class-demo-student-${index}`, role: 'user', content: about ? attachedCoursePrompt : prompt, about });
+      const events = replyTo(messages, plan);
       const change = events.find((event) => event.type === 'planner');
       if (change) plan = change.planner;
-      messages.push(user, savedReply(`class-demo-advisor-${index}`, events));
+      messages.push(savedReply(`class-demo-advisor-${index}`, events));
     }
   }
   return { entries: plan.entries, messages, term: DEMO_TERM };
@@ -224,14 +249,12 @@ export function classDemoFetch(path: string, init: RequestInit): Response {
     case '/degree-progress/curriculum':
       return Response.json(student.curriculum);
     case '/degree-progress/major':
-      return Response.json(student.major);
     case '/degree-progress/minor':
-      return Response.json(student.minor);
+      return Response.json({ status: 'not_applicable', programs: [] });
     case '/courses/cards': {
       const code = url.searchParams.get('code')?.toUpperCase();
       const term = url.searchParams.get('term')?.toLowerCase();
-      const cards: CourseCardData[] = entries.map(({ course }) => course)
-        .filter((course) => course.code === code && (!term || course.term.toLowerCase() === term));
+      const cards = courses.filter((course) => course.code === code && (!term || course.term.toLowerCase() === term));
       return Response.json({ cards }, { status: cards.length ? 200 : 404 });
     }
     default:
