@@ -1086,10 +1086,8 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
   .message-edit-action:not(:disabled) { opacity: 1; }
 }
 
-/* The photo fills the remaining space and ends just below the visible viewport. */
 .welcome-hero {
   display: flex;
-  min-block-size: calc(100dvh + clamp(40px, 7svh, 76px));
   flex-direction: column;
   align-items: center;
   gap: clamp(30px, 5.5svh, 52px);
@@ -1097,10 +1095,7 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 }
 .welcome-intro { gap: 12px; }
 .welcome-heading { font-size: clamp(24px, 8.4vw, 40px); }
-.welcome-stage {
-  inline-size: min(100%, clamp(42rem, 60vw, 65rem));
-  min-block-size: 160px;
-}
+.welcome-stage { inline-size: min(100%, clamp(42rem, 60vw, 65rem)); }
 
 @media (min-width: 768px) {
   .welcome-hero { padding-block-start: clamp(66px, 18svh, 202px); }

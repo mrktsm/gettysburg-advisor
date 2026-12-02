@@ -1,13 +1,15 @@
 # Gettysburg Advisor five-minute class demo
 
-Play Alex, an incoming first-year who starts without a major or a schedule. Use Alex’s interest in politics and math to go from a broad question to two specific courses, then check whether they fit together. The prepared replies replay locally using the bundled Spring 2027 snapshot.
+Play Alex, an incoming first-year who starts without a major or a schedule. Use Alex’s interest in politics and math to go from a broad question to a full four-course spring week. The prepared replies replay locally using the bundled Spring 2027 snapshot.
 
 ## Before you present
 
-- Open the [blank demo](https://course-advising-chatbot.us.reclaim.cloud/demo/class) in a full-size Chrome window. Keep the [completed walkthrough](https://course-advising-chatbot.us.reclaim.cloud/demo/class?scene=ready) in a second tab.
-- Copy any text once. In the demo chat box, **⌘V** fills the next prepared question. Press **Enter** to send it and let the reply finish before pasting again. Reload the blank demo to reset.
+- Open the [blank demo](https://course-advising-chatbot.us.reclaim.cloud/demo/class) in a full-size browser window. Keep the [completed walkthrough](https://course-advising-chatbot.us.reclaim.cloud/demo/class?scene=ready) in a second tab.
+- **Type the questions yourself.** The demo answers in order no matter what you type, so typos or different wording still get the right reply. Wait for each reply to finish before sending the next one. If you stop a reply early, the next message repeats that step.
+- If you’d rather not type, **⌘V** in the chat box fills in the next question for you (copy any text first).
+- Reload the blank demo to start over.
 
-For a local rehearsal, run this in the checkout and open [the local demo](http://127.0.0.1:5178/demo/class).
+For a local rehearsal, run this in the checkout and open [the local demo](http://127.0.0.1:5178/demo/class) (any free port works).
 
 ```sh
 cd client
@@ -17,85 +19,147 @@ npm run dev -- --host 127.0.0.1 --port 5178 --strictPort
 
 ## Five-minute script
 
+The quoted lines are what you say. Say what you’re doing as you do it, so the room can follow your hands. The code boxes are suggested wording for what you type. Anything close is fine.
+
 ### 0:00–0:40 · Start with an open question
 
 *Open on the welcome screen.*
 
-> For this demo, I’m Alex. I’m a first-year, I haven’t picked a major, and I don’t really know where to start with my spring classes. So I’ll ask the same thing I’d ask if I were just coming here as a student.
+> For this demo, I’m Alex. I’m a first-year, I haven’t picked a major, and I honestly don’t know where to start with my spring classes. So let’s just ask.
 
-*Focus the chat box. Press **⌘V**, then **Enter**.*
+*Click the chat box and type:*
 
 ```text
 I’m new here. What should I take?
 ```
 
+> I’ll send that.
+
+*Press **Enter**.*
+
 ### 0:40–1:20 · Give the advisor something to work with
 
-*Let the tool activity show the semester check and the catalog lookup. Then point to the advisor’s follow-up.*
+*As the activity line appears:*
 
-> It’s asking what I liked before it gives me a list. I don’t have a major in mind, but I’m curious about politics, and math was one of my stronger subjects in high school. Let’s see where that takes us.
+> You can see it working here. It’s checking which semester we’re in and reading through the catalog before it answers.
 
-*Press **⌘V**, then **Enter**.*
+*When the reply finishes:*
+
+> And instead of just throwing a list at me, it asks what I’m interested in. That’s what a good advisor would do. So I’ll tell it. I’m curious about political science, and I took math in high school too.
+
+*Type and press **Enter**:*
 
 ```text
-Maybe political science. I liked math in high school.
+Maybe Political Science. I took math in high school too.
 ```
 
-*While it works, point to the separate math and politics searches. Then wait for the course list.*
+> Now it’s running two separate searches, one for math and one for politics.
+
+*Wait for the course list.*
 
 ### 1:20–2:15 · Ask about a course that catches your eye
 
-> Okay, there’s American Government, which makes sense. But **Mathematical Ideas** caught my eye. I don’t really know what that title means. Let’s ask the advisor what you actually do in that class.
+> Okay. American Government makes sense. But **Mathematical Ideas** caught my eye, and I don’t really know what that title means.
 
-*Click the highlighted **Mathematical Ideas** in the reply, then select **Ask about this course**. Point to the attached course chip. Press **⌘V**, then **Enter**.*
+*Click the highlighted **Mathematical Ideas** in the reply.*
+
+> Every course it mentions is clickable. I’ll click Mathematical Ideas to see the details.
+
+*Click **Ask about this course**. Point to the chip above the chat box.*
+
+> And I’ll attach it to my question. See this chip? Now it knows exactly which course I mean, so I don’t have to type the full name.
+
+*Type and press **Enter**:*
 
 ```text
-What’s this course about? Does it count toward anything?
+What is this course about? And does it count towards anything?
 ```
 
-*Let the course lookup and catalog search play out. Point to the course card as it appears.*
+> It’s looking the course up and checking the catalog.
 
-*Without the attachment, paste fills “What’s Mathematical Ideas? Does it count toward anything?”*
+*When the course card appears:*
 
-> Voting power. I wouldn’t have thought of that as something you’d study in a math class, but it actually connects the two things I’m interested in. And here I can see the Gettysburg Curriculum tags, Formal Science and Quantitative Reasoning. Now I have a reason to pick this class.
+> Voting power. I wouldn’t have guessed you’d study that in a math class, but it connects the two things I mentioned. And here on the card I can see it counts for Formal Science and Quantitative Reasoning. So now I have an actual reason to take it.
+
+*⚠️ Don’t click **+** on this card. If Mathematical Ideas goes on the plan before American Government, the planner automatically picks the American Government section that fits, and there’s no clash to fix later.*
 
 ### 2:15–3:25 · Put your picks on the week
 
-> I’ve found two classes I’d actually want to take. Now I want to see them next to each other. This is where the planner comes in.
+> I’ve got two classes I actually want. Now I want to see them on a real week. So I’m opening the planner.
 
-*Open **Your plan**. Scroll to the first set of recommendations. Click **+** on **American Government** first, then **+** on **Mathematical Ideas**. Use **Add as an alternative** on **International Relations** to keep it as a backup.*
+*Click **Your plan**.*
 
-> There are my two picks. I’ll save International Relations as a backup because I’m still curious about it. And now that the two courses are on the calendar, there’s a problem. Look at Monday and Wednesday. They’re in the exact same time slot. I like both, so I’ll ask if there’s a way to take them together.
+> This is my plan for spring. It’s empty right now. I’ll go back to the course list and add my picks.
 
-### 3:25–4:20 · Compare the sections and fix the clash
+*Scroll up to the first recommendations. Click **+** on **American Government** first. Order matters: Government first, then Math, or the clash won’t appear.*
 
-*Focus the chat box and send the next prompt with **⌘V**, then **Enter**.*
+> I’m adding American Government with the plus button.
+
+*Click **+** on **Mathematical Ideas**.*
+
+> And Mathematical Ideas.
+
+*Use **Add as an alternative** on **International Relations**.*
+
+> International Relations still sounds interesting, so I’ll keep it as a backup. It goes under Alternatives, not on my week.
+
+*Point to Monday and Wednesday on the calendar.*
+
+> But look at Monday and Wednesday. They’re at the exact same time, and the planner flags the clash. I want both, so I’ll ask if there’s a way to fix it.
+
+### 3:25–4:05 · Compare the sections and fix the clash
+
+*Click the chat box. Type and press **Enter**:*
 
 ```text
-Could I take that with Intro to American Government?
+Is there a way to fix the overlap in my plan?
 ```
 
-*Watch the two section checks in the activity panel. Expand **Checked your schedule** if it has collapsed.*
+> It’s pulling up my plan and checking both sections against my week.
 
-> That gives me a choice. Section A overlaps with Mathematical Ideas, but American Government also meets on Tuesday and Thursday. I’m okay with an earlier class if I can keep both.
+*If **Checked your schedule** has collapsed, click it open.*
 
-*Press **⌘V**, then **Enter**. Watch American Government move to Tuesday and Thursday.*
+> So Mathematical Ideas only has the one section, but American Government has a section B on Tuesday and Thursday mornings. An early class is fine if it means I keep both. And notice it asked me first before changing anything. I’ll tell it to go ahead.
+
+*Type and press **Enter**:*
 
 ```text
-Can you make those fit in my plan?
+Yes, switch it to section B.
 ```
 
-> And there it goes. The math course stays where it was, American Government moved, and the overlap is gone. I can still change sections myself or move courses around from here.
+*Point to the calendar as American Government moves.*
 
-### 4:20–5:00 · Leave with a draft
+> Watch the calendar. American Government just moved to Tuesday and Thursday, the math class stayed put, and the clash is gone. It changed my plan for me.
 
-*If time allows, move International Relations onto the week and back to **Alternatives**. Then click **Summarize** and point to **Download PDF** once the preview opens.*
+### 4:05–4:40 · Fill out the semester
 
-> I’m still deciding what the rest of my semester should look like. But now I’ve got a starting point and something I can take to my advisor. I could say, “I’m interested in math and politics, these are the two I’m thinking about, and here’s what my week looks like. What would you add?”
+> Two classes isn’t a full semester, though. I need four. And I don’t want random classes. I want ones that count for something and don’t break the week I just fixed. So I’ll tell it that.
+
+*Type and press **Enter**:*
+
+```text
+I still need two more classes. What would count toward my requirements and fit my week?
+```
+
+*Point to the activity rows as they appear.*
+
+> Now it’s really doing the work. It checks my plan, reads the curriculum requirements, searches English and Economics, then checks for time conflicts.
+
+*Point to the two courses landing on the calendar.*
+
+> And there they go, straight onto my week. A writing class and Macroeconomics, one for each first-year requirement I still had open. Four classes, no overlaps. It even told me Macro has an evening lab I need to pick.
+
+### 4:40–5:00 · Leave with a draft
+
+> Last thing. I want something I can bring to my advisor, so I’ll click Summarize.
+
+*Click **Summarize**. Point to **Download PDF** once the preview opens.*
+
+> So in about five minutes I went from “I’m new here, what should I take?” to a full spring schedule. And now I can walk into my advisor’s office and say, “Here’s what I’m thinking. What do you think?”
 
 ## If you need to jump ahead
 
-Open the [completed walkthrough](https://course-advising-chatbot.us.reclaim.cloud/demo/class?scene=ready). Point to the two courses, American Government in section B, and International Relations in Alternatives. Open **Summarize** to finish.
+Open the [completed walkthrough](https://course-advising-chatbot.us.reclaim.cloud/demo/class?scene=ready). Point to the four courses on the week, American Government in section B, and International Relations in Alternatives. Open **Summarize** to finish.
 
 ## Intake during questions
 

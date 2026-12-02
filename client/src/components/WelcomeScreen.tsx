@@ -182,12 +182,12 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
             )}
           </div>
 
-          <div className="welcome-stage relative flex flex-1 flex-col">
+          <div className="welcome-stage relative">
             <div className="animate-hero-fade absolute inset-x-3 top-3 z-20 [animation-delay:400ms] sm:inset-x-4 sm:top-4">
               {renderComposer(scene.example)}
             </div>
 
-            <div className="animate-hero-fade flex flex-1 flex-col [animation-delay:560ms]">
+            <div className="animate-hero-fade [animation-delay:560ms]">
               <CampusPhotos {...carousel} onSwipe={step} />
             </div>
           </div>

@@ -122,5 +122,118 @@
       }
     ],
     "reason": "Compare political systems in different countries."
+  },
+  {
+    "id": "001935-ENG 101-Spring 2027",
+    "code": "ENG 101",
+    "title": "Introduction to College Writing",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "eligible": true,
+    "curriculum": [
+      "First Year Writing"
+    ],
+    "summary": "Course develops students' ability to express themselves in clear, accurate, and thoughtful English prose.",
+    "reason": "Get comfortable with college-level writing early.",
+    "description": "Course develops students' ability to express themselves in clear, accurate, and thoughtful English prose. Offered regularly. Fulfills first-year writing requirement. Open to first-year students only.",
+    "prerequisites": "No prerequisite information is listed. Confirm requirements with the department.",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "Christopher Fee",
+        "schedule": "Mon / Wed / Fri · 9:00–9:50 AM",
+        "location": "To be announced",
+        "seats": 18,
+        "capacity": 18
+      },
+      {
+        "name": "B",
+        "instructor": "Melissa Forbes",
+        "schedule": "Mon / Wed · 1:10–2:25 PM",
+        "location": "To be announced",
+        "seats": 18,
+        "capacity": 18,
+        "notes": "FY students only, or by permission of Chair."
+      },
+      {
+        "name": "C",
+        "instructor": "Edudzi Sallah",
+        "schedule": "Tue / Thu · 10:00–11:15 AM",
+        "location": "To be announced",
+        "seats": 17,
+        "capacity": 18,
+        "notes": "FY students only, or by permission of Chair."
+      },
+      {
+        "name": "D",
+        "instructor": "Stefanie Sobelle",
+        "schedule": "Tue / Thu · 2:35–3:50 PM",
+        "location": "To be announced",
+        "seats": 18,
+        "capacity": 18
+      }
+    ]
+  },
+  {
+    "id": "005011-ECON 104-Spring 2027",
+    "code": "ECON 104",
+    "title": "Principles of Macroeconomics",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "eligible": true,
+    "curriculum": [
+      "First Year Data & Society"
+    ],
+    "summary": "Courses provide general understanding of economic systems and economic analysis, with emphasis on the operation of the U.S.",
+    "reason": "See how government policy shapes the economy as a whole.",
+    "description": "Courses provide general understanding of economic systems and economic analysis, with emphasis on the operation of the U.S. economy. Topics include national income accounting, employment, inflation, monetary and fiscal policies, aggregate demand and supply analysis, economic growth, the monetary aspect of international economics, and comparative economic systems.",
+    "prerequisites": "No prerequisite information is listed. Confirm requirements with the department.",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "Hang Miao",
+        "schedule": "Mon / Wed · 1:10–2:25 PM",
+        "location": "To be announced",
+        "seats": 28,
+        "capacity": 30,
+        "notes": "Enrollment Limit: 25 seats for FY; 10 seats total for SOPH/JR/SR. A lab section is also required. Pick one when registering."
+      },
+      {
+        "name": "B",
+        "instructor": "Xingyi Puckett",
+        "schedule": "Mon / Wed · 2:35–3:50 PM",
+        "location": "To be announced",
+        "seats": 28,
+        "capacity": 30,
+        "notes": "Enrollment Limit: 25 seats for FY; 10 seats total for SOPH/JR/SR. A lab section is also required. Pick one when registering."
+      },
+      {
+        "name": "C",
+        "instructor": "Monica Zazworsky",
+        "schedule": "Tue / Thu · 10:00–11:15 AM",
+        "location": "To be announced",
+        "seats": 26,
+        "capacity": 30,
+        "notes": "Enrollment Limit: 25 seats for FY; 10 seats total for SOPH/JR/SR. A lab section is also required. Pick one when registering."
+      },
+      {
+        "name": "D",
+        "instructor": "Hang Miao",
+        "schedule": "Tue / Thu · 1:10–2:25 PM",
+        "location": "To be announced",
+        "seats": 29,
+        "capacity": 30,
+        "notes": "A lab section is also required. Pick one when registering."
+      },
+      {
+        "name": "E",
+        "instructor": "Monica Zazworsky",
+        "schedule": "Tue / Thu · 2:35–3:50 PM",
+        "location": "To be announced",
+        "seats": 27,
+        "capacity": 30,
+        "notes": "A lab section is also required. Pick one when registering."
+      }
+    ]
   }
 ]
