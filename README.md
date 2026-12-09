@@ -64,6 +64,7 @@ Open `server/.env` and paste your key. The example defaults to OpenRouter:
 LLM_PROVIDER=openrouter
 OPENROUTER_API_KEY=your-key-here
 OPENROUTER_MODEL=google/gemini-3.5-flash-lite
+OPENROUTER_FALLBACK_MODELS=openrouter/auto
 ```
 
 For direct Gemini instead, set `LLM_PROVIDER=gemini`, `API_KEY`, and `MODEL`.

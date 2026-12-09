@@ -1,14 +1,14 @@
 """Select the configured chat provider without changing the frontend contract."""
 import os
 import hashlib
+from server.config import openrouter_models
 from server.llm.prompt import SYSTEM_INSTRUCTION
 
 
 def history_key():
     """Changing models or instructions invalidates incompatible native history."""
     provider = os.environ.get("LLM_PROVIDER", "gemini").strip().lower()
-    model = os.environ.get("MODEL", "") if provider == "gemini" else os.environ.get(
-        "OPENROUTER_MODEL", "google/gemini-3.5-flash-lite")
+    model = os.environ.get("MODEL", "") if provider == "gemini" else ",".join(openrouter_models())
     return hashlib.sha256(f"{provider}:{model}:{SYSTEM_INSTRUCTION}".encode()).hexdigest()
 
 

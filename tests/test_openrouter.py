@@ -10,6 +10,12 @@ from server.llm import openrouter_client, provider
 from server.routes.chat import Message
 
 
+@pytest.fixture(autouse=True)
+def explicit_fallback_configuration(monkeypatch):
+    # Most transport tests exercise a single model; default routing is tested below.
+    monkeypatch.setenv("OPENROUTER_FALLBACK_MODELS", "")
+
+
 def sse(*deltas, done=True):
     lines = [": keepalive", ""]
     lines.extend("data: " + json.dumps({"choices": [{"delta": delta}]}) for delta in deltas)
@@ -22,7 +28,7 @@ def tool(index, name="", arguments="", id=None):
     return {"index": index, "id": id, "function": {"name": name, "arguments": arguments}}
 
 
-def run_stream(monkeypatch, responses):
+def run_stream(monkeypatch, responses, **options):
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setenv("OPENROUTER_MODEL", "test/model")
     requests = []
@@ -37,7 +43,7 @@ def run_stream(monkeypatch, responses):
     client = httpx.Client(transport=httpx.MockTransport(handle))
     with patch.object(openrouter_client.httpx, "Client", return_value=client):
         output = list(openrouter_client.stream_reply(
-            [Message(role="user", content="CS 440 in Fall 2026")], db_path="unused.db"))
+            [Message(role="user", content="CS 440 in Fall 2026")], db_path="unused.db", **options))
     return output, requests
 
 
@@ -122,3 +128,170 @@ def test_unknown_provider(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "typo")
     with pytest.raises(ValueError, match="LLM_PROVIDER"):
         list(provider.stream_reply([], db_path="test.db"))
+
+
+@pytest.mark.parametrize("status,body", [
+    (400, '{"error":{"message":"test/model is not a valid model ID"}}'),
+    (404, '{"error":{"message":"model retired"}}'),
+    (410, "gone"), (429, "rate limited"), (503, "unavailable"),
+    (200, 'data: {"error":{"code":503,"message":"unavailable"}}'),
+])
+def test_unavailable_model_uses_approved_backup(monkeypatch, status, body, caplog):
+    monkeypatch.setenv("OPENROUTER_FALLBACK_MODELS", " backup/model, test/model, backup/model, ")
+    turns = []
+    output, requests = run_stream(monkeypatch, [(status, body), (200, sse({"content": "Recovered"}))],
+                                  on_complete=turns.append)
+    assert output == ["Recovered"]
+    assert [r["model"] for r in requests] == ["test/model", "backup/model"]
+    assert turns[0][-1][openrouter_client.MODEL_METADATA] == "backup/model"
+    assert "falling back" in caplog.text
+    assert "_openrouter_model" not in json.dumps(requests)
+
+
+@pytest.mark.parametrize("status", [400, 401, 402, 403])
+def test_configuration_auth_and_billing_errors_do_not_fallback(monkeypatch, status):
+    monkeypatch.setenv("OPENROUTER_FALLBACK_MODELS", "backup/model")
+    with pytest.raises(httpx.HTTPStatusError):
+        run_stream(monkeypatch, [(status, '{"error":{"message":"bad request"}}')])
+
+
+def test_all_models_unavailable_fail_after_one_attempt_each(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_FALLBACK_MODELS", "backup/model")
+    with pytest.raises(httpx.HTTPStatusError, match="503"):
+        run_stream(monkeypatch, [(404, "retired"), (503, "unavailable")])
+
+
+def test_partial_stream_never_falls_back(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_FALLBACK_MODELS", "backup/model")
+    body = sse({"content": "Partial"}, done=False) + '\n\ndata: {"error":{"code":503}}'
+    with pytest.raises(RuntimeError, match="generation failed"):
+        run_stream(monkeypatch, [(200, body)])
+
+
+def test_model_switch_preserves_tool_evidence_without_reexecuting(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_FALLBACK_MODELS", "backup/model")
+    signature = {"type": "reasoning.encrypted", "data": "primary-only", "index": 0}
+    first = sse({"reasoning_details": [signature], "tool_calls": [
+        tool(0, "lookup_term", '{"query":"Fall 2026"}', "term")]})
+    turns = []
+    with patch.object(openrouter_client, "execute_tool", return_value={"term": "2268"}) as execute:
+        output, requests = run_stream(monkeypatch, [
+            (200, first), (404, "retired"), (200, sse({"content": "Found it"})),
+        ], on_complete=turns.append)
+    execute.assert_called_once()
+    assert output[-1] == "Found it"
+    assert requests[1]["messages"][2]["reasoning_details"] == [signature]
+    migrated = requests[2]["messages"]
+    assert "primary-only" not in json.dumps(migrated)
+    assert "tool_calls" not in migrated[2]
+    assert migrated[3]["role"] == "user"
+    assert '"term": "2268"' in migrated[3]["content"]
+    assert "retrieved_at" in migrated[3]["content"]
+    # Follow-up starts on the successful backup and never sends internal metadata.
+    _, followup = run_stream(monkeypatch, [(200, sse({"content": "Follow-up"}))], history=turns[0])
+    assert followup[0]["model"] == "backup/model"
+    assert "_openrouter_model" not in json.dumps(followup)
+    assert "primary-only" not in json.dumps(followup)
+
+
+def test_fallback_configuration_invalidates_history(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "openrouter")
+    monkeypatch.setenv("OPENROUTER_MODEL", "test/model")
+    monkeypatch.delenv("OPENROUTER_FALLBACK_MODELS", raising=False)
+    original = provider.history_key()
+    monkeypatch.setenv("OPENROUTER_FALLBACK_MODELS", "backup/model")
+    assert provider.history_key() != original
+
+
+def test_empty_primary_is_rejected(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_MODEL", " ")
+    from server.config import openrouter_models
+    with pytest.raises(ValueError, match="must not be empty"):
+        openrouter_models()
+
+
+def test_backup_keeps_native_signatures_and_handles_reused_tool_ids(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_FALLBACK_MODELS", "backup/model")
+    primary_signature = {"type": "reasoning.encrypted", "data": "primary-only"}
+    backup_signature = {"type": "reasoning.encrypted", "data": "backup-only"}
+    first = sse({"reasoning_details": [primary_signature], "tool_calls": [
+        tool(0, "lookup_term", '{"query":"Fall 2026"}', "reused")]})
+    second = sse({"reasoning_details": [backup_signature], "tool_calls": [
+        tool(0, "lookup_term", '{"query":"Spring 2027"}', "reused")]})
+    with patch.object(openrouter_client, "execute_tool", return_value={"term": "2268"}) as execute:
+        _, requests = run_stream(monkeypatch, [
+            (200, first), (404, "retired"), (200, second), (200, sse({"content": "Done"})),
+        ])
+    assert execute.call_count == 2
+    assert [r["model"] for r in requests] == ["test/model", "test/model", "backup/model", "backup/model"]
+    history = requests[-1]["messages"]
+    assert "primary-only" not in json.dumps(history)
+    assert history[-2]["reasoning_details"] == [backup_signature]
+    assert history[-1]["role"] == "tool"
+    assert history[-1]["tool_call_id"] == "reused"
+
+
+@pytest.mark.parametrize("partial", [False, True])
+def test_transport_failure_only_falls_back_before_stream_starts(monkeypatch, partial):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("OPENROUTER_MODEL", "test/model")
+    monkeypatch.setenv("OPENROUTER_FALLBACK_MODELS", "backup/model")
+    requests = []
+
+    class BrokenStream(httpx.SyncByteStream):
+        def __iter__(self):
+            if partial:
+                yield (sse({"content": "Partial"}, done=False) + "\n\n").encode()
+            raise httpx.ReadError("connection lost")
+
+    def handle(request):
+        requests.append(json.loads(request.content))
+        if len(requests) == 1:
+            return httpx.Response(200, stream=BrokenStream())
+        return httpx.Response(200, text=sse({"content": "Recovered"}))
+
+    client = httpx.Client(transport=httpx.MockTransport(handle))
+    with patch.object(openrouter_client.httpx, "Client", return_value=client):
+        reply = openrouter_client.stream_reply([Message(role="user", content="Hello")], db_path="unused")
+        if partial:
+            assert next(reply) == "Partial"
+            with pytest.raises(httpx.ReadError):
+                list(reply)
+            assert len(requests) == 1
+        else:
+            assert list(reply) == ["Recovered"]
+            assert [r["model"] for r in requests] == ["test/model", "backup/model"]
+
+
+def test_retired_model_recovers_with_default_auto_router(monkeypatch):
+    monkeypatch.delenv("OPENROUTER_FALLBACK_MODELS", raising=False)
+    turns = []
+    answer = 'data: ' + json.dumps({"model": "available/model", "choices": [
+        {"delta": {"content": "Recovered automatically"}}]}) + '\n\ndata: [DONE]'
+    output, requests = run_stream(monkeypatch, [(404, "retired"), (200, answer)], on_complete=turns.append)
+    assert output == ["Recovered automatically"]
+    assert [r["model"] for r in requests] == ["test/model", "openrouter/auto"]
+    assert all(r["provider"]["require_parameters"] is True for r in requests)
+    assert all(r["tools"] for r in requests)
+    assert turns[0][-1][openrouter_client.ACTUAL_MODEL_METADATA] == "available/model"
+    assert turns[0][-1][openrouter_client.MODEL_METADATA] == "openrouter/auto"
+
+
+def test_auto_router_does_not_replay_signatures_between_selected_models(monkeypatch):
+    monkeypatch.delenv("OPENROUTER_FALLBACK_MODELS", raising=False)
+    first = sse({"reasoning_details": [{"type": "reasoning.encrypted", "data": "auto-signature"}],
+                 "tool_calls": [tool(0, "lookup_term", '{"query":"Fall 2026"}', "term")]})
+    turns = []
+    with patch.object(openrouter_client, "execute_tool", return_value={"term": "2268"}) as execute:
+        _, requests = run_stream(monkeypatch, [
+            (404, "retired"), (200, first), (200, sse({"content": "Done"})),
+        ], on_complete=turns.append)
+    execute.assert_called_once()
+    assert requests[-1]["model"] == "openrouter/auto"
+    assert "auto-signature" not in json.dumps(requests[-1])
+    assert requests[-1]["messages"][-1]["role"] == "user"
+    assert '"term": "2268"' in requests[-1]["messages"][-1]["content"]
+    _, followup = run_stream(monkeypatch, [(200, sse({"content": "Follow-up"}))], history=turns[0])
+    assert followup[0]["model"] == "openrouter/auto"
+    assert "auto-signature" not in json.dumps(followup)
+    assert "_openrouter_actual_model" not in json.dumps(followup)
