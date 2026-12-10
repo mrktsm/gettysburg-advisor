@@ -1,5 +1,8 @@
 # Knowledge preparation
 
+For regeneration, validation, and recovery procedures, see
+[Knowledge base management](../docs/knowledge-base-management.md).
+
 Prepared text for local search. The prepare scripts do not modify SQLite.
 `embed_knowledge.py` turns selected passages into local Nomic vectors.
 `index_knowledge.py` stores domain passages in local Chroma and searches them
