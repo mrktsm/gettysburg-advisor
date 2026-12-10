@@ -34,6 +34,11 @@ cd client && npm install && npm run dev
 
 Open [localhost:3000](http://localhost:3000). Requirement questions also need the knowledge index; see [docs/SETUP.md](docs/SETUP.md) for that, plus how it works, the repo layout, and deployment.
 
+If the configured OpenRouter model is unavailable, chat retries through
+`openrouter/auto` using the same API key. Set `OPENROUTER_FALLBACK_MODELS` in
+`server/.env` to override the backup models or set it to an empty string to
+disable fallbacks. See [the server guide](server/README.md) for details.
+
 ## Built with
 
 React, TypeScript, and Tailwind on the front end; FastAPI, SQLite, ChromaDB, and Nomic embeddings on the back end; OpenRouter or Gemini for the model.

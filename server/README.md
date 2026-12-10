@@ -156,6 +156,39 @@ Provider details are logged on the server. Set `LLM_PROVIDER=openrouter`,
 model, change `OPENROUTER_MODEL` to its OpenRouter model ID and restart the
 server. Choose a model that supports tool calling; see the
 [OpenRouter model list](https://openrouter.ai/models?supported_parameters=tools).
+If the selected model is retired or unavailable, the server defaults to
+`openrouter/auto`, letting OpenRouter choose a replacement through the same
+endpoint and API key. No second API integration or manually chosen backup is
+required. Set `OPENROUTER_FALLBACK_MODELS` to comma-separated model IDs to
+override this default, or set it to an empty string to disable fallbacks.
+Auto routing is billed at the selected model's price. Choose explicit backups
+when fixed model selection or pricing is needed. Restart after changing the
+configuration. Retired/missing models, rate limits, temporary server errors, and
+connection failures can advance to the next backup before a response starts.
+Authentication and billing errors fail immediately. A partially streamed response
+is never restarted. Retries occur inside the current model request, so completed
+tools are not executed again. On a model switch, previous tool calls/results are
+carried as ordinary text and model-specific reasoning signatures are omitted.
+The selected backup route persists in conversation checkpoints; changing the
+configured model list invalidates those checkpoints. Auto routing can switch
+models between requests, so its tool history is always carried as ordinary text.
+Checkpoints and server logs record the actual response model when supplied by
+OpenRouter. If every candidate fails, chat emits the existing error event.
+
+OpenRouter documents a normalized request/response schema across models and
+providers, rather than identical capabilities or permanent model availability.
+All requests use `POST /api/v1/chat/completions`, the same `messages` and `tools`
+schema, and streaming responses. `provider.require_parameters=true` restricts
+routing to endpoints supporting the supplied parameters, including tools.
+Model context limits, pricing, reasoning signatures, and tool behavior still
+vary. OpenRouter also supports a native `models` fallback array; this application
+selects candidates itself so it can adapt history before switching models and
+avoid replaying completed tools.
+See the [API contract](https://openrouter.ai/docs/api_reference/overview),
+[parameter requirements](https://openrouter.ai/docs/guides/routing/provider-selection#requiring-providers-to-support-all-parameters),
+[Auto Router](https://openrouter.ai/docs/guides/routing/routers/auto-router), and
+[model fallbacks](https://openrouter.ai/docs/guides/routing/model-fallbacks).
+
 For direct Gemini, set `LLM_PROVIDER=gemini`, `API_KEY`, and `MODEL` instead.
 If `LLM_PROVIDER` is omitted, the existing direct Gemini configuration still works.
 Both providers can call
