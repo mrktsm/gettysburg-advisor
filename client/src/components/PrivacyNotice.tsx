@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { acknowledgeNotice, ensureSession, isNoticeAcknowledged } from '../session/session';
-import { onSessionExpired } from '../session/sessionEvents';
+import { onSessionChanged, onSessionExpired } from '../session/sessionEvents';
 
 type GateProps = {
   /** False for backend-free modes (mock replies, the course-list preview) that
@@ -11,12 +11,13 @@ type GateProps = {
 
 /**
  * Starts this tab's anonymous session (`POST /sessions`) and blocks the app
- * behind a privacy notice until it's acknowledged — shown again for every
- * fresh session, including right after a `410 Gone` clears a stale one.
+ * behind a privacy notice until it's acknowledged. The acknowledgement is
+ * remembered for the browser (see tokenStorage), so the notice shows once,
+ * not again for each new tab or after a `410 Gone` starts a fresh session.
  *
  * Blocked whenever NOT (session ready AND acknowledged): during the initial
- * `POST /sessions` round trip, while the notice itself is up, and again
- * right after a 410-triggered restart.
+ * `POST /sessions` round trip (and a 410-triggered restart), and while the
+ * notice itself is up.
  */
 export function PrivacyGate({ enabled, children }: GateProps) {
   const [sessionReady, setSessionReady] = useState(false);
@@ -60,7 +61,9 @@ export function PrivacyGate({ enabled, children }: GateProps) {
   useEffect(() => {
     if (!enabled) return;
     start();
-    return onSessionExpired(restart);
+    const unsubscribe = onSessionExpired(restart);
+    const unchanged = onSessionChanged(restart);
+    return () => { unsubscribe(); unchanged(); };
   }, [enabled, start, restart]);
 
   if (!enabled) return <>{children}</>;
@@ -74,28 +77,17 @@ export function PrivacyGate({ enabled, children }: GateProps) {
       <div aria-hidden={blocked || undefined} inert={blocked}>
         {children}
       </div>
-      {blocked && !error && (sessionReady ? (
+      {/* While the session starts (a fraction of a second) the app just stays inert; a
+          "Starting your session…" box flashing up on every visit was more noise than help. */}
+      {blocked && !error && sessionReady && (
         <NoticeDialog
           onContinue={() => {
             acknowledgeNotice();
             setAcknowledged(true);
           }}
         />
-      ) : (
-        <LoadingDialog />
-      ))}
+      )}
       {error && <SessionErrorDialog message={error} onRetry={restart} />}
-    </>
-  );
-}
-
-function LoadingDialog() {
-  return (
-    <>
-      <div aria-hidden="true" className="privacy-notice-scrim" />
-      <div role="status" aria-live="polite" className="privacy-notice-dialog bg-white text-gburg-ink">
-        <p className="privacy-notice-body text-gburg-gray">Starting your session…</p>
-      </div>
     </>
   );
 }
@@ -116,7 +108,8 @@ function NoticeDialog({ onContinue }: { onContinue: () => void }) {
         </h2>
         <div className="privacy-notice-body text-gburg-gray">
           <p>Anything you share here is self-reported; we don’t check it against any school record.</p>
-          <p>It’s used only for this session and deleted once the session ends.</p>
+          <p>Your conversation and course plan are temporarily saved in this browser tab so refreshing keeps them. Browsers may restore tab sessions.</p>
+          <p>The app clears saved conversation and plan data when it detects that your session has expired or changed. Conversations are not saved to the server database.</p>
           <p>When you ask a question, only what that question needs is sent to the AI model that answers it.</p>
         </div>
         <div className="privacy-notice-actions">

@@ -27,6 +27,49 @@ npm run dev                   # /api is proxied to http://localhost:8000
 | `npm run typecheck` | TypeScript only |
 | `npm test` | Chat cancellation, history serialization, and stream-cleanup regression tests |
 
+For the planner drop-area experiment, open `http://localhost:3000/planner-drop-zones`.
+It uses the sample plan and adds permanent dashed drop areas to Your week and
+Alternatives. Drag a planned course into either area to try it; labels stay fixed
+throughout the drag. The original preview is at `/?preview=plan`.
+
+The advisor shares the same in-memory planner as the manual controls. It can read
+the plan, add/remove courses, move courses between the week and alternatives,
+choose a listed section, switch terms, and open/close the planner or course details.
+Each applied change appears as a confirmation in the chat. Changes made manually
+while a reply is running take priority; retry a conflicting request to use the new plan.
+To test with the real advisor and the sample plan, run the backend and open
+`http://localhost:3000/planner-drop-zones?ai=live`. Without `ai=live`, design
+previews still use canned replies. The normal chat uses the configured backend.
+
+### Classroom demo
+
+With the backend and client running, open either:
+
+- `http://localhost:3000/demo/planner` — original planner, no drop boxes.
+- `http://localhost:3000/demo/planner/drop-zones` — the same demo with drop boxes.
+
+Both open the planner immediately with a fictional student's existing conversation,
+four Spring 2027 courses, and PHIL 101 as an alternative. Course facts come from
+a snapshot of the local catalog. CS 221 and PSYCH 101 section D deliberately
+overlap; changing psychology to section A fixes the conflict.
+
+These routes use the normal interface, with no extra demo controls. Refreshing
+restores the starting plan and conversation.
+Follow-up questions use the real configured AI; these routes skip intake and do
+not require an `ai=live` query parameter.
+
+A short presentation sequence:
+
+1. Open the original demo and show the preloaded conversation and calendar.
+2. Ask “What is in my Spring 2027 plan, and do any classes overlap?”
+3. Ask “Fix the Spring 2027 overlap between CS 221 and PSYCH 101 by changing only the psychology section.”
+4. Ask “Move ECON 103 in Spring 2027 from my week to alternatives.”
+5. Ask “Move PHIL 101 in Spring 2027 from alternatives into my week.”
+6. Open the other route to compare layouts, or refresh to restore the starting state.
+
+For one request that changes the schedule and swaps a backup into the week, ask:
+“Fix the overlap without dropping either class, then swap ECON 103 with my PHIL 101 backup.”
+
 Stop cancels the current browser request, removes an empty reply, and preserves
 partial text or course cards for display. The stopped question and partial reply
 are excluded from later model requests and summaries, so a new question does not
@@ -155,4 +198,31 @@ Nothing else needs to change.
 - Typography follows the current [Gettysburg website](https://www.gettysburg.edu/): Libre Baskerville for the welcome heading and advisor replies, and DM Sans for interface text and reply headings. Both fonts are served locally, with their SIL Open Font Licenses and sources in `public/fonts/`. Colors retain the Gettysburg blue/orange/sand palette. Photos are the college’s own from gettysburg.edu, except Glatfelter Hall (Wikimedia Commons, CC BY 4.0, by RococoLouise).
 - The welcome screen is a looping photo carousel with the composer floating on top, each photo bringing its own example question into the placeholder, on a plain light-gray panel (warm tints read as orange next to the brick photos). `PHOTO_BACKGROUND` in `WelcomeScreen.tsx` turns on a wash of the current photo behind the page instead. It advances every 8 seconds, pauses while something is typed or after the pause button, and jumps to the photo whose `topics` match the question. It doesn't auto-advance for users with reduced motion turned on.
 - Libre Baskerville has wider letterforms than the previous Mrs Eaves face, so advisor replies use normal tracking, 18px/20px type (matching student messages), and a 1.65 line height. Markdown emphasis uses real bold and italic styles.
-- Completed provider/tool history is held temporarily in server memory for bounded follow-up reuse; restarting the server clears it. The browser holds visible history and checkpoint IDs in memory; a page refresh starts over.
+- Completed provider/tool history is held temporarily in server memory for bounded follow-up reuse; restarting the server clears it. The browser retains visible history and checkpoint IDs in tab-scoped `sessionStorage`, so a page refresh restores the conversation.
+
+## Conversation and plan retention
+
+Real sessions retain their visible conversation and course plan across refreshes
+using tab-scoped `sessionStorage`. Messages, course cards, completed checkpoint
+IDs, selected sections, and week/alternative choices are restored. A reply
+interrupted by a reload appears stopped and can be retried explicitly.
+
+The app clears saved chat and plan state when the anonymous session expires or
+is replaced. Browsers may restore tab sessions, so closing a tab is not a
+guaranteed deletion action. No `localStorage` or server-side transcript database
+is used. Mock/preview state stays separate.
+
+If chat storage reaches its size or message limit, only complete older turns
+are removed from the saved copy; the live conversation remains visible. A notice
+explains that refresh will restore recent history. Conversation identity and the
+latest completed checkpoint are retained. Browser quota errors trigger smaller
+chat-save attempts. If saving still fails, a persistent notice offers a local
+retry and the last usable snapshot remains available.
+
+Plans are never trimmed to fit storage: selected sections, alternatives, removals
+and applied-event markers stay together. A separate notice warns when recent
+plan changes cannot be saved, with a retry action. Storage warnings clear after
+a successful save; a shortened-history notice remains when older turns are
+missing from the restored conversation.
+
+Chat shows planner tool activity in a collapsible accordion. A change is confirmed after the browser applies it.

@@ -142,13 +142,17 @@ export function DegreeProgressPanel({
   // rather than re-fetching on every unrelated parent re-render.
   const fetchProgressRef = useRef(fetchProgress);
   fetchProgressRef.current = fetchProgress;
+  // A request that never gets an answer (server down or restarting) shows the error, not a
+  // "Loading…" that never ends.
+  const loadProgress = (): Promise<ProgressFetchResult> =>
+    fetchProgressRef.current().catch((): ProgressFetchResult => ({ status: 'failed' }));
 
   // Fetch #1: on mount, gated by `enabled` alone, independent of `open` --
   // this is what decides whether the panel auto-opens in the first place.
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    fetchProgressRef.current().then((next) => {
+    loadProgress().then((next) => {
       if (cancelled) return;
       setResult(next);
       if (next.status === 'ok') setActiveIndex(defaultActiveIndex(next.programs));
@@ -175,7 +179,7 @@ export function DegreeProgressPanel({
     wasOpenRef.current = open;
     if (!enabled || !open || wasOpen) return;
     let cancelled = false;
-    fetchProgressRef.current().then((next) => {
+    loadProgress().then((next) => {
       if (cancelled) return;
       setResult(next);
       if (next.status === 'ok') setActiveIndex(defaultActiveIndex(next.programs));
@@ -201,7 +205,7 @@ export function DegreeProgressPanel({
     lastProfileVersionRef.current = profileVersion;
     if (!enabled || !open) return;
     let cancelled = false;
-    fetchProgressRef.current().then((next) => {
+    loadProgress().then((next) => {
       if (cancelled) return;
       setResult(next);
       if (next.status === 'ok') setActiveIndex(defaultActiveIndex(next.programs));
@@ -267,19 +271,24 @@ export function DegreeProgressPanel({
         </button>
       </header>
 
-      <div className="profile-panel-body soft-scroll">
-        {result === null && (
+      <div className="profile-panel-body soft-scroll scroll-fade">
+        {/* Not enabled (no profile yet) means nothing is ever fetched, so say why instead of
+            showing a "Loading…" that never ends. */}
+        {!enabled && (
+          <p className="mt-2 font-ui text-[15px] text-gburg-gray">{emptyMessage}</p>
+        )}
+        {enabled && result === null && (
           <p className="font-ui text-[15px] text-gburg-gray">Loading your progress…</p>
         )}
-        {result?.status === 'failed' && (
+        {enabled && result?.status === 'failed' && (
           <p role="alert" className="mt-2 font-ui text-[14px] text-red-700">
             Could not load your progress. Try reopening the panel.
           </p>
         )}
-        {result?.status === 'not_applicable' && (
+        {enabled && result?.status === 'not_applicable' && (
           <p className="mt-2 font-ui text-[15px] text-gburg-gray">{emptyMessage}</p>
         )}
-        {result?.status === 'ok' && (() => {
+        {enabled && result?.status === 'ok' && (() => {
           const programs = result.programs;
           const active = programs[activeIndex] ?? programs[0];
           return (

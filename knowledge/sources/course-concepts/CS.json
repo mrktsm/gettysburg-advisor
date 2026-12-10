@@ -1,0 +1,806 @@
+{
+  "subject": "CS",
+  "model": "google/gemini-3.5-flash-lite",
+  "courses": [
+    {
+      "course_id": "013324",
+      "code": "CS 102",
+      "title": "Security, Privacy, and Data",
+      "status": "ok",
+      "fingerprint": "44147aad50c4e00d",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "cybersecurity",
+          "context": "computer science"
+        },
+        {
+          "term": "privacy",
+          "context": "information security"
+        },
+        {
+          "term": "confidentiality, integrity, and availability",
+          "context": "information security"
+        },
+        {
+          "term": "authentication",
+          "context": "computer security"
+        },
+        {
+          "term": "cyberattack",
+          "context": "computer security"
+        },
+        {
+          "term": "intellectual property",
+          "context": "law"
+        },
+        {
+          "term": "anonymity",
+          "context": "information privacy"
+        },
+        {
+          "term": "data analysis",
+          "context": "statistics"
+        }
+      ]
+    },
+    {
+      "course_id": "001905",
+      "code": "CS 103",
+      "title": "Introduction to Computing",
+      "status": "ok",
+      "fingerprint": "cf4257f869c83a70",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "software design",
+          "context": "software engineering"
+        },
+        {
+          "term": "scripting language",
+          "context": "computer programming"
+        },
+        {
+          "term": "computer hardware",
+          "context": "computer engineering"
+        },
+        {
+          "term": "digital logic",
+          "context": "computer architecture"
+        },
+        {
+          "term": "history of computing",
+          "context": "computer science"
+        }
+      ]
+    },
+    {
+      "course_id": "008304",
+      "code": "CS 107",
+      "title": "Introduction to Scientific Computation",
+      "status": "ok",
+      "fingerprint": "b9e55f4cfce1b73e",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "algorithm",
+          "context": "computer science"
+        },
+        {
+          "term": "data structure",
+          "context": "computer science"
+        },
+        {
+          "term": "recursion",
+          "context": "computer science"
+        },
+        {
+          "term": "scientific computing",
+          "context": "applied mathematics"
+        },
+        {
+          "term": "data visualization",
+          "context": "computer science"
+        }
+      ]
+    },
+    {
+      "course_id": "001906",
+      "code": "CS 111",
+      "title": "Computer Science I",
+      "status": "ok",
+      "fingerprint": "3251eebfa5850ff6",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "algorithm",
+          "context": "computer science"
+        },
+        {
+          "term": "data structure",
+          "context": "computer science"
+        },
+        {
+          "term": "recursion",
+          "context": "computer science"
+        }
+      ]
+    },
+    {
+      "course_id": "005570",
+      "code": "CS 112",
+      "title": "Computer Science II",
+      "status": "ok",
+      "fingerprint": "96ca093c645ed76b",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "object-oriented programming",
+          "context": "computer science"
+        },
+        {
+          "term": "algorithm",
+          "context": "computer science"
+        },
+        {
+          "term": "data structure",
+          "context": "computer science"
+        }
+      ]
+    },
+    {
+      "course_id": "006365",
+      "code": "CS 201",
+      "title": "The Mathematics of Computation",
+      "status": "ok",
+      "fingerprint": "95ed2d12d384f321",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "mathematical logic",
+          "context": "mathematics"
+        },
+        {
+          "term": "set theory",
+          "context": "mathematics"
+        },
+        {
+          "term": "mathematical induction",
+          "context": "mathematics"
+        },
+        {
+          "term": "mathematical proof",
+          "context": "mathematics"
+        },
+        {
+          "term": "graph theory",
+          "context": "mathematics"
+        },
+        {
+          "term": "finite-state automaton",
+          "context": "theoretical computer science"
+        },
+        {
+          "term": "digital circuit",
+          "context": "computer engineering"
+        },
+        {
+          "term": "analysis of algorithms",
+          "context": "computer science"
+        },
+        {
+          "term": "decidability",
+          "context": "theoretical computer science"
+        },
+        {
+          "term": "search algorithm",
+          "context": "computer science"
+        }
+      ]
+    },
+    {
+      "course_id": "001907",
+      "code": "CS 216",
+      "title": "Data Structures and Algorithms",
+      "status": "ok",
+      "fingerprint": "7067fbaad4e689ab",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "set",
+          "context": "data structure"
+        },
+        {
+          "term": "queue",
+          "context": "data structure"
+        },
+        {
+          "term": "stack",
+          "context": "data structure"
+        },
+        {
+          "term": "linked list",
+          "context": "data structure"
+        },
+        {
+          "term": "string",
+          "context": "computer science"
+        },
+        {
+          "term": "tree",
+          "context": "data structure"
+        },
+        {
+          "term": "graph",
+          "context": "data structure"
+        },
+        {
+          "term": "array",
+          "context": "data structure"
+        },
+        {
+          "term": "hash table",
+          "context": "data structure"
+        },
+        {
+          "term": "analysis of algorithms",
+          "context": "computer science"
+        }
+      ]
+    },
+    {
+      "course_id": "001908",
+      "code": "CS 221",
+      "title": "Computer Organization and Assembly Language Programming",
+      "status": "ok",
+      "fingerprint": "5b982693f146eefc",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "assembly language",
+          "context": "computer programming"
+        },
+        {
+          "term": "computer operation",
+          "context": "computer architecture"
+        },
+        {
+          "term": "data representation",
+          "context": "computer science"
+        },
+        {
+          "term": "computer hardware",
+          "context": "computer engineering"
+        },
+        {
+          "term": "system software",
+          "context": "operating systems"
+        },
+        {
+          "term": "compiler",
+          "context": "computer science"
+        }
+      ]
+    },
+    {
+      "course_id": "001496",
+      "code": "CS 250",
+      "title": "Introduction to Software Systems",
+      "status": "ok",
+      "fingerprint": "a82e844da1099da0",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "software design",
+          "context": "software engineering"
+        },
+        {
+          "term": "software system",
+          "context": "software engineering"
+        },
+        {
+          "term": "functional specification",
+          "context": "software engineering"
+        }
+      ]
+    },
+    {
+      "course_id": "001397",
+      "code": "CS 301",
+      "title": "The Theory of Computation",
+      "status": "ok",
+      "fingerprint": "6cc130c0458178fd",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "finite automaton",
+          "context": "automata theory"
+        },
+        {
+          "term": "regular expression",
+          "context": "formal language theory"
+        },
+        {
+          "term": "context-free grammar",
+          "context": "formal language theory"
+        },
+        {
+          "term": "turing machine",
+          "context": "computability theory"
+        },
+        {
+          "term": "church-turing thesis",
+          "context": "computability theory"
+        },
+        {
+          "term": "complexity class p",
+          "context": "computational complexity"
+        },
+        {
+          "term": "complexity class np",
+          "context": "computational complexity"
+        },
+        {
+          "term": "halting problem",
+          "context": "computability theory"
+        },
+        {
+          "term": "computational complexity",
+          "context": "theoretical computer science"
+        },
+        {
+          "term": "program verification",
+          "context": "software engineering"
+        }
+      ]
+    },
+    {
+      "course_id": "001655",
+      "code": "CS 311",
+      "title": "Design and Analysis of Algorithms",
+      "status": "ok",
+      "fingerprint": "73292a5daab891d1",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "algorithm",
+          "context": "computer science"
+        },
+        {
+          "term": "algorithm analysis",
+          "context": "computer science"
+        },
+        {
+          "term": "worst-case complexity",
+          "context": "algorithm analysis"
+        },
+        {
+          "term": "average-case complexity",
+          "context": "algorithm analysis"
+        },
+        {
+          "term": "sorting algorithm",
+          "context": "computer science"
+        },
+        {
+          "term": "branch and bound",
+          "context": "algorithm design"
+        },
+        {
+          "term": "spanning tree",
+          "context": "graph theory"
+        },
+        {
+          "term": "reachability",
+          "context": "graph theory"
+        },
+        {
+          "term": "combinatorics",
+          "context": "mathematics"
+        },
+        {
+          "term": "np-hardness",
+          "context": "computational complexity"
+        }
+      ]
+    },
+    {
+      "course_id": "001497",
+      "code": "CS 322",
+      "title": "Introduction to Computer Networks",
+      "status": "ok",
+      "fingerprint": "84572bad8a772489",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "computer network",
+          "context": "networking"
+        },
+        {
+          "term": "communication protocol",
+          "context": "networking"
+        }
+      ]
+    },
+    {
+      "course_id": "001909",
+      "code": "CS 324",
+      "title": "Principles of Operating Systems",
+      "status": "ok",
+      "fingerprint": "df2649b70ba514a1",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "operating system",
+          "context": "computer science"
+        },
+        {
+          "term": "sequential process",
+          "context": "computer science"
+        },
+        {
+          "term": "concurrent process",
+          "context": "computer science"
+        },
+        {
+          "term": "processor management",
+          "context": "operating systems"
+        },
+        {
+          "term": "memory management",
+          "context": "operating systems"
+        },
+        {
+          "term": "scheduling algorithm",
+          "context": "computing"
+        },
+        {
+          "term": "computer security",
+          "context": "computer science"
+        }
+      ]
+    },
+    {
+      "course_id": "001656",
+      "code": "CS 327",
+      "title": "Parallel and Distributed Processing",
+      "status": "ok",
+      "fingerprint": "22e56296b020b497",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "parallel computing",
+          "context": "computer science"
+        },
+        {
+          "term": "distributed computing",
+          "context": "computer science"
+        },
+        {
+          "term": "single instruction, multiple data",
+          "context": "computer architecture"
+        },
+        {
+          "term": "multiple instructions, multiple data",
+          "context": "computer architecture"
+        },
+        {
+          "term": "algorithm design",
+          "context": "computer science"
+        }
+      ]
+    },
+    {
+      "course_id": "001657",
+      "code": "CS 335",
+      "title": "Software Engineering",
+      "status": "ok",
+      "fingerprint": "c942d0a5ab5fddc4",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "software engineering",
+          "context": "computer science"
+        },
+        {
+          "term": "software system",
+          "context": "software engineering"
+        },
+        {
+          "term": "software life cycle",
+          "context": "software engineering"
+        },
+        {
+          "term": "formal method",
+          "context": "software engineering"
+        },
+        {
+          "term": "computer-aided software engineering",
+          "context": "software engineering"
+        }
+      ]
+    },
+    {
+      "course_id": "001323",
+      "code": "CS 341",
+      "title": "Principles of Programming Languages",
+      "status": "ok",
+      "fingerprint": "8ee6a54bfc891b26",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "grammar",
+          "context": "computer science"
+        },
+        {
+          "term": "abstract syntax tree",
+          "context": "compiler design"
+        },
+        {
+          "term": "variable",
+          "context": "programming languages"
+        },
+        {
+          "term": "type system",
+          "context": "programming languages"
+        },
+        {
+          "term": "scope",
+          "context": "programming languages"
+        },
+        {
+          "term": "subroutine",
+          "context": "programming languages"
+        },
+        {
+          "term": "data type",
+          "context": "programming languages"
+        },
+        {
+          "term": "name binding",
+          "context": "programming languages"
+        },
+        {
+          "term": "interpreter",
+          "context": "computing"
+        },
+        {
+          "term": "functional programming",
+          "context": "computer science"
+        }
+      ]
+    },
+    {
+      "course_id": "001398",
+      "code": "CS 360",
+      "title": "Principles of Database Systems",
+      "status": "ok",
+      "fingerprint": "7edf5973086cbd40",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "database management system",
+          "context": "computer science"
+        },
+        {
+          "term": "database index",
+          "context": "data structures"
+        },
+        {
+          "term": "query language",
+          "context": "computer science"
+        },
+        {
+          "term": "entity-relationship model",
+          "context": "data modeling"
+        },
+        {
+          "term": "relational model",
+          "context": "databases"
+        }
+      ]
+    },
+    {
+      "course_id": "001252",
+      "code": "CS 371",
+      "title": "Introduction to Artificial Intelligence",
+      "status": "ok",
+      "fingerprint": "466e2829d8677c65",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "heuristic search",
+          "context": "artificial intelligence"
+        },
+        {
+          "term": "constraint satisfaction",
+          "context": "artificial intelligence"
+        },
+        {
+          "term": "stochastic optimization",
+          "context": "artificial intelligence"
+        },
+        {
+          "term": "game-tree search",
+          "context": "artificial intelligence"
+        },
+        {
+          "term": "propositional reasoning",
+          "context": "artificial intelligence"
+        },
+        {
+          "term": "probabilistic reasoning",
+          "context": "artificial intelligence"
+        },
+        {
+          "term": "bayesian network",
+          "context": "artificial intelligence"
+        },
+        {
+          "term": "markov chain monte carlo",
+          "context": "statistics"
+        },
+        {
+          "term": "robotics",
+          "context": "engineering"
+        }
+      ]
+    },
+    {
+      "course_id": "001498",
+      "code": "CS 373",
+      "title": "Computer Graphics",
+      "status": "ok",
+      "fingerprint": "202bba42859e26df",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "windowing system",
+          "context": "computer graphics"
+        },
+        {
+          "term": "user input",
+          "context": "computer graphics"
+        },
+        {
+          "term": "curve drawing technique",
+          "context": "computer graphics"
+        },
+        {
+          "term": "three-dimensional modeling",
+          "context": "computer graphics"
+        },
+        {
+          "term": "lighting",
+          "context": "computer graphics"
+        },
+        {
+          "term": "shading",
+          "context": "computer graphics"
+        },
+        {
+          "term": "rendering",
+          "context": "computer graphics"
+        }
+      ]
+    },
+    {
+      "course_id": "001399",
+      "code": "CS 374",
+      "title": "Compilers",
+      "status": "ok",
+      "fingerprint": "067ef3cc44e144e3",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "compiler",
+          "context": "computer science"
+        },
+        {
+          "term": "lexical analysis",
+          "context": "computer science"
+        },
+        {
+          "term": "parsing",
+          "context": "computer science"
+        },
+        {
+          "term": "abstract syntax tree",
+          "context": "data structure"
+        },
+        {
+          "term": "semantic analysis",
+          "context": "computer science"
+        },
+        {
+          "term": "intermediate representation",
+          "context": "computer science"
+        },
+        {
+          "term": "code generation",
+          "context": "computer science"
+        }
+      ]
+    },
+    {
+      "course_id": "005062",
+      "code": "CS 391",
+      "title": "Selected Topics",
+      "status": "skipped_no_description",
+      "fingerprint": "8349b27a1dcb8036",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": []
+    },
+    {
+      "course_id": "005063",
+      "code": "CS 392",
+      "title": "Selected Topics",
+      "status": "skipped_no_description",
+      "fingerprint": "8349b27a1dcb8036",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": []
+    },
+    {
+      "course_id": "001910",
+      "code": "CS 440",
+      "title": "Advanced Systems Design",
+      "status": "ok",
+      "fingerprint": "a1758f27507b2095",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": [
+        {
+          "term": "software requirement",
+          "context": "software engineering"
+        },
+        {
+          "term": "software specification",
+          "context": "software engineering"
+        },
+        {
+          "term": "software testing",
+          "context": "software engineering"
+        },
+        {
+          "term": "user interface",
+          "context": "human-computer interaction"
+        }
+      ]
+    },
+    {
+      "course_id": "003091",
+      "code": "CS 450-475",
+      "title": "Individualized Study",
+      "status": "ok",
+      "fingerprint": "267561a8675102b9",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": []
+    },
+    {
+      "course_id": "003104",
+      "code": "CS 450-475",
+      "title": "Individualized Study",
+      "status": "ok",
+      "fingerprint": "267561a8675102b9",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": []
+    },
+    {
+      "course_id": "009259",
+      "code": "CS 477",
+      "title": "Half Credit Internship",
+      "status": "skipped_no_description",
+      "fingerprint": "02019ef8f6d373a9",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": []
+    },
+    {
+      "course_id": "013727",
+      "code": "CS 479",
+      "title": "Quarter Credit Internship",
+      "status": "ok",
+      "fingerprint": "c425c0af6973ef7b",
+      "model": "google/gemini-3.5-flash-lite",
+      "concepts": []
+    }
+  ]
+}

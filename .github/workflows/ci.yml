@@ -1,4 +1,4 @@
-name: CI and Reclaim deployment
+name: build
 
 on:
   pull_request:

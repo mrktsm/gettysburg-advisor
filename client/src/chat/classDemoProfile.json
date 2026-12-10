@@ -1,0 +1,177 @@
+{
+  "profile": {
+    "profile_id": 1,
+    "name": "Alex",
+    "class_year": "Incoming Student",
+    "captured_at": "2026-12-02T12:00:00Z",
+    "interests": [],
+    "majors": [],
+    "minors": [],
+    "courses": []
+  },
+  "catalogs": {
+    "interests": [
+      "Mathematics",
+      "Political Science"
+    ],
+    "majors": [
+      "Mathematics - BA",
+      "Political Science - BA"
+    ],
+    "minors": [
+      "Mathematics-M",
+      "Political Science-M"
+    ],
+    "courses": [
+      {
+        "course_id": "004930",
+        "code": "MATH 103",
+        "title": "Mathematical Ideas",
+        "subject": "MATH"
+      },
+      {
+        "course_id": "002160",
+        "code": "POL 101",
+        "title": "Introduction to American Government",
+        "subject": "POL"
+      },
+      {
+        "course_id": "002162",
+        "code": "POL 103",
+        "title": "Introduction to International Relations",
+        "subject": "POL"
+      },
+      {
+        "course_id": "002163",
+        "code": "POL 104",
+        "title": "Introduction to Comparative Politics",
+        "subject": "POL"
+      }
+    ]
+  },
+  "curriculum": {
+    "status": "ok",
+    "lines": [
+      {
+        "requirement_line_id": "curriculum:arts",
+        "requirement_name": "Arts",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:first-year-data-and-society",
+        "requirement_name": "First-Year Data & Society",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:first-year-seminar",
+        "requirement_name": "First-Year Seminar",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "subject",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:first-year-writing",
+        "requirement_name": "First-Year Writing",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:formal-science",
+        "requirement_name": "Formal Science",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:humanities",
+        "requirement_name": "Humanities",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:identities-and-cultures",
+        "requirement_name": "Identities & Cultures",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:natural-science-with-lab",
+        "requirement_name": "Natural Science with Lab",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:non-native-language",
+        "requirement_name": "Non-Native Language",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 2,
+        "term": null,
+        "resolution_kind": "same_subject",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:race-power-and-equity",
+        "requirement_name": "Race, Power, & Equity",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:social-science",
+        "requirement_name": "Social Science",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      },
+      {
+        "requirement_line_id": "curriculum:sophomore-year-seminar",
+        "requirement_name": "Sophomore Year Seminar: Communities & Change",
+        "status": "not_met",
+        "satisfying_courses": [],
+        "min_count": 1,
+        "term": null,
+        "resolution_kind": "attribute",
+        "all_courses": null
+      }
+    ]
+  }
+}

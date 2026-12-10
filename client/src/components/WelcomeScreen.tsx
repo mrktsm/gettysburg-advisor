@@ -1,11 +1,12 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, Upload, UserRound } from 'lucide-react';
 import { ADVANCE_EVERY_MS, SCENES, sceneFor } from '../chat/scenes';
 import { parseIntakeExport } from '../session/intake';
 import type { ProfileSeed } from '../session/intake';
 import { CampusPhotos, SLIDE_TRANSITION } from './CampusPhotos';
 import { useCarousel } from './useCarousel';
+import { ActionTooltip } from './ActionTooltip';
 
 /** Wait this long after the last keystroke before matching a photo to what's typed. */
 const TYPING_SETTLE_MS = 350;
@@ -116,9 +117,9 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.985, filter: 'blur(7px)' }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-      className="soft-scroll absolute inset-0 overflow-y-auto pt-2 md:p-8"
+      className="soft-scroll absolute inset-0 max-h-[100dvh] overflow-y-auto"
     >
-      <div className="relative isolate flex min-h-full flex-col rounded-[40px] bg-gradient-to-b from-[#f3f3f2] to-[#f8f8f7] pb-10 md:rounded-[48px] md:px-10">
+      <div className="relative isolate flex min-h-full flex-col bg-white pb-10 md:px-10">
         {/* The current photo, blown up and washed out across the whole panel. It fades on the
             slide's own timing, so it changes with the card instead of trailing behind. */}
         {PHOTO_BACKGROUND && (
@@ -140,26 +141,19 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
           </div>
         )}
 
-        <div className="flex flex-1 flex-col items-center justify-center pt-24 md:pt-28">
+        <div className="welcome-hero">
           {/* On phones the photo runs edge to edge; only the text keeps a 32px margin. */}
-          <div className="mb-[60px] flex w-full max-w-[688px] flex-col items-center gap-3 px-8 text-center md:mb-12 md:gap-4 md:px-0">
+          <div className="welcome-intro flex w-full flex-col items-center px-8 text-center md:px-0">
             {/* Both lines stay unbroken on phones. The shorter mobile subtitle gives
                 Gettysburg room without shrinking the text excessively. */}
-            <h1 className="animate-hero-fade whitespace-nowrap font-serif text-[clamp(24px,8.4vw,40px)] font-normal leading-[1.15] tracking-[-0.035em] text-gburg-ink [animation-delay:60ms] md:text-[64px] lg:text-[72px]">
+            <h1 className="welcome-heading animate-hero-fade whitespace-nowrap font-serif font-normal leading-[1.1] tracking-[-0.035em] text-gburg-ink [animation-delay:60ms]">
               Ready for {upcomingTerm()}?
             </h1>
             <p className="animate-hero-fade max-w-[500px] whitespace-nowrap font-ui text-[clamp(14px,4vw,18px)] leading-[1.5] text-gburg-ink/65 [animation-delay:220ms] md:text-[20px]">
               <span className="sm:hidden">Plan your Gettysburg semester.</span>
               <span className="hidden sm:inline">Find courses. Plan your semester at Gettysburg.</span>
             </p>
-            <div className="animate-hero-fade flex flex-wrap items-center justify-center gap-2.5 [animation-delay:300ms]">
-              <button
-                type="button"
-                onClick={onStartIntake}
-                className="rounded-full border-[1.5px] border-gburg-blue bg-white px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand"
-              >
-                Complete your profile
-              </button>
+            <div className="animate-hero-fade flex items-center gap-2 [animation-delay:300ms]">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -167,51 +161,54 @@ export function WelcomeScreen({ input, renderComposer, onResumeFromFile, onStart
                 className="hidden"
                 onChange={handleFileChosen}
               />
-              <button
-                type="button"
+              <ActionTooltip
+                label={parsing ? 'Reading file…' : 'Upload profile'}
+                aria-label={parsing ? 'Reading file…' : 'Upload profile'}
                 onClick={() => fileInputRef.current?.click()}
                 disabled={parsing}
-                className="rounded-full border-[1.5px] border-gburg-blue bg-white px-5 py-2.5 font-ui text-[15px] font-medium text-gburg-blue transition-colors hover:bg-gburg-sand disabled:cursor-not-allowed disabled:opacity-60"
+                className="welcome-corner-upload"
               >
-                {parsing ? 'Reading file…' : 'Upload your profile'}
+                <Upload aria-hidden="true" />
+              </ActionTooltip>
+              <button type="button" onClick={onStartIntake} className="welcome-corner-profile">
+                <UserRound aria-hidden="true" />
+                Set up profile
               </button>
             </div>
             {uploadError && (
-              <p role="alert" className="max-w-[320px] font-ui text-[13px] text-red-700">
+              <p role="alert" className="max-w-[320px] text-center font-ui text-[13px] text-red-700">
                 {uploadError}
               </p>
             )}
           </div>
 
-          <div className="relative w-full max-w-[688px]">
-            <div className="animate-hero-fade absolute inset-x-3 top-3 z-20 [animation-delay:400ms]">
+          <div className="welcome-stage relative">
+            <div className="animate-hero-fade absolute inset-x-3 top-3 z-20 [animation-delay:400ms] sm:inset-x-4 sm:top-4">
               {renderComposer(scene.example)}
             </div>
 
             <div className="animate-hero-fade [animation-delay:560ms]">
               <CampusPhotos {...carousel} onSwipe={step} />
             </div>
-
-            {/* Own layer above the photo: the photo's long shadow reaches down here,
-                and without z-index it painted over the buttons once their fade-in ended, turning them
-                grey. Fading in with the photo also keeps the panel around them from darkening late. */}
-            <div className="animate-hero-fade relative z-20 mt-10 flex items-center justify-center gap-2.5 [animation-delay:560ms]">
-              <button type="button" aria-label="Previous photo" onClick={() => step(-1)} className={controlClass}>
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
-                onClick={() => setUserPaused((paused) => !paused)}
-                className={controlClass}
-              >
-                {userPaused ? <Play className="h-5 w-5 fill-current" /> : <Pause className="h-5 w-5 fill-current" />}
-              </button>
-              <button type="button" aria-label="Next photo" onClick={() => step(1)} className={controlClass}>
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </div>
           </div>
+        </div>
+
+        {/* Fade in with the photo and sit above its shadow. */}
+        <div className="animate-hero-fade relative z-20 mt-10 flex items-center justify-center gap-2.5 [animation-delay:560ms]">
+          <button type="button" aria-label="Previous photo" onClick={() => step(-1)} className={controlClass}>
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
+            onClick={() => setUserPaused((paused) => !paused)}
+            className={controlClass}
+          >
+            {userPaused ? <Play className="h-5 w-5 fill-current" /> : <Pause className="h-5 w-5 fill-current" />}
+          </button>
+          <button type="button" aria-label="Next photo" onClick={() => step(1)} className={controlClass}>
+            <ChevronRight className="h-5 w-5" />
+          </button>
         </div>
       </div>
     </motion.section>

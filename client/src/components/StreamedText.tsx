@@ -2,6 +2,9 @@ import { Children, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Components } from 'react-markdown';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { courseLinks, CourseLinksContext } from '../chat/courseLinks';
+import type { CourseCardData } from '../types/course';
+import { CourseLink } from './CourseLink';
 
 /**
  * How long the reply takes to catch up to what has arrived. The model answers in
@@ -12,6 +15,7 @@ import remarkGfm from 'remark-gfm';
  * falls the faster it reveals, so a long answer never trails its own stream.
  */
 const CATCH_UP_MS = 450;
+const COURSE_MARKDOWN_LINK = /\[[^\]\n]+\]\(#course\?[^)\s]+\)/g;
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -51,6 +55,15 @@ function useRevealed(full: string) {
         // a small step entirely and stall the reveal.
         while (next < text.length && !/\s/.test(text[next])) next += 1;
 
+        // Reveal links atomically once they arrive so partial link syntax stays off screen.
+        for (const match of text.matchAll(COURSE_MARKDOWN_LINK)) {
+          const start = match.index ?? 0;
+          const end = start + match[0].length;
+          if (start < next && next < end) {
+            next = end;
+            break;
+          }
+        }
         return text.slice(0, next);
       });
 
@@ -95,6 +108,14 @@ function fadeWords(children: ReactNode): ReactNode {
   });
 }
 
+function isWikipedia(href?: string) {
+  try {
+    return new URL(href ?? '').hostname.endsWith('wikipedia.org');
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Replies are set in Libre Baskerville, with its real italic for emphasis.
  * Headings and table labels switch to DM Sans in a heavier weight for hierarchy.
@@ -118,22 +139,36 @@ const components: Components = {
   h3: ({ children }) => <h4 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{fadeWords(children)}</h4>,
   h4: ({ children }) => <h5 className="mb-[0.3em] mt-[0.9em] font-sans font-semibold text-[0.8em] first:mt-0">{fadeWords(children)}</h5>,
 
-  // Currently only ever a search_knowledge citation (prompt.py) — the real gettysburg.edu
-  // page, with the URL itself as the link text, so it reads distinctly from body text.
-  // Not run through fadeWords: its word-spans are `inline-block` (needed for their own
-  // fade/rise transform), and `text-decoration` on this `<a>` can't propagate through an
-  // atomic inline-level descendant like that — the underline would never actually render.
-  // A URL has no internal whitespace to fade in word-by-word anyway.
-  a: ({ href, children }) => (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-gburg-blue underline decoration-1 underline-offset-[3px] break-all"
-    >
-      {children}
-    </a>
-  ),
+  a: ({ href, children }) => {
+    if (href?.startsWith('#course?')) {
+      const params = new URLSearchParams(href.slice('#course?'.length));
+      return <CourseLink key={`${params.get('code')}:${params.get('term')}`} code={params.get('code') ?? ''} term={params.get('term') ?? undefined}>{children}</CourseLink>;
+    }
+    // Wikipedia sources render as a small citation chip, the way chat assistants cite a site.
+    if (isWikipedia(href)) {
+      return (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={Children.toArray(children).join('')}
+          className="mx-[0.15em] inline-flex items-center rounded-full bg-current/[0.08] px-[0.6em] py-[0.05em] align-baseline font-sans text-[0.7em] font-medium no-underline transition-colors hover:bg-current/[0.16]"
+        >
+          Wikipedia
+        </a>
+      );
+    }
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-gburg-blue underline decoration-1 underline-offset-[3px] break-all"
+      >
+        {children}
+      </a>
+    );
+  },
 
   code: ({ children }) => (
     <code className="rounded bg-current/[0.07] px-[0.3em] py-[0.1em] font-mono text-[0.78em]">{children}</code>
@@ -196,14 +231,16 @@ function prepareMarkdown(text: string) {
  *
  * Raw HTML is not enabled, so nothing in a reply can inject markup.
  */
-export function StreamedText({ content }: { content: string }) {
+export function StreamedText({ content, courses = [], term }: { content: string; courses?: CourseCardData[]; term?: string }) {
   const revealed = useRevealed(content);
 
   return (
     <div className="w-full break-words font-serif text-[17px] leading-[1.7] tracking-normal text-gburg-ink [overflow-wrap:anywhere] md:text-[18px]">
-      <Markdown remarkPlugins={remarkPlugins} components={components}>
-        {prepareMarkdown(revealed)}
-      </Markdown>
+      <CourseLinksContext.Provider value={courses}>
+        <Markdown remarkPlugins={remarkPlugins} rehypePlugins={[[courseLinks, { term }]]} components={components}>
+          {prepareMarkdown(revealed)}
+        </Markdown>
+      </CourseLinksContext.Provider>
     </div>
   );
 }

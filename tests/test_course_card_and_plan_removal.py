@@ -109,9 +109,9 @@ class AddToPlanEligibilityTests(CourseListFixture, unittest.TestCase):
 class RemoveFromPlanToolTests(CourseListFixture, unittest.TestCase):
     def test_dispatch_and_split_produces_a_plan_removed_event(self):
         result = execute_tool("remove_from_plan", {"term": "fall", "codes": ["ECON 103"]}, db_path=self.db)
-        self.assertEqual(result["removed"], [{"id": "010-ECON 103", "code": "ECON 103"}])
+        self.assertEqual(result["removed"], [{"id": "010-ECON 103-Fall 2026", "code": "ECON 103"}])
         summary, event = split_display("remove_from_plan", result)
-        self.assertEqual(event, {"type": "plan_removed", "courses": [{"id": "010-ECON 103", "code": "ECON 103"}]})
+        self.assertEqual(event, {"type": "plan_removed", "courses": [{"id": "010-ECON 103-Fall 2026", "code": "ECON 103"}]})
         self.assertEqual(summary["removed"], ["ECON 103"])
 
     def test_id_matches_the_same_card_id_format_show_courses_uses(self):
@@ -147,7 +147,8 @@ class RemoveFromPlanToolTests(CourseListFixture, unittest.TestCase):
 
 class ProfilePanelContinuationPromptTests(unittest.TestCase):
     """When a student edits their profile in the My Profile panel (rather than typing in
-    chat), the client sends a silent nudge on close so the advisor can pick back up."""
+    chat), the client sends a silent nudge on close so the advisor can pick back up: either
+    continuing whatever it was waiting on, or just acknowledging the update plainly."""
 
     def test_the_model_is_told_how_to_handle_the_profile_panel_nudge(self):
         from server.llm.prompt import SYSTEM_INSTRUCTION
@@ -156,6 +157,7 @@ class ProfilePanelContinuationPromptTests(unittest.TestCase):
             "(i just updated my profile in the my profile panel.)",
             "not something the student typed or asked",
             "go ahead and do that now, in this reply",
+            "just acknowledge it plainly in one short sentence",
         ):
             with self.subTest(rule=rule):
                 self.assertIn(rule.lower(), flat)
@@ -219,6 +221,35 @@ class InterestVsMajorPromptTests(unittest.TestCase):
             "is stating an interest, not a major or minor",
             "save it under interests even when the subject matches a program name",
             "a major or minor is never the default reading of a bare statement of interest",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule.lower(), flat)
+
+
+class NoRawMarkupOrInternalFieldsPromptTests(unittest.TestCase):
+    """A real bug report: the model sometimes writes its own fake HTML course card (invisible
+    rendering is disabled client-side, so it shows as literal garbled tag text) and/or recites
+    a raw tool-internal field -- a database term ID, course_id, or a *_at timestamp -- straight
+    into its reply, instead of only ever calling show_courses/show_course_card."""
+
+    def test_the_model_is_told_never_to_write_html_or_hand_build_a_card(self):
+        from server.llm.prompt import SYSTEM_INSTRUCTION
+        flat = " ".join(SYSTEM_INSTRUCTION.split()).lower()
+        for rule in (
+            "never write html tags",
+            "never hand-build your own text or html representation of a course",
+            "the reply surface does not render raw html",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule.lower(), flat)
+
+    def test_the_model_is_told_never_to_repeat_internal_fields_or_raw_term_ids(self):
+        from server.llm.prompt import SYSTEM_INSTRUCTION
+        flat = " ".join(SYSTEM_INSTRUCTION.split()).lower()
+        for rule in (
+            "never repeat a tool result's internal fields to the student verbatim",
+            "translate a term id to its real semester name",
+            "never mention an internal id or timestamp at all",
         ):
             with self.subTest(rule=rule):
                 self.assertIn(rule.lower(), flat)

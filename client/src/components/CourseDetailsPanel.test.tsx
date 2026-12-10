@@ -89,6 +89,76 @@ describe('the note under a reply that added courses', () => {
   });
 });
 
+function StoredProbe() {
+  const { plan, chooseSection, moveInPlan, removeFromPlan, retentionStatus, retrySave } = useCoursePanel();
+  return <>
+    <p data-testid="stored-plan">{JSON.stringify(plan)}</p>
+    <p data-testid="plan-retention">{retentionStatus}</p>
+    <button onClick={retrySave}>retry plan save</button>
+    <button onClick={() => chooseSection(cs216.id, 'chosen-section')}>choose section</button>
+    <button onClick={() => moveInPlan(cs216.id, 'alternative')}>make alternative</button>
+    <button onClick={() => removeFromPlan(econ103.id)}>remove course</button>
+  </>;
+}
+
+it('restores selected sections, alternative choices and removals without replaying plan events', async () => {
+  const { setToken, clearSession } = await import('../session/tokenStorage');
+  setToken('plan-reload');
+  const tree = <CoursePanelProvider persistSession onAttach={() => {}} onFocusComposer={() => {}} closeKey={0}
+    planRequests={[{ key: 'old-reply:0', courses: [cs216, econ103] }]}>{() => <StoredProbe />}</CoursePanelProvider>;
+  const first = render(tree);
+  act(() => screen.getByText('choose section').click());
+  act(() => screen.getByText('make alternative').click());
+  act(() => screen.getByText('remove course').click());
+  const expected = screen.getByTestId('stored-plan').textContent;
+  first.unmount();
+  const second = render(tree);
+  expect(screen.getByTestId('stored-plan').textContent).toBe(expected);
+  expect(expected).toContain('chosen-section');
+  expect(expected).toContain('alternative');
+  expect(expected).not.toContain(econ103.id);
+  second.unmount();
+  clearSession();
+});
+
+it('retains live plan edits after a quota failure and saves them on local retry', async () => {
+  const { setToken, clearSession } = await import('../session/tokenStorage');
+  const { loadPlan } = await import('../session/tabState');
+  setToken('plan-save-retry');
+  const tree = <CoursePanelProvider persistSession onAttach={() => {}} onFocusComposer={() => {}} closeKey={0}
+    planRequests={[{ key: 'earlier-plan-event', courses: [cs216, econ103] }]}>{() => <StoredProbe />}</CoursePanelProvider>;
+  const first = render(tree);
+  const before = loadPlan('plan-save-retry');
+  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('Full', 'QuotaExceededError'); });
+  act(() => screen.getByText('remove course').click());
+  expect(screen.getByTestId('plan-retention').textContent).toBe('failed');
+  expect(screen.getByTestId('stored-plan').textContent).not.toContain(econ103.id);
+  expect(loadPlan('plan-save-retry')).toEqual(before);
+  write.mockRestore();
+  act(() => screen.getByText('retry plan save').click());
+  expect(screen.getByTestId('plan-retention').textContent).toBe('saved');
+  expect(loadPlan('plan-save-retry')?.entries.some((e) => e.course.id === econ103.id)).toBe(false);
+  first.unmount();
+  const second = render(tree);
+  expect(screen.getByTestId('stored-plan').textContent).not.toContain(econ103.id);
+  second.unmount();
+  clearSession();
+});
+
+it('can save a live plan once an initially pending anonymous session becomes available', async () => {
+  const { setToken, clearSession } = await import('../session/tokenStorage');
+  const { loadPlan } = await import('../session/tabState');
+  clearSession();
+  const view = render(<CoursePanelProvider persistSession onAttach={() => {}} onFocusComposer={() => {}} closeKey={0}
+    planRequests={[{ key: 'early-plan-event', courses: [cs216] }]}>{() => <StoredProbe />}</CoursePanelProvider>);
+  expect(screen.getByTestId('plan-retention').textContent).toBe('failed');
+  act(() => setToken('session-now-ready'));
+  act(() => screen.getByText('retry plan save').click());
+  expect(screen.getByTestId('plan-retention').textContent).toBe('saved');
+  expect(loadPlan('session-now-ready')?.entries[0].course.id).toBe(cs216.id);
+  view.unmount();
+  clearSession();
+});
 /** Same one-key-per-reply contract as Harness above, for removal requests (FR-49). */
 function RemovalHarness({ added, removed }: { added: PlanRequest[]; removed: PlanRemovalRequest[] }) {
   return (

@@ -126,6 +126,32 @@ function courseOf(entry: PlanEntry, week: PlanEntry[], color?: Block['color']): 
   };
 }
 
+/** The Gettysburg Curriculum program's title, as every fetch and the on-screen panel both
+ * name it — the one string that tells this entry apart from a major/minor's. */
+const CURRICULUM_TITLE = 'Gettysburg Curriculum';
+
+/** Upgrades a `not_met` Gettysburg Curriculum line to `in_progress` ("To be met") when a
+ * course already in the student's own weekly schedule — "Your week", every term's `taking`
+ * list, not just one term's — carries a matching curriculum tag. The backend's own
+ * `in_progress` only reflects a course saved as "current" in the profile; a course only
+ * added to the plan doesn't require that, so without this a course sitting right there on
+ * the printed schedule could satisfy a line the PDF still calls "not met". Only ever
+ * touches the curriculum entry — majors/minors are untouched, and only this function (run
+ * while building the PDF, i.e. only when the student presses Summarize) ever applies it;
+ * the live Degree Progress panel keeps showing the backend's own status unchanged. */
+function reflectWeekOnCurriculum(progress: PdfProgramProgress[], terms: PdfTerm[]): PdfProgramProgress[] {
+  const coveredByWeek = new Set(terms.flatMap((term) => term.taking.flatMap((course) => course.curriculum)));
+  return progress.map((program) => {
+    if (program.title !== CURRICULUM_TITLE) return program;
+    return {
+      ...program,
+      lines: program.lines.map((line) =>
+        line.status === 'not_met' && coveredByWeek.has(line.name) ? { ...line, status: 'in_progress' as const } : line,
+      ),
+    };
+  });
+}
+
 /** The hours the calendar covers: every class fits, at least six hours, and the usual 8 to 5 when empty. */
 export function calendarHours(days: Block[][]) {
   const blocks = days.flat();
@@ -148,30 +174,31 @@ export function buildPlanPdf(
   plan: PlanEntry[],
   options: { studentName?: string | null; now?: Date; progress?: PdfProgramProgress[] } = {},
 ): PdfPlan {
-  const terms = [...new Set(plan.map((entry) => entry.course.term))].sort(byTermDate);
+  const termNames = [...new Set(plan.map((entry) => entry.course.term))].sort(byTermDate);
+  const terms = termNames.map((term) => {
+    const entries = plan.filter((entry) => entry.course.term === term);
+    const week = entries.filter((entry) => entry.slot === 'week');
+    const alternatives = entries.filter((entry) => entry.slot === 'alternative');
+    const colorOf = (entry: PlanEntry) => PLAN_COLORS[Math.max(0, week.indexOf(entry)) % PLAN_COLORS.length];
+    const days = weekBlocks(week, colorOf);
+    const overlapNotes = week.flatMap((entry, index) => conflictsFor(entry, week)
+      .filter((conflict) => week.indexOf(conflict.with) > index)
+      .map((conflict) => `${entry.course.code} and ${conflict.with.course.code} both meet ${dayNames(conflict.days)}.`));
+    return {
+      term,
+      credits: week.reduce((sum, entry) => sum + entry.course.credits, 0),
+      taking: week.map((entry) => courseOf(entry, week, colorOf(entry))),
+      alternatives: alternatives.map((entry) => courseOf(entry, week)),
+      days,
+      ...calendarHours(days),
+      overlapNotes,
+    };
+  });
   return {
     studentName: options.studentName?.trim() || null,
     generatedOn: (options.now ?? new Date()).toISOString().slice(0, 10),
-    progress: options.progress ?? [],
-    terms: terms.map((term) => {
-      const entries = plan.filter((entry) => entry.course.term === term);
-      const week = entries.filter((entry) => entry.slot === 'week');
-      const alternatives = entries.filter((entry) => entry.slot === 'alternative');
-      const colorOf = (entry: PlanEntry) => PLAN_COLORS[Math.max(0, week.indexOf(entry)) % PLAN_COLORS.length];
-      const days = weekBlocks(week, colorOf);
-      const overlapNotes = week.flatMap((entry, index) => conflictsFor(entry, week)
-        .filter((conflict) => week.indexOf(conflict.with) > index)
-        .map((conflict) => `${entry.course.code} and ${conflict.with.course.code} both meet ${dayNames(conflict.days)}.`));
-      return {
-        term,
-        credits: week.reduce((sum, entry) => sum + entry.course.credits, 0),
-        taking: week.map((entry) => courseOf(entry, week, colorOf(entry))),
-        alternatives: alternatives.map((entry) => courseOf(entry, week)),
-        days,
-        ...calendarHours(days),
-        overlapNotes,
-      };
-    }),
+    progress: reflectWeekOnCurriculum(options.progress ?? [], terms),
+    terms,
   };
 }
 

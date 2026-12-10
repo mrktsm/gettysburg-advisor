@@ -4,9 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { previewPlan } from '../chat/coursePreview';
 import { PlanPdfButton } from './PlanPdfButton';
+import type { createPlanPdf } from '../pdf/createPlanPdf';
 
 const { createPlanPdfMock, fetchDegreeProgressMock, fetchMajorProgressMock, fetchMinorProgressMock } = vi.hoisted(() => ({
-  createPlanPdfMock: vi.fn(async () =>
+  createPlanPdfMock: vi.fn<typeof createPlanPdf>(async () =>
     ({ blob: new Blob(['%PDF-'], { type: 'application/pdf' }), filename: 'course-plan-test.pdf' })),
   fetchDegreeProgressMock: vi.fn(),
   fetchMajorProgressMock: vi.fn(),
@@ -61,12 +62,19 @@ describe('PlanPdfButton', () => {
 });
 
 describe('PlanPdfButton graduation progress (FR-37)', () => {
-  it('never fetches progress for a profile-less session', async () => {
+  it('still fetches the Gettysburg Curriculum for a profile-less session, but never majors/minors', async () => {
+    fetchDegreeProgressMock.mockResolvedValue({
+      status: 'ok',
+      programs: [{ program: 'Gettysburg Curriculum', programStatus: 'declared', available: true, programId: 'curriculum', title: 'Gettysburg Curriculum', lines: [] }],
+    });
     render(<PlanPdfButton hasProfile={false} />);
     fireEvent.click(screen.getByRole('button', { name: 'Summarize' }));
     await screen.findByRole('dialog');
-    expect(fetchDegreeProgressMock).not.toHaveBeenCalled();
-    expect(createPlanPdfMock).toHaveBeenCalledWith(previewPlan, null, []);
+    expect(fetchDegreeProgressMock).toHaveBeenCalledWith('curriculum');
+    expect(fetchMajorProgressMock).not.toHaveBeenCalled();
+    expect(fetchMinorProgressMock).not.toHaveBeenCalled();
+    const progress = createPlanPdfMock.mock.calls[0][2] as { title: string }[];
+    expect(progress.map((p) => p.title)).toEqual(['Gettysburg Curriculum']);
   });
 
   it('passes the curriculum through and drops an intended major, keeping a declared one', async () => {

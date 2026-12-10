@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useRef, type FormEvent } from 'react';
+import { Fragment, useEffect, useId, useRef, type ClipboardEventHandler, type FormEvent } from 'react';
 import { ArrowRight, CornerDownRight, Square, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { CourseRef } from '../types/course';
@@ -26,6 +26,7 @@ type ComposerProps = {
    * queued waiting on the mount-time profile fetch to settle. */
   busy?: boolean;
   onChange: (value: string) => void;
+  onPaste?: ClipboardEventHandler<HTMLTextAreaElement>;
   onSubmit: (text: string) => void;
   onStop: () => void;
 };
@@ -45,6 +46,7 @@ export function Composer({
   focusKey,
   busy = false,
   onChange,
+  onPaste,
   onSubmit,
   onStop,
 }: ComposerProps) {
@@ -124,6 +126,7 @@ export function Composer({
             rows={1}
             value={value}
             onChange={(event) => onChange(event.target.value)}
+            onPaste={onPaste}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();

@@ -109,8 +109,10 @@ contains no previous tool evidence, so fresh retrieval may be necessary. HTTP 41
 remains reserved for anonymous-session expiration and does not trigger this retry.
 
 Checkpoint IDs act as opaque bearer capabilities; the browser never supplies
-native tool messages. Reloading the page starts a new conversation. Server
-restarts clear all checkpoints. Each server process has its own memory store;
+native tool messages. The browser retains visible messages, course cards, checkpoint IDs, and plan choices
+in tab-scoped `sessionStorage`, so a refresh resumes the conversation screen.
+Reloading mid-reply restores that turn as interrupted; it never automatically
+resends the question or accepts a partial checkpoint. Server restarts clear all checkpoints. Each server process has its own memory store;
 requests routed to another worker fall back to visible history. INFO
 logs include retained turn count, tool-call count, time to first text/course
 response, total duration, and failure status, without logging student content.
@@ -131,6 +133,22 @@ Replies stream as `application/x-ndjson`, one JSON event per line:
 A `tool` event arrives before each tool call runs. A `courses` event carries
 the course list cards the client renders under the reply.
 
+The client may also send a `planner` snapshot containing `revision`, `entries`
+(`{course, section, slot}`), `term`, and `open`. The advisor can use `get_plan`,
+`add_to_plan`, `move_in_plan`, `remove_from_plan`, `choose_plan_section`,
+`show_plan`, `hide_plan`, and `show_plan_course`. New courses come from the catalog;
+existing courses and sections must be identified by the current snapshot. Course
+card IDs include the term so the same course can be planned in different semesters.
+
+Successful edits stream a `planner` event with `baseRevision`, the updated
+`planner` snapshot, a student-facing `message`, and an optional `focusId` for
+opening course details. The client applies it only if its revision still matches,
+then records course edits in chat. View-only actions use `announce: false` so
+opening or closing the panel doesn't add a redundant receipt. Stopped or stale streams cannot apply late
+edits. Updates already applied before Stop remain in the plan. Both provider loops
+share a request-local working copy so successive tool calls see earlier edits.
+No plan is stored on the server, and a planner edit never registers a student.
+
 An error after streaming starts is an error event within the HTTP 200 response.
 Provider details are logged on the server. Set `LLM_PROVIDER=openrouter`,
 `OPENROUTER_API_KEY`, and `OPENROUTER_MODEL=google/gemini-3.5-flash-lite` in
@@ -138,6 +156,39 @@ Provider details are logged on the server. Set `LLM_PROVIDER=openrouter`,
 model, change `OPENROUTER_MODEL` to its OpenRouter model ID and restart the
 server. Choose a model that supports tool calling; see the
 [OpenRouter model list](https://openrouter.ai/models?supported_parameters=tools).
+If the selected model is retired or unavailable, the server defaults to
+`openrouter/auto`, letting OpenRouter choose a replacement through the same
+endpoint and API key. No second API integration or manually chosen backup is
+required. Set `OPENROUTER_FALLBACK_MODELS` to comma-separated model IDs to
+override this default, or set it to an empty string to disable fallbacks.
+Auto routing is billed at the selected model's price. Choose explicit backups
+when fixed model selection or pricing is needed. Restart after changing the
+configuration. Retired/missing models, rate limits, temporary server errors, and
+connection failures can advance to the next backup before a response starts.
+Authentication and billing errors fail immediately. A partially streamed response
+is never restarted. Retries occur inside the current model request, so completed
+tools are not executed again. On a model switch, previous tool calls/results are
+carried as ordinary text and model-specific reasoning signatures are omitted.
+The selected backup route persists in conversation checkpoints; changing the
+configured model list invalidates those checkpoints. Auto routing can switch
+models between requests, so its tool history is always carried as ordinary text.
+Checkpoints and server logs record the actual response model when supplied by
+OpenRouter. If every candidate fails, chat emits the existing error event.
+
+OpenRouter documents a normalized request/response schema across models and
+providers, rather than identical capabilities or permanent model availability.
+All requests use `POST /api/v1/chat/completions`, the same `messages` and `tools`
+schema, and streaming responses. `provider.require_parameters=true` restricts
+routing to endpoints supporting the supplied parameters, including tools.
+Model context limits, pricing, reasoning signatures, and tool behavior still
+vary. OpenRouter also supports a native `models` fallback array; this application
+selects candidates itself so it can adapt history before switching models and
+avoid replaying completed tools.
+See the [API contract](https://openrouter.ai/docs/api_reference/overview),
+[parameter requirements](https://openrouter.ai/docs/guides/routing/provider-selection#requiring-providers-to-support-all-parameters),
+[Auto Router](https://openrouter.ai/docs/guides/routing/routers/auto-router), and
+[model fallbacks](https://openrouter.ai/docs/guides/routing/model-fallbacks).
+
 For direct Gemini, set `LLM_PROVIDER=gemini`, `API_KEY`, and `MODEL` instead.
 If `LLM_PROVIDER` is omitted, the existing direct Gemini configuration still works.
 Both providers can call
@@ -205,3 +256,40 @@ Run the backend tests:
 Tests create temporary databases from database/schema.sql and need no scraped
 database or API credentials. A root `requirements-dev.txt` install already covers
 the full repository test suite.
+
+## Refresh retention and session cleanup
+
+The frontend saves versioned conversation and course-plan snapshots scoped to the
+anonymous session token in browser-tab `sessionStorage`; it does not use
+`localStorage` or add backend transcript tables. This includes course cards,
+completed checkpoint IDs, selected plan sections, week/alternative assignments,
+and applied plan-event IDs so removed courses stay removed after refresh.
+Mock and preview modes do not read or write real-session snapshots.
+
+The app clears saved conversation/plan state, the token, notice acknowledgment,
+and remembered export-email username when it detects an expired or replaced
+session. Browser session restore may retain tab storage after closing/reopening
+a tab, so closing a tab is not a guaranteed deletion action.
+
+`DELETE /sessions` remains available as a programmatic cleanup endpoint using
+`X-Session-Id`; the UI does not expose an End session button. It deletes the
+temporary session/student/profile rows, is idempotent for an already-deleted
+token, and rejects a missing token. Existing idle expiration also deletes
+backend temporary profile/session data.
+
+Expired server checkpoints still use the existing HTTP 409 fallback to bounded
+visible history. Server-native tool context remains temporary in-memory state
+with its existing expiration; this change does not add transcript persistence.
+Malformed, older-version, wrong-session, or oversized stored data is discarded.
+New chat saves enforce the same limits as reads (500 messages and 2,000,000
+serialized characters per snapshot), trimming complete older turns as needed.
+Quota errors retry smaller snapshots while keeping the latest completed
+checkpoint and active turn. The stable conversation ID is saved separately
+from the retained messages. The live message list is not trimmed.
+
+Plans are saved whole (up to 200 entries and the same serialized-size limit),
+including selected sections and applied-event markers. If a write cannot
+succeed, the last usable snapshot is preserved and a persistent UI notice
+warns that refresh may lose recent changes. A local retry action does not
+invoke the model. Shortened chat saves have a separate recent-history notice;
+storage failures do not prevent continued use of the current page.

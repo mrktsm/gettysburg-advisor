@@ -12,6 +12,10 @@ import { PlanAddedNote } from './PlanAddedNote';
 import { PlanRemovedNote } from './PlanRemovedNote';
 import { ProfileDisclosure } from './ProfileDisclosure';
 import { UserMessage } from './UserMessage';
+import { lastCourseTerm } from '../chat/courseLinks';
+import { PlannerNotice } from './PlannerNotice';
+import { ActivityTree } from './ActivityTree';
+import { plannerTrace } from '../chat/activity';
 
 type ConversationTurnProps = {
   turn: Turn;
@@ -20,8 +24,7 @@ type ConversationTurnProps = {
   /**
    * The newest turn is tall enough that its question can sit at the top of the view
    * while the reply streams in below. The number is what's left of the viewport once
-   * the composer (pb-44) and the scroll margin (scroll-mt-20, which clears the title
-   * bar and its fade) are taken out, so there is never more room than that: you can't
+   * the composer (pb-44) and the scroll margin (scroll-mt-16, which clears the top fade) are taken out, so there is never more room than that: you can't
    * scroll past the last message.
    */
   isLast: boolean;
@@ -31,6 +34,7 @@ type ConversationTurnProps = {
   onAsk: (text: string, options?: { silent?: boolean }) => void;
   onEdit: (id: string, text: string) => void;
   isStreaming: boolean;
+  showAllToolActivity?: boolean;
   /** The one 'courses' part (by its `${assistant.id}:${index}` key) that should render the full
    * running recommendation list; every earlier one renders nothing, since its cards are already
    * included in the latest render (FR-45 — see `Conversation.tsx`'s own comment). */
@@ -42,19 +46,22 @@ type ConversationTurnProps = {
   profileIncomplete?: boolean;
   onCompleteProfile?: () => void;
   /** Forwarded straight to `ProfileDisclosure`'s own upload button — see
-   * `Conversation.tsx`'s own prop of the same name. */
+   * `ProfileDisclosure`. */
   onProfileSaved?: (profile: Profile) => void;
   ref?: Ref<HTMLElement>;
 };
 
 /** One exchange: the question as a bubble on the right, the reply in full width below it. */
-export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStreaming, latestCourseCardKey, allRecommendedCourses, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
+export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStreaming, showAllToolActivity = false, latestCourseCardKey, allRecommendedCourses, profileIncomplete, onCompleteProfile, onProfileSaved, ref }: ConversationTurnProps) {
+  const courses = turn.assistant?.parts?.flatMap((part) => 'courses' in part && part.type !== 'plan_removed' ? part.courses : []) ?? [];
+  let term = lastCourseTerm(turn.user.content) ?? turn.user.about?.term ?? courses[0]?.term;
   // Only under the latest turn, and only once it has actual reply content —
   // never the instant streaming starts, before any parts exist yet.
+  const trace = showAllToolActivity ? turn.assistant?.activity : plannerTrace(turn.assistant?.activity);
   const hasReplyContent = Boolean(turn.assistant?.parts?.length);
   const showDisclosure = isLast && profileIncomplete && hasReplyContent && onCompleteProfile && onProfileSaved;
   return (
-    <section ref={ref} className={cn('scroll-mt-20 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
+    <section ref={ref} className={cn('scroll-mt-16 pb-8', isLast && 'min-h-[calc(100vh-16rem)]')}>
       {!turn.user.silent && turn.user.about && (
         <div className="flex justify-end">
           <p className="course-chip message-chip animate-rise-in">
@@ -72,12 +79,19 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStre
         <UserMessage content={turn.user.content} disabled={isStreaming} onEdit={(text) => onEdit(turn.user.id, text)} />
       )}
 
+      {trace && <ActivityTree trace={trace} isRunning={isLast && isStreaming} cancelled={turn.assistant?.cancelled} />}
+
       {/* The reply in the order it streamed, so text can lead into a course list and follow it. */}
-      {turn.assistant?.parts?.map((part, index) =>
-        part.type === 'text' ? (
+      {turn.assistant?.parts?.map((part, index) => {
+        const initialTerm = term;
+        if (part.type === 'text') term = lastCourseTerm(part.text) ?? term;
+        else if ('courses' in part && part.type !== 'plan_removed') term = part.courses[0]?.term ?? term;
+        return part.type === 'text' ? (
           <div key={index} className="mt-5">
-            <StreamedText content={part.text} />
+            <StreamedText content={part.text} courses={courses} term={initialTerm} />
           </div>
+        ) : part.type === 'plan_update' ? (
+          trace ? null : <PlannerNotice key={index} text={part.text} />
         ) : part.type === 'plan' ? (
           <PlanAddedNote key={index} requestKey={`${turn.assistant?.id}:${index}`} courses={part.courses} />
         ) : part.type === 'plan_removed' ? (
@@ -88,10 +102,10 @@ export function ConversationTurn({ turn, activity, isLast, onAsk, onEdit, isStre
           `${turn.assistant?.id}:${index}` === latestCourseCardKey && (
             <CourseRecommendations key={index} courses={allRecommendedCourses} onAsk={onAsk} />
           )
-        ) : null,
-      )}
+        ) : null;
+      })}
 
-      {activity && (
+      {activity && !trace && (
         <div className="mt-5">
           <ActivityLine label={activity} />
         </div>

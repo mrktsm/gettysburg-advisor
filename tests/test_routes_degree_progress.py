@@ -90,13 +90,15 @@ class DegreeProgressRouteTests(DegreeProgressRouteFixture, unittest.TestCase):
         self.assertEqual(lines_by_id["curriculum:humanities"]["satisfying_courses"], ["CS 1"])
         self.assertIsNone(lines_by_id["curriculum:humanities"]["term"])
 
-    def test_live_session_with_no_saved_profile_is_200_with_empty_lines(self):
+    def test_live_session_with_no_saved_profile_still_evaluates_the_curriculum_checklist(self):
         token = self._new_session_token()
 
         response = self.client.get("/degree-progress/curriculum", headers=self._headers(token))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"status": "no_profile", "lines": []})
+        body = response.json()
+        self.assertEqual(body["status"], "ok")
+        self.assertTrue(body["lines"])
 
     def test_missing_session_header_is_410(self):
         response = self.client.get("/degree-progress/curriculum")

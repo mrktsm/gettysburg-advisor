@@ -9,6 +9,8 @@ import re
 
 from server.db import connect_readonly
 from server.services.course_lookup import get_course_details
+from server.services.term_lookup import get_term_matches
+from server.stores.catalog_store import list_terms
 
 MAX_CARDS = 8
 TAGS = ("Major", "Minor", "Gen ed", "Elective")
@@ -104,6 +106,14 @@ def _section(section, labs):
     }
 
 
+def _term_name(term):
+    return " ".join(term["term_name"].replace(",", " ").split())
+
+
+def _card_id(course, term_name):
+    return f"{course['course_id']}-{course['code']}-{term_name}"
+
+
 def _card(match, term_name, pick, curriculum):
     course = match["course"]
     required, restriction = _requirements(match["prerequisites"] or {})
@@ -114,7 +124,7 @@ def _card(match, term_name, pick, curriculum):
     # Open sections first, so the row's schedule and seats describe one a student can get.
     enrollable.sort(key=lambda s: ((s["seats_available"] or 0) <= 0, s["section"]))
     return {
-        "id": f"{course['course_id']}-{course['code']}",
+        "id": _card_id(course, term_name),
         "code": course["code"],
         "title": course["title"],
         "term": term_name,
@@ -160,7 +170,7 @@ def build_course_cards(term, picks, *, db_path, require_offered=True):
         if result["status"] == "term_not_found":
             return {"status": "term_not_found", "term": term, "cards": [], "missing": [], "untagged": []}
         # "Fall, 2026" reads as "Fall 2026" on a card.
-        term_name = " ".join(result["term"]["term_name"].replace(",", " ").split())
+        term_name = _term_name(result["term"])
         if not result["matches"]:
             missing.append(result["code"])
             continue
@@ -172,7 +182,7 @@ def build_course_cards(term, picks, *, db_path, require_offered=True):
             course = match["course"]
             # A code can name several listings (MATH 112 and its honors section), and
             # the model may pick the same code twice; each listing gets one card.
-            if any(card["id"] == f"{course['course_id']}-{course['code']}" for card in cards):
+            if any(card["id"] == _card_id(course, term_name) for card in cards):
                 continue
             curriculum = _curriculum(course["course_id"], course["code"], db_path)
             if pick.get("tag") == "Gen ed" and not curriculum:
@@ -226,9 +236,39 @@ def build_plan_removals(term, codes, *, db_path):
             continue
         for match in offered:
             course = match["course"]
-            entry_id = f"{course['course_id']}-{course['code']}"
+            entry_id = _card_id(course, _term_name(result["term"]))
             if entry_id in seen:
                 continue
             seen.add(entry_id)
             removed.append({"id": entry_id, "code": course["code"]})
     return {"status": "ok" if removed else "no_cards", "term": term, "removed": removed, "missing": missing}
+
+
+def lookup_course_cards(code, term=None, *, db_path):
+    """Details opened from prose, including catalog courses without sections.
+
+    An explicit semester must resolve uniquely. Without one, use the newest
+    stored term; its name remains visible on the card.
+    """
+    if term:
+        resolved = get_term_matches(term, db_path=db_path)
+        if resolved["status"] != "ok":
+            return {"status": resolved["status"], "cards": []}
+        selected = resolved["matches"][0]
+    else:
+        terms = list_terms(db_path)
+        if not terms:
+            return {"status": "term_not_found", "cards": []}
+        selected = terms[-1]
+    result = get_course_details(code, selected["term"], db_path=db_path)
+    name = _term_name(selected)
+    cards = []
+    for match in result["matches"]:
+        course = match["course"]
+        if course.get("administrative"):
+            continue
+        card = _card(match, name, {"reason": ""},
+                     _curriculum(course["course_id"], course["code"], db_path))
+        card.pop("reason", None)
+        cards.append(card)
+    return {"status": "ok" if cards else "course_not_found", "cards": cards}

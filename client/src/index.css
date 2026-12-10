@@ -26,6 +26,26 @@
 
 /* latin-ext */
 @font-face {
+  font-family: 'DM Sans';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/dm-sans-italic-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* latin */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/dm-sans-italic-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* latin-ext */
+@font-face {
   font-family: 'Libre Baskerville';
   font-style: italic;
   font-weight: 400;
@@ -267,7 +287,14 @@
 /* Bounded and internally-scrollable (FR-45), distinct from the page's own scroll — every card
    fetched so far stays in the DOM and reachable by scrolling, never paginated behind a reveal
    step. */
-.course-list-scroll { max-height: 520px; overflow-y: auto; }
+.course-list-scroll {
+  position: relative;
+  max-height: min(520px, 65dvh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd1da transparent;
+}
+.course-list-scroll:focus-visible { outline: 2px solid #043371; outline-offset: -2px; }
 
 .course-list-more {
   display: flex;
@@ -293,7 +320,7 @@
 /* The G sits beside the title and facts; the reason and links run the full width beneath. */
 .course-row-body {
   display: grid;
-  grid-template-columns: 29px minmax(0, 1fr);
+  grid-template-columns: 29px minmax(0, 1fr) auto;
   gap: 10px 16px;
   padding: 10px 8px 6px 12px;
 }
@@ -302,8 +329,49 @@
 /* The letter runs from the title's cap height to the baseline of the facts line (measured from the rendered ink). */
 .course-row-body > .course-college-g { grid-column: 1; grid-row: 1; align-self: start; margin-top: 5px; }
 .course-college-g { width: 29px; height: 36px; }
-/* Room for the add button, which sits in the top-right corner. */
-.course-row-head { min-width: 0; padding-right: 48px; }
+.course-row-head { min-width: 0; }
+.course-row-body > .course-row-quick-actions {
+  grid-area: 1 / 3;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.course-save-alternative {
+  display: grid;
+  width: 32px;
+  height: 36px;
+  place-items: center;
+  border-radius: 8px;
+  background: #fff;
+  color: #626d7b;
+  transition: background-color 150ms, color 150ms;
+}
+.course-save-alternative svg { width: 18px; height: 18px; }
+.course-save-alternative:hover:not(:disabled) { background: #eef1f5; color: #043371; }
+.course-save-alternative[aria-pressed='true'] { background: #043371; color: #fff; }
+.course-save-alternative[aria-pressed='true']:hover { background: #0a3f87; }
+.course-save-alternative:disabled { color: #a0a6ad; cursor: not-allowed; }
+.course-save-alternative:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
+.course-save {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e9f0fb;
+  color: #043371;
+  transition: background-color 150ms, color 150ms;
+}
+.course-save svg { width: 18px; height: 18px; }
+.course-save:hover:not(:disabled) { background: #dce8f9; }
+.course-save[aria-pressed='true'] { background: #043371; color: #fff; }
+.course-save[aria-pressed='true']:hover { background: #0a3f87; }
+/* The other action (add as alternative) is the active one instead, so this one steps back to white. */
+.course-save-off { background: #fff; color: #043371; }
+.course-save-off:hover:not(:disabled) { background: #f5f6f8; }
+.course-save:disabled { background: #eef0f3; color: #747474; cursor: not-allowed; }
+.course-save:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 
 .course-row-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 18px; font-weight: 500; line-height: 1.35; }
 .course-tag {
@@ -331,9 +399,10 @@
 .course-seats-full { color: #9a9a9a; }
 
 .course-row-reason { color: #555; font-size: 16px; line-height: 1.55; }
-.course-row-ineligible { margin-top: 4px; color: #b3261e; font-size: 14px; font-weight: 500; line-height: 1.45; }
+.course-row-prerequisite { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 4px; color: #555; font-size: 14px; font-weight: 500; line-height: 1.45; }
+.course-row-ineligible { flex: none; margin-left: auto; color: #b3261e; }
 
-.course-row-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: -4px 0 2px -10px; }
+.course-row-open-sections { justify-self: start; margin: -4px 0 0 -10px; }
 .course-row-link {
   display: inline-flex;
   align-items: center;
@@ -346,33 +415,11 @@
   transition: background-color 150ms;
 }
 .course-row-link svg { width: 16px; height: 16px; }
-.course-row-name { border-radius: 4px; text-align: left; text-decoration-color: rgb(34 34 34 / 35%); text-underline-offset: 3px; }
-.course-row-name:hover { text-decoration-line: underline; }
+.course-row-name { border-radius: 4px; text-align: left; text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1px; text-decoration-color: rgb(34 34 34 / 55%); text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.course-row-name:hover { text-decoration-color: currentColor; }
 .course-row-name:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 .course-row-link:hover { background: rgb(4 51 113 / 5%); }
 .course-row-link:focus-visible { outline: 2px solid #043371; outline-offset: 1px; }
-
-.course-save {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  display: flex;
-  width: 36px;
-  height: 36px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px #dcdcd9;
-  color: #222;
-  transition: background-color 150ms, box-shadow 150ms, color 150ms, transform 120ms;
-}
-.course-save svg { width: 18px; height: 18px; stroke-width: 2; }
-.course-save:hover { background: rgb(4 51 113 / 5%); }
-.course-save:active { transform: scale(0.92); }
-.course-save:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
-.course-save-on, .course-save-on:hover { background: #043371; box-shadow: none; color: #fff; }
-.course-save-disabled, .course-save-disabled:hover { background: none; color: #a3a3a0; cursor: not-allowed; }
-
 
 /* Course details: a full-height pane beside the chat on wide screens, set off by a soft
    shadow like the app's other surfaces; a bottom sheet over the chat on narrower ones. */
@@ -515,28 +562,31 @@
 .course-panel-muted { margin-top: 2px; color: #747474; }
 .course-panel-note { margin-top: 6px; color: #747474; font-size: 14px; }
 
-.course-panel-actions { display: flex; align-items: center; gap: 12px; padding: 16px 28px 24px; box-shadow: inset 0 1px 0 #ededeb; }
+.course-panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 28px 24px; box-shadow: inset 0 1px 0 #ededeb; }
 .course-panel-sheet .course-panel-actions { padding: 14px 22px 18px; }
-.course-panel-primary {
+.course-panel-action {
   display: inline-flex;
   height: 44px;
   align-items: center;
   gap: 8px;
   border-radius: 999px;
-  background: #043371;
-  padding: 0 20px 0 16px;
-  color: #fff;
+  padding: 0 16px;
   font-size: 15px;
   font-weight: 500;
   transition: background-color 150ms, color 150ms;
 }
-.course-panel-primary svg { width: 18px; height: 18px; }
+.course-panel-action svg { width: 18px; height: 18px; }
+.course-panel-primary { background: #043371; color: #fff; }
 .course-panel-primary:hover { background: #0a3f87; }
-.course-panel-primary-on, .course-panel-primary-on:hover { background: #e9f0fb; color: #043371; }
-.course-panel-primary:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
+.course-panel-secondary { background: #eef3fa; color: #043371; }
+.course-panel-secondary:hover { background: #e4edf9; }
+.course-panel-action[aria-pressed='true'] { background: #dce8f9; color: #043371; }
+.course-panel-action:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
 
-.course-plan-notice { position: fixed; bottom: 132px; left: 0; z-index: 70; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
+.course-plan-notice { position: fixed; bottom: 132px; left: 0; z-index: 70; display: grid; justify-items: center; align-items: end; padding: 0 16px; pointer-events: none; }
 .course-plan-notice p {
+  /* Outgoing and incoming notices share a center throughout their crossfade. */
+  grid-area: 1 / 1;
   border-radius: 999px;
   background: #222;
   padding: 10px 16px;
@@ -551,16 +601,36 @@
 /* On phones it sits above the sheet's buttons. */
 @media (max-width: 1023px) { .course-plan-notice { bottom: 100px; } }
 
-/* My Profile panel (spec-1-4): a separate implementation of the course
-   panel's side/sheet pattern above, not a shared refactor of it — same
-   breakpoint, same non-modal-side / modal-sheet convention.
+/* The status message's dark fill and type, with a small pointer to the action. */
+.action-tooltip {
+  position: fixed; z-index: 100; width: max-content; max-width: min(260px, calc(100vw - 24px));
+  border-radius: 12px; background: #222; padding: 9px 13px; color: #fff;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 30%);
+  font: 500 13px/1.4 'DM Sans', 'Helvetica Neue', Arial, sans-serif; text-align: left;
+}
+.action-tooltip::after { content: ''; position: absolute; top: 100%; left: var(--tooltip-arrow, 50%); transform: translateX(-50%); border: 5px solid transparent; border-top-color: #222; }
+.action-tooltip-below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #222; }
+.action-tooltip-right::after { top: var(--tooltip-arrow, 50%); right: 100%; left: auto; transform: translateY(-50%); border-top-color: transparent; border-right-color: #222; }
+.action-tooltip-pill { border-radius: 999px; }
+.action-tooltip-pill::after { display: none; }
+.action-tooltip-detail { padding: 11px 14px; border-radius: 14px; }
+.action-tooltip small { display: block; margin-top: 3px; color: #d4d4d4; font-size: 12px; font-weight: 400; line-height: 1.45; }
 
-   The four trigger pills (My Profile, Gettysburg Curriculum, Major/Minor
-   Progress) live in one flex-column container (`.profile-triggers`)
-   rather than each being independently `position: fixed` with a
-   hardcoded `top` offset — collapsing (while "Your Plan" is open) is
-   then just a class on each pill, reflowing via the container's own
-   `gap` instead of every one needing its own recalculated offset. */
+
+/* The pill stack is `position: fixed` (not a grid item), so this grid exists only to give the
+   chat column a positioned full-height cell to fill. */
+.conversation-workspace {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+/* The four advising triggers (My Profile, Gettysburg Curriculum, Major/Minor Progress) float
+   fixed in the top-left corner as pills, the way they did before the icon-rail redesign --
+   one flex-column stack so collapsing them (while "Your Plan" is open) is just a class on
+   each pill, reflowing via the container's own gap instead of every one needing its own
+   recalculated offset. */
 .profile-triggers {
   position: fixed;
   top: calc(20px + env(safe-area-inset-top));
@@ -589,12 +659,58 @@
 .profile-trigger:hover { background: #f7f7f6; }
 .profile-trigger:focus-visible { outline: 2px solid theme('colors.gburg.blue'); outline-offset: 2px; }
 .profile-trigger svg { width: 18px; height: 18px; flex: none; }
-
-/* Collapsed automatically while "Your Plan" is open: each pill shrinks to its
-   icon alone, in a 40px circle, and reopens the moment the plan panel closes
-   -- the label stays in the DOM for screen readers (`sr-only`) rather than
-   being removed. */
+/* Collapsed automatically while "Your Plan" is open: each pill shrinks to its icon alone, in
+   a 40px circle, and reopens the moment the plan panel closes -- the label stays in the DOM
+   for screen readers (`sr-only`) rather than being removed. */
 .profile-trigger-collapsed { width: 40px; padding: 0; justify-content: center; }
+
+.chat-actions {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Beside a side panel it stays above it, so the plan button is never covered while the panel
+   slides in (on phones the plan is a sheet over a dim, which should cover it). */
+@media (min-width: 1024px) {
+  .chat-actions { z-index: 55; }
+}
+.plan-button {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0 8px 0 16px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 4%);
+  color: #222;
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 150ms, box-shadow 150ms;
+}
+.plan-button svg { width: 18px; height: 18px; color: #043371; }
+.plan-button:hover { background: #fafaf9; }
+.plan-button:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
+.plan-button-count {
+  display: inline-flex;
+  min-width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #043371;
+  padding: 0 8px;
+  color: #fff;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.plan-button-on, .plan-button-on:hover { background: #e9f0fb; box-shadow: none; color: #043371; }
 
 :root { --profile-panel-width: clamp(380px, 32vw, 480px); }
 .profile-panel {
@@ -629,8 +745,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 28px 20px 18px 28px;
-  box-shadow: inset 0 -1px 0 #ededeb;
+  padding: 28px 20px 8px 28px;
 }
 .profile-panel-title { font-size: 19px; font-weight: 600; line-height: 1.3; }
 .profile-panel-close {
@@ -647,7 +762,8 @@
 .profile-panel-close svg { width: 20px; height: 20px; }
 .profile-panel-close:hover { background: #f2f2f1; color: theme('colors.gburg.ink'); }
 .profile-panel-close:focus-visible { outline: 2px solid theme('colors.gburg.blue'); outline-offset: 1px; }
-.profile-panel-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 24px 28px 28px; }
+/* No divider under the header any more, so the body starts close beneath the title. */
+.profile-panel-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 28px 28px; }
 
 @media (max-width: 520px) {
   .course-panel-rows > div { grid-template-columns: 1fr; gap: 2px; }
@@ -656,76 +772,22 @@
   .course-row + .course-row::before { right: 18px; left: 18px; }
   .course-row-main { padding: 6px; }
   /* Beside the G: the title with its tag, then code and seats. The schedule runs full width below. */
-  .course-row-body { grid-template-columns: 28px minmax(0, 1fr); gap: 8px 12px; padding: 10px 6px 6px 12px; }
+  .course-row-body { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px 12px; padding: 10px 6px 6px 12px; }
   /* Phones: cap height of the title's first line to the baseline of its second. */
   .course-college-g { width: 28px; height: 35px; }
-  .course-row-head { padding-right: 44px; }
   .course-row-title { font-size: 17px; }
   .course-row-when { display: none; }
   .course-row-sub { display: flex; flex-wrap: wrap; align-items: center; margin-top: 4px; }
   .course-row-when-full { display: block; color: #747474; font-size: 15px; line-height: 1.45; }
-  .course-save { top: 14px; right: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .course-list { animation: none; }
-  .course-row-link, .course-save { transition: none; }
+  .course-row-link, .course-save, .course-save-alternative, .course-panel-action, .course-list-more { transition: none; }
 }
 
-/* The plan: a button over the chat's top right, and a panel in the course panel's place. */
-/* Top right of the chat column: the plan button. It moves with the column when the course panel
-   opens beside it. */
 /* The PDF button sits in the plan's header, and its error hangs below it. */
 .plan-pdf-anchor { position: relative; }
-
-.chat-actions {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-/* Beside a side panel they stay above it, so the plan button is never covered while the panel
-   slides in (on phones the plan is a sheet over a dim, which should cover them). */
-@media (min-width: 1024px) {
-  .chat-actions { z-index: 55; }
-}
-
-.plan-button {
-  display: inline-flex;
-  height: 44px;
-  align-items: center;
-  gap: 8px;
-  border-radius: 999px;
-  background: #fff;
-  padding: 0 8px 0 16px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 4%);
-  color: #222;
-  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  transition: background-color 150ms, box-shadow 150ms;
-}
-.plan-button svg { width: 18px; height: 18px; color: #043371; }
-.plan-button:hover { background: #fafaf9; }
-.plan-button:focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
-.plan-button-count {
-  display: inline-flex;
-  min-width: 28px;
-  height: 28px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: #043371;
-  padding: 0 8px;
-  color: #fff;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.plan-button-on, .plan-button-on:hover { background: #e9f0fb; box-shadow: none; color: #043371; }
 
 /* The term as the plan's heading, and with more than one, a menu to switch between them. */
 .plan-term-title { position: relative; }
@@ -764,7 +826,7 @@
 /* Side by side, space alone separates the courses from the week (or a course's details) beside them. */
 .plan-body:not(.plan-body-stacked) .plan-list { padding-right: 24px; }
 .plan-body:not(.plan-body-stacked) .plan-week-pane { margin-top: -4px; padding-top: 10px; padding-left: 24px; }
-.plan-week-pane { order: 2; flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 6px; container: plan-week / inline-size; }
+.plan-week-pane { position: relative; order: 2; flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 6px; container: plan-week / inline-size; }
 .plan-list { order: 1; width: 296px; flex-shrink: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 4px 10px 24px; }
 .plan-list .plan-pane-label { margin-bottom: 8px; }
 .plan-body-stacked { flex-direction: column; gap: 0; }
@@ -788,9 +850,11 @@
   transform-origin: top left;
 }
 .plan-pop-tools { display: flex; justify-content: flex-end; gap: 2px; }
-.plan-pop-tools .course-panel-close { width: 36px; height: 36px; margin-top: 0; }
+.plan-pop-tools .course-panel-close { width: 36px; height: 36px; margin-top: 0; border-radius: 6px; }
 .plan-pop-tools svg { width: 18px; height: 18px; }
 .plan-pop-tools .course-panel-close:disabled { opacity: 0.35; cursor: default; }
+:is(.plan-panel-wide, .plan-sheet) .course-panel-head .course-panel-close { border-radius: 6px; }
+:is(.plan-panel-wide, .plan-sheet) .course-panel-head .course-panel-close:hover:not(:disabled) { background: rgb(4 51 113 / 9%); color: #043371; }
 .plan-pop-head { display: flex; gap: 16px; margin-top: 2px; padding-right: 8px; }
 .plan-pop-swatch { width: 16px; height: 16px; flex-shrink: 0; margin-top: 6px; border-radius: 5px; }
 .plan-pop-swatch-off { box-shadow: inset 0 0 0 1.5px #b9b9b4; }
@@ -810,7 +874,7 @@
 .plan-pop-section > span:last-child { flex-shrink: 0; font-size: 14px; }
 .plan-pop-note { display: block; margin-top: 4px; color: #747474; font-size: 13.5px; line-height: 1.45; }
 .plan-pop-rows .course-tag { margin-right: 6px; }
-.plan-pop-actions { display: flex; align-items: center; gap: 16px; margin-top: 22px; padding-right: 8px; }
+.plan-pop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 22px; padding-right: 8px; }
 .plan-pop-actions > * { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .plan-pop { transition: none; } }
 /* A course's title opens its details card; the row stays marked while it's open. */
@@ -854,21 +918,18 @@
   transition: box-shadow 150ms;
 }
 .plan-block:hover { box-shadow: 0 4px 12px -4px rgb(0 0 0 / 12%); }
-.plan-block > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-block > span { flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plan-block-code { font-size: 13px; font-weight: 600; line-height: 1.3; }
 .plan-block-title { font-size: 13px; line-height: 1.3; }
 /* The time and room in the course's own color, a little lighter than its code and title. */
 .plan-block-meta { margin-top: 2px; opacity: 0.78; font-size: 12px; line-height: 1.3; font-variant-numeric: tabular-nums; }
-.plan-block-room { display: none; margin-top: 0; }
-.plan-block-tall .plan-block-room { display: block; }
-/* Long classes, like labs, have room for the whole title on up to two lines. */
-.plan-block-long .plan-block-title { display: -webkit-box; flex-shrink: 0; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-/* Two classes in one slot each get half; just the code fits, wrapping if it must. */
+.plan-block-room { margin-top: 0; }
+.plan-block[data-show-title="false"] .plan-block-title,
+.plan-block[data-show-time="false"] .plan-block-time,
+.plan-block[data-show-room="false"] .plan-block-room { display: none; }
+/* Two overlapping classes share their day; each measures its own room for labels. */
 .plan-block-split { padding: 5px 5px; }
 .plan-block-split .plan-block-code { font-size: 12px; letter-spacing: -0.01em; }
-.plan-block-split .plan-block-code { white-space: normal; }
-.plan-block-split .plan-block-title,
-.plan-block-split .plan-block-meta { display: none; }
 
 .plan-overlap { margin: 2px 0 10px; color: #444; font-size: 15px; line-height: 1.5; }
 .plan-overlap strong { margin-right: 4px; color: #9a3412; font-weight: 500; }
@@ -877,16 +938,19 @@
 .plan-fix:focus-visible { border-radius: 4px; outline: 2px solid #043371; outline-offset: 2px; }
 .plan-block-short .plan-block-title { display: none; }
 /* Discrete cards, not a hairline list — gap replaces the old row separators. */
+/* The cards and dashed destinations share a silhouette within each list. */
+.plan-row, .plan-drop-slot { min-height: 108px; border-radius: 14px; }
 .plan-rows { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .plan-row {
   position: relative; display: flex; align-items: flex-start; gap: 14px;
-  margin: 0; border: 1px solid #e3e5e9; border-radius: 14px; background: #fff;
+  margin: 0; border: 1px solid #e3e5e9; background: #fff;
   padding: 12px 10px 12px 12px; scroll-margin: 16px;
   box-shadow: 0 1px 2px rgb(1 14 36 / 6%);
   transition: background-color 200ms, border-color 200ms, box-shadow 200ms;
 }
 .plan-row-highlight,
 .plan-row-opened { background: #eef2f9; border-color: #d5dee9; }
+.plan-row:focus-within { background: #eef2f9; }
 .plan-row { cursor: grab; touch-action: pan-y; -webkit-touch-callout: none; }
 .plan-row button, .plan-row select { cursor: pointer; }
 @media (hover: hover) {
@@ -897,7 +961,7 @@
 body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-select: none; }
 .plan-drag-card {
   position: fixed; z-index: 80; margin: 0; padding: 0; list-style: none; pointer-events: none;
-  border-radius: 14px; background: #fff;
+  border-radius: 14px; background: #eef2f9;
   box-shadow: 0 1px 2px rgb(1 14 36 / 8%), 0 12px 32px rgb(1 14 36 / 16%);
   transform: scale(1.02);
 }
@@ -911,24 +975,45 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 @keyframes plan-drag-in { from { opacity: 0.6; transform: scale(0.9); } to { opacity: 1; transform: scale(1.02); } }
 /* Where a dragged course would land. */
 /* Only the list itself lights up, not its heading; the whole group still takes the drop. */
-.plan-drop .plan-rows { border-radius: 16px; padding: 4px; transition: background-color 150ms, box-shadow 150ms; }
+.plan-drop .plan-rows { border-radius: 14px; transition: background-color 150ms, box-shadow 150ms; }
 .plan-drop-on .plan-rows { background: #f1f5fc; box-shadow: 0 0 0 4px #f1f5fc; }
+/* Show destinations at pickup, then strengthen the one under the pointer. Outlines keep rows still. */
+.plan-drop-ready { min-height: 100px; border-radius: 14px; outline: 2px dashed #9bb5d8; outline-offset: 3px; background: #f5f8fd; transition: background-color 150ms, outline-color 150ms; }
+.plan-drop-ready.plan-drop-on { background: #e8f0fc; }
+.plan-week-ready .plan-week { outline: 2px dashed #9bb5d8; outline-offset: -2px; }
 /* Always-visible drop target under each plan list (week and alternatives). */
 .plan-drop-slot {
-  display: flex; align-items: center; justify-content: center; min-height: 84px; margin: 10px 0 2px;
-  border: 1.5px dashed #d4d7dc; border-radius: 14px; color: #8a8a87; font-size: 14.5px;
+  display: flex; align-items: center; justify-content: center; margin: 10px 0 2px;
+  padding: 12px;
+  border: 1.5px dashed #d4d7dc; color: #8a8a87; font-size: 14.5px;
   text-align: center; text-wrap: balance;
   transition: border-color 150ms, background-color 150ms, color 150ms;
 }
 .plan-rows + .plan-drop-slot { margin-top: 8px; }
 .plan-drop-on .plan-drop-slot { border-color: rgb(59 130 246 / 55%); background: #f1f5fc; color: #043371; }
-.plan-week { transition: box-shadow 150ms; }
-.plan-week-dropping .plan-week { box-shadow: inset 0 0 0 2px rgb(59 130 246 / 35%); }
+.plan-drop-slot-study { flex-direction: column; gap: 3px; margin: 10px 0 12px; white-space: normal; }
+.plan-drop-slot-study > span { color: #5f6e82; font-weight: 500; }
+.plan-drop-slot-study small { font-size: 13px; }
 .plan-block.plan-block-preview { opacity: 0.8 !important; border-style: dashed; box-shadow: none; }
 .plan-block { touch-action: pan-y; -webkit-touch-callout: none; }
 /* Important, since the blocks' entrance animation leaves opacity set inline. */
 .plan-block.plan-block-faded { opacity: 0.4 !important; }
-.plan-row-swatch { width: 10px; height: 10px; flex-shrink: 0; margin-top: 8px; border-radius: 999px; }
+.plan-row-marker { position: relative; width: 10px; height: 42px; flex-shrink: 0; margin-top: 4px; }
+.plan-row-swatch { display: block; width: 10px; height: 10px; margin-top: 4px; border-radius: 999px; }
+.plan-row-grip { position: absolute; top: 20px; left: -7px; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; color: #747474; opacity: 0; }
+.plan-row .plan-row-grip { cursor: grab; }
+.plan-row-grip:hover { background: rgb(4 51 113 / 9%); color: #043371; }
+.plan-row-grip:focus-visible { opacity: 1; outline: 2px solid #043371; outline-offset: 2px; }
+.plan-row-grip svg { width: 16px; height: 18px; }
+.plan-row:hover .plan-row-grip, .plan-row:focus-within .plan-row-grip, .plan-row-dragging .plan-row-grip, .plan-drag-card .plan-row-grip { opacity: 1; }
+.plan-pop:focus { outline: none; }
+.planner-notice { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; border-radius: 12px; padding: 10px 12px; background: #eef2f9; color: #244b7f; font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.5; }
+.planner-notice > svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; }
+.planner-notice > p { flex: 1; }
+.planner-notice button { flex-shrink: 0; border-radius: 3px; text-decoration: underline; text-underline-offset: 3px; }
+.planner-notice button:focus-visible { outline: 2px solid #043371; outline-offset: 3px; }
+
+
 .plan-row-title { color: #222; font-size: 16px; font-weight: 500; line-height: 1.4; }
 .plan-row-sub { display: flex; flex-wrap: wrap; align-items: center; margin-top: 1px; font-variant-numeric: tabular-nums; }
 .plan-row-section { position: relative; display: inline-flex; align-items: center; margin: -2px 0; border-radius: 6px; color: #043371; font-weight: 500; }
@@ -943,12 +1028,13 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 /* Move and remove inside the card's top-right padding. */
 .plan-row-tools { position: absolute; top: 8px; right: 6px; display: flex; gap: 2px; }
 .plan-row-title { padding-right: 68px; }
-.plan-row-tools .course-panel-close { width: 32px; height: 32px; margin-top: 0; }
+.plan-row-tools .course-panel-close { width: 32px; height: 32px; margin-top: 0; border-radius: 6px; }
+.plan-row-tools .course-panel-close:hover:not(:disabled), .plan-pop-tools .course-panel-close:hover:not(:disabled) { background: rgb(4 51 113 / 9%); color: #043371; }
+.plan-row-tools .course-panel-close:focus-visible, .plan-pop-tools .course-panel-close:focus-visible { color: #043371; outline: 2px solid #043371; outline-offset: 2px; }
 .plan-row-tools svg { width: 17px; height: 17px; }
 .plan-row-tools .course-panel-close:disabled { opacity: 0.35; cursor: default; }
 @media (hover: hover) {
-  .plan-row-tools .course-panel-close { color: #a3a3a0; transition: color 150ms; }
-  .plan-row:hover .plan-row-tools .course-panel-close:not(:disabled), .plan-row-tools .course-panel-close:focus-visible { color: #222; }
+  .plan-row-tools .course-panel-close { color: #747474; transition: background-color 150ms, color 150ms; }
 }
 .plan-row-sub { font-size: 14px; }
 /* The header's details wrap between items rather than running off a narrow panel. */
@@ -961,11 +1047,9 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 
 
 @media (max-width: 520px) {
-  .chat-actions { top: 12px; right: 12px; }
 }
 
-/* A narrow week (phones, smaller laptops, or beside the course list) tightens up: short labels,
-   codes only, and clashing classes stacked in their slot because the columns are too narrow to halve. */
+/* A narrow week tightens the labels; overlapping classes stack in their slot. */
 @container plan-week (max-width: 500px) {
   .plan-week { border-radius: 18px; padding: 10px 8px 8px 2px; }
   .plan-week-days,
@@ -975,10 +1059,8 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
   .plan-week-empty { left: 30px; }
   .plan-week-day { --plan-gap: 2px; }
   .plan-block { padding: 5px 4px 4px 6px; }
-  .plan-block > span { white-space: normal; }
+  .plan-block > span { white-space: nowrap; }
   .plan-block-code { font-size: 11.5px; }
-  .plan-block-title, .plan-block-meta, .plan-block-tall .plan-block-room { display: none; }
-  .plan-block-long .plan-block-title { display: none; }
 }
 
 /* Too narrow to halve a day, clashing classes share their overlapping run top and bottom instead,
@@ -992,7 +1074,7 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
     justify-content: center;
     padding: 0 4px 0 7px;
   }
-  .plan-block-split .plan-block-code { font-size: 11.5px; letter-spacing: -0.01em; text-overflow: clip; white-space: nowrap; }
+  .plan-block-split .plan-block-code { font-size: 11.5px; letter-spacing: -0.01em; white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1002,4 +1084,122 @@ body.plan-dragging, body.plan-dragging * { cursor: grabbing !important; user-sel
 /* Touch devices have no hover gesture, so keep message actions discoverable. */
 @media (hover: none) {
   .message-edit-action:not(:disabled) { opacity: 1; }
+}
+
+.welcome-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(30px, 5.5svh, 52px);
+  padding-block-start: clamp(52px, 13.5svh, 132px);
+}
+.welcome-intro { gap: 12px; }
+.welcome-heading { font-size: clamp(24px, 8.4vw, 40px); }
+.welcome-stage { inline-size: min(100%, clamp(42rem, 60vw, 65rem)); }
+
+@media (min-width: 768px) {
+  .welcome-hero { padding-block-start: clamp(66px, 18svh, 202px); }
+  .welcome-intro { gap: 18px; }
+  .welcome-heading { font-size: clamp(56px, min(6vw, 9.5svh), 96px); }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .welcome-hero {
+    gap: 20px;
+    padding-block-start: clamp(24px, 8svh, 40px);
+  }
+  .welcome-intro { gap: 8px; }
+  .welcome-heading { font-size: clamp(30px, 10svh, 48px); }
+}
+
+/* The welcome screen's optional profile actions. */
+.welcome-corner-profile {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  gap: 7px;
+  border-radius: 999px;
+  background: #043371;
+  padding: 0 16px 0 13px;
+  color: #fff;
+  font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14.5px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgb(4 51 113 / 18%);
+  transition: background-color 150ms;
+}
+.welcome-corner-profile svg { width: 16px; height: 16px; }
+.welcome-corner-profile:hover { background: #0a3f87; }
+.welcome-corner-upload {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 999px;
+  background: #f1f3f6;
+  color: #043371;
+  transition: background-color 150ms;
+}
+.welcome-corner-upload svg { width: 17px; height: 17px; }
+.welcome-corner-upload:hover:not(:disabled) { background: #e6eaf0; }
+.welcome-corner-upload:disabled { cursor: not-allowed; opacity: 0.6; }
+/* A smaller variant for tighter spots, like beside the in-chat profile disclosure's own text. */
+/* Matches the profile disclosure's own `bg-gburg-sand/50` card exactly (same color and alpha, not
+   just a visual approximation), so the button reads as part of the card rather than a cutout. */
+/* Same transition as the "Set up profile" button's own Tailwind `transition-colors` utility. */
+.welcome-corner-upload-sm {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #043371;
+  background: transparent;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.welcome-corner-upload-sm svg { width: 13px; height: 13px; }
+.welcome-corner-upload-sm:hover:not(:disabled) { background: rgb(4 51 113 / 5%); }
+:is(.welcome-corner-profile, .welcome-corner-upload):focus-visible { outline: 2px solid #043371; outline-offset: 2px; }
+
+/* Soft edges on inner scroll areas (lib/scrollFades.ts sets the two sizes): content fades out at
+   an edge only while there's more beyond it, and the fade shrinks to nothing as you reach the end. */
+.scroll-fade {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+}
+/* A card that is itself the scroll area can't mask its own rounded edges, so it gets a white edge
+   that sticks to the top instead, sized the same way. */
+.scroll-fade-overlay { --fade-top: 0px; --fade-bottom: 0px; }
+.scroll-fade-edge {
+  position: sticky;
+  top: -12px;
+  z-index: 5;
+  height: var(--fade-top);
+  margin: -12px -14px calc(12px - var(--fade-top)) -22px;
+  background: linear-gradient(#fff 25%, rgb(255 255 255 / 0%));
+  pointer-events: none;
+}
+/* The course card's actions stay pinned to its bottom, so a long card never hides Add to plan;
+   the fade above them shows there's more to scroll. */
+.plan-pop-actions {
+  position: sticky;
+  bottom: -22px;
+  z-index: 5;
+  margin-top: 8px;
+  margin-bottom: -22px;
+  margin-left: -22px;
+  margin-right: -14px;
+  padding: 14px 22px 22px;
+  background: #fff;
+}
+.plan-pop-actions::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  height: var(--fade-bottom);
+  background: linear-gradient(rgb(255 255 255 / 0%), #fff 75%);
+  pointer-events: none;
 }

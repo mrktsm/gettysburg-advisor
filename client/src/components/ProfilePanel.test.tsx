@@ -67,8 +67,8 @@ describe('ProfilePanel opened right after a chat-created profile', () => {
       expect(screen.queryByText('Loading your profile…')).toBeNull();
     });
 
-    const classYearPill = screen.getByRole('radio', { name: 'Incoming Student' });
-    expect(classYearPill.getAttribute('aria-checked')).toBe('true');
+    const classYearButton = screen.getByRole('button', { name: 'Class year' });
+    expect(classYearButton.textContent).toContain('Incoming Student');
     expect(screen.getByText('Computer Science - BS')).toBeTruthy();
   });
 
@@ -129,10 +129,10 @@ describe('ProfilePanel nudges the conversation forward on close after a real edi
       <ProfilePanel open onClose={() => {}} onProfileSaved={() => {}} onAsk={onAsk} hasConversation />,
     );
     await waitFor(() => expect(screen.queryByText('Loading your profile…')).toBeNull());
-    fireEvent.click(screen.getByRole('radio', { name: 'Sophomore' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Class year' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Sophomore' }));
     await waitFor(() => {
-      const pill = screen.getByRole('radio', { name: 'Sophomore' });
-      expect(pill.getAttribute('aria-checked')).toBe('true');
+      expect(screen.getByRole('button', { name: 'Class year' }).textContent).toContain('Sophomore');
     });
     return { onAsk, rerender };
   }
@@ -147,6 +147,20 @@ describe('ProfilePanel nudges the conversation forward on close after a real edi
     expect(onAsk).toHaveBeenCalledWith(
       '(I just updated my profile in the My Profile panel.)',
       { silent: true },
+    );
+  });
+
+  it('keeps edits when the conversation callback changes and uses the latest callback on close', async () => {
+    const { onAsk, rerender } = await openAndEditClassYear();
+    const latestOnAsk = vi.fn();
+    rerender(<ProfilePanel open onClose={() => {}} onProfileSaved={() => {}} onAsk={latestOnAsk} hasConversation />);
+    expect(screen.queryByText('Loading your profile…')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Class year' }).textContent).toContain('Sophomore');
+
+    rerender(<ProfilePanel open={false} onClose={() => {}} onProfileSaved={() => {}} onAsk={latestOnAsk} hasConversation />);
+    expect(onAsk).not.toHaveBeenCalled();
+    expect(latestOnAsk).toHaveBeenCalledExactlyOnceWith(
+      '(I just updated my profile in the My Profile panel.)', { silent: true },
     );
   });
 

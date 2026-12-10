@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import type { RetentionStatus } from '../session/tabState';
 import type { CourseCardData } from '../types/course';
 import type { PlanEntry, PlanOutcome, Slot } from './plan';
 
@@ -6,8 +7,9 @@ import type { PlanEntry, PlanOutcome, Slot } from './plan';
 export type CoursePanelLayout = 'side' | 'modal' | 'sheet';
 
 export type CoursePanelState = {
+  retentionStatus?: RetentionStatus;
+  retrySave?: () => void;
   openId: string | null;
-  saved: string[];
   plan: PlanEntry[];
   planOpen: boolean;
   /** The term the plan shows: the one last added to, until the student picks another. */
@@ -18,7 +20,8 @@ export type CoursePanelState = {
   /** Opens a course from a list; the panel can step through the rest of that list. `anchor` is what was clicked, which its card opens next to. */
   open: (course: CourseCardData, list: CourseCardData[], anchor?: HTMLElement) => void;
   close: () => void;
-  toggleSave: (course: CourseCardData) => void;
+  /** Adds a course to a slot, moves it there, or removes it if it is already there. */
+  setCourseSlot: (course: CourseCardData, slot: Slot) => void;
   togglePlan: () => void;
   removeFromPlan: (courseId: string) => void;
   chooseSection: (courseId: string, section: string) => void;

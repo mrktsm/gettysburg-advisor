@@ -165,10 +165,10 @@ class ShownOnceTests(CourseListFixture, unittest.TestCase):
         self.assertEqual((summary["shown"], summary["already_shown"]), (["ECON 241"], ["ECON 103"]))
 
     def test_a_course_is_not_offered_again_for_another_semester(self):
-        # The same course has the same id in every semester it runs.
-        shown = {"010-ECON 103"}
-        _, event = self.show(shown, "ECON 103")
-        self.assertIsNone(event)
+        # A prior ID can be the current term-scoped value or the legacy listing ID.
+        for course_id in ("010-ECON 103-Fall 2026", "010-ECON 103"):
+            _, event = self.show({course_id}, "ECON 103")
+            self.assertIsNone(event)
 
     def test_without_a_record_every_list_is_shown_as_before(self):
         result = execute_tool("show_courses", {"term": "fall", "courses": [{"code": "ECON 103", "reason": "Fits.", "eligible": True}]}, db_path=self.db)

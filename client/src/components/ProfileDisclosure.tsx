@@ -1,7 +1,8 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { Upload } from 'lucide-react';
+import { Upload, UserRound } from 'lucide-react';
 import { parseIntakeExport, rememberEmailUsername, submitProfile } from '../session/intake';
 import type { Profile } from '../session/intake';
+import { ActionTooltip } from './ActionTooltip';
 
 /** Same cap as `WelcomeScreen.tsx`'s/`ProfilePanel.tsx`'s own upload
  * pickers — an exported intake file is tiny text, so anything past this
@@ -19,10 +20,15 @@ const MAX_UPLOAD_BYTES = 256 * 1024;
  * doesn't have to open the panel at all just to resume from a file.
  */
 export function ProfileDisclosure({
-  onComplete, onProfileSaved,
+  onComplete, onProfileSaved, message,
 }: {
   onComplete: () => void;
   onProfileSaved: (profile: Profile) => void;
+  /** Overrides the default "general answer" leading text — e.g. the
+   * empty-state card shown before any reply exists has nothing to call
+   * "general," so it supplies its own lead-in instead. `null` omits the
+   * leading text entirely, leaving just the action buttons. */
+  message?: string | null;
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -62,15 +68,10 @@ export function ProfileDisclosure({
   return (
     <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-black/[0.06] bg-gburg-sand/50 px-4 py-3 font-ui text-[14px] leading-snug text-gburg-gray">
       <div className="flex flex-wrap items-center gap-3">
-        <span>This answer is general — you haven’t set up a profile yet, so it isn’t tailored to you.</span>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={onComplete}
-            className="rounded-full border border-gburg-blue px-3 py-1 font-ui text-[13px] font-medium text-gburg-blue transition-colors hover:bg-gburg-blue/5"
-          >
-            Complete your profile
-          </button>
+        {message !== null && (
+          <span>{message ?? 'General answer, not tailored to you.'}</span>
+        )}
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <input
             ref={fileInputRef}
             type="file"
@@ -78,14 +79,22 @@ export function ProfileDisclosure({
             className="sr-only"
             onChange={handleFileChosen}
           />
-          <button
-            type="button"
+          <ActionTooltip
+            label={uploading ? 'Reading file…' : 'Upload profile'}
+            aria-label={uploading ? 'Reading file…' : 'Upload profile'}
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="flex items-center gap-1.5 rounded-full border border-gburg-blue px-3 py-1 font-ui text-[13px] font-medium text-gburg-blue transition-colors hover:bg-gburg-blue/5 disabled:cursor-not-allowed disabled:opacity-60"
+            className="welcome-corner-upload welcome-corner-upload-sm"
           >
-            <Upload aria-hidden="true" className="h-3.5 w-3.5" />
-            {uploading ? 'Reading file…' : 'Upload profile'}
+            <Upload aria-hidden="true" />
+          </ActionTooltip>
+          <button
+            type="button"
+            onClick={onComplete}
+            className="flex items-center gap-1.5 rounded-full border border-gburg-blue px-3 py-1 font-ui text-[13px] font-medium text-gburg-blue transition-colors hover:bg-gburg-blue/5"
+          >
+            <UserRound aria-hidden="true" className="h-3.5 w-3.5" />
+            Set up profile
           </button>
         </div>
       </div>

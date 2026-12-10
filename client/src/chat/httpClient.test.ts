@@ -5,6 +5,7 @@ import type { CourseCardData } from '../types/course';
 import { httpClient } from './httpClient';
 import { setToken } from '../session/tokenStorage';
 import { onSessionExpired } from '../session/sessionEvents';
+import { previewPlan } from './coursePreview';
 
 const question: Message = { id: 'user', role: 'user', content: 'What about this course?' };
 const encoder = new TextEncoder();
@@ -31,6 +32,31 @@ afterEach(() => {
 });
 
 describe('HTTP chat cancellation and history', () => {
+  it('sends the current planner and includes applied edits in tool-only history', async () => {
+    const t = transport();
+    t.source.close();
+    const planner = { revision: 4, entries: previewPlan, open: true, term: 'Fall 2026' };
+    const history: Message[] = [
+      { id: 'before', role: 'user', content: 'Move CS 216' },
+      { id: 'receipt', role: 'assistant', content: '', parts: [{ type: 'plan_update', text: 'CS 216 moved to alternatives.' }] },
+      question,
+    ];
+    await httpClient.stream(history, t.signal.signal, undefined, planner)[Symbol.asyncIterator]().next();
+    const payload = JSON.parse(t.fetch.mock.calls[0][1]?.body as string);
+    expect(payload.planner).toEqual(planner);
+    expect(payload.messages[1].content).toBe('Planner changes: CS 216 moved to alternatives.');
+  });
+
+  it('decodes planner events and rejects malformed updates rather than rendering them as text', async () => {
+    const t = transport();
+    const event = { type: 'planner', baseRevision: 0, message: 'Planner opened.', planner: { revision: 1, entries: [], term: null, open: true } };
+    t.source.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
+    const iterator = t.iterator();
+    expect((await iterator.next()).value).toEqual(event);
+    t.source.enqueue(encoder.encode(JSON.stringify({ ...event, planner: { revision: 2, entries: [{}] } }) + '\n'));
+    await expect(iterator.next()).rejects.toThrow('invalid planner update');
+    expect(t.cancel).toHaveBeenCalledOnce();
+  });
   it('sends no empty assistant history and summarizes course-card-only replies', async () => {
     const t = transport();
     t.source.close();
@@ -427,4 +453,42 @@ describe('HTTP chat already_shown — a hard, server-checked dedup list', () => 
     ]);
     expect(payload.already_shown).toEqual(['ANTH 103']);
   });
+});
+
+it('restored checkpoints recover from 409 using visible history without losing the UI state', async () => {
+  const { loadChat, saveTabState } = await import('../session/tabState');
+  setToken('restored-session');
+  const contextId = '97c5b030-8bd9-4ab9-a357-aa624136464b';
+  saveTabState('chat', 'restored-session', { messages: [
+    { id: 'first', role: 'user', content: 'Original question' },
+    { id: 'reply', role: 'assistant', content: 'Original answer', contextId },
+  ], pending: null });
+  const restored = loadChat('restored-session')!.messages;
+  const request = vi.fn().mockResolvedValueOnce(new Response('', { status: 409 }))
+    .mockResolvedValueOnce(new Response('{"type":"text","text":"Recovered answer"}\n'));
+  vi.stubGlobal('fetch', request);
+  const events = [];
+  for await (const event of httpClient.stream([...restored, { id: 'next', role: 'user', content: 'Follow up' }], new AbortController().signal)) events.push(event);
+  expect(JSON.parse(request.mock.calls[0][1].body).context_id).toBe(contextId);
+  const recovery = JSON.parse(request.mock.calls[1][1].body);
+  expect(recovery.context_id).toBeUndefined();
+  expect(recovery.messages.map((m: { content: string }) => m.content)).toEqual(['Original question', 'Original answer', 'Follow up']);
+  expect(loadChat('restored-session')!.messages).toEqual(restored);
+  expect(events).toEqual([{ type: 'text', text: 'Recovered answer' }]);
+});
+
+it('sends the stable conversation ID when saved history no longer includes the first question', async () => {
+  setToken('stable-id-session');
+  const fetch = vi.fn().mockResolvedValue(new Response('{"type":"text","text":"Continued"}\n'));
+  vi.stubGlobal('fetch', fetch);
+  const messages: Message[] = [
+    { id: 'newer-user', role: 'user', content: 'Recent question' },
+    { id: 'newer-answer', role: 'assistant', content: 'Recent answer', contextId: 'completed-checkpoint' },
+    { id: 'followup', role: 'user', content: 'Next question' },
+  ];
+  for await (const event of httpClient.stream(messages, new AbortController().signal, 'original-first-user')) void event;
+  const payload = JSON.parse(fetch.mock.calls[0][1].body);
+  expect(payload.conversation_id).toBe('original-first-user');
+  expect(payload.context_id).toBe('completed-checkpoint');
+  expect(payload.messages).toEqual([{ role: 'user', content: 'Next question' }]);
 });
