@@ -6,7 +6,7 @@ import type { PlanEntry } from './plan';
 const courses: CourseCardData[] = [
   {
     id: 'cs216', code: 'CS 216', title: 'Data Structures and Algorithms',
-    term: 'Fall 2026', credits: 1, tag: 'Major', curriculum: ['Formal Science', 'Quantitative Reasoning'],
+    term: 'Fall 2026', credits: 1, tag: 'Major', eligible: true, curriculum: ['Formal Science', 'Quantitative Reasoning'],
     summary: 'Core data structures and algorithms, with an emphasis on analysis and implementation.',
     reason: 'The next course in the CS major core, and you’ve completed CS 112.',
     description: 'Explore sets, queues, stacks, linked lists, trees, graphs, and their applications. Learn to choose the right structure and analyze the efficiency of your algorithms.',
@@ -15,7 +15,7 @@ const courses: CourseCardData[] = [
   },
   {
     id: 'econ103', code: 'ECON 103', title: 'Principles of Microeconomics',
-    term: 'Fall 2026', credits: 1, tag: 'Gen ed', curriculum: ['Social Science'],
+    term: 'Fall 2026', credits: 1, tag: 'Gen ed', eligible: true, curriculum: ['Social Science'],
     summary: 'Explore individual choice, markets, and the role of government in the economy.',
     reason: 'No prerequisites listed, and it counts toward your general education requirements.',
     description: 'An introduction to economic systems and analysis, with an emphasis on the U.S. economy. Topics include consumer behavior, production, firms, income distribution, and international trade.',
@@ -24,7 +24,7 @@ const courses: CourseCardData[] = [
   },
   {
     id: 'psych101', code: 'PSYCH 101', title: 'Introduction to Psychology',
-    term: 'Fall 2026', credits: 1, tag: 'Gen ed', curriculum: ['Social Science'],
+    term: 'Fall 2026', credits: 1, tag: 'Gen ed', eligible: true, curriculum: ['Social Science'],
     summary: 'Explore the scientific study of behavior and mental processes.',
     reason: 'A common first course toward the psychology major, though this section is full right now.',
     description: 'Study behavior and mental processes through cognition, learning, development, personality, social behavior, and psychological disorders. Discover how psychologists collect and apply data.',
@@ -33,7 +33,7 @@ const courses: CourseCardData[] = [
   },
   {
     id: 'math211', code: 'MATH 211', title: 'Multivariable Calculus',
-    term: 'Fall 2026', credits: 1, tag: 'Major', curriculum: ['Quantitative Reasoning'],
+    term: 'Fall 2026', credits: 1, tag: 'Major', eligible: true, curriculum: ['Quantitative Reasoning'],
     summary: 'Calculus of functions of several variables, with vectors, partial derivatives, and multiple integrals.',
     reason: 'Required for the CS BS, and you’ve finished Calculus II.',
     description: 'Vectors and the geometry of space, partial derivatives, multiple integrals, and vector calculus, with applications across the sciences.',
@@ -45,7 +45,7 @@ const courses: CourseCardData[] = [
   },
   {
     id: 'es196', code: 'ES 196', title: 'Environmental Science',
-    term: 'Fall 2026', credits: 1, tag: 'Gen ed', curriculum: ['Natural Science'],
+    term: 'Fall 2026', credits: 1, tag: 'Gen ed', eligible: true, curriculum: ['Natural Science'],
     summary: 'How earth systems work and how people change them, with a weekly field lab.',
     reason: 'Covers your lab science requirement, and it fits around your other classes.',
     description: 'An introduction to earth systems, ecology, and human impacts on the environment, with weekly laboratory and field work around Adams County.',
@@ -61,7 +61,7 @@ const courses: CourseCardData[] = [
 const springCourses: CourseCardData[] = [
   {
     id: 'cs221-spring', code: 'CS 221', title: 'Computer Organization and Assembly Language Programming',
-    term: 'Spring 2027', credits: 1, tag: 'Major', curriculum: ['Formal Science', 'Quantitative Reasoning'],
+    term: 'Spring 2027', credits: 1, tag: 'Major', eligible: true, curriculum: ['Formal Science', 'Quantitative Reasoning'],
     summary: 'Programming at the machine level, and how a computer’s parts fit together.',
     reason: 'The next CS major course after CS 216, and it builds on CS 112.',
     description: 'Programming at the machine level, with emphasis on the logical connection of the basic components of the computer and systems programs. Topics include machine and assembly language programming, data representation, hardware organization, systems software, and compilers.',
@@ -70,7 +70,7 @@ const springCourses: CourseCardData[] = [
   },
   {
     id: 'math212-spring', code: 'MATH 212', title: 'Linear Algebra',
-    term: 'Spring 2027', credits: 1, tag: 'Major', curriculum: ['Formal Science', 'Quantitative Reasoning'],
+    term: 'Spring 2027', credits: 1, tag: 'Major', eligible: true, curriculum: ['Formal Science', 'Quantitative Reasoning'],
     summary: 'Systems of linear equations, matrices, vector spaces, and linear transformations.',
     reason: 'Pairs well with CS 221, and it’s the math most later CS courses lean on.',
     description: 'Systems of linear equations, algebra of matrices, determinants, abstract vector spaces, linear transformations, eigenvalues, and quadratic forms.',
@@ -82,7 +82,7 @@ const springCourses: CourseCardData[] = [
   },
   {
     id: 'psych101-spring', code: 'PSYCH 101', title: 'Introduction to Psychology',
-    term: 'Spring 2027', credits: 1, tag: 'Gen ed', curriculum: ['First-Year Data and Society'],
+    term: 'Spring 2027', credits: 1, tag: 'Gen ed', eligible: true, curriculum: ['First-Year Data and Society'],
     summary: 'The scientific study of behavior and mental processes.',
     reason: 'Open seats this time, and it counts toward First-Year Data and Society.',
     description: 'Introduction to the scientific study of behavior and mental processes, including cognition, learning, development, personality, social behavior, and psychological disorders.',
@@ -94,7 +94,7 @@ const springCourses: CourseCardData[] = [
   },
   {
     id: 'cs112-spring', code: 'CS 112', title: 'Computer Science II',
-    term: 'Spring 2027', credits: 1, tag: 'Major', curriculum: ['Formal Science', 'Quantitative Reasoning'],
+    term: 'Spring 2027', credits: 1, tag: 'Major', eligible: true, curriculum: ['Formal Science', 'Quantitative Reasoning'],
     summary: 'Object-oriented design, algorithms, and elementary data structures.',
     reason: 'If you haven’t taken it yet, it’s the step before CS 216 and CS 221.',
     description: 'Second course in the introductory sequence for computer science majors. Special attention is given to object-oriented program design methods, algorithms, and elementary data structures.',
@@ -115,7 +115,7 @@ export const previewPlan: PlanEntry[] = [
   { course: courses[1], section: 'A', slot: 'week' },
   { course: courses[3], section: 'B', slot: 'week' },
   { course: courses[4], section: 'A', slot: 'week' },
-  { course: courses[2], section: 'A', slot: 'alternative' },
+  { course: courses[2], section: 'C', slot: 'alternative' },
   { course: springCourses[0], section: 'A', slot: 'week' },
   { course: springCourses[2], section: 'D', slot: 'week' },
 ];

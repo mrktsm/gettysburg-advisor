@@ -82,6 +82,15 @@
       "note": "Catalog hyphenates \"Biochemistry-Molecular Biology\"; scraped page uses \"Biochemistry and Molecular Biology\" and labels a \"Biochemistry and Molecular Biology Major, BS\" section -- same program."
     },
     {
+      "code": "BUS",
+      "name": "Business - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-business-organizations-and-management.json",
+      "scraped_program_name": "Business, Organizations, and Management",
+      "status": "matched",
+      "note": "Matches the same department page as the existing Business-M minor (BUS-M); the page labels a separate \"Business, Organizations, and Management Major\" section that was missing from programs.json."
+    },
+    {
       "code": "CHEM",
       "name": "Chemistry - BA",
       "type": "major",
@@ -107,6 +116,15 @@
       "scraped_program_name": "Ancient Greek and Roman Studies",
       "status": "matched",
       "note": "Confirmed rename: Gettysburg's Classics department (formerly offering a major in Classical Studies) was renamed the Department of Ancient Greek & Roman Studies, reported by The Gettysburgian in September 2025. Page labels an \"Ancient Greek and Roman Studies Major\" section. Direct lookup, not fuzzy scoring."
+    },
+    {
+      "code": "COMM",
+      "name": "Communication Studies - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-communication-studies.json",
+      "scraped_program_name": "Communication Studies",
+      "status": "matched",
+      "note": null
     },
     {
       "code": "CS",
@@ -179,6 +197,24 @@
       "scraped_program_name": "Environmental Studies",
       "status": "matched",
       "note": "Name fixed from the duplicated-suffix bug \"Environmental Studies- BS - BS\" prior to matching; matches the same Environmental Studies department page as the BA variant (ES)."
+    },
+    {
+      "code": "FIN",
+      "name": "Finance - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-finance.json",
+      "scraped_program_name": "Finance",
+      "status": "matched",
+      "note": null
+    },
+    {
+      "code": "FIN-S",
+      "name": "Finance - BS",
+      "type": "major",
+      "scraped_file": "academics-all-programs-finance.json",
+      "scraped_program_name": "Finance",
+      "status": "matched",
+      "note": "Matches the same Finance department page as the BA variant (FIN); the page's own labels distinguish the two tracks (\"Finance Major, Bachelor of Arts\" vs \"Finance Major, Bachelor of Science\")."
     },
     {
       "code": "FREN",
@@ -325,6 +361,15 @@
       "note": null
     },
     {
+      "code": "PHP",
+      "name": "Public Health Policy - BA",
+      "type": "major",
+      "scraped_file": "academics-all-programs-public-health-policy.json",
+      "scraped_program_name": "Public Health Policy",
+      "status": "matched",
+      "note": "Distinct from Public Policy (PP): its own department page, its own \"Public Health Policy Major\" section."
+    },
+    {
       "code": "PHY",
       "name": "Physics - BA",
       "type": "major",
@@ -368,6 +413,15 @@
       "scraped_program_name": "Psychology",
       "status": "matched",
       "note": null
+    },
+    {
+      "code": "PSYCH-S",
+      "name": "Psychology - BS",
+      "type": "major",
+      "scraped_file": "academics-all-programs-psychology.json",
+      "scraped_program_name": "Psychology",
+      "status": "matched",
+      "note": "Matches the same Psychology department page as the BA variant (PSYCH); the page labels a separate \"Psychology Major, Bachelor of Science\" section, a newer track alongside the existing BA."
     },
     {
       "code": "REL",
@@ -476,6 +530,15 @@
       "scraped_program_name": "Business, Organizations, and Management",
       "status": "matched",
       "note": "Confirmed rename: catalog's \"Business\" is the scraped \"Business, Organizations, and Management\" department. Direct lookup, not fuzzy scoring."
+    },
+    {
+      "code": "COMM-M",
+      "name": "Communication Studies-M",
+      "type": "minor",
+      "scraped_file": "academics-all-programs-communication-studies.json",
+      "scraped_program_name": "Communication Studies",
+      "status": "matched",
+      "note": null
     },
     {
       "code": "CHEM-M",

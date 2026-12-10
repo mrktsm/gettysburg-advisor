@@ -2,6 +2,7 @@
 import logging
 
 from server.llm.provider import stream_reply
+from server.services.planner import PlannerSession
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +33,7 @@ _SEARCH_EXHAUSTED_REPLY = (
 
 
 def stream_chat(messages, *, db_path, profile=None, user_db_path=None, session_token=None,
-                 requirements_db_path=None, already_shown=None, history=None, on_complete=None):
+                 requirements_db_path=None, already_shown=None, history=None, on_complete=None, planner=None):
     """Yield frontend events; keep provider failure details in server logs."""
     delivered = False
     try:
@@ -40,6 +41,8 @@ def stream_chat(messages, *, db_path, profile=None, user_db_path=None, session_t
         options = {}
         if history is not None or on_complete is not None:
             options = {"history": history, "on_complete": on_complete}
+        if planner is not None:
+            options["planner"] = PlannerSession(planner)
         for item in stream_reply(prepared, db_path=db_path, profile=profile,
                                   user_db_path=user_db_path, session_token=session_token,
                                   requirements_db_path=requirements_db_path, already_shown=already_shown,
@@ -49,7 +52,7 @@ def stream_chat(messages, *, db_path, profile=None, user_db_path=None, session_t
                     delivered = True
                     yield {"type": "text", "text": item}
             else:
-                if item.get("type") in ("courses", "plan"):
+                if item.get("type") in ("courses", "course_card", "plan", "plan_removed", "planner"):
                     delivered = True
                 yield item
     except Exception as exc:

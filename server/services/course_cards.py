@@ -106,6 +106,14 @@ def _section(section, labs):
     }
 
 
+def _term_name(term):
+    return " ".join(term["term_name"].replace(",", " ").split())
+
+
+def _card_id(course, term_name):
+    return f"{course['course_id']}-{course['code']}-{term_name}"
+
+
 def _card(match, term_name, pick, curriculum):
     course = match["course"]
     required, restriction = _requirements(match["prerequisites"] or {})
@@ -116,12 +124,18 @@ def _card(match, term_name, pick, curriculum):
     # Open sections first, so the row's schedule and seats describe one a student can get.
     enrollable.sort(key=lambda s: ((s["seats_available"] or 0) <= 0, s["section"]))
     return {
-        "id": f"{course['course_id']}-{course['code']}",
+        "id": _card_id(course, term_name),
         "code": course["code"],
         "title": course["title"],
         "term": term_name,
         "credits": course["credits_min"] if course["credits_min"] is not None else 1,
         **({"tag": pick["tag"]} if pick.get("tag") else {}),
+        # `eligible` is the advisor's own judgment (same as `tag`/`reason`), not a database fact —
+        # defaults true for a plan-context card (`build_plan_additions`), where no add control is
+        # shown and eligibility is moot.
+        "eligible": pick.get("eligible", True),
+        **({"ineligible_reason": pick["ineligible_reason"]}
+           if not pick.get("eligible", True) and pick.get("ineligible_reason") else {}),
         "curriculum": curriculum,
         "summary": _summary(course["description"]),
         "reason": pick["reason"].strip(),
@@ -132,13 +146,19 @@ def _card(match, term_name, pick, curriculum):
     }
 
 
-def build_course_cards(term, picks, *, db_path):
+def build_course_cards(term, picks, *, db_path, require_offered=True):
     """Return cards for [{code, reason, tag?}] in a term, in the order given.
 
-    Codes with no listing, or no sections that term, are reported in `missing`
-    rather than shown, so the advisor can say so. A "Gen ed" tag on a course with
-    no curriculum tag is dropped and reported in `untagged`. Status is ok, no_cards, or
-    term_not_found. Invalid inputs raise ValueError; database errors raise sqlite3.Error.
+    Codes with no listing are always reported in `missing` rather than shown. Whether "no
+    sections that term" is treated the same way depends on `require_offered`: true (the
+    default, for show_courses/add_to_plan, where a card with nothing to schedule makes no
+    sense) reports it in `missing` too; false (show_course_card's own direct-lookup case,
+    FR-46 — a factual question about a named course deserves an answer even when it isn't
+    offered this term) builds the card anyway, with an empty `sections` list that the client
+    already renders as "Sections not yet listed" (the same fallback a card with unscheduled
+    sections already uses). A "Gen ed" tag on a course with no curriculum tag is dropped and
+    reported in `untagged`. Status is ok, no_cards, or term_not_found. Invalid inputs raise
+    ValueError; database errors raise sqlite3.Error.
     """
     if not picks or len(picks) > MAX_CARDS:
         raise ValueError(f"Choose between 1 and {MAX_CARDS} courses")
@@ -150,15 +170,19 @@ def build_course_cards(term, picks, *, db_path):
         if result["status"] == "term_not_found":
             return {"status": "term_not_found", "term": term, "cards": [], "missing": [], "untagged": []}
         # "Fall, 2026" reads as "Fall 2026" on a card.
-        term_name = " ".join(result["term"]["term_name"].replace(",", " ").split())
-        offered = [match for match in result["matches"] if match["sections"]]
+        term_name = _term_name(result["term"])
+        if not result["matches"]:
+            missing.append(result["code"])
+            continue
+        offered = result["matches"] if require_offered is False else [
+            match for match in result["matches"] if match["sections"]]
         if not offered:
             missing.append(result["code"])
         for match in offered:
             course = match["course"]
             # A code can name several listings (MATH 112 and its honors section), and
             # the model may pick the same code twice; each listing gets one card.
-            if any(card["id"] == f"{course['course_id']}-{course['code']}" for card in cards):
+            if any(card["id"] == _card_id(course, term_name) for card in cards):
                 continue
             curriculum = _curriculum(course["course_id"], course["code"], db_path)
             if pick.get("tag") == "Gen ed" and not curriculum:
@@ -189,6 +213,37 @@ def build_plan_additions(term, picks, *, db_path):
     return result
 
 
+def build_plan_removals(term, codes, *, db_path):
+    """Resolve course codes to remove from the client's plan, for the remove_from_plan tool.
+
+    The plan itself lives only in the client (never persisted server-side, AD-1/NFR-3), so this
+    does not touch the plan directly — it resolves each code the same way build_course_cards does
+    (same missing/term_not_found handling), without building full card detail nothing here needs
+    (schedule, sections, description). `codes` is 1 to MAX_CARDS plain course codes. A code
+    matching more than one distinct listing (e.g. MATH 112 regular vs Honors) resolves to every
+    one of them — the client already only removes whichever of those its own plan actually has.
+    """
+    if not codes or len(codes) > MAX_CARDS:
+        raise ValueError(f"Choose between 1 and {MAX_CARDS} courses")
+    removed, missing, seen = [], [], set()
+    for code in codes:
+        result = get_course_details(code, term, db_path=db_path)
+        if result["status"] == "term_not_found":
+            return {"status": "term_not_found", "term": term, "removed": [], "missing": []}
+        offered = [match for match in result["matches"] if match["sections"]]
+        if not offered:
+            missing.append(result["code"])
+            continue
+        for match in offered:
+            course = match["course"]
+            entry_id = _card_id(course, _term_name(result["term"]))
+            if entry_id in seen:
+                continue
+            seen.add(entry_id)
+            removed.append({"id": entry_id, "code": course["code"]})
+    return {"status": "ok" if removed else "no_cards", "term": term, "removed": removed, "missing": missing}
+
+
 def lookup_course_cards(code, term=None, *, db_path):
     """Details opened from prose, including catalog courses without sections.
 
@@ -206,7 +261,7 @@ def lookup_course_cards(code, term=None, *, db_path):
             return {"status": "term_not_found", "cards": []}
         selected = terms[-1]
     result = get_course_details(code, selected["term"], db_path=db_path)
-    name = " ".join(selected["term_name"].replace(",", " ").split())
+    name = _term_name(selected)
     cards = []
     for match in result["matches"]:
         course = match["course"]

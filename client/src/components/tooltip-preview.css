@@ -1,0 +1,28 @@
+.tooltip-comparison { min-height: 100dvh; overflow: auto; background: #f8f8f7; padding: 48px clamp(24px, 5vw, 80px); color: #222; font-family: 'DM Sans', sans-serif; }
+.tooltip-comparison > header { max-width: 720px; margin-bottom: 36px; }
+.tooltip-comparison header > a { color: #043371; font-size: 14px; }
+.tooltip-comparison-eyebrow { margin: 38px 0 10px; color: #747474; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.tooltip-comparison h1 { font-family: 'Libre Baskerville', Georgia, serif; font-size: clamp(28px, 3vw, 40px); letter-spacing: -.04em; margin-bottom: 14px; }
+.tooltip-comparison header > p:last-child { max-width: 620px; color: #747474; font-size: 16px; line-height: 1.6; }
+.tooltip-comparison-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.tooltip-comparison-card { min-width: 0; background: white; border: 1px solid #e8e8e5; border-radius: 24px; padding: 24px; }
+.tooltip-comparison-card h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; }
+.tooltip-comparison-card h2 span { font-size: 11px; border-radius: 999px; background: #e9f0fb; color: #043371; padding: 3px 7px; font-weight: 500; }
+.tooltip-comparison-card > p { margin-top: 8px; color: #747474; font-size: 14px; line-height: 1.5; min-height: 64px; }
+.tooltip-comparison-example { min-height: 220px; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 0 24px; }
+.tooltip-comparison-bubble { position: relative; align-self: flex-end; margin: 0 -8px 20px 0; --tooltip-arrow: calc(100% - 18px); }
+.tooltip-comparison-course { display: flex; align-items: flex-start; gap: 10px; }
+.tooltip-comparison-course h3 { font-size: 14px; line-height: 1.4; font-weight: 500; }
+.tooltip-comparison-course p { font-size: 12px; color: #747474; margin-top: 3px; }
+.tooltip-comparison-course > svg { width: 18px; height: 18px; flex-shrink: 0; margin: 3px 0 0 auto; }
+.tooltip-comparison-dot { width: 8px; height: 8px; flex-shrink: 0; margin-top: 6px; border-radius: 50%; background: #5482be; }
+.tooltip-comparison-try { display: flex; align-items: center; gap: 4px; padding-top: 16px; border-top: 1px solid #ededeb; }
+.tooltip-comparison-try > span { margin-right: auto; font-size: 13px; color: #747474; }
+.tooltip-comparison-try .course-panel-close { margin-top: 0; }
+.tooltip-comparison-link { display: inline-block; margin-top: 18px; font-size: 13px; color: #043371; }
+.tooltip-comparison a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tooltip-comparison a:focus-visible { outline: 2px solid #043371; outline-offset: 4px; border-radius: 4px; }
+.tooltip-comparison footer { margin: 36px auto 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.tooltip-comparison footer > span { font-size: 12px; color: #747474; }
+.tooltip-comparison-status { background: #222; color: white; border-radius: 999px; padding: 10px 16px; font-size: 14px; font-weight: 500; box-shadow: 0 8px 24px -8px rgb(0 0 0 / 30%); }
+@media (max-width: 1000px) { .tooltip-comparison-grid { grid-template-columns: 1fr; max-width: 540px; } .tooltip-comparison-card > p { min-height: auto; } .tooltip-comparison-example { min-height: 160px; } }

@@ -8,13 +8,15 @@ router = APIRouter(prefix="/degree-progress", tags=["degree-progress"])
 
 
 def _status_code(result):
-    """200 on success, including the defensive `no_profile` race (empty
-    `lines`, not an error -- the client never calls this route unless it
-    already knows a profile exists) and, since spec-4-4 (mirrored unchanged
-    by spec-4-5), the `/degree-progress/major`/`/degree-progress/minor`-only
-    terminal state `not_applicable` (undecided) -- not an error, 200 with an
-    empty `programs` list; 410 for a session problem, matching
-    `require_session`'s own convention elsewhere.
+    """200 on success -- `/degree-progress/{program_id}` (in practice, only
+    ever called with "curriculum") no longer has a `no_profile` terminal
+    state at all; a session with no saved profile just gets a checklist
+    with everything "not met", the same `"ok"` shape as any other -- and,
+    since spec-4-4 (mirrored unchanged by spec-4-5), the
+    `/degree-progress/major`/`/degree-progress/minor`-only terminal state
+    `not_applicable` (undecided) -- not an error, 200 with an empty
+    `programs` list; 410 for a session problem, matching `require_session`'s
+    own convention elsewhere.
 
     As of spec-4-7, a declared/intended selection with no authored
     checklist yet (FR-8a) is no longer a top-level status -- it's that

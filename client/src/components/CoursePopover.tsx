@@ -27,8 +27,8 @@ type Props = {
  * A course's details in a card, like a calendar event's. Beside an anchor it goes to the anchor's
  * right where there's room, else its left, narrowing to fit, and otherwise over it, following the
  * anchor as things scroll. Without an anchor it's centered over a light dim, like a small modal,
- * clear of the composer. Either way it stays inside the window. Focus moves to the element marked
- * `data-autofocus`. A press elsewhere or Escape closes it, and Escape closes only the card, not a
+ * clear of the composer. Either way it stays inside the window. Focus moves to the card itself.
+ * A press elsewhere or Escape closes it, and Escape closes only the card, not a
  * panel underneath.
  */
 export function CoursePopover({ anchor, clearBottom = EDGE, labelledBy, onClose, children }: Props) {
@@ -80,7 +80,7 @@ export function CoursePopover({ anchor, clearBottom = EDGE, labelledBy, onClose,
   // Focus moves in once the card is placed; while it's still hidden for measuring, it can't take focus.
   const placed = place !== null;
   useEffect(() => {
-    if (placed) cardRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
+    if (placed) cardRef.current?.focus({ preventScroll: true });
   }, [placed]);
 
   // A press anywhere else closes it; pressing what opened it is left to that control, which toggles.
@@ -112,15 +112,18 @@ export function CoursePopover({ anchor, clearBottom = EDGE, labelledBy, onClose,
     )}
     <motion.div
       ref={cardRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="false"
       aria-labelledby={labelledBy}
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.16, ease: EASE }}
-      className={cn('plan-pop soft-scroll', !anchor && 'plan-pop-centered')}
+      className={cn('plan-pop soft-scroll scroll-fade-overlay', !anchor && 'plan-pop-centered')}
       style={{ left: place?.left ?? 0, top: place?.top ?? 0, width: place?.width, maxHeight: `calc(100dvh - ${EDGE + clearBottom}px)`, visibility: place ? 'visible' : 'hidden' }}
     >
+      {/* Fades the top edge once the card scrolls (lib/scrollFades.ts); the actions row carries the bottom one. */}
+      <div aria-hidden="true" className="scroll-fade-edge" />
       {children}
     </motion.div>
     </>,

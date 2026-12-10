@@ -675,10 +675,15 @@ class GetProgressForSessionTests(DegreeProgressServiceFixture, unittest.TestCase
         result = self.get_progress("no-such-token")
         self.assertEqual(result, {"status": "error", "reason": "session_not_found"})
 
-    def test_live_session_with_no_saved_profile_is_the_defensive_no_profile_case(self):
+    def test_live_session_with_no_saved_profile_still_evaluates_the_curriculum_checklist(self):
+        # The Gettysburg Curriculum applies to every student regardless of profile
+        # completeness -- zero completed courses still produces a real, "not met"
+        # checklist, not a special no-profile case.
         session_store.create_session(self.user_db, "tok-no-profile", _now())
         result = self.get_progress("tok-no-profile")
-        self.assertEqual(result, {"status": "no_profile", "lines": []})
+        self.assertEqual(result["status"], "ok")
+        self.assertTrue(result["lines"])
+        self.assertTrue(all(line["status"] == "not_met" for line in result["lines"]))
 
     def test_saved_profile_returns_ok_with_evaluated_lines_split_by_course_status(self):
         self._create_session_with_courses("tok-ok", [

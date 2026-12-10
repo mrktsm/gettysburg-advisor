@@ -1,0 +1,239 @@
+[
+  {
+    "id": "004930-MATH 103-Spring 2027",
+    "code": "MATH 103",
+    "title": "Mathematical Ideas",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "eligible": true,
+    "curriculum": [
+      "Formal Science",
+      "Quantitative Reasoning"
+    ],
+    "summary": "Introduction to the power and scope of mathematical ideas by investigating several particular topics.",
+    "description": "Introduction to the power and scope of mathematical ideas by investigating several particular topics. Topics vary among sections. Example of topics include basic mathematical modeling, dynamic geometry, puzzles and recreational mathematics, linear programming, game theory, voting power, legislative representation, and cryptology. Course is intended for first year and sophomore students in the arts, humanities, and social sciences who do not plan to take calculus. Students who have received credit for any Mathematics course at Gettysburg College, whether through course completion, transfer credit, or AP credit, may not enroll in Mathematics 103. No prerequisites.",
+    "prerequisites": "None listed in the catalog.",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "Cayce Fylling",
+        "schedule": "Mon / Wed · 1:10–2:25 PM; Fri · 1:10–2:00 PM",
+        "location": "To be announced",
+        "seats": 17,
+        "capacity": 30,
+        "notes": "Reserved seats: FY-5."
+      }
+    ],
+    "reason": "Explore how math can help explain voting and representation."
+  },
+  {
+    "id": "002160-POL 101-Spring 2027",
+    "code": "POL 101",
+    "title": "Introduction to American Government",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "eligible": true,
+    "curriculum": [
+      "Social Science"
+    ],
+    "summary": "Examination of the institutional structure and policy-making process of national government as reflections of assumptions of liberal democracy and the American social and economic systems.",
+    "description": "Examination of the institutional structure and policy-making process of national government as reflections of assumptions of liberal democracy and the American social and economic systems. In addition to the legislative, executive, and judicial branches of government, political parties, interest groups, and elections are considered.",
+    "prerequisites": "No prerequisite information is listed. Confirm requirements with the department.",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "To be announced",
+        "schedule": "Mon / Wed · 1:10–2:25 PM",
+        "location": "To be announced",
+        "seats": 25,
+        "capacity": 30,
+        "notes": "Reserved seats: FY-21; SO-6; JR-2; SR-1."
+      },
+      {
+        "name": "B",
+        "instructor": "To be announced",
+        "schedule": "Tue / Thu · 8:30–9:45 AM",
+        "location": "To be announced",
+        "seats": 28,
+        "capacity": 30,
+        "notes": "Reserved seats: FY-21; SO-6; JR-2; SR-1."
+      }
+    ],
+    "reason": "Start with how elections, political parties, and American government work."
+  },
+  {
+    "id": "002162-POL 103-Spring 2027",
+    "code": "POL 103",
+    "title": "Introduction to International Relations",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "eligible": true,
+    "curriculum": [
+      "Social Science"
+    ],
+    "summary": "Examination of the behavior of states and non-state actors in the international system.",
+    "description": "Examination of the behavior of states and non-state actors in the international system. Topics include systems analysis, nationalism, power, foreign policy, international institutions, interdependence and the world economy, conflict and cooperation, global environmental and ecological issues.",
+    "prerequisites": "No prerequisite information is listed. Confirm requirements with the department.",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "Yasemin Akbaba",
+        "schedule": "Mon / Wed / Fri · 12:00–12:50 PM",
+        "location": "To be announced",
+        "seats": 26,
+        "capacity": 30,
+        "notes": "Reserved seats: FY-21; SO-6; JR-2; SR-1r."
+      },
+      {
+        "name": "B",
+        "instructor": "Yasemin Akbaba",
+        "schedule": "Mon / Wed / Fri · 1:10–2:00 PM",
+        "location": "To be announced",
+        "seats": 28,
+        "capacity": 30,
+        "notes": "Reserved seats: FY-21; SO-6; JR-2; SR-1."
+      }
+    ],
+    "reason": "Explore how countries and other actors interact around the world."
+  },
+  {
+    "id": "002163-POL 104-Spring 2027",
+    "code": "POL 104",
+    "title": "Introduction to Comparative Politics",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "eligible": true,
+    "curriculum": [
+      "First Year Data & Society",
+      "Social Science"
+    ],
+    "summary": "Introduction to structures and processes of political institutions in major types of political systems, including parliamentary systems, countries of the former Soviet Bloc system, and systems in developing countries.",
+    "description": "Introduction to structures and processes of political institutions in major types of political systems, including parliamentary systems, countries of the former Soviet Bloc system, and systems in developing countries.",
+    "prerequisites": "No prerequisite information is listed. Confirm requirements with the department.",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "Douglas Page",
+        "schedule": "Tue / Thu · 8:30–9:45 AM",
+        "location": "To be announced",
+        "seats": 11,
+        "capacity": 20,
+        "notes": "Reserved seats: FY-12; SO-5; JR-2; SR-1 FYDS course."
+      }
+    ],
+    "reason": "Compare political systems in different countries."
+  },
+  {
+    "id": "001935-ENG 101-Spring 2027",
+    "code": "ENG 101",
+    "title": "Introduction to College Writing",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "eligible": true,
+    "curriculum": [
+      "First Year Writing"
+    ],
+    "summary": "Course develops students' ability to express themselves in clear, accurate, and thoughtful English prose.",
+    "reason": "Get comfortable with college-level writing early.",
+    "description": "Course develops students' ability to express themselves in clear, accurate, and thoughtful English prose. Offered regularly. Fulfills first-year writing requirement. Open to first-year students only.",
+    "prerequisites": "No prerequisite information is listed. Confirm requirements with the department.",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "Christopher Fee",
+        "schedule": "Mon / Wed / Fri · 9:00–9:50 AM",
+        "location": "To be announced",
+        "seats": 18,
+        "capacity": 18
+      },
+      {
+        "name": "B",
+        "instructor": "Melissa Forbes",
+        "schedule": "Mon / Wed · 1:10–2:25 PM",
+        "location": "To be announced",
+        "seats": 18,
+        "capacity": 18,
+        "notes": "FY students only, or by permission of Chair."
+      },
+      {
+        "name": "C",
+        "instructor": "Edudzi Sallah",
+        "schedule": "Tue / Thu · 10:00–11:15 AM",
+        "location": "To be announced",
+        "seats": 17,
+        "capacity": 18,
+        "notes": "FY students only, or by permission of Chair."
+      },
+      {
+        "name": "D",
+        "instructor": "Stefanie Sobelle",
+        "schedule": "Tue / Thu · 2:35–3:50 PM",
+        "location": "To be announced",
+        "seats": 18,
+        "capacity": 18
+      }
+    ]
+  },
+  {
+    "id": "005011-ECON 104-Spring 2027",
+    "code": "ECON 104",
+    "title": "Principles of Macroeconomics",
+    "term": "Spring 2027",
+    "credits": 1.0,
+    "eligible": true,
+    "curriculum": [
+      "First Year Data & Society"
+    ],
+    "summary": "Courses provide general understanding of economic systems and economic analysis, with emphasis on the operation of the U.S.",
+    "reason": "See how government policy shapes the economy as a whole.",
+    "description": "Courses provide general understanding of economic systems and economic analysis, with emphasis on the operation of the U.S. economy. Topics include national income accounting, employment, inflation, monetary and fiscal policies, aggregate demand and supply analysis, economic growth, the monetary aspect of international economics, and comparative economic systems.",
+    "prerequisites": "No prerequisite information is listed. Confirm requirements with the department.",
+    "sections": [
+      {
+        "name": "A",
+        "instructor": "Hang Miao",
+        "schedule": "Mon / Wed · 1:10–2:25 PM",
+        "location": "To be announced",
+        "seats": 28,
+        "capacity": 30,
+        "notes": "Enrollment Limit: 25 seats for FY; 10 seats total for SOPH/JR/SR. A lab section is also required. Pick one when registering."
+      },
+      {
+        "name": "B",
+        "instructor": "Xingyi Puckett",
+        "schedule": "Mon / Wed · 2:35–3:50 PM",
+        "location": "To be announced",
+        "seats": 28,
+        "capacity": 30,
+        "notes": "Enrollment Limit: 25 seats for FY; 10 seats total for SOPH/JR/SR. A lab section is also required. Pick one when registering."
+      },
+      {
+        "name": "C",
+        "instructor": "Monica Zazworsky",
+        "schedule": "Tue / Thu · 10:00–11:15 AM",
+        "location": "To be announced",
+        "seats": 26,
+        "capacity": 30,
+        "notes": "Enrollment Limit: 25 seats for FY; 10 seats total for SOPH/JR/SR. A lab section is also required. Pick one when registering."
+      },
+      {
+        "name": "D",
+        "instructor": "Hang Miao",
+        "schedule": "Tue / Thu · 1:10–2:25 PM",
+        "location": "To be announced",
+        "seats": 29,
+        "capacity": 30,
+        "notes": "A lab section is also required. Pick one when registering."
+      },
+      {
+        "name": "E",
+        "instructor": "Monica Zazworsky",
+        "schedule": "Tue / Thu · 2:35–3:50 PM",
+        "location": "To be announced",
+        "seats": 27,
+        "capacity": 30,
+        "notes": "A lab section is also required. Pick one when registering."
+      }
+    ]
+  }
+]

@@ -6,7 +6,7 @@
       "data/programs/program_sources.json",
       "database/requirement_seeds.json"
     ],
-    "null_program_id_codes": "The 6 needs_review codes from program_sources.json (GS, ITAL-LANG, SPAN-LING, EAS-M, EDST-M, WRIT-M) and the 4 ambiguous_programs codes from requirement_seeds.json (ITAL, CLA-M, CWES-M, MEIS-M) that Story 4.2/4.3 already flagged as never authored -- their notes are carried forward verbatim here rather than re-investigated.",
+    "null_program_id_codes": "The 6 needs_review codes from program_sources.json (GS, ITAL-LANG, SPAN-LING, EAS-M, EDST-M, WRIT-M) and the 4 ambiguous_programs codes from requirement_seeds.json (ITAL, CLA-M, CWES-M, MEIS-M) that Story 4.2/4.3 already flagged as never authored -- their notes are carried forward verbatim here rather than re-investigated. Plus BUS, COMM, COMM-M, PHP, and PSYCH-S, added later: each present in the scrape and in programs.json, but never authored in requirement_seeds.json -- a gap in the original authoring pass, not a scrape or naming gap. (FIN/FIN-S were in this same category until Finance's BA/BS requirements were authored and linked to finance-ba/finance-bs.)",
     "researched_at": "2026-11-03"
   },
   "programs": [
@@ -59,6 +59,12 @@
       "note": null
     },
     {
+      "code": "BUS",
+      "program_type": "major",
+      "program_id": null,
+      "note": "Confirmed via the scraped page (academics-all-programs-business-organizations-and-management.json, labeled 'Business, Organizations, and Management Major') that this is a real, distinct major at Gettysburg, but database/requirement_seeds.json has no authored program for it yet -- a gap in the original authoring pass, not a naming mismatch or a missing scrape."
+    },
+    {
       "code": "CHEM",
       "program_type": "major",
       "program_id": "chemistry-ba",
@@ -75,6 +81,12 @@
       "program_type": "major",
       "program_id": "classical-studies-ba",
       "note": null
+    },
+    {
+      "code": "COMM",
+      "program_type": "major",
+      "program_id": null,
+      "note": "Confirmed via the scraped page (academics-all-programs-communication-studies.json, labeled 'Communication Studies Major') that this is a real, distinct major at Gettysburg, but database/requirement_seeds.json has no authored program for it yet -- a gap in the original authoring pass, not a naming mismatch or a missing scrape."
     },
     {
       "code": "CS",
@@ -122,6 +134,18 @@
       "code": "ES-S",
       "program_type": "major",
       "program_id": "environmental-studies-bs",
+      "note": null
+    },
+    {
+      "code": "FIN",
+      "program_type": "major",
+      "program_id": "finance-ba",
+      "note": null
+    },
+    {
+      "code": "FIN-S",
+      "program_type": "major",
+      "program_id": "finance-bs",
       "note": null
     },
     {
@@ -221,6 +245,12 @@
       "note": null
     },
     {
+      "code": "PHP",
+      "program_type": "major",
+      "program_id": null,
+      "note": "Confirmed via the scraped page (academics-all-programs-public-health-policy.json, labeled 'Public Health Policy Major') that this is a real major distinct from Public Policy (PP), but database/requirement_seeds.json has no authored program for it yet -- a gap in the original authoring pass, not a naming mismatch or a missing scrape."
+    },
+    {
       "code": "PHY",
       "program_type": "major",
       "program_id": "physics-ba",
@@ -249,6 +279,12 @@
       "program_type": "major",
       "program_id": "psychology-ba",
       "note": null
+    },
+    {
+      "code": "PSYCH-S",
+      "program_type": "major",
+      "program_id": null,
+      "note": "Confirmed via the scraped page (academics-all-programs-psychology.json, labeled 'Psychology Major, Bachelor of Science') that Psychology now also offers a BS track alongside the existing BA, but database/requirement_seeds.json has no authored program for it yet -- a gap in the original authoring pass, not a naming mismatch or a missing scrape."
     },
     {
       "code": "REL",
@@ -321,6 +357,12 @@
       "program_type": "minor",
       "program_id": "business-minor",
       "note": null
+    },
+    {
+      "code": "COMM-M",
+      "program_type": "minor",
+      "program_id": null,
+      "note": "Confirmed via the scraped page (academics-all-programs-communication-studies.json, labeled 'Communication Studies Minor') that this is a real, distinct minor at Gettysburg, but database/requirement_seeds.json has no authored program for it yet -- a gap in the original authoring pass, not a naming mismatch or a missing scrape."
     },
     {
       "code": "CHEM-M",

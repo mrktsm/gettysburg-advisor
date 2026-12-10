@@ -18,8 +18,13 @@ DOMAINS = {
     },
     "general-curriculum": {
         "passages": ["passages/general-curriculum/checksheet.jsonl",
-                     "passages/general-curriculum/degree-requirements.jsonl"],
+                     "passages/general-curriculum/degree-requirements.jsonl",
+                     "passages/general-curriculum/advising.jsonl"],
         "embeddings": "embeddings/general-curriculum/embeddings.jsonl",
+    },
+    "concepts": {
+        "passages": "passages/concepts/concepts.jsonl",
+        "embeddings": "embeddings/concepts/embeddings.jsonl",
     },
 }
 

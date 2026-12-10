@@ -62,6 +62,11 @@ def write_knowledge(root):
           "metadata": {"document_type": "graduation_requirement"}}],
     )
     write_jsonl(
+        root / "passages/general-curriculum/advising.jsonl",
+        [{"id": "advising:sample", "text": "AP score policy",
+          "metadata": {"document_type": "exam_equivalency"}}],
+    )
+    write_jsonl(
         root / "passages/programs/programs-parents.jsonl",
         [{
             "id": "parent:should-not-index",
@@ -227,7 +232,7 @@ class IndexKnowledgeTests(unittest.TestCase):
             expected = {
                 "programs": PROGRAM_IDS,
                 "courses": ["course:cs-216"],
-                "general-curriculum": ["curriculum:checksheet:1", "curriculum:degree:1"],
+                "general-curriculum": ["curriculum:checksheet:1", "curriculum:degree:1", "advising:sample"],
             }
             for domain, ids in expected.items():
                 with self.subTest(domain=domain):

@@ -1,4 +1,6 @@
 import { API_URL } from '../config';
+import { classDemoFetch } from '../chat/classDemo';
+import { isClassDemo } from '../chat/preview';
 import { ensureSession } from '../session/session';
 import { clearSession, getToken } from '../session/tokenStorage';
 import { notifySessionExpired } from '../session/sessionEvents';
@@ -37,6 +39,7 @@ import { notifySessionExpired } from '../session/sessionEvents';
  * notice.
  */
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  if (isClassDemo) return classDemoFetch(path, init);
   try {
     await ensureSession();
   } catch {

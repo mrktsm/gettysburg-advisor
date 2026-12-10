@@ -33,7 +33,7 @@ The prerequisite path, how each option fits your plan, and whether there are sea
   return 'I can help with degree requirements, prerequisites, course recommendations, semester planning, and building a possible schedule or planning cart. Tell me what you’re trying to decide, and I’ll help you compare the next steps.';
 }
 
-const wait = (ms: number, signal: AbortSignal) =>
+export const wait = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
     signal.throwIfAborted();
     const onAbort = () => {

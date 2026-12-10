@@ -27,6 +27,49 @@ npm run dev                   # /api is proxied to http://localhost:8000
 | `npm run typecheck` | TypeScript only |
 | `npm test` | Chat cancellation, history serialization, and stream-cleanup regression tests |
 
+For the planner drop-area experiment, open `http://localhost:3000/planner-drop-zones`.
+It uses the sample plan and adds permanent dashed drop areas to Your week and
+Alternatives. Drag a planned course into either area to try it; labels stay fixed
+throughout the drag. The original preview is at `/?preview=plan`.
+
+The advisor shares the same in-memory planner as the manual controls. It can read
+the plan, add/remove courses, move courses between the week and alternatives,
+choose a listed section, switch terms, and open/close the planner or course details.
+Each applied change appears as a confirmation in the chat. Changes made manually
+while a reply is running take priority; retry a conflicting request to use the new plan.
+To test with the real advisor and the sample plan, run the backend and open
+`http://localhost:3000/planner-drop-zones?ai=live`. Without `ai=live`, design
+previews still use canned replies. The normal chat uses the configured backend.
+
+### Classroom demo
+
+With the backend and client running, open either:
+
+- `http://localhost:3000/demo/planner` — original planner, no drop boxes.
+- `http://localhost:3000/demo/planner/drop-zones` — the same demo with drop boxes.
+
+Both open the planner immediately with a fictional student's existing conversation,
+four Spring 2027 courses, and PHIL 101 as an alternative. Course facts come from
+a snapshot of the local catalog. CS 221 and PSYCH 101 section D deliberately
+overlap; changing psychology to section A fixes the conflict.
+
+These routes use the normal interface, with no extra demo controls. Refreshing
+restores the starting plan and conversation.
+Follow-up questions use the real configured AI; these routes skip intake and do
+not require an `ai=live` query parameter.
+
+A short presentation sequence:
+
+1. Open the original demo and show the preloaded conversation and calendar.
+2. Ask “What is in my Spring 2027 plan, and do any classes overlap?”
+3. Ask “Fix the Spring 2027 overlap between CS 221 and PSYCH 101 by changing only the psychology section.”
+4. Ask “Move ECON 103 in Spring 2027 from my week to alternatives.”
+5. Ask “Move PHIL 101 in Spring 2027 from alternatives into my week.”
+6. Open the other route to compare layouts, or refresh to restore the starting state.
+
+For one request that changes the schedule and swaps a backup into the week, ask:
+“Fix the overlap without dropping either class, then swap ECON 103 with my PHIL 101 backup.”
+
 Stop cancels the current browser request, removes an empty reply, and preserves
 partial text or course cards for display. The stopped question and partial reply
 are excluded from later model requests and summaries, so a new question does not
@@ -181,3 +224,5 @@ and applied-event markers stay together. A separate notice warns when recent
 plan changes cannot be saved, with a retry action. Storage warnings clear after
 a successful save; a shortened-history notice remains when older turns are
 missing from the restored conversation.
+
+Chat shows planner tool activity in a collapsible accordion. A change is confirmed after the browser applies it.

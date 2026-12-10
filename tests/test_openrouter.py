@@ -68,7 +68,7 @@ def test_fragmented_parallel_tools_preserve_signatures(monkeypatch):
     assert [m["tool_call_id"] for m in requests[1]["messages"][3:]] == ["term-call", "course-call"]
     for request in requests:
         assert request["model"] == "test/model"
-        assert len(request["tools"]) == 8
+        assert len(request["tools"]) == 11
         assert request["messages"][0]["role"] == "system"
 
 
@@ -295,3 +295,24 @@ def test_auto_router_does_not_replay_signatures_between_selected_models(monkeypa
     assert followup[0]["model"] == "openrouter/auto"
     assert "auto-signature" not in json.dumps(followup)
     assert "_openrouter_actual_model" not in json.dumps(followup)
+
+
+@pytest.mark.parametrize("planner", [None, {}])
+def test_fallback_preserves_request_scoped_tools_and_planner_context(monkeypatch, planner):
+    monkeypatch.setenv("OPENROUTER_FALLBACK_MODELS", "backup/model")
+    name = "get_plan" if planner is not None else "lookup_term"
+    call = sse({"tool_calls": [tool(0, name, "{}", "call")]})
+    with patch.object(openrouter_client, "execute_tool", return_value={"status": "ok"}) as execute:
+        _, requests = run_stream(monkeypatch, [
+            (404, "retired"), (200, call), (200, sse({"content": "Done"})),
+        ], planner=planner)
+    expected = openrouter_client.tool_declarations(planner_enabled=planner is not None)
+    assert len(requests) == 3
+    for request in requests:
+        assert [t["function"]["name"] for t in request["tools"]] == [d["name"] for d in expected]
+        assert [t["function"]["parameters"] for t in request["tools"]] == [d["parameters_json_schema"] for d in expected]
+    execute.assert_called_once()
+    if planner is not None:
+        assert execute.call_args.kwargs["planner"] is planner
+    else:
+        assert "planner" not in execute.call_args.kwargs

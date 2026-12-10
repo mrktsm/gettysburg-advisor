@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { previewPlan } from './coursePreview';
-import { addCoursesToPlan, byTermDate, describeAddition, moveToSlot, outcomeOf, slotForNew, WEEK_SIZE, weekOf, type PlanEntry } from './plan';
+import { addCoursesToPlan, byTermDate, describeAddition, moveToSlot, outcomeOf, WEEK_SIZE, weekOf, type PlanEntry } from './plan';
 
 // Five sample Fall 2026 courses: four on the week, one alternative.
 const [cs216, econ103, math211, es196, psych101] = previewPlan.filter((entry) => entry.course.term === 'Fall 2026').map((entry) => entry.course);
@@ -8,17 +8,13 @@ const fall = cs216.term;
 const entry = (course: PlanEntry['course'], slot: PlanEntry['slot']): PlanEntry => ({ course, section: 'A', slot });
 
 describe('the week and its alternatives', () => {
-  it('fills the week first, then adds alternatives', () => {
-    const plan = [entry(cs216, 'week'), entry(econ103, 'week'), entry(math211, 'week')];
-    expect(slotForNew(plan, fall)).toBe('week');
-    expect(slotForNew([...plan, entry(es196, 'week')], fall)).toBe('alternative');
+  it('treats four courses as a usual load, not a limit', () => {
     expect(WEEK_SIZE).toBe(4);
   });
 
   it('counts each term on its own', () => {
     const spring = { ...psych101, id: 'psych101-spring', term: 'Spring 2027' };
     const plan = [cs216, econ103, math211, es196].map((course) => entry(course, 'week'));
-    expect(slotForNew(plan, spring.term)).toBe('week');
     expect(weekOf([...plan, entry(spring, 'week')], fall)).toHaveLength(4);
   });
 
@@ -37,7 +33,6 @@ describe('the week and its alternatives', () => {
   it('adds an alternative to the week even past a usual load', () => {
     const full = [cs216, econ103, math211, es196].map((course) => entry(course, 'week'));
     const plan = [...full, entry(psych101, 'alternative')];
-    expect(slotForNew(full, fall)).toBe('alternative');
     expect(weekOf(moveToSlot(plan, psych101.id, 'week'), fall).map((item) => item.course.id)).toEqual([cs216, econ103, math211, es196, psych101].map((course) => course.id));
   });
 
@@ -67,10 +62,10 @@ describe('adding courses the student asked for', () => {
     expect(codes(addCoursesToPlan([], [cs216, econ103, math211]).plan)).toEqual(['CS 216:week', 'ECON 103:week', 'MATH 211:week']);
   });
 
-  it('fills the week first, then makes the rest alternatives', () => {
+  it('puts every added course on the week, even past a usual load', () => {
     const { plan, added } = addCoursesToPlan([], [cs216, econ103, math211, es196, psych101]);
-    expect(weekOf(plan, fall)).toHaveLength(WEEK_SIZE);
-    expect(added.map((item) => item.slot)).toEqual(['week', 'week', 'week', 'week', 'alternative']);
+    expect(weekOf(plan, fall)).toHaveLength(WEEK_SIZE + 1);
+    expect(added.map((item) => item.slot)).toEqual(['week', 'week', 'week', 'week', 'week']);
   });
 
   it('counts each term on its own', () => {
@@ -119,7 +114,7 @@ describe('adding courses the student asked for', () => {
     expect(describeAddition(addCoursesToPlan([], [cs216, econ103]))).toBe('CS 216 and ECON 103 added to your plan.');
     expect(describeAddition(addCoursesToPlan([], [cs216, econ103, math211]))).toBe('CS 216, ECON 103 and MATH 211 added to your plan.');
     const full = addCoursesToPlan([], [cs216, econ103, math211, es196]).plan;
-    expect(describeAddition(addCoursesToPlan(full, [psych101]))).toBe('PSYCH 101 added as an alternative. Your week is full.');
+    expect(describeAddition(addCoursesToPlan(full, [psych101]))).toBe('PSYCH 101 added to your plan.');
     expect(describeAddition(addCoursesToPlan(full, [cs216]))).toBe('CS 216 was already in your plan.');
     const onlyD = { ...springPsych, sections: springPsych.sections.filter((section) => section.name === 'D') };
     expect(describeAddition(addCoursesToPlan([], [spring221, onlyD]))).toBe('CS 221 and PSYCH 101 added to your plan. PSYCH 101 overlaps CS 221.');

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ClipboardEvent } from 'react';
 import type { CourseRef } from './types/course';
 import { AnimatePresence } from 'framer-motion';
 import { activityLabel } from './chat/activity';
@@ -12,19 +12,22 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import { PlanPdfButton } from './components/PlanPdfButton';
 import { PrivacyGate } from './components/PrivacyNotice';
 import { mockClient } from './chat/mockClient';
-import { coursePreviewMessages } from './chat/coursePreview';
+import { coursePreviewMessages, previewPlan } from './chat/coursePreview';
+import { isClassDemo, isReadyClassDemo, isCoursePreview, isPlanPreview, isPlannerDemo, isDropAreaPreview, usePreviewMock } from './chat/preview';
+import { createPlannerDemo } from './chat/plannerDemo';
+import { classDemoClient, classDemoProfile, createClassDemo, nextClassDemoPrompt } from './chat/classDemo';
+import { usePlanner } from './chat/usePlanner';
 import { SKIP_INTAKE, USING_MOCK_BACKEND } from './config';
 import { ensureSession } from './session/session';
 import { onSessionChanged, onSessionExpired } from './session/sessionEvents';
-import { fetchProfile } from './session/intake';
+import { fetchProfile, isProfileComplete } from './session/intake';
 import type { Profile, ProfileSeed } from './session/intake';
 import { getToken } from './session/tokenStorage';
-import { loadChat } from './session/tabState';
+import { loadChat, loadPlan } from './session/tabState';
+import { TooltipPreview } from './components/TooltipPreview';
 
-/** `?preview=courses` (or `plan`, with a sample plan open) opens a canned conversation with a course list, for working on its design. */
-const isCoursePreview = ['courses', 'plan'].includes(new URLSearchParams(window.location.search).get('preview') ?? '');
 // Neither a real backend to open a session against, so the privacy-notice gate is skipped.
-const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview;
+const privacyGateEnabled = !USING_MOCK_BACKEND && !isCoursePreview && !isClassDemo;
 
 /** Welcome → Intake → Conversation, replacing the old two-state toggle. */
 type Screen = 'welcome' | 'intake' | 'conversation';
@@ -37,19 +40,32 @@ type Screen = 'welcome' | 'intake' | 'conversation';
 type RightPanel = 'profile' | 'curriculum' | 'major' | 'minor' | null;
 
 export default function App() {
+  return new URLSearchParams(window.location.search).get('preview') === 'tooltips' ? <TooltipPreview /> : <CourseAdvisorApp />;
+}
+
+function CourseAdvisorApp() {
+  const [demoSeed] = useState(() => {
+    if (isClassDemo) return createClassDemo(isReadyClassDemo);
+    return isPlannerDemo ? createPlannerDemo() : null;
+  });
   const [input, setInput] = useState('');
   // A course from the list attached to the next message (the chip in the composer).
   const [attachment, setAttachment] = useState<CourseRef | null>(null);
   const [composerFocus, setComposerFocus] = useState(0);
   // A preview opens on its canned conversation, past the welcome screen.
-  const [screen, setScreen] = useState<Screen>(() => isCoursePreview || (privacyGateEnabled && loadChat(getToken())?.messages.length) ? 'conversation' : 'welcome');
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [screen, setScreen] = useState<Screen>(() => isReadyClassDemo || isCoursePreview || (privacyGateEnabled && loadChat(getToken())?.messages.length) ? 'conversation' : 'welcome');
+  const [profile, setProfile] = useState<Profile | null>(isClassDemo ? classDemoProfile : null);
   // A client-side-parsed emailed-export file (spec-1-7), picked on the
   // Welcome screen — takes precedence over `profile` when `IntakeBoard`
   // opens, since choosing a file is a deliberate "resume from this instead"
   // action. Not persisted anywhere beyond that one open (no localStorage,
   // no draft).
   const [uploadSeed, setUploadSeed] = useState<ProfileSeed | null>(null);
+  // Mirrors whatever's currently typed into the Intake Board, so a trip away from it (the
+  // browser's back button returning to the Welcome screen, see the popstate handler below) and
+  // back doesn't lose it to a remount — `IntakeBoard` itself only seeds its fields from
+  // `initialProfile` once, on mount. Cleared once the profile actually saves.
+  const [draftProfile, setDraftProfile] = useState<ProfileSeed | null>(null);
   // Which right-edge panel ("My Profile" or "Gettysburg Curriculum") is
   // open, if any — mutually exclusive by construction (spec-3-2 amendment,
   // reversing the original "both can be open at once"). Lives here, not
@@ -59,6 +75,13 @@ export default function App() {
   // the whole session; state living lower down would reset on every
   // remount and could re-auto-open a panel the student deliberately closed.
   const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>(null);
+  // True only when the My Profile panel was opened via the "Complete your
+  // profile" nudge (the empty-state disclosure or a turn's inline CTA) —
+  // never via the persistent "My Profile" trigger pill. Lets `ProfilePanel`
+  // show the same "needs a major/course" validation `IntakeBoard` shows,
+  // without nagging a student who opened their own already-fine profile
+  // just to look at it.
+  const [profileCompletionPrompted, setProfileCompletionPrompted] = useState(false);
   // Derived, not stored separately — `activeRightPanel` is the single
   // source of truth for which (if either) panel is open.
   const profilePanelOpen = activeRightPanel === 'profile';
@@ -69,11 +92,25 @@ export default function App() {
   // handleSubmit's intake-skip check must not run before this, or a
   // submission landing mid-fetch could be misrouted.
   const [profileLoaded, setProfileLoaded] = useState(false);
+  const [restoredPlan] = useState(() => privacyGateEnabled ? loadPlan(getToken()) : null);
+  const planner = usePlanner(
+    demoSeed?.entries ?? restoredPlan?.entries ?? (isPlanPreview ? previewPlan : []),
+    isPlanPreview || (isReadyClassDemo && window.matchMedia('(min-width: 1024px)').matches),
+    demoSeed?.term ?? restoredPlan?.term ?? (isPlanPreview ? 'Fall 2026' : null),
+  );
+  const resetPlanner = planner.reset;
   const { messages, status, tool, error, send, stop, retry, edit, reset, retentionStatus, retrySave } = useChat(
-    isCoursePreview ? mockClient : chatClient,
-    isCoursePreview ? coursePreviewMessages : undefined,
+    isClassDemo ? classDemoClient : usePreviewMock ? mockClient : chatClient,
+    demoSeed?.messages ?? (isCoursePreview ? coursePreviewMessages : undefined),
     setProfile,
     privacyGateEnabled,
+    {
+      getPlanner: planner.getSnapshot,
+      onPlanner: (event) => {
+        planner.apply(event);
+        if (event.planner.open) setActiveRightPanel(null);
+      },
+    },
   );
 
 
@@ -118,6 +155,7 @@ export default function App() {
     if (!privacyGateEnabled) return;
     const clear = () => {
       reset();
+      resetPlanner();
       setInput('');
       setAttachment(null);
       setProfile(null);
@@ -128,11 +166,25 @@ export default function App() {
       // its trigger.
       setActiveRightPanel(null);
       setUploadSeed(null);
+      setDraftProfile(null);
     };
     const unsubscribe = onSessionExpired(clear);
     const unchanged = onSessionChanged(clear);
     return () => { unsubscribe(); unchanged(); };
-  }, [reset]);
+  }, [reset, resetPlanner]);
+
+  // The Intake Board has no URL of its own, so the browser's back button would otherwise just
+  // leave the app (or land on whatever page preceded it). Pushing a history entry the moment it
+  // opens gives back a real, expected action: return to the Welcome screen, same as the board's
+  // own "back" button would for a student who never had a conversation going.
+  useEffect(() => {
+    if (screen === 'intake') window.history.pushState({ appScreen: 'intake' }, '');
+  }, [screen]);
+  useEffect(() => {
+    const onPopState = () => setScreen((current) => (current === 'intake' ? 'welcome' : current));
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Typed or clicked-suggestion, with a profile or without one: every
   // submission goes straight to the conversation. Intake is reached only
@@ -164,6 +216,7 @@ export default function App() {
   const handleProfileSaved = (saved: Profile) => {
     setProfile(saved);
     setUploadSeed(null);
+    setDraftProfile(null);
     setScreen('conversation');
   };
 
@@ -183,6 +236,17 @@ export default function App() {
   // (spec-4-5).
   const handleMinorFirstLoadResolved = () => {};
 
+  const handleDemoPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    if (status === 'streaming') {
+      event.preventDefault();
+      return;
+    }
+    const prompt = nextClassDemoPrompt(turns, attachment);
+    if (!prompt) return;
+    event.preventDefault();
+    setInput(prompt);
+  };
+
   const renderComposer = (variant: 'hero' | 'docked', suggestion?: string) => (
     <Composer
       value={input}
@@ -194,6 +258,7 @@ export default function App() {
       onRemoveAttachment={() => setAttachment(null)}
       focusKey={composerFocus}
       onChange={setInput}
+      onPaste={isClassDemo ? handleDemoPaste : undefined}
       onSubmit={handleSubmit}
       onStop={stop}
     />
@@ -206,6 +271,8 @@ export default function App() {
           <AnimatePresence initial={false} mode="popLayout">
             {screen === 'conversation' ? (
               <Conversation
+                planner={planner}
+                showDropAreas={isDropAreaPreview}
                 key="conversation"
                 retentionStatus={retentionStatus}
                 onRetrySave={retrySave}
@@ -215,7 +282,7 @@ export default function App() {
                 activity={activity}
                 error={error}
                 onRetry={retry}
-                onAsk={send}
+                onAsk={(text, options) => send(text, undefined, options)}
                 onEdit={edit}
                 isStreaming={status === 'streaming'}
                 onAttach={setAttachment}
@@ -224,15 +291,25 @@ export default function App() {
                 actions={<PlanPdfButton studentName={profile?.name ?? null} hasProfile={profile !== null} />}
                 studentName={profile?.name ?? null}
                 hasProfile={profile !== null}
-                profileIncomplete={!SKIP_INTAKE && profileLoaded && profile === null}
-                onCompleteProfile={() => setActiveRightPanel('profile')}
+                profileIncomplete={!isPlannerDemo && !SKIP_INTAKE && profileLoaded && !isProfileComplete(profile)}
+                onCompleteProfile={() => {
+                  setProfileCompletionPrompted(true);
+                  setActiveRightPanel('profile');
+                }}
+                profileCompletionPrompted={profileCompletionPrompted}
                 profileName={profile?.name ?? null}
                 profilePanelOpen={profilePanelOpen}
                 // Toggles: clicking the trigger while its own panel is already
                 // open closes it, same as the close button would — clicking
                 // it while the *other* panel is open switches to this one
-                // (closing that one by construction, same as before).
-                onOpenProfilePanel={() => setActiveRightPanel((current) => (current === 'profile' ? null : 'profile'))}
+                // (closing that one by construction, same as before). Always
+                // the plain "My Profile" entry point, never the completion
+                // nudge, so it never shows that panel's "needs a major/course"
+                // validation.
+                onOpenProfilePanel={() => {
+                  setProfileCompletionPrompted(false);
+                  setActiveRightPanel((current) => (current === 'profile' ? null : 'profile'));
+                }}
                 onCloseProfilePanel={() => setActiveRightPanel((current) => (current === 'profile' ? null : current))}
                 onProfileSaved={setProfile}
                 profile={profile}
@@ -253,9 +330,10 @@ export default function App() {
             ) : screen === 'intake' ? (
               <IntakeBoard
                 key="intake"
-                initialProfile={uploadSeed ?? profile}
+                initialProfile={draftProfile ?? uploadSeed ?? profile}
+                onDraftChange={setDraftProfile}
                 onSaved={handleProfileSaved}
-                onBack={hasConversation ? () => setScreen('conversation') : undefined}
+                onBack={() => setScreen(hasConversation ? 'conversation' : 'welcome')}
               />
             ) : (
               <WelcomeScreen

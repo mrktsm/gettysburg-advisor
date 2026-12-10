@@ -11,20 +11,12 @@ import httpx
 from server.config import openrouter_models
 from server.llm.budget import BUDGET_SPENT, ToolBudget
 from server.llm.prompt import MAX_TOOL_CALLS, system_instruction
-from server.llm.tools import TOOL_DECLARATIONS, execute_tool, split_display
+from server.llm.tools import execute_tool, split_display, tool_declarations
 
 CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 logger = logging.getLogger(__name__)
 MODEL_METADATA = "_openrouter_model"
 ACTUAL_MODEL_METADATA = "_openrouter_actual_model"
-TOOLS = [
-    {"type": "function", "function": {
-        "name": declaration["name"],
-        "description": declaration["description"],
-        "parameters": declaration["parameters_json_schema"],
-    }}
-    for declaration in TOOL_DECLARATIONS
-]
 
 
 class ToolFunction(TypedDict):
@@ -87,7 +79,7 @@ class _ModelRouter:
     def model(self):
         return self.models[self.index]
 
-    def lines(self, client, history):
+    def lines(self, client, history, *, tools):
         while True:
             started = False
             self.actual_model = None
@@ -97,7 +89,7 @@ class _ModelRouter:
                 }, json={
                     "model": self.model,
                     "messages": _messages_for_model(history, self.model, self.models[0]),
-                    "tools": TOOLS,
+                    "tools": tools,
                     "provider": {"require_parameters": True},
                     "stream": True,
                 }) as response:
@@ -136,16 +128,26 @@ def stream_reply(
     profile=None, user_db_path=None, session_token=None, requirements_db_path=None, already_shown=None,
     history: list[dict[str, Any]] | None = None,
     on_complete: Callable[[list[dict[str, Any]]], None] | None = None,
+    planner=None,
 ):
     """Yield text, tool activity, and course cards, retaining signatures in tool round trips."""
     provider_history: list[dict[str, Any]] = [
-        {"role": "system", "content": system_instruction(db_path, profile=profile, requirements_db_path=requirements_db_path)},
+        {"role": "system", "content": system_instruction(db_path, profile=profile, requirements_db_path=requirements_db_path, planner_enabled=planner is not None)},
         *deepcopy(history or []),
     ]
     start = len(provider_history)
     provider_history.extend([
         {"role": message.role, "content": message.content} for message in messages
     ])
+    planner_context = {"planner": planner} if planner is not None else {}
+    tools = [
+        {"type": "function", "function": {
+            "name": declaration["name"],
+            "description": declaration["description"],
+            "parameters": declaration["parameters_json_schema"],
+        }}
+        for declaration in tool_declarations(planner_enabled=planner is not None)
+    ]
     budget = ToolBudget(MAX_TOOL_CALLS)
     # Seeded with every course the client already showed earlier in the
     # conversation (not just this reply) — split_display's own dedup then
@@ -162,7 +164,7 @@ def stream_reply(
             reasoning_details: list[dict[str, Any]] = []
             calls: dict[int, ToolCall] = {}
             completed = False
-            for line in router.lines(client, provider_history):
+            for line in router.lines(client, provider_history, tools=tools):
                 # OpenRouter sends JSON data lines and SSE keepalive comments.
                 if not line.startswith("data:"):
                     continue
@@ -234,6 +236,7 @@ def stream_reply(
                     result, display = split_display(function["name"], execute_tool(
                         function["name"], arguments, db_path=db_path,
                         user_db_path=user_db_path, session_token=session_token,
+                        **planner_context,
                     ), shown_ids)
                     if display:
                         delivered = True

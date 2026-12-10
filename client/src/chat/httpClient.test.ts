@@ -5,6 +5,7 @@ import type { CourseCardData } from '../types/course';
 import { httpClient } from './httpClient';
 import { setToken } from '../session/tokenStorage';
 import { onSessionExpired } from '../session/sessionEvents';
+import { previewPlan } from './coursePreview';
 
 const question: Message = { id: 'user', role: 'user', content: 'What about this course?' };
 const encoder = new TextEncoder();
@@ -31,12 +32,37 @@ afterEach(() => {
 });
 
 describe('HTTP chat cancellation and history', () => {
+  it('sends the current planner and includes applied edits in tool-only history', async () => {
+    const t = transport();
+    t.source.close();
+    const planner = { revision: 4, entries: previewPlan, open: true, term: 'Fall 2026' };
+    const history: Message[] = [
+      { id: 'before', role: 'user', content: 'Move CS 216' },
+      { id: 'receipt', role: 'assistant', content: '', parts: [{ type: 'plan_update', text: 'CS 216 moved to alternatives.' }] },
+      question,
+    ];
+    await httpClient.stream(history, t.signal.signal, undefined, planner)[Symbol.asyncIterator]().next();
+    const payload = JSON.parse(t.fetch.mock.calls[0][1]?.body as string);
+    expect(payload.planner).toEqual(planner);
+    expect(payload.messages[1].content).toBe('Planner changes: CS 216 moved to alternatives.');
+  });
+
+  it('decodes planner events and rejects malformed updates rather than rendering them as text', async () => {
+    const t = transport();
+    const event = { type: 'planner', baseRevision: 0, message: 'Planner opened.', planner: { revision: 1, entries: [], term: null, open: true } };
+    t.source.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
+    const iterator = t.iterator();
+    expect((await iterator.next()).value).toEqual(event);
+    t.source.enqueue(encoder.encode(JSON.stringify({ ...event, planner: { revision: 2, entries: [{}] } }) + '\n'));
+    await expect(iterator.next()).rejects.toThrow('invalid planner update');
+    expect(t.cancel).toHaveBeenCalledOnce();
+  });
   it('sends no empty assistant history and summarizes course-card-only replies', async () => {
     const t = transport();
     t.source.close();
     const course: CourseCardData = {
       id: 'cs216', code: 'CS 216', title: 'Data Structures', term: 'Fall 2026', credits: 1,
-      summary: '', description: '', prerequisites: '', sections: [],
+      summary: '', description: '', prerequisites: '', sections: [], eligible: true,
     };
     const about = { code: 'CS 216', title: 'Data Structures', term: 'Fall 2026' };
     const iterator = t.iterator([
@@ -220,7 +246,7 @@ describe('HTTP chat cancellation and history', () => {
 describe('HTTP chat plan events', () => {
   const course: CourseCardData = {
     id: 'cs216', code: 'CS 216', title: 'Data Structures', term: 'Fall 2026', credits: 1,
-    summary: '', description: '', prerequisites: '', sections: [],
+    summary: '', description: '', prerequisites: '', sections: [], eligible: true,
   };
 
   async function events(lines: string[]) {
@@ -280,9 +306,46 @@ describe('HTTP chat profile events', () => {
   });
 });
 
+describe('HTTP chat course_card and plan_removed events (FR-46/49)', () => {
+  const singleCourse: CourseCardData = {
+    id: 'cs216', code: 'CS 216', title: 'Data Structures', term: 'Fall 2026', credits: 1,
+    summary: '', description: '', prerequisites: '', sections: [], eligible: false, ineligible_reason: 'CS 111 not completed.',
+  };
+
+  async function events(lines: string[]) {
+    const t = transport();
+    t.source.enqueue(encoder.encode(lines.join('\n') + '\n'));
+    t.source.close();
+    const seen: ChatEvent[] = [];
+    for await (const event of httpClient.stream([question], t.signal.signal)) seen.push(event);
+    return seen;
+  }
+
+  it('turns a course_card line into a course_card event, ineligibility included', async () => {
+    expect(await events([JSON.stringify({ type: 'course_card', courses: [singleCourse] })])).toEqual([
+      { type: 'course_card', courses: [singleCourse] },
+    ]);
+  });
+
+  it('drops an empty course_card line rather than showing an empty card', async () => {
+    expect(await events([JSON.stringify({ type: 'course_card', courses: [] })])).toEqual([]);
+  });
+
+  it('turns a plan_removed line into a plan_removed event', async () => {
+    const removed = [{ id: 'cs216', code: 'CS 216' }];
+    expect(await events([JSON.stringify({ type: 'plan_removed', courses: removed })])).toEqual([
+      { type: 'plan_removed', courses: removed },
+    ]);
+  });
+
+  it('drops an empty plan_removed line', async () => {
+    expect(await events([JSON.stringify({ type: 'plan_removed', courses: [] })])).toEqual([]);
+  });
+});
+
 describe('HTTP chat history keeps the cards the student can point at', () => {
   const card = (code: string, term: string): CourseCardData => ({
-    id: code, code, title: `${code} title`, term, credits: 1, summary: '', description: '', prerequisites: '', sections: [],
+    id: code, code, title: `${code} title`, term, credits: 1, summary: '', description: '', prerequisites: '', sections: [], eligible: true,
   });
 
   async function body(messages: Message[]) {
@@ -355,7 +418,7 @@ describe('HTTP chat history keeps the cards the student can point at', () => {
 
 describe('HTTP chat already_shown — a hard, server-checked dedup list', () => {
   const card = (code: string, term: string, id = code): CourseCardData => ({
-    id, code, title: `${code} title`, term, credits: 1, summary: '', description: '', prerequisites: '', sections: [],
+    id, code, title: `${code} title`, term, credits: 1, summary: '', description: '', prerequisites: '', sections: [], eligible: true,
   });
 
   async function body(messages: Message[]) {

@@ -10,6 +10,7 @@ from server.services import intake as intake_service
 from server.services import session as session_service
 from server.services.chat import stream_chat
 from server.llm.provider import history_key
+from server.services.planner import PlannerState
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +64,7 @@ class ChatRequest(BaseModel):
     already_shown: list[str] = Field(default_factory=list, max_length=500)
     conversation_id: str | None = Field(default=None, min_length=1, max_length=100)
     context_id: UUID | None = None
+    planner: PlannerState | None = None
 
     @model_validator(mode="after")
     def validate_conversation(self):
@@ -118,13 +120,15 @@ def chat(request: ChatRequest, http_request: Request, x_session_id: str | None =
         options = {}
         if request.conversation_id:
             options = {"history": [item for turn in turns for item in turn], "on_complete": completed}
+        if request.planner is not None:
+            options["planner"] = request.planner
         for event in stream_chat(
             request.messages, db_path=http_request.app.state.database_path, profile=profile,
             user_db_path=http_request.app.state.user_database_path, session_token=x_session_id,
             requirements_db_path=http_request.app.state.requirements_database_path,
             already_shown=request.already_shown, **options,
         ):
-            if first_response_ms is None and event["type"] in {"text", "courses"}:
+            if first_response_ms is None and event["type"] in {"text", "courses", "planner"}:
                 first_response_ms = int((time.monotonic() - started) * 1000)
             tools_used += event["type"] == "tool"
             failed |= event["type"] == "error"

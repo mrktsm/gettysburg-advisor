@@ -1,6 +1,12 @@
 /** A course a student attached to a message, so the advisor knows what "it" means. */
 export type CourseRef = { code: string; title: string; term: string };
 
+/** The catalog listing shared by all terms; older saved cards use this as their ID. */
+export function courseListingId(course: Pick<CourseCardData, 'id' | 'term'>): string {
+  const suffix = `-${course.term}`;
+  return course.id.endsWith(suffix) ? course.id.slice(0, -suffix.length) : course.id;
+}
+
 /** What a course counts toward for this student, as judged by the advisor. */
 export type CourseTag = 'Major' | 'Minor' | 'Gen ed' | 'Elective';
 
@@ -21,6 +27,10 @@ export type CourseCardData = {
   summary: string;
   /** Why the advisor suggests this course for this student; falls back to the summary. */
   reason?: string;
+  /** The advisor's eligibility assessment. Draft planning does not depend on it. */
+  eligible: boolean;
+  /** Optional rationale supplied with a negative eligibility assessment. */
+  ineligible_reason?: string;
   description: string;
   prerequisites: string;
   /** Enforced limits that aren't prerequisites, such as a credit exclusion. */

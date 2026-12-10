@@ -115,3 +115,24 @@ def list_courses(db_path):
             "WHERE administrative = 0 ORDER BY subject, code")]
     finally:
         connection.close()
+
+
+def section_meetings(term, code, section, db_path):
+    """A section's weekly meetings in a term, as `{start_time, end_time, days}` rows with times as
+    "HH:MM" and days like "Mon,Wed"; times are None when the meeting is TBA. An empty list means no
+    such section that term.
+    """
+    connection = connect_readonly(db_path)
+    try:
+        return [dict(row) for row in connection.execute(
+            """SELECT CASE WHEN m.tba THEN NULL ELSE m.start_time END AS start_time,
+                      CASE WHEN m.tba THEN NULL ELSE m.end_time END AS end_time,
+                      GROUP_CONCAT(d.day) AS days
+               FROM sections s
+               JOIN section_meetings m ON m.term = s.term AND m.class_number = s.class_number
+               LEFT JOIN meeting_days d ON d.meeting_id = m.id
+               WHERE s.term = ? AND s.course_code = ? AND s.section = ?
+               GROUP BY m.id ORDER BY m.id""",
+            (term, code, section))]
+    finally:
+        connection.close()
