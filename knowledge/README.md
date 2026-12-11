@@ -15,13 +15,14 @@ tool that embeds the question once and searches all domain collections.
 
 | Path | What it holds |
 |---|---|
-| `sources/` | Committed readable extracts (program curricula, checksheet, degree requirements) |
+| `sources/` | Committed readable extracts for programs, curriculum, advising, and concepts |
 | `cache/` | Gitignored raw fetch cache (`--fetch`) |
-| `passages/courses/` | Course description JSONL and `reports/` |
-| `passages/programs/` | Program chunk/parent JSONL and `reports/` |
-| `passages/general-curriculum/` | Checksheet / curriculum JSONL |
-| `embeddings/<domain>/` | Nomic embedding dumps (`programs`, `courses`, `general-curriculum`) |
-| `vector-database/<domain>/chroma/` | Chroma stores (`programs`, `courses`, `general-curriculum`) |
+| `passages/courses/` | Course description JSONL and extraction reports |
+| `passages/programs/` | Program child chunks, parent sections, and extraction reports |
+| `passages/general-curriculum/` | Checksheet, degree requirements, and advising JSONL files |
+| `passages/concepts/` | Wikipedia concept passages |
+| `embeddings/<domain>/` | Local Nomic embedding dumps |
+| `vector-database/<domain>/chroma/` | Chroma stores for `programs`, `courses`, `general-curriculum`, and `concepts` |
 | `experiments/` | Gitignored named chunking experiments |
 
 ## Generate
@@ -35,6 +36,7 @@ Run from the repository root with Python 3 (standard library only):
 | `prepare_degree_requirements_knowledge.py` | `passages/general-curriculum/degree-requirements.jsonl` |
 | `prepare_advising_knowledge.py` | `passages/general-curriculum/advising.jsonl`, `reports/advising-preprocessing.json` |
 | `prepare_program_knowledge.py` | `passages/programs/programs.jsonl`, `passages/programs/programs-parents.jsonl`, `passages/programs/reports/programs-extraction-report.json` |
+| `prepare_concept_knowledge.py` | `passages/concepts/concepts.jsonl` |
 
 Website scripts use saved sources offline. Add `--fetch` to refresh the raw
 cache and rewrite readable extracts. Sources keep text, URL, timestamp, and
@@ -110,19 +112,31 @@ Prepare each domain first, then embed with an optional domain argument
 
 ```sh
 .venv/bin/python -m pip install -r requirements-dev.txt
-python3 scripts/prepare_program_knowledge.py
-python3 scripts/prepare_course_knowledge.py
-python3 scripts/prepare_checksheet_knowledge.py
-python3 scripts/prepare_degree_requirements_knowledge.py
-python3 scripts/prepare_advising_knowledge.py
-python3 scripts/embed_knowledge.py
-python3 scripts/embed_knowledge.py courses
-python3 scripts/embed_knowledge.py general-curriculum
-python3 scripts/index_knowledge.py
-python3 scripts/index_knowledge.py courses
-python3 scripts/index_knowledge.py general-curriculum
-python3 scripts/index_knowledge.py "What does the CS minor leave out?"
-python3 scripts/index_knowledge.py courses "intro to data structures"
+
+# Prepare the passages
+.venv/bin/python scripts/prepare_program_knowledge.py
+.venv/bin/python scripts/prepare_course_knowledge.py
+.venv/bin/python scripts/prepare_checksheet_knowledge.py
+.venv/bin/python scripts/prepare_degree_requirements_knowledge.py
+.venv/bin/python scripts/prepare_advising_knowledge.py
+.venv/bin/python scripts/prepare_concept_knowledge.py
+
+# Generate embeddings
+.venv/bin/python scripts/embed_knowledge.py programs
+.venv/bin/python scripts/embed_knowledge.py courses
+.venv/bin/python scripts/embed_knowledge.py general-curriculum
+.venv/bin/python scripts/embed_knowledge.py concepts
+
+# Index the passages in Chroma
+.venv/bin/python scripts/index_knowledge.py programs
+.venv/bin/python scripts/index_knowledge.py courses
+.venv/bin/python scripts/index_knowledge.py general-curriculum
+.venv/bin/python scripts/index_knowledge.py concepts
+
+# Example searches
+.venv/bin/python scripts/index_knowledge.py "What does the CS minor leave out?"
+.venv/bin/python scripts/index_knowledge.py courses "intro to data structures"
+.venv/bin/python scripts/index_knowledge.py concepts "What is a binary search tree?"
 ```
 
 Prefer the root `requirements-dev.txt` (includes Nomic and Chroma).
@@ -136,6 +150,7 @@ Prefer the root `requirements-dev.txt` (includes Nomic and Chroma).
 | `programs` (default) | `passages/programs/programs.jsonl` | `embeddings/programs/embeddings.jsonl` |
 | `courses` | `passages/courses/courses.jsonl` | `embeddings/courses/embeddings.jsonl` |
 | `general-curriculum` | `passages/general-curriculum/checksheet.jsonl` + `degree-requirements.jsonl` + `advising.jsonl` | `embeddings/general-curriculum/embeddings.jsonl` |
+| `concepts` | `passages/concepts/concepts.jsonl` | `embeddings/concepts/embeddings.jsonl` |
 
 Parents, experiment exports, and other domains stay out of each run. Passages
 use Nomic's `search_document` task. A question uses `search_query`. No API key.
@@ -144,8 +159,7 @@ policy passages retain their own source URLs and applicability metadata.
 
 `index_knowledge.py` indexes each domain into `vector-database/<domain>/chroma/`
 with a collection named after the domain (`programs`, `courses`,
-`general-curriculum`). If `embeddings/<domain>/embeddings.jsonl` exists, those
-vectors are reused and Nomic is skipped; if the file is missing, it embeds with
+`general-curriculum`, or `concepts`). If `embeddings/<domain>/embeddings.jsonl` exists, those vectors are reused and Nomic is skipped; if the file is missing, it embeds with
 Nomic at index time. If the dump exists but is missing passage ids, indexing
 fails and asks you to re-run `embed_knowledge`. After passage text changes,
 re-run embed (or delete the dump) before indexing for fresh vectors. Stale ids
