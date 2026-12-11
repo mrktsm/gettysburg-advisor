@@ -9,15 +9,7 @@ updated: 2026-10-19
 
 ## 0. Document Purpose
 
-This PRD is for the project team (developers splitting epics with no fixed owners), the course instructor/stakeholder evaluating scope, and any future team that inherits this codebase to build a PeopleSoft integration. It is structured around a Glossary-anchored vocabulary, features grouped with functional requirements nested underneath, and assumptions tagged inline and indexed in §8. It builds on `docs/SRS.md` (the team's existing Software Requirements Specification) rather than duplicating it — this document distills and resolves open contradictions from that source into an implementation-ready plan.
-
-## Key Decisions Since the Prior (Oct 7, 2026) PRD
-
-- **Target users narrowed** (§2.2): v1 serves first-year and sophomore students only. The Oct 7 PRD and the original SRS both included upperclass students.
-- **Course-set construction** (§4.7, FR-29): the student ranks their own shortlist preferences to build the set. The Oct 7 PRD assumed the system auto-generated candidates from the shortlist and preferences with no manual ranking step.
-- **Requirement/prerequisite reasoning** (§4.2 FR-7, §4.9): replaced the Oct 7 architecture's deterministic rule-grammar with a vector database as the **sole** source for major/minor/gen-ed/graduation requirements. A two-source (structured-first/vector-fallback) version considered mid-draft was dropped in favor of one source, since the two-source version left undefined what happens when they disagree.
-- **Minors now included** in progress checking (§4.2) — excluded in the Oct 7 PRD for lack of structured data; feasible now that retrieval doesn't require hand-authored rules.
-- **Feature 3 (Catalog Lookup) stays purely structured** (§4.3) — a mid-draft version folded it into the vector-reasoning story; corrected, since course/section facts aren't policy text needing retrieval.
+This PRD is for the project team, the course instructor/stakeholder evaluating scope, and any future team that inherits this codebase to build a PeopleSoft integration. It is structured around a Glossary-anchored vocabulary, with features grouped and functional requirements nested underneath.
 
 ## 1. Vision
 
@@ -38,40 +30,39 @@ The product is aimed primarily at first-year and sophomore students, who are lea
 
 ### 2.2 Non-Users (v1)
 
-- **Upperclass students (juniors/seniors)** — out of scope for v1 (see Key Decisions above).
 - **Prospective students** — out of scope; the intake assumes completed/current courses to personalize against, which a prospective student doesn't have.
 - **Faculty/advisors** — may use the app, but no features are designed or tested for them in v1; the exportable report (§1) is *for* them, not *by* them.
 
+**AMENDMENT:** Upperclass students (juniors/seniors) are no longer a non-user — the shipped intake supports all five class years (Incoming Student, First-year, Sophomore, Junior, Senior; see FR-1).
+
 ### 2.3 Key User Journeys
 
-- **UJ-1. Mia gets a finalized course set and a PDF to bring to her advisor.**
+- **UJ-1. Mia gets a course Plan and a PDF to bring to her advisor.**
   - **Persona + context:** Mia, a first-year, undeclared student, on her first visit.
   - **Entry state:** Anonymous, fresh session, no prior data.
   - **Path:**
     1. **Intake (Phase 1):** a structured questionnaire board asks class year; declared/intended major and minor (with "undecided" selectable); interested area of study (dropdown of all College departments, plus a free-text "Other" box); completed courses (optional, can be left blank).
     2. **Progress + chat open (Phase 2):** a sliding panel on the right shows Mia's degree progress; the chat opens, scoped to course-advising questions only, and asks what she wants to do.
-    3. The chat offers "get course recommendations" as an option button — the app's main purpose.
-    4. Mia gets a scrollable list of recommended course cards; the chat explains the process, and she marks each card *definitely taking* / *interested* / *not interested*, building a shortlist.
-    5. From the shortlist, Mia herself **ranks** her preferred courses to help shape a 4-course set. The chat separately asks whether she wants a 5-course semester instead, and adjusts accordingly.
+    3. The chat suggests getting course recommendations in its reply — the app's main purpose — as plain text; there's no dedicated option button for this today.
+    4. Mia gets a scrollable list of recommended course cards; the chat explains the process. Each card has a direct **Add to plan** control and a separate **Add as an alternative** control — there's no shortlist or ranking step in between.
+    5. As Mia adds courses, her Plan (a fixed 4-course week) checks each new course against everything already in it and flags a scheduling conflict the moment one exists, naming which course it clashes with — rather than deferring that check to a later build step. Anything she wants as a backup instead goes into a separate alternatives list she can swap in later.
     6. The chat offers to preview the schedule and shows it.
-    7. The chat presents her top-preferred course set **plus 2 alternative sets** (3 total candidates).
-  - **Climax:** Mia confirms she likes a set and finalizes it — the moment she has an actual, concrete course lineup she's happy with.
-  - **Resolution:** The chat offers a PDF export of the finalized set (explicitly framed as the end of the advising process), checks for any remaining questions, and offers an explicit "end chat" option once she has none.
+    7. The chat shows Mia her actual Plan — the courses she chose herself — plus whatever she's holding in alternatives, rather than system-generated alternative schedules.
+  - **Climax:** Mia has a conflict-free Plan she's happy with — the moment she has an actual, concrete course lineup in hand.
+  - **Resolution:** The chat offers a PDF export of the Plan (explicitly framed as the end of the advising process) and checks for any remaining questions. The session itself just ends when she leaves or goes idle — there's no explicit "end chat" action yet (see FR-38).
 
 ## 3. Glossary
 
 - **Student** — the primary user of the system.
 - **Course** — a course in the Gettysburg College curriculum.
 - **Course offering / Section** — a particular section of a course offered in a specific academic term.
-- **Session** — the scope of one visit; all student data (profile, shortlist, course set) lives only within it.
+- **Session** — the scope of one visit; student data (profile, Plan, conversation) lives in the browser for that visit (see NFR-3), not server-side.
 - **Intake** — the Phase 1 structured questionnaire capturing the student's profile.
 - **Profile** — the student's self-reported data: class year, major/minor (or undeclared), interested department(s), completed courses.
 - **Progress panel** — the Phase 2 sliding right-side panel showing the student's degree-requirement status.
-- **Feedback mark** — one of *definitely taking* / *interested* / *not interested*, applied to a recommended course card.
-- **Shortlist** — the set of courses marked *interested* or *definitely taking*.
-- **Course set** — a complete proposed semester schedule (4 or 5 courses) built from the shortlist via the student's own ranking.
-- **Candidate** — one of up to 3 proposed course sets shown at once (the student's top-preferred, plus 2 alternatives).
-- **Advising report** — the exportable PDF summarizing the finalized course set and progress, for the student to bring to a real advisor.
+- **Plan** — the student's live weekly schedule, fixed at 4 courses, built by adding courses directly from a recommendation or lookup card (no shortlist or ranking step); each addition is conflict-checked against the Plan in real time.
+- **Alternative** — a backup course the student holds alongside the Plan (not one of its 4 active slots) that can be swapped in later.
+- **Advising report** — the exportable PDF summarizing the student's Plan and progress, for the student to bring to a real advisor.
 
 ## 4. Features
 
@@ -86,9 +77,9 @@ The product is aimed primarily at first-year and sophomore students, who are lea
 A student with a new session is presented a questionnaire board asking for class year, major(s)/minor(s) (declared, intended, or undecided), interested department(s), and completed/current courses, before the chat opens.
 
 **Consequences (testable):**
-- Class year options are limited to First-year and Sophomore (§2.2 — the app does not offer Junior/Senior as intake options, consistent with v1 scope). Class year is mandatory; no other intake field is.
-- Major/minor accepts "undecided" as a first-class answer, not just an empty value.
-- Interested department(s) is catalog-search-with-autocomplete over every College department, plus a free-text "Other" option (typing a department not on the list and confirming it adds it) — functionally a dropdown-of-every-department-plus-Other, just presented as search-and-pill rather than a browse list (POST-FINAL AMENDMENT: UX decision, see `EXPERIENCE.md`'s Intake board row).
+- Class year options are Incoming Student, First-year, Sophomore, Junior, and Senior (`client/src/session/classYears.ts`). Class year is mandatory. Sophomore, Junior, and Senior additionally require **both** at least one completed/current course **and** at least one declared/intended major on file before Continue is enabled (`CLASS_YEARS_REQUIRING_COURSES`, `IntakeBoard.tsx`'s `majorsRequired`/`coursesRequired`) — a profile at that class year with zero courses or no major isn't a believable advising starting point the way it is for a brand-new First-year.
+- Major/minor accepts "undecided" as a first-class answer (shown as placeholder text, not a pill, until at least one is picked) **only for Incoming Student and First-year** — Sophomore/Junior/Senior must pick at least one major before Continue is enabled, per the rule above.
+- Interested department(s) is catalog-search-with-autocomplete over every College department, plus a free-text "Other" option (typing a department not on the list and confirming it adds it) — functionally a dropdown-of-every-department-plus-Other, just presented as search-and-pill rather than a browse list (see `EXPERIENCE.md`'s Intake board row for the UI treatment).
 - Completed/current courses can be left entirely blank.
 - **Exception:** a student who selects one of the Welcome screen's example preprompt questions skips the intake board entirely and enters the conversation directly, which answers that question. The profile is simply unset for that session (major defaults to "undecided," no class year on record) until the student completes intake some other way; the degree progress panel (FR-5) does not auto-open for this entry path, since there is no profile yet to show progress against. The answer itself states plainly that it's general because no profile exists yet, and offers a direct action back to the intake board; completing intake from there returns the student to the same conversation rather than restarting it.
 
@@ -141,7 +132,7 @@ Progress and prerequisite determinations are reasoned by the system using a vect
 
 **Consequences (testable):**
 - Every progress and prerequisite answer carries an explicit disclaimer that it is an estimate, not an official determination, and may be incorrect — specifically because this method is reasoning-based rather than deterministic.
-- All major/minor/gen-ed/graduation requirement reasoning uses the vector database (FR-39) as its **sole** source — there is no competing structured `program_requirements` table and no priority/fallback logic to maintain (see Key Decisions above).
+- All major/minor/gen-ed/graduation requirement reasoning uses the vector database (FR-39) as its **sole** source — there is no competing structured `program_requirements` table and no priority/fallback logic to maintain.
 
 #### FR-8: Estimate disclaimer
 
@@ -152,7 +143,7 @@ Every progress view states it is an estimate based on self-reported courses and 
 If the student's declared or intended major/minor returns no vector match above the confidence threshold (FR-40), the system says so and asks the student to clarify, rather than silently presenting a low-confidence nearest-neighbor result as fact.
 
 **Notes:**
-- Minors are included in progress checking (see Key Decisions above) — feasible because FR-7's retrieval approach can fetch official minor requirement pages just as it does major pages.
+- Minors are included in progress checking — feasible because FR-7's retrieval approach can fetch official minor requirement pages just as it does major pages.
 
 **Reasoning source by feature** (what the table below means at the system level — not every feature draws on the vector database):
 
@@ -166,7 +157,7 @@ If the student's declared or intended major/minor returns no vector match above 
 
 ### 4.3 Course & Term Catalog Lookup
 
-**Description:** The student can ask about any course or term in natural language. This feature answers from the structured catalog database (`course_advising.db`) only — course titles, descriptions, credits, and section schedules are stored facts, not policy text requiring retrieval or interpretation, so the vector database (Features 2/9) plays no role here (see Key Decisions above).
+**Description:** The student can ask about any course or term in natural language. This feature answers from the structured catalog database (`course_advising.db`) only — course titles, descriptions, credits, and section schedules are stored facts, not policy text requiring retrieval or interpretation, so the vector database (Features 2/9) plays no role here.
 
 **Functional Requirements:**
 
@@ -243,11 +234,11 @@ If the model, a tool, or a data source fails, the student sees a short, plain-la
 
 #### FR-21a: Advisor stays available during structured phases
 
-The Conversational Advisor remains available throughout the Course Set Builder phase (Feature 7) — the student can ask free-form course/requirement questions at any point while ranking or building their set. It is not a blocking modal wizard that suspends chat.
+The Conversational Advisor remains available throughout the Your Plan phase (Feature 7) — the student can ask free-form course/requirement questions at any point while adding to or rearranging their Plan. It is not a blocking modal wizard that suspends chat.
 
-### 4.6 Course Recommendations & Shortlist
+### 4.6 Course Recommendations & Plan Entry
 
-**Description:** On request (or offered proactively by the chat per UJ-1), the system suggests courses matching the student's interests, major/minor, and outstanding requirements, presented as a scrollable list of course cards. The student marks each with exactly one of three feedback controls, building a shortlist that later feedback refines.
+**Description:** On request (or offered proactively by the chat per UJ-1), the system suggests courses matching the student's interests, major/minor, and outstanding requirements, presented as a scrollable list of course cards. Each card has a direct **Add to plan** control and a separate **Add as an alternative** control — there is no shortlist or feedback-marking step; a course goes straight into the student's Plan (Feature 4.7) or alternatives list the moment the student acts on it.
 
 **Functional Requirements:**
 
@@ -265,19 +256,19 @@ Each recommended course shows which outstanding requirements it would satisfy (a
 
 #### FR-24: Course cards
 
-Recommendations appear as a scrollable list of cards. Each shows course code, title, short description, requirement/eligibility badges, and section info (days/times, location, instructor, seats). The list opens with a one-line reason for the suggestions and ends by naming the concrete next action available: check the shortlist for scheduling conflicts (Feature 7), or view the current set as a weekly schedule (FR-32).
+Recommendations appear as a scrollable list of cards. Each shows course code, title, short description, requirement/eligibility badges, and section info (days/times, location, instructor, seats). The list opens with a one-line reason for the suggestions and ends by naming the concrete next action available: add a course straight to the Plan, or view the current Plan as a weekly schedule (FR-32).
 
-#### FR-25: Three feedback marks
+#### FR-25: Direct plan and alternative actions
 
-Every card has exactly three feedback marks: **not interested**, **interested**, **definitely taking** — no other action (no separate "Add to Plan").
+Every card has exactly two actions: **Add to plan** and **Add as an alternative** — no intermediate feedback-marking or shortlist step. A course already in the Plan or alternatives shows the inverse action (move/remove) instead of the add action.
 
-#### FR-26: Feedback refines later recommendations
+#### FR-26: Plan membership refines later recommendations
 
-Later recommendations in the session exclude courses marked "not interested," exclude courses already on the shortlist, and favor courses similar to those marked "interested."
+Later recommendations in the session exclude courses already added to the Plan or alternatives, and never repeat a course the student has already completed.
 
-#### FR-27: The shortlist
+#### FR-27: The Plan
 
-The shortlist is every course marked "interested" or "definitely taking," regardless of whether it came from the system's suggestions or a student-initiated lookup (FR-28a). The student can ask to see it at any time; Feature 7 uses it as its input.
+The Plan is the set of courses the student has added via **Add to plan** — a live weekly schedule, fixed at 4 courses, independent of whether the course came from the system's suggestions or a student-initiated lookup (FR-28a). The student can view it at any time; Feature 4.7 operates directly on it.
 
 #### FR-28: Nothing fits
 
@@ -285,33 +276,30 @@ If no course matches the student's criteria, the advisor says so and offers to r
 
 #### FR-28a: Student-initiated course lookup within recommendations
 
-Within the recommendation view, the student can search for a specific course by code or title and add it alongside the suggested cards, rather than being limited to what the system proactively suggested (POST-FINAL AMENDMENT: UX decision, see `EXPERIENCE.md`'s Course cards row).
+Within the recommendation view, the student can search for a specific course by code or title and add it alongside the suggested cards, rather than being limited to what the system proactively suggested (see `EXPERIENCE.md`'s Course cards row for the UI treatment).
 
 **Consequences (testable):**
-- A looked-up course is added as a full course card — the same requirement/eligibility badges (FR-23), section info (FR-24), and three feedback marks (FR-25) as any recommended card — reasoned the same way as a recommended course (Features 3/4), never a lighter-weight or unchecked placeholder.
+- A looked-up course is added as a full course card — the same requirement/eligibility badges (FR-23), section info (FR-24), and direct plan/alternative actions (FR-25) as any recommended card — reasoned the same way as a recommended course (Features 3/4), never a lighter-weight or unchecked placeholder.
 - A course already present in the current batch is revealed rather than duplicated.
-- Marking a student-added card interested/definitely-taking adds it to the shortlist (FR-27) exactly as a recommended card would.
+- Adding a student-added card to the Plan or alternatives (FR-25) works exactly as it would for a recommended card.
 
-### 4.7 Course Set Builder
+### 4.7 Your Plan
 
-**Description:** From the shortlist, the student ranks their preferred courses; the system uses that ranking (not an automatic solver) to build a conflict-free course set, respects a 4- vs. 5-course load choice, previews the resulting weekly schedule, and presents the student's top set plus 2 alternatives.
+**Description:** The student builds their own schedule by adding courses directly to the Plan from a recommendation or lookup card (Feature 4.6) — there is no ranking step and no system-generated candidate set. The Plan holds a fixed 4-course week; each addition is checked in real time against every course already in the Plan, and a conflicting section is flagged immediately rather than discovered later. A separate alternatives list holds backup courses the student can swap in.
 
 **Functional Requirements:**
 
-#### FR-29: Shortlist ranking
+#### FR-29: Direct plan entry, no ranking step
 
-The student ranks the courses on their shortlist (Feature 6) in order of preference.
+Courses enter the Plan directly from a recommendation or lookup card's **Add to plan** action (Feature 4.6) — there is no separate ranking view and no system-computed priority order. The student controls Plan membership entirely through these direct add/remove actions.
 
-**Consequences (testable):**
-- The ranking view's starting order places every course marked "definitely taking" ahead of courses marked "interested" (POST-FINAL AMENDMENT: UX decision, see `EXPERIENCE.md`'s Shortlist ranking row) — reflecting the student's own stated intent, not a system-computed priority. This is only the starting point; the student can freely reorder from there, including moving a "definitely taking" course anywhere.
+#### FR-30: Fixed four-course week
 
-#### FR-30: Course-count choice
+The Plan holds exactly 4 courses at a time. There is no 4-vs-5 course-count toggle or other scheduling-preference control in the current build — a student wanting to hold a 5th course for later uses the alternatives list instead (FR-33).
 
-The chat asks whether the student wants a 4- or 5-course semester (default 4) and adjusts set size accordingly. This is the only scheduling preference control in v1 — no finer-grained day/time preferences, avoided slots, or minimum-gap controls.
+#### FR-31: Real-time conflict detection
 
-#### FR-31: Conflict-aware set construction
-
-The system builds the course set by walking the ranked list top to bottom, including each course unless its sections conflict in meeting time with a course already included in the set. A skipped course is reported to the student with the reason (time conflict) and which course it conflicted with.
+Each time a course is added to the Plan, the system checks its sections against every course already in the Plan and flags a time conflict immediately — rather than computing conflicts once over a ranked list. A conflicting addition is reported to the student with which existing Plan course it conflicts with, and the student decides whether to proceed anyway, swap sections, or hold it as an alternative instead.
 
 **Consequences (testable):**
 - Two sections conflict when their meetings overlap on the same day; this applies to lecture and lab sections alike.
@@ -320,45 +308,45 @@ The system builds the course set by walking the ranked list top to bottom, inclu
 
 #### FR-32: Schedule preview
 
-On request, the chat shows the current course set as a weekly calendar — course code, title, meeting time, and location per block.
+On request, the chat shows the current Plan as a weekly calendar — course code, title, meeting time, and location per block.
 
-#### FR-33: Three candidate sets
+#### FR-33: Alternatives instead of system-generated candidates
 
-The system presents the student's top-preferred course set plus 2 alternative sets (3 total), generated by swapping courses out of the top set for the next-best-ranked shortlisted course(s) not yet included: Alternative 1 swaps exactly 1 course, Alternative 2 swaps exactly 2 courses. Each candidate independently respects FR-31's conflict rule.
+Rather than the system generating multiple full alternative schedules, the student holds backup courses directly in an alternatives list (distinct from the 4-course Plan) via each card's **Add as an alternative** action, and can swap an alternative into the Plan at any time. There is no top-set-plus-2-alternates computation.
 
 #### FR-34: Planning-only disclaimer
 
-Every course set and calendar view states it is for planning only, does not register the student, and that sections/seats may change before registration.
+Every Plan and calendar view states it is for planning only, does not register the student, and that sections/seats may change before registration.
 
 ### 4.8 Advising Report Export
 
-**Description:** Once the student finalizes a course set, the chat confirms, offers a PDF export framed as the end of the advising process, then checks for remaining questions before offering to end the session.
+**Description:** The student can export their current Plan as a PDF at any time via a direct **Download PDF** control (`PlanPdfButton.tsx`) — **AMENDMENT:** there is no finalization/confirmation gate before export in the current build; the Plan is always live and exportable as-is, not a two-step "confirm, then export" flow.
 
 **Functional Requirements:**
 
-#### FR-35: Finalization confirmation
+#### FR-35: Direct export, no finalization gate
 
-The chat asks whether the student likes the presented set, and asks them to confirm finalizing it before anything is exported.
+**Retired as originally written:** the chat does not ask the student to "confirm finalizing" a set before export. The student exports their current Plan directly, whatever state it's in, via the Download PDF control.
 
 #### FR-36: PDF export
 
-Once the set is finalized, the student can export it as a PDF. This is explicitly framed as the end of the advising process.
+The student can export their current Plan as a PDF at any point. The chat still frames export as a natural end-of-advising-process action when it comes up in conversation, but nothing blocks exporting earlier.
 
 **Consequences (testable):**
 - The PDF carries the generation date, the term it plans for, and a statement that it is based on self-reported data, supplements (not replaces) official advising, and is not a degree audit.
-- The PDF is the only artifact that outlives the session — nothing else persists after the tab closes.
+- The PDF (and the separate emailed intake-export, `server/services/email.py`) are the two ways data leaves the browser by the student's own action; chat and Plan otherwise persist only in the browser's `sessionStorage` for that tab (see NFR-3), not after the tab closes.
 
 #### FR-37: Report contents
 
-The report includes the student's degree progress (Feature 2, including in-progress courses with their semester/term) and the finalized course set. It does not separately list raw completed/current courses — that detail lives in the progress view, not duplicated here.
+The report includes the student's degree progress (Feature 2, including in-progress courses with their semester/term) and their current Plan. It does not separately list raw completed/current courses — that detail lives in the progress view, not duplicated here.
 
 #### FR-38: Post-export continuation
 
-After offering the export, the chat asks if the student has any other questions. If not, it offers an explicit option to end the chat.
+**Not yet implemented:** there is no explicit "end chat" action in the current build — a session simply ends when the student closes the tab or goes idle (`SESSION_IDLE_MINUTES`). This FR is kept here as a known gap rather than removed, since an explicit end-of-session action was part of the original intent and may still be worth building.
 
 ### 4.9 Structured Requirement & Prerequisite Data
 
-**Description:** The data foundation Feature 2 reasons over. All majors and minors are covered from day one via a single source — the vector database (see Key Decisions above) — rather than a dual structured/vector system. Every answer sourced from it carries an estimate disclaimer (FR-8), which is what makes a single source sufficient. Official requirement pages (majors, minors, the Gettysburg Curriculum, graduation requirements) are scraped from the Gettysburg College website and embedded into this vector database. Course-level prerequisite text is a separate, already-built structured source (`course_advising.db`'s `course_prerequisites.enforced_text`) that Feature 4 reads directly — it is not part of this vector pipeline.
+**Description:** The data foundation Feature 2 reasons over. All majors and minors are covered from day one via a single source — the vector database — rather than a dual structured/vector system. Every answer sourced from it carries an estimate disclaimer (FR-8), which is what makes a single source sufficient. Official requirement pages (majors, minors, the Gettysburg Curriculum, graduation requirements) are scraped from the Gettysburg College website and embedded into this vector database. Course-level prerequisite text is a separate, already-built structured source (`course_advising.db`'s `course_prerequisites.enforced_text`) that Feature 4 reads directly — it is not part of this vector pipeline.
 
 **Functional Requirements:**
 
@@ -375,30 +363,30 @@ Retrieval against the vector database (FR-39) defines a minimum similarity/confi
 Any answer sourced from the vector database can be traced back to the specific page it came from, so a discrepancy can be checked against the original source.
 
 **Notes:**
-- `[RISK]` Scraping and embedding requirement pages for all ~35+ majors/minors by day one has no assigned owner or effort estimate under the team's no-fixed-owners structure, and no stated fallback if coverage is incomplete by the time Feature 2/4 testing starts. Revisit condition: if full coverage isn't achieved by the sprint-planning checkpoint, fall back to prioritizing the majors/minors actually used in the §7 synthetic test profiles first.
+- **Risk:** Scraping and embedding requirement pages for all ~35+ majors/minors by day one has no stated fallback if coverage is incomplete by the time Feature 2/4 testing starts. If full coverage isn't achieved in time, fall back to prioritizing the majors/minors actually used in the §7 synthetic test profiles first.
 
 ## 5. Non-Goals (Explicit)
 
 - Not an official degree audit; does not replace a human academic advisor.
 - Does not register students for courses — planning only; registration stays the student's responsibility via PeopleSoft.
-- No support for upperclass (junior/senior) or prospective students in v1.
+- No support for prospective students in v1.
 - No authentication, login, or persistent accounts across visits.
-- No fine-grained schedule preferences (specific times, avoided slots, minimum gaps) — only the 4-vs-5 course-count toggle (FR-30).
+- No fine-grained schedule preferences (specific times, avoided slots, minimum gaps) and no 4-vs-5 course-count toggle — the Plan is a fixed 4-course week (FR-30).
 - No specific lab/lecture section pairing data — any lab pairs with any lecture of the same course (FR-31).
-- No separate "Add to Plan" action — exactly three feedback marks (FR-25).
+- No shortlist or feedback-marking step — courses go directly to the Plan or alternatives via FR-25's two actions.
 - No seat-availability freshness disclaimer in v1 (FR-12, deferred to future work).
-- No mobile-responsive layout in v1 — desktop only (confirmed; mobile is a stretch goal if time permits).
-- No defensive handling for a non-student visitor (faculty, parent, prospective student) running the intake — the app assumes whoever completes it is a current first-year/sophomore student; no identity check exists given the no-auth design (NFR-3).
+- No mobile-responsive layout — **superseded:** a dedicated mobile layout exists (e.g. `CourseDetailsPanel.tsx`'s bottom-sheet mode on narrow screens, in place of the desktop side panel).
+- No defensive handling for a non-student visitor (faculty, parent, prospective student) running the intake — the app assumes whoever completes it is a current student; no identity check exists given the no-auth design (NFR-3).
 - No persistent, reachable-anytime help/FAQ panel or dedicated onboarding tutorial in v1 — the chat's inline explanations (e.g. UJ-1's walkthrough before recommendations) are the only onboarding mechanism. The privacy notice (Constraints — Privacy) remains the one exception, shown before intake.
 
 ## 6. MVP Scope
 
-**In scope:** Features 1–9 as drafted in §4 — intake/profile, degree progress (including the Gettysburg Curriculum, minors, and graduation requirements), course/term lookup, prerequisite checking, scope-limited conversational advisor (including major-fit questions), course recommendations and shortlist, course-set builder (ranking, conflict detection, and 3 candidates), PDF export and end-of-chat flow, and the vector-database foundation covering all majors/minors from day one. **Out of scope:** everything listed in §5 Non-Goals.
+**In scope:** Features 1–9 as drafted in §4 — intake/profile, degree progress (including the Gettysburg Curriculum, minors, and graduation requirements), course/term lookup, prerequisite checking, scope-limited conversational advisor (including major-fit questions), course recommendations with direct Plan/alternative entry, the Plan itself (real-time conflict detection, schedule preview), PDF export, and the vector-database foundation covering all majors/minors from day one. **Out of scope:** everything listed in §5 Non-Goals (the explicit end-of-chat action from the original FR-38 remains unbuilt — see §4.8).
 
 ## 7. Success Metrics
 
 **Primary**
-- **SM-1**: 100% of the hand-built synthetic student profiles (e.g. "Mia: first-year, undeclared, interested in CS and Econ, no courses taken") complete the full flow — intake → recommendations → finalized course set → PDF export — producing the manually verified correct answer at each step, with nothing fabricated. Validates Features 1, 2, 4, 6, 7, 8.
+- **SM-1**: 100% of the hand-built synthetic student profiles (e.g. "Mia: first-year, undeclared, interested in CS and Econ, no courses taken") complete the full flow — intake → recommendations → Plan → PDF export — producing the manually verified correct answer at each step, with nothing fabricated. Validates Features 1, 2, 4, 6, 7, 8.
 
 **Counter-metrics (do not optimize)**
 - **SM-C1**: One synthetic profile is held out — never examined during development — and tested only at the end. It must also complete the flow correctly. Counterbalances SM-1 by guarding against tuning the system only to the known development profiles rather than genuinely generalizing.
@@ -411,26 +399,26 @@ Any answer sourced from the vector database can be traced back to the specific p
 
 - **NFR-1:** A processing/loading indicator appears within 1 second of sending a message or acting on a component.
 - **NFR-2:** Replies stream as they're produced.
-- **NFR-3:** No student data (profile, shortlist, course set, conversation) persists beyond the session; the PDF (Feature 8) is the only exception, and lives only on the student's device.
+- **NFR-3:** Student data (profile, Plan, conversation) lives only in the browser's `sessionStorage` for that tab (`client/src/session/tabState.ts`) — it survives a page refresh but not closing the tab, and nothing is stored server-side beyond the active session. The PDF and a separate emailed intake-export (Feature 8 / `server/services/email.py`) are both explicit exceptions that leave the device by design, sent only at the student's own request.
 - **NFR-4:** The model receives only the information the current question needs — the full profile isn't attached to every request by default.
 - **NFR-5:** All traffic uses HTTPS; no API keys or credentials reach the client.
 - **NFR-6:** The app does not crash on invalid input or an unavailable data source — it shows a plain-language message (FR-21) and preserves the session.
-- **NFR-7:** v1 supports current desktop versions of Chrome, Firefox, Safari, and Edge. No mobile-responsive layout in v1 (§5).
+- **NFR-7:** v1 supports current desktop and mobile versions of Chrome, Firefox, Safari, and Edge — narrow screens get a dedicated layout (e.g. a bottom-sheet course-details panel) rather than a squeezed-down desktop view (§5).
 - **NFR-8:** The interface feels like a modern AI chat application — continuous conversation, streamed replies (NFR-2), and animated transitions as components (progress panel, cards, calendar, dialogs) appear or update. Specific visual treatment is a UX/frontend concern (an existing frontend mockup — not yet pulled into this branch — may already define it); this NFR states the capability-level expectation only.
 - **NFR-9:** The chat, course cards, progress panel, course-set/calendar view, and advising report share one consistent visual design. Like NFR-8, the specific design system/style guide is a UX/frontend artifact (potentially the existing, not-yet-pulled mockup) — this NFR states the capability-level expectation only, not a testable bound of its own.
-- **NFR-10:** Every interactive control (feedback marks, ranking, finalize/export actions) is clearly labeled and identifiable as interactive.
+- **NFR-10:** Every interactive control (Plan/alternative actions, export) is clearly labeled and identifiable as interactive.
 
 **Notes:**
-- `[NOTE FOR PM]` QA implication of the vector-DB pivot (FR-7): outputs aren't guaranteed identical run to run, since reasoning is retrieval-augmented (RAG) rather than deterministic rule evaluation. Testing strategy likely needs to shift toward evaluation-style spot-checks against an expected-answer set (per §7's synthetic profiles) rather than exact-match assertions. Flagged for architecture, not decided here.
+- **QA implication** of the vector-DB-based reasoning (FR-7): outputs aren't guaranteed identical run to run, since reasoning is retrieval-augmented (RAG) rather than deterministic rule evaluation. Testing strategy likely needs to shift toward evaluation-style spot-checks against an expected-answer set (per §7's synthetic profiles) rather than exact-match assertions.
 
 ## Constraints and Guardrails — Privacy
 
 - A privacy notice is shown before intake begins: data is self-reported, used only for this session, and deleted when the session ends; only what's needed for the current question is sent to the model provider.
 - No access to any official academic record — self-reported data only, not validated against an authoritative source.
-- No opt-in save exists in v1 — every session is fully ephemeral except the exported PDF (Feature 8).
+- No opt-in save exists in v1 — session data lives only in the browser (`sessionStorage`) for that tab's lifetime; the exported PDF and the separate emailed intake-export (Feature 8 / `server/services/email.py`) are the two ways data leaves the browser, both only at the student's own request.
 
 ## 8. Open Questions & Assumptions — Status
 
-No discovery-stage open questions or `[ASSUMPTION]` tags remain — every tension surfaced during this PRD pass (mobile scope, double-counting policy, success metrics, and all others logged in `.memlog.md`) was explicitly resolved with the user rather than left pending or silently assumed. Seat-data freshness (FR-12) is a logged Non-Goal (§5), not an open question.
+No open questions or unresolved assumptions remain — every tension surfaced while drafting this PRD (mobile scope, double-counting policy, success metrics) was explicitly resolved rather than left pending or silently assumed. Seat-data freshness (FR-12) is a logged Non-Goal (§5), not an open question.
 
-One **live execution risk** is tracked, not resolved: Feature 9's data-engineering lift (scraping/embedding all majors/minors by day one) has no assigned owner or effort estimate — see the `[RISK]` note under §4.9.
+One **live execution risk** is tracked, not resolved: Feature 9's data-engineering lift (scraping/embedding all majors/minors by day one) has no stated fallback if coverage is incomplete — see the risk note under §4.9.
