@@ -11,7 +11,7 @@ Production runs on a Reclaim server with Docker Compose (`compose.yaml`):
 | `backend` | `Dockerfile.backend` | Python 3.12 FastAPI app on port 8000. On start it runs `python -m database.init_user_db` (creates or migrates the user database), then starts the API. |
 | `web` | `Dockerfile.frontend` | Builds the React app and serves it with Caddy on ports 80 and 443. Caddy gets the HTTPS certificate automatically and forwards `/api/*` to the backend (`Caddyfile`). |
 
-The live site is `https://course-advising-chatbot.us.reclaim.cloud`. Changes merged into `main` are deployed automatically, but only if all CI checks pass and the `RECLAIM_DEPLOY_ENABLED` variable is `true` (see [CI/CD](#cicd)). The `database/` folder is mounted into the backend container as a volume, so student data survives redeploys.
+Changes merged into `main` are deployed automatically, but only if all CI checks pass and the `RECLAIM_DEPLOY_ENABLED` variable is `true` (see [CI/CD](#cicd)). The `database/` folder is mounted into the backend container as a volume, so student data survives redeploys.
 
 ## Databases
 
@@ -123,9 +123,9 @@ Two different SSH keys are involved: one on the server (`~/.ssh/cs440_deploy`) l
 3. If all pass, the deploy job connects to Reclaim over SSH (`deploy/reclaim-ssh.sh`) and runs `deploy/deploy.sh <commit>`.
 4. The script checks that the server is on `main` with no local edits, fast-forwards to the tested commit, and refuses to roll back or use a commit outside `origin/main`.
 5. It runs `docker compose up -d --build`. On start, the backend migrates `user_data.db`.
-6. It checks `https://course-advising-chatbot.us.reclaim.cloud/api/health`, retrying while the containers start. If this fails, the job fails.
+6. It checks `/api/health` through Caddy over HTTPS, retrying while the containers start. If this fails, the job fails.
 
-**Manual deploy.** If automatic deploys are off, a maintainer can run the workflow from **Actions → Run workflow** and tick **deploy**. With SSH access to the server, run `./deploy/deploy.sh` from the repo root there. Do not do both at once.
+**Manual deploy.** With `RECLAIM_DEPLOY_ENABLED=true`, a maintainer can run the workflow from **Actions → Run workflow**, select `main`, and tick **deploy**. To deploy directly on Reclaim, SSH to the server and run `./deploy/deploy.sh` from the repo root. Run only one deployment at a time.
 
 **Rollback.** There is no automatic rollback. Revert the bad commit in a new pull request and let it deploy.
 
