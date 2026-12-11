@@ -11,7 +11,7 @@ Production runs on a Reclaim server with Docker Compose (`compose.yaml`):
 | `backend` | `Dockerfile.backend` | Python 3.12 FastAPI app on port 8000. On start it runs `python -m database.init_user_db` (creates or migrates the user database), then starts the API. |
 | `web` | `Dockerfile.frontend` | Builds the React app and serves it with Caddy on ports 80 and 443. Caddy gets the HTTPS certificate automatically and forwards `/api/*` to the backend (`Caddyfile`). |
 
-The live site is `https://course-advising-chatbot.us.reclaim.cloud`. The `database/` folder is mounted into the backend container as a volume, so student data survives redeploys.
+The live site is `https://course-advising-chatbot.us.reclaim.cloud`. Changes merged into `main` are deployed automatically, but only if all CI checks pass and the `RECLAIM_DEPLOY_ENABLED` variable is `true` (see [CI/CD](#cicd)). The `database/` folder is mounted into the backend container as a volume, so student data survives redeploys.
 
 ## Databases
 
@@ -96,7 +96,7 @@ The workflow is `.github/workflows/ci.yml` (named **build** in the Actions tab).
 | Frontend lint, tests, and build | Node 22: `npm ci`, ESLint, Vitest, then a production build |
 | Python tests | Python 3.12: installs `requirements-dev.txt` and runs `pytest tests`. LLM and embedding calls are faked, so no keys are needed. |
 | Build backend / frontend container | Builds both Docker images for `linux/amd64`. Nothing is published. |
-| Deploy checked commit to Reclaim | Runs only on `main`, only after the jobs above pass, and only if `RECLAIM_DEPLOY_ENABLED` is `true` |
+| Deploy checked commit to Reclaim | Runs only on `main`, only after the jobs above pass, and only if `RECLAIM_DEPLOY_ENABLED` is `true`. For a manual run in GitHub Actions, tick the **deploy** box to deploy. |
 
 Pull requests run the checks but never deploy and cannot read production secrets. A newer run on a PR cancels the older one; deploy runs are never interrupted.
 
